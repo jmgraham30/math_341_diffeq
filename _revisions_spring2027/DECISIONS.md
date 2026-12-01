@@ -1,0 +1,160 @@
+# Decisions: open questions and decision log
+
+Each open question blocks the tasks listed. "Rec." is my recommendation; the decision is yours. When you decide, change Status to `decided`, fill in **Decision**, and add the date.
+Facts below about the current course come from the Fall 2026 syllabus (`index.qmd`) and the MATH 114 Spring 2027 files.
+
+## Gating questions (resolve first)
+
+### Q1. What is MATH 341's Spring 2027 meeting pattern, time and room?
+Status: **decided 2026-11-30** | Was blocking: R02.1, R02.2, D01, R03.1
+MATH 341 meets Mon/Tue/Wed/Fri 9:00-9:50 a.m. in LSC 329, the same days as MATH 114 (which meets 8:00-8:50 in the same room). First day Wed Jan 27, last day Fri May 14 (same university calendar).
+Decision: MTWF, 9:00-9:50 a.m., LSC 329.
+
+### Q2. Exam dates for the four exams
+Status: **decided 2026-12-01 (Plan A)** | Was blocking: R03.1, R02.2, R05.*, R01.1
+Decision: Exam 1 **Wed Feb 17**, Exam 2 **Tue Mar 16**, Exam 3 **Tue Apr 13**, Exam 4 **Fri May 7**, each preceded by a review day (Tue Feb 16, Mon Mar 15, Mon Apr 12, Wed May 5). Gaps 27, 28, 24 calendar days. These do not need to match MATH 114's dates (whose Spring dates have since changed to Feb 17, Mar 24, Apr 16, May 7). Final exam date still to be posted.
+Assumptions to confirm: (a) no exams in the last week of classes in Spring, as in the Fall syllabus, so Exam 4 must be on or before Fri May 7; (b) the per-topic class-day estimates in `exam_dates_model.py` (my estimates from Fall pacing) are close to reality. If Unit 1 runs long, the first fallback is Exam 1 on Fri Feb 19, which moves later dates by a day or two; rebuild with the calendar tool.
+
+### Q3. Grading weights for four exams, labs, project, homework, final
+Status: **decided 2026-11-30** | Was blocking: R03.2, R01.1, R10.11, D09
+Decided: the four exams use MATH 114's weights, best-first: **20% / 20% / 15% / 10% = 65%** of the course grade (best exam 20, second best 20, third best 15, weakest 10).
+Consequence: 65 points of exams leave 35 for everything else. Fall 2026 had homework 10, project 5 and final 25 on top of exams worth 60, so those cannot all carry over (65 + 10 + 5 + 25 = 105). MATH 114 uses final 20, homework 10, attendance/participation 5 (here A&P is extra credit instead, Q4, so its 5 points are free).
+Still to decide: split the remaining 35 among final, homework, labs and the DE model project.
+
+| Option | Final | Homework | Labs | Project | Total with exams (65) |
+|---|---|---|---|---|---|
+| A (matches 114's final; labs inside homework) | 20 | 10 (includes labs) | in HW | 5 | 100 |
+| B (labs a visible category) | 20 | 5 | 5 | 5 | 100 |
+| C (labs visible; project folded into labs) | 20 | 10 | 5 | in labs | 100 |
+| D (keep a heavier final) | 25 | 5 | 5 | in labs/none | 100 (project dropped or folded) |
+
+Rec.: B or A. B makes the lab requirement enforceable and visible (requirement #10: students are *required* to use the notebooks) at the cost of halving the homework weight; A keeps Fall's homework weight and requires labs by making them a mandatory part of each homework set. With a 65% exam block, a 20% final matches MATH 114 and keeps total exam weight at 85%.
+Decision: Option A. Exams 20/20/15/10 best-first (65%); final exam 20%; homework 10%, with the lab(s) required inside homework sets (which lab, if any, goes with which assignment is specified in each assignment); DE model project 5%. Total 100%. Attendance and participation is extra credit only (Q4).
+
+### Q4. What exactly is the attendance and participation "extra credit"?
+Status: **decided 2026-11-30 (scheme details to be drafted in R11.1)** | Was blocking: R11.1-R11.4, R01.1
+Requirement: A&P is the one and only extra credit. Decide:
+1. Size: bonus of up to +2, +3 or +5 percentage points on the final course average (Rec.: +3).
+2. How it is earned: MATH 114's weekly scheme (each week starts at 100, deductions for unexcused absences and lateness, two free absences, participation includes working in-class problems and asking/answering questions) scaled to the bonus. This is a ready-made template in `math_114_tex/Syllabi/Spring_2027/MATH114_Syllabus_Spring2027.tex` (section "Attendance and Participation").
+3. Can the bonus lift a grade across a boundary, or is it added after rounding? (Rec.: added before rounding, capped at 100 for the overall average.)
+4. How it is tracked and shown to students (Rec.: running record in the LMS or a shared sheet; students can ask to see it).
+Decision: adopt the recommendations. (1) Bonus of up to +3 percentage points on the final course average. (2) Earned through MATH 114's weekly scheme (each week starts at 100, two free absences, participation defined broadly), scaled so a perfect record earns +3. (3) Added before rounding, with the overall average capped at 100. (4) Tracked in a running record the student can see on request. R11.1 turns this into exact syllabus language and a tracking sheet.
+
+### Q5. What happens to Fall's other extra-credit mechanisms?
+Status: **decided 2026-11-30** | Was blocking: R11.3, R05.*, R01.1
+Fall 2026 has: (a) optional Exam 2 corrections for back points, capped at 20 points (`Exams/Fall2026/Exam02/MATH341Fall2026Exam02_Corrections.tex`); (b) bonus items on exams (e.g. Exam 1 "Bonus 10 pts"); (c) the "Write Your Own Exam Problems" section in the syllabus.
+Decision: (a) no corrections sheet in Spring 2027; the hope is that four exams reduce the need for one. (c) The 'Write Your Own Exam Problems' section is removed from the syllabus (qmd and tex), and it no longer feeds attendance and participation. (b) Exam bonus items are not carried over, following from the rule that attendance and participation is the only extra credit (R11); say so if you want to keep any.
+
+### Q6. Notes numbering after moving numerics: rename files, or keep filenames and retitle?
+Status: **decided 2026-11-30** | Blocks: R07.2, D07 
+Notes titles are the generic "Notes N", and filenames `notes_NN.qmd` are referenced by slides, python scripts, solutions, the Colab table, sidebar, calendar and review pages.
+(Unrelated to numbering: you have decided to split `notes_14` in two, Part A early and Part B with nonlinear systems; see R07.1.)
+Option 1: renumber all files (clean but touches ~60 files and invalidates old links and Colab URLs).
+Option 2 (adopted; inserted sections use the pattern `notes_NN_rMM`, e.g. `notes_02_r01` between notes 2 and 3): keep filenames; change titles and sidebar order; give each note a descriptive title (e.g. "Notes 3: Numerical Methods for First-Order IVPs"); new material gets new filenames (`notes_02_r01`, `notes_08_r01`).
+Rec.: Option 2 for Spring 2027; revisit a clean renumbering in summer 2027 (task in BACKLOG).
+Decision: Option 2: keep `notes_NN.qmd` filenames, retitle notes descriptively (e.g. "Notes 3: Numerical Methods for First-Order IVPs"), change sidebar order, and give new material new filenames (`notes_02_r01`, `notes_08_r01`). Clean renumbering is deferred to summer 2027 (BL-03).
+
+### Q7. Where do the exam boundaries fall (the real unit map) and what are the exam dates?
+Status: **decided 2026-12-01 (Plan A), subject to the D01 day-by-day refinement**
+Decision: Exam 1: Notes 1-2, numerics Part A (`notes_02_r01`), Notes 3 (phase line, bifurcation). Exam 2: existence and uniqueness (`notes_03_r01`), second-order motivation (`notes_03_r02`), Notes 4-5. Exam 3: Notes 6-8 (Laplace, impulses, transfer function) and Notes 9 (systems motivation, self-contained 2x2 linear algebra). Exam 4: Notes 10-11 (eigenproblem, solving systems, phase plane), Notes 12 (nonlinear) with `notes_12_r01` (numerics Part B), Notes 13 (applications). Final: cumulative.
+
+### Q8. Laplace before or after linear systems?
+Status: **decided 2026-11-30**
+Decision: Laplace stays before linear systems, as in Fall.
+
+## Revision-specific questions
+
+### Q17. How are exam-style examples built into lecture? (R12)
+Status: **decided 2026-11-30 (details open)** | Blocks: R12.1-R12.6 (only the details)
+Student feedback (Fall 2026): more lecture examples and problems similar to exam problems.
+Decision: unlike MATH 114, MATH 341 keeps worked examples in the slides and in the long-form notes. The exam-style examples therefore go into those existing documents (and `examples_NN.qmd`), not into a separate in-class page.
+Refined 2026-12-01: mixed approach, applied sparingly (see decision log). Remaining detail (not blocking): to keep decks usable, mark exam-style examples with a consistent label (e.g. an 'Exam-style' tag or box with skill ID and time estimate), and consider a 'your turn' problem after selected examples with the solution on the next slide or collapsed in the notes.
+
+### Q9. What is wrong with the current Laplace sections? (R06)
+Status: **partly decided 2026-11-30; Q9a decided; Fall observations still needed** | Blocks: R06.2-R06.6
+Decided so far: convolution moves out of the core Laplace sequence to an additional topic (new `topics_06_r01.qmd`, your suggested name; see R06.7). Convolution appears in Fall notes 6, 7 and 8, `examples_06`, `review_02`, `solutions_07`, the cheat sheets, Exam 2, HW07 and the practice bank (u2s3), so removal has to be systematic. Q9a decided 2026-11-30: impulses (delta function) and the transfer function stay in the core Laplace unit. Still needed: your Fall observations on what else to change in Notes 6-8 (BACKLOG section A).
+I have not read the notes closely enough to say what to change, and the best evidence is your Fall teaching experience. Please capture, in BACKLOG.md under "Fall 2026 observations", for each of Notes 6, 7, 8: what confused students, what you skipped or improvised, what exam errors recurred, what you wish the notes did. Candidate directions to react to: transform-table-first presentation; a clearer treatment of the shifting theorems and piecewise (Heaviside) forcing; fewer proof-like detours; partial fraction practice as a reusable skill; tie Laplace back to second-order models and transfer functions; trim convolution/delta to what is examined.
+
+### Q10. Linear algebra scope for R08
+Status: **decided 2026-12-01 (from `topics_details.md`)**
+Decision: 2x2 only, taught inside a rewrite of Notes 9: matrix and matrix-vector multiplication, inverses, trace, determinants, solving linear systems by Cramer's rule and matrix inversion, linear independence (determinant condition), eigenvalues and eigenvectors. The method of elimination is cut. No 3x3 extension or matrix exponential is planned. Open follow-up: if the rewritten Notes 9 becomes too long, split the linear algebra into `notes_08_r01`.
+
+### Q18. File name and position of numerical methods for systems (Part B)
+Status: **decided 2026-12-01** | Blocks: R07.6, R13.8
+Your draft says `notes_13_r01`, which sits after Notes 13 (the applications: predator-prey, competing species, SIR). But your topic order puts numerical methods before phase portraits and applications, and Notes 12 contains both linearization and phase portraits. The nearest sound position is between Notes 12 and 13, i.e. `notes_12_r01`. Alternatively split Notes 12 or accept numerics after the applications.
+Decision: `notes_12_r01`, between Notes 12 and Notes 13; computational focus.
+
+### Q19. Where do stiff equations and `solve_ivp` go?
+Status: **decided 2026-12-01** | Blocks: R07.2, R07.6
+In `notes_14` the section on stiff equations comes before Section 6.3 (systems), so it falls in the first half. Options: a short remark in `notes_02_r01`, or move it with systems to `notes_12_r01` (Rec.: the latter, since stiffness is better motivated by systems with several time scales, and `solve_ivp` solver choice is already there).
+Decision: Stiff equations go with numerical methods for systems in `notes_12_r01` (with `solve_ivp` solver choice). `notes_02_r01` covers only the basic first-order methods.
+
+### Q20. Where do interacting-population models first appear?
+Status: **decided 2026-12-01** | Blocks: R13.7, R08.2
+`topics_details.md` puts 'interacting populations' with the motivation for systems (before Notes 9) and also says to add population-model content to the nonlinear motivation (Notes 12). Probably linear/compartmental or coupled linear models early, nonlinear (Lotka-Volterra style) models later; confirm so the two do not duplicate.
+Decision: Interacting populations first appear as the intro/motivation to linear systems (rewritten Notes 9): general two-species form x'=f(x,y), y'=g(x,y), specialized to a linear (e.g. compartmental) case. Nonlinear population models (Lotka-Volterra, competition) return as the motivation in Notes 12 and the applications in Notes 13.
+
+### Q21. Complete the Laplace 'Solving Initial Value Problems' entry
+Status: **decided 2026-12-01** | Blocks: R06.3
+The paragraph in `topics_details.md` under 'Solving Initial Value Problems' is unfinished ('which should be postponed to This is well-handled in Notes 7. Need to make sure that Notes 7'). Please say what should move where.
+Decision: All Laplace IVP solving lives entirely in Notes 7. The IVP example currently in Notes 6 moves to Notes 7. Notes 6 covers definition, basic properties (with the derivative-property proofs moved in from Notes 7) and the inverse transform; Notes 7 carries the three-step method and its examples.
+
+### Q11. Which copy of the LaTeX materials is canonical?
+Status: **decided 2026-11-30** | Blocks: F05, every tex task
+The website repo has a gitignored `course_materials/` with Exams, Handouts, Homework, ModelProject and Syllabus that duplicate the LaTeX repo. 
+Rec.: the LaTeX repo is canonical; either delete the copy or make it a read-only mirror refreshed by a script. Never edit it.
+Decision: The LaTeX repo is canonical. The gitignored `course_materials/` copy in the website repo has been deleted by you (verified absent 2026-11-30). Do not recreate it.
+
+### Q12. How are labs submitted and graded, and what are the fallbacks? (R10)
+Status: **decided 2026-11-30** | Was blocking: R10.1, R10.9, R10.11
+Decided: labs are a required part of homework sets, specified per assignment, and graded as part of the homework grade (no separate lab category).
+Options for submission: share-link to the student's Colab copy; download as PDF/`.ipynb` and upload to the LMS; answers typed into an LMS quiz. Decide integrity safeguards (the AI-use policy already exists), the grading rubric (completion + correctness of key outputs + one written interpretation with units), a resubmission window, and fallbacks for students without Google accounts or during outages (local conda environment from `diffeq_py_environment.yml`, existing `apps/` HTML tools).
+Rec.: download as PDF with outputs visible and upload to the LMS, plus the `.ipynb`; completion-and-rubric grading; one resubmission per lab.
+Decision: adopt the recommendation. Students download the completed notebook as a PDF with outputs visible and upload it to the LMS together with the `.ipynb`; graded by rubric (completion, correctness of key outputs, one written interpretation with units); one resubmission per lab. Fallbacks (students without Google accounts, Colab outages): local conda environment from `diffeq_py_environment.yml` and the existing `apps/` HTML tools; documented on `labs.qmd`. The existing AI-use policy applies. Note: because labs are graded inside homework, the rubric is applied to the lab portion of each assignment, and the resubmission rule applies to that portion.
+
+### Q13. Where do notebooks live, and how do students open them?
+Status: **decided 2026-11-30** | Blocks: R10.1
+Today the Colab links point at `_site/*.ipynb` (auto-exported from the notes). For required labs I recommend a dedicated, hand-authored `notebooks/` folder in the website repo with stable filenames (`lab01_slope_fields.ipynb`, ...), opened via `https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/notebooks/<file>` and a "Save a copy in Drive" instruction. Keys are not in the repo (see R10.10).
+Decision: Hand-authored notebooks in a `notebooks/` folder of the website repo with stable filenames (`lab01_slope_fields.ipynb`, ...), opened via `https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/notebooks/<file>` with a Save-a-copy instruction. Answer keys are kept out of the public repo (R10.10).
+
+### Q14. Does the DE model project stay, and does it change? (R09)
+Status: **decided 2026-11-30** | Blocks: R09.8, Q3
+Fall: 5% of the grade, guideline in `de_model_project.qmd` and `ModelProject/MATH341_DEModelProject.tex`. R09 (modeling, units, interpretation) suggests adding a units/dimensional-analysis and interpretation criterion to its rubric, and possibly connecting it to a notebook lab.
+Decision: Keep the DE model project the same for Spring 2027 (5% of the grade, same guideline and rubric). The interpretation/units emphasis (R09) is applied elsewhere (notes, homework, exams, labs). Task R09.8 is dropped.
+
+### Q15. LMS and mid-semester logistics
+Status: **decided 2026-11-30** | Blocks: D09
+Fall syllabus says "course learning management system" without naming it (MATH 114's materials mention Brightspace). Confirm the LMS, and the gradebook categories for Q3.
+Decision: Brightspace is the LMS. Gradebook categories per Q3 plus the A&P bonus (D09).
+
+### Q16. Textbook and external details
+Status: **decided 2026-11-30** | Blocks: R01.1
+Confirm Logan, *A First Course in Differential Equations*, 3rd ed., remains required; confirm office hours, final-exam time/room, add/drop and withdrawal dates for Spring 2027.
+Decision: Same textbook as Fall 2026 (Logan, *A First Course in Differential Equations*, 3rd ed.). Office hours as on the MATH 114 Spring 2027 syllabus: Tuesdays 10:00-11:00 a.m. and 1:00-2:00 p.m.; Wednesdays 10:00-11:00 a.m.; LSC 319A; by appointment otherwise. Still to confirm when posted: final-exam date, time and room; add/drop and withdrawal dates (MATH 114's calendar gives Feb 2 and Apr 9, same university calendar).
+
+---
+
+## Decision log (move answered questions here)
+
+| Date | Question | Decision | Affects |
+|---|---|---|---|
+| 2026-11-30 | Q1 meeting pattern | MTWF 9:00-9:50 a.m., LSC 329 | R02, D01, R03 |
+| 2026-12-01 | Q2, Q7 exam dates and blocks | Plan A: Wed Feb 17, Tue Mar 16, Tue Apr 13, Fri May 7; blocks as in Q7 | R02, R03, R05, R01 |
+| 2026-11-30 | (history) Q2 | Earlier adopted MATH 114's dates, then put on hold | |
+| 2026-12-01 | Q17 refined: lecture format | Mixed approach, applied sparingly: slides keep definitions, recipes, figures and visual/modeling examples in full; selected hand-skill (exam-style) examples appear as problem statements with an Exam-style marker and are solved live; long-form notes keep every full solution and the code; labs own the code-writing. Pilot on notes_02_r01 and one Laplace note; review after Unit 1 | R12, R07, R06, R10 |
+| 2026-11-30 | Q17 worked examples | Stay in slides and long-form notes (MATH 341 differs from 114 here) | R12 |
+| 2026-11-30 | Q9a impulse and transfer function | Stay in core Laplace unit | R06 |
+| 2026-11-30 | Convolution | Moves from core Laplace to an additional topic | R06.7 |
+| 2026-11-30 | Q3 grading weights | Exams 65 (20/20/15/10), final 20, homework 10 (labs required inside HW sets), project 5 | R01, R03, R10, D09 |
+| 2026-11-30 | Q6, Q11, Q13, Q14, Q15, Q16 | Keep filenames and retitle; LaTeX repo canonical (course_materials deleted); notebooks/ folder; model project unchanged; Brightspace; same textbook, 114's office hours | R07, R10, R09, D09, R01 |
+| 2026-11-30 | Numerics placement | Part A (textbook 6.2: first-order IVP methods) goes after first-order linear equations (1.4) and before stability/phase line (1.5), i.e. between notes_02 and notes_03 as `notes_02_r01`; notes_02 is not split; Part B (6.3 systems, solve_ivp, stiffness) stays with nonlinear systems | R07, D01 |
+| 2026-11-30 | Naming of inserted notes | New sections between existing notes are named `notes_NN_rMM` (+ `_slides`, and `examples_NN_rMM` likewise), placed in `_quarto.yml` order; numerics Part A = `notes_02_r01`, linear algebra = `notes_08_r01` | R07, R08, D07 |
+| 2026-11-30 | Homework collection | Collected on Fridays (MATH 341) | R01, R03.3, D02 |
+| 2026-12-01 | Q10 linear algebra scope; topic blueprint | 2x2 only inside a Notes 9 rewrite; elimination cut; instructor's `topics_details.md` (tex repo) adopted as the topic-by-topic blueprint for D01 | R08, R13, D01 |
+| 2026-12-01 | Q19, Q20 | Stiffness in notes_12_r01 with systems; interacting populations first appear in the rewritten Notes 9 motivation (linear case), nonlinear versions in Notes 12-13 | R07, R08, R13 |
+| 2026-12-01 | Q18, Q21, exact equations | Numerics Part B = `notes_12_r01`; Laplace IVP solving entirely in Notes 7; new additional topic on exact equations (`topics_02_r01`, name suggested by Claude) | R07, R06, R13 |
+| 2026-11-30 | Q4 A&P bonus | Up to +3 points, MATH 114 weekly scheme, added before rounding, capped at 100 | R01, R11 |
+| 2026-11-30 | Q12 lab submission | PDF with outputs + .ipynb to LMS, rubric, one resubmission, local/apps fallback | R10, D02 |
+| 2026-11-30 | Q5 other extra credit | No corrections; write-your-own-problems removed from syllabus; no exam bonus items | R01, R05, R11 |
+| 2026-11-30 | Q8 Laplace position | Stays before linear systems | D01, R06 |
+| 2026-11-30 | Split of notes_14 | Part A (first-order IVP methods) moves after separable equations; Part B stays with systems | R07 |
