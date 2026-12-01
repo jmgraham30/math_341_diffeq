@@ -117,7 +117,7 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `Exams/Spring2027/Exam03/` | R05.5 |
 | `Exams/Spring2027/Exam04/` | R05.6 |
 | `Exams/Spring2027/Final/` | R05.7 |
-| `Homework/Spring2027/` | D02.2, D02.3, D02.4 |
+| `Homework/Spring2027/` | D02.2, D02.3, D02.4, D02.5 |
 | `Homework/Spring2027/HW01Spring2027.tex` | D02.1 |
 | `Homework/Spring2027/HW02Spring2027.tex` | D02.1 |
 | `Homework/Spring2027/HW03Spring2027.tex` | D02.1 |

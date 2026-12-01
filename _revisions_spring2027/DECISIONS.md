@@ -99,6 +99,22 @@ Status: **decided 2026-12-01** | Blocks: R06.3
 The paragraph in `topics_details.md` under 'Solving Initial Value Problems' is unfinished ('which should be postponed to This is well-handled in Notes 7. Need to make sure that Notes 7'). Please say what should move where.
 Decision: All Laplace IVP solving lives entirely in Notes 7. The IVP example currently in Notes 6 moves to Notes 7. Notes 6 covers definition, basic properties (with the derivative-property proofs moved in from Notes 7) and the inverse transform; Notes 7 carries the three-step method and its examples.
 
+### Q22. Friday collection versus exam timing (HW3, HW6, HW9 fall after exams)
+Status: **open** | Blocks: D02.1-D02.4, R03.3
+With Friday collection and the decided exam dates, three sets fall just after an exam and cover content that the exam also covers: HW3 (Fri Feb 19; phase line and bifurcation, Exam 1 is Feb 17), HW6 (Fri Mar 19; Exam 2 is Mar 16, and Laplace has only just begun), HW9 (Fri Apr 16; Exam 3 is Apr 13). Options: (a) keep them and treat them as post-exam consolidation graded for completion; (b) fold that content into the previous Friday's set and collect nothing after the exam; (c) allow a non-Friday due date in exam weeks (for example the Monday before the exam). 
+Rec.: (b) for HW3 (move phase-line problems into a Feb 12 set or practice problems) and keep light sets where content is new (HW6).
+Decision: _______
+
+### Q23. Which unassigned Logan material is in scope for Spring?
+Status: **open** | Blocks: D02.3-D02.4, R05, R13
+Fall assigned no homework from: 4.6 nonhomogeneous systems (a Fall examples page `examples_09` covers it), 5.2 nonlinear mechanics, 5.4 advanced techniques (periodic orbits), 5.5 bifurcations, 2.4.1 Cauchy-Euler, 2.5-2.6 (starred). `topics_details.md` does not list them. Confirm they stay out of the required sequence (additional topic or not covered).
+Decision: _______
+
+### Q24. Homework format details
+Status: **open** | Blocks: D02.1-D02.4
+Keep the 'For your amusement' jokes and the history-of-applications essay in each set (about a page per set, a distinctive feature of Fall)? Grade homework for completion (as MATH 114 does) or for correctness? How are labs graded within the set (a fixed fraction of the set, a separate rubric score)?
+Decision: _______
+
 ### Q11. Which copy of the LaTeX materials is canonical?
 Status: **decided 2026-11-30** | Blocks: F05, every tex task
 The website repo has a gitignored `course_materials/` with Exams, Handouts, Homework, ModelProject and Syllabus that duplicate the LaTeX repo. 
@@ -134,6 +150,23 @@ Decision: Same textbook as Fall 2026 (Logan, *A First Course in Differential Equ
 
 ---
 
+## Homework revision map (summary; details in `math_341_diffeq_tex/topics_details.md`)
+
+| Fall set (Logan pages) | Fate in Spring | What must change |
+|---|---|---|
+| HW01 (1.1: p.9-11) | Kept as Spring HW1 | Add variables/parameters, units, classification problems |
+| HW02 (1.1.3 p.15; 1.3 p.26-30; 1.4 p.41-44, 53-54) | Split between HW1 and HW2 | Slope-field work becomes Lab 1; add separable IVPs; trim |
+| HW03 (1.5: p.63-66, 70-73) | Kept as HW3 (due after Exam 1, Q22) | Add interpretation with units |
+| HW04 (numerics problems 1-2; 2.2-2.4: p.90-124) | Numerics problems to HW2 (Lab 2); the rest to HW5 | Add by-hand Euler/RK2; resonance problems; oscillator interpretation |
+| HW05 (3.1 p.144-146; 3.2.1 p.156-157) | Definition part to HW6; IVP part to HW7 | Add definition computations and many Heaviside problems |
+| HW06 (3.2.1 p.157-158) | Merged into HW7 | All Laplace IVP solving in one set; add piecewise forcing |
+| HW07 (3.3 p.162; 3.4 p.173-174; 2x2 matrices) | Convolution part retired; impulses to HW7; matrices to HW8 | No convolution; add inverse, trace, Cramer's rule; fix 'Exam 2' reference |
+| HW08 (4.1-4.3: p.190-207) | HW8 and HW9 | Replace any elimination problems; add Hamilton/population problems |
+| HW09 (4.4-4.5: p.217-236) | HW9 and HW10 | Add trace-determinant problems and Lab 4 |
+| HW10 (5.1: p.257-258) | HW11 | Add Lab 5, population models, numerics for systems |
+| HW11 (existence and uniqueness) | Moves to HW4 | Reduce to the new note's criterion; add Torricelli; decide existence statement |
+| HW12, HW13 | Empty shells, retired | |
+
 ## Decision log (move answered questions here)
 
 | Date | Question | Decision | Affects |
@@ -151,6 +184,7 @@ Decision: Same textbook as Fall 2026 (Logan, *A First Course in Differential Equ
 | 2026-11-30 | Naming of inserted notes | New sections between existing notes are named `notes_NN_rMM` (+ `_slides`, and `examples_NN_rMM` likewise), placed in `_quarto.yml` order; numerics Part A = `notes_02_r01`, linear algebra = `notes_08_r01` | R07, R08, D07 |
 | 2026-11-30 | Homework collection | Collected on Fridays (MATH 341) | R01, R03.3, D02 |
 | 2026-12-01 | Q10 linear algebra scope; topic blueprint | 2x2 only inside a Notes 9 rewrite; elimination cut; instructor's `topics_details.md` (tex repo) adopted as the topic-by-topic blueprint for D01 | R08, R13, D01 |
+| 2026-12-01 | Homework plan | 11 Spring sets (as in Fall), Fridays Feb 5, 12, 19, 26, Mar 12, 19, Apr 2, 9, 16, 23, 30; per-set changes recorded in `topics_details.md` (tex repo). HW12/HW13 shells retired. No convolution or elimination in any problem; every set gets an interpret-with-units part and, where assigned, a required lab part | D02, R09, R10 |
 | 2026-12-01 | Q19, Q20 | Stiffness in notes_12_r01 with systems; interacting populations first appear in the rewritten Notes 9 motivation (linear case), nonlinear versions in Notes 12-13 | R07, R08, R13 |
 | 2026-12-01 | Q18, Q21, exact equations | Numerics Part B = `notes_12_r01`; Laplace IVP solving entirely in Notes 7; new additional topic on exact equations (`topics_02_r01`, name suggested by Claude) | R07, R06, R13 |
 | 2026-11-30 | Q4 A&P bonus | Up to +3 points, MATH 114 weekly scheme, added before rounding, capped at 100 | R01, R11 |
