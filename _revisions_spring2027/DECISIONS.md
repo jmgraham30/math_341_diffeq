@@ -115,6 +115,11 @@ Status: **open** | Blocks: D02.1-D02.4
 Keep the 'For your amusement' jokes and the history-of-applications essay in each set (about a page per set, a distinctive feature of Fall)? Grade homework for completion (as MATH 114 does) or for correctness? How are labs graded within the set (a fixed fraction of the set, a separate rubric score)?
 Decision: _______
 
+### Q25. Exam cover sheet and exam bonus items
+Status: **decided** 2026-12-02 | Affects: R05, R11
+Decision: (a) No cartoon on the MATH 341 exam cover (Fall used a full-page figure, e.g. `Figures/exam1fig.jpg`). (b) The cover follows MATH 114's design: title block (exam name, date, time and points, coverage line), score table, and a joke box (`\examtitle`, `\scoretable`, `\setjoke`, `\jokebox` in 114's `Styles/exam.sty`). Every MATH 341 exam keeps a joke on the cover; 114's box can also be left empty and filled in by hand, but for 341 each exam gets a printed joke. (c) No bonus problems on any Spring exam (confirms Q5; Fall Exam 1 had 'Bonus 10 pts').
+Open detail: MATH 341 needs a coverage line and a calculator-policy line on the cover (Fall had a calculator policy and instructions); keep them, in 114's layout. Whether to share one `exam.sty` with 114 is BL-09 (decide in R05.2).
+
 ### Q11. Which copy of the LaTeX materials is canonical?
 Status: **decided 2026-11-30** | Blocks: F05, every tex task
 The website repo has a gitignored `course_materials/` with Exams, Handouts, Homework, ModelProject and Syllabus that duplicate the LaTeX repo. 
@@ -184,6 +189,7 @@ Decision: Same textbook as Fall 2026 (Logan, *A First Course in Differential Equ
 | 2026-11-30 | Naming of inserted notes | New sections between existing notes are named `notes_NN_rMM` (+ `_slides`, and `examples_NN_rMM` likewise), placed in `_quarto.yml` order; numerics Part A = `notes_02_r01`, linear algebra = `notes_08_r01` | R07, R08, D07 |
 | 2026-11-30 | Homework collection | Collected on Fridays (MATH 341) | R01, R03.3, D02 |
 | 2026-12-01 | Q10 linear algebra scope; topic blueprint | 2x2 only inside a Notes 9 rewrite; elimination cut; instructor's `topics_details.md` (tex repo) adopted as the topic-by-topic blueprint for D01 | R08, R13, D01 |
+| 2026-12-02 | Q25 exam cover | No cartoon; cover modeled on MATH 114 (title block, score table, joke box) with a printed joke on every exam; no bonus problems | R05, R11 |
 | 2026-12-01 | Homework plan | 11 Spring sets (as in Fall), Fridays Feb 5, 12, 19, 26, Mar 12, 19, Apr 2, 9, 16, 23, 30; per-set changes recorded in `topics_details.md` (tex repo). HW12/HW13 shells retired. No convolution or elimination in any problem; every set gets an interpret-with-units part and, where assigned, a required lab part | D02, R09, R10 |
 | 2026-12-01 | Q19, Q20 | Stiffness in notes_12_r01 with systems; interacting populations first appear in the rewritten Notes 9 motivation (linear case), nonlinear versions in Notes 12-13 | R07, R08, R13 |
 | 2026-12-01 | Q18, Q21, exact equations | Numerics Part B = `notes_12_r01`; Laplace IVP solving entirely in Notes 7; new additional topic on exact equations (`topics_02_r01`, name suggested by Claude) | R07, R06, R13 |

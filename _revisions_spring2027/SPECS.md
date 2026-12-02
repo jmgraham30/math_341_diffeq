@@ -73,8 +73,8 @@ Task IDs (R07.2 etc.) match `tracker.csv`. Decisions referenced (Qn) are in `DEC
 *MATH 114 model:* `Exams/Spring_2027/{Exam01..04,ExamFinal}`, `build_exams.py`, `verify_exams.py` (computational check of answers), `make_exam_figs.py`, `Styles/exam.sty`, formula sheets in `downloads/`.
 *Work:*
 1. R05.1 Blueprint (in `SEQUENCE.md`): for each exam list skills (R04 IDs), point values, item types (computation, interpretation in context with units (R09), qualitative/graph reading, Python-output reading for lab skills).
-2. R05.2 Tooling: decide between extending `PracticeBank/tools` and porting 114's `build_exams.py`/`verify_exams.py`; create `Exams/Spring2027/` structure; shared `exam.sty` if adopted (BL-09).
-3. R05.3-R05.6 Each exam: exam, solutions (verified by sympy/numpy), study guide (skills list), formula sheet, website review page (collapsible answers, as in 114), no bonus items (Q5). Ready 14 days before the date (PLAN section 7).
+2. R05.2 Tooling: build the 114-style cover (`\examtitle`, `\scoretable`, joke box; Q25) and decide between extending `PracticeBank/tools` and porting 114's `build_exams.py`/`verify_exams.py`; create `Exams/Spring2027/` structure; shared `exam.sty` if adopted (BL-09).
+3. R05.3-R05.6 Each exam: exam, solutions (verified by sympy/numpy), study guide (skills list), formula sheet, website review page (collapsible answers, as in 114), no bonus items (Q5); cover sheet per Q25 (114-style title block, score table, printed joke, no cartoon). Ready 14 days before the date (PLAN section 7).
 4. R05.7 Final: cumulative exam, solutions, study guide, formula sheet(s), format sheet.
 5. R05.8 Practice bank: re-tag items to the new unit map; regenerate bank, timed sets, practice finals; retire `exam3_drills`.
 6. Optional: alternate/make-up forms (BL-04).
