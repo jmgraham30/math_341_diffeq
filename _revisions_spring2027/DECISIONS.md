@@ -121,6 +121,18 @@ Decision: (a) No cartoon on the MATH 341 exam cover (Fall used a full-page figur
 (d) Added 2026-12-03: no anonymous exam-feedback questionnaire as the last page of any Spring exam (Fall had an optional one; few students completed it and it wasted paper). Exams end with the last problem.
 Open detail: MATH 341 needs a coverage line and a calculator-policy line on the cover (Fall had a calculator policy and instructions); keep them, in 114's layout. Whether to share one `exam.sty` with 114 is BL-09 (decide in R05.2).
 
+### Q26. Keeping the course applied without intimidating non-physics students
+Status: **decided** 2026-12-12 (principles; the per-unit application mix is a follow-up in D01) | Affects: R01, R05, R06-R09, D02
+Decision (adopt as course-wide conventions):
+1. Start each application from a phenomenon students can see, measure or run (apps, notebooks); the equation comes afterward as a description of it.
+2. Physics as a recipe, not a derivation: the Newton's-law setup for oscillators gets at most a page; effort goes to what parameters and terms mean. Every physical term is defined in a sentence on first use.
+3. Mix in non-physics models in every unit (populations, epidemics, pharmacokinetics, loans and savings, chemical kinetics, mixing and cooling), and present spring-mass and RLC as one equation in two disguises.
+4. Treat the model as the object of study: what does each parameter control, what changes as it grows, what are the units; this precedes 'solve it'.
+5. Present dimensional analysis as a self-check on one's own work.
+6. Exam and homework setups are self-contained (short paragraph, terms defined, answerable from the equation); problems that require building a model from a physical description are rare, labeled, and mostly live in the model project.
+7. Say it on day one: a syllabus line (and first-lecture remark) that no physics background is assumed and that students interpret models rather than derive them from first principles.
+Follow-up: D01 assigns an application list per unit (target: at least one non-physics application per unit, and at least half of application problems overall non-physics); R05.1 checks exam setups against item 6.
+
 ### Q11. Which copy of the LaTeX materials is canonical?
 Status: **decided 2026-11-30** | Blocks: F05, every tex task
 The website repo has a gitignored `course_materials/` with Exams, Handouts, Homework, ModelProject and Syllabus that duplicate the LaTeX repo. 
@@ -190,6 +202,7 @@ Decision: Same textbook as Fall 2026 (Logan, *A First Course in Differential Equ
 | 2026-11-30 | Naming of inserted notes | New sections between existing notes are named `notes_NN_rMM` (+ `_slides`, and `examples_NN_rMM` likewise), placed in `_quarto.yml` order; numerics Part A = `notes_02_r01`, linear algebra = `notes_08_r01` | R07, R08, D07 |
 | 2026-11-30 | Homework collection | Collected on Fridays (MATH 341) | R01, R03.3, D02 |
 | 2026-12-01 | Q10 linear algebra scope; topic blueprint | 2x2 only inside a Notes 9 rewrite; elimination cut; instructor's `topics_details.md` (tex repo) adopted as the topic-by-topic blueprint for D01 | R08, R13, D01 |
+| 2026-12-12 | Q26 applied, not intimidating | Seven conventions: phenomenon first, physics as a recipe, non-physics models in every unit, parameters and units first, self-contained setups, day-one syllabus line | R01, R05, R09, D01 |
 | 2026-12-02 | Q25 exam cover | No cartoon; no feedback-questionnaire last page (added 12-03); cover modeled on MATH 114 (title block, score table, joke box) with a printed joke on every exam; no bonus problems | R05, R11 |
 | 2026-12-01 | Homework plan | 11 Spring sets (as in Fall), Fridays Feb 5, 12, 19, 26, Mar 12, 19, Apr 2, 9, 16, 23, 30; per-set changes recorded in `topics_details.md` (tex repo). HW12/HW13 shells retired. No convolution or elimination in any problem; every set gets an interpret-with-units part and, where assigned, a required lab part | D02, R09, R10 |
 | 2026-12-01 | Q19, Q20 | Stiffness in notes_12_r01 with systems; interacting populations first appear in the rewritten Notes 9 motivation (linear case), nonlinear versions in Notes 12-13 | R07, R08, R13 |
