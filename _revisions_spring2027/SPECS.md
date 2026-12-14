@@ -180,6 +180,17 @@ Python/lab hooks named in the draft: slope fields (Lab 1), numerical methods Par
 
 ---
 
+## R14 Key examples pages (new, 2026-12-14)
+
+*Goal:* four public pages (one per exam block) that index the existing worked examples by skill, so students can find the best examples when studying or doing problems; each page has a printable PDF.
+*Decided (Q27):* public; an index over existing examples, not a second set of examples; printable PDF per page; the number of examples per skill is flexible (usually one straightforward and one more complicated, but more or fewer where the skill needs it).
+*Entry format (one per R04 skill):* textbook section; the result or formula restated in one to three lines; Example A (straightforward) and Example B (more complicated), each a link to a heading anchor in `examples_NN.qmd` (or to a new short example only where nothing fits); an optional 'watch for' line for the common mistake.
+*Work:* R14.1 design and data schema; R14.2 generator script (`build_key_examples.py`: data file to four qmd pages and four PDFs, plus an anchor-link check); R14.3-R14.6 write each unit page just before its exam kit; R14.7 navigation (navbar or sidebar entry, links from the syllabus Quick Reference, study guides and review pages); R14.8 link and skill-coverage check (every exam skill has at least one key example; no broken anchors).
+*Depends:* R04.1 (skills list), D01, and the revised examples pages (R12.2-R12.5) so anchors are stable.
+*Files:* create `key_examples_01.qmd` ... `key_examples_04.qmd`, `key_examples.yml` (data), `key_examples.qmd` (index), `build_key_examples.py`, PDFs under `downloads/` (MATH 114 pattern); modify `_quarto.yml`, `index.qmd`, `examples.qmd`.
+*Accept:* every skill listed in the syllabus appears; all links resolve; PDFs print on one to three pages per unit page; examples shown are exam-style and verified; no private answer-key material.
+*Risks:* students pattern-match instead of understanding (keep restated results and watch-for lines); anchors break when examples pages are revised (generator checks).
+
 ## D: Derived work forced by the above
 
 | ID | Task | Notes |

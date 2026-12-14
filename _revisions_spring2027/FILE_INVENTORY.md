@@ -23,14 +23,14 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `README.md` | D08 |
 | `Syllabus/MATH341Spring2027.tex` | R01.4, R04.2 |
 | `_COURSE-NOTES.md` | R09.1 |
-| `_quarto.yml` | D07, R02.3, R06.7, R07.4, R07.8, R10.9, R13.8, R13.9 |
+| `_quarto.yml` | D07, R02.3, R06.7, R07.4, R07.8, R10.9, R13.8, R13.9, R14.7 |
 | `_revisions_spring2027/BACKLOG.md` | D12, F03, R06.1, R12.6 |
 | `_revisions_spring2027/DECISIONS.md` | F04, R12.7 |
 | `_revisions_spring2027/SEQUENCE.md` | R03.1 |
 | `de_model_project.qmd` | R09.8 |
 | `diffeq_py_environment.yml` | D08 |
 | `exam3_drills.tex` | R05.8 |
-| `examples.qmd` | D07 |
+| `examples.qmd` | D07, R14.7 |
 | `examples_01.qmd` | R09.2, R13.1 |
 | `examples_02.qmd` | R09.2, R13.2 |
 | `examples_03.qmd` | R09.3 |
@@ -44,7 +44,7 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `examples_10.qmd` | R09.5 |
 | `examples_11.qmd` | R07.4 |
 | `glossary.qmd` | D05 |
-| `index.qmd` | R01.1, R01.4, R01.5, R04.2 |
+| `index.qmd` | R01.1, R01.4, R01.5, R04.2, R14.7 |
 | `math341_cheatsheet.qmd` | D05, R06.5, R06.7 |
 | `notes.qmd` | D07, R07.8, R13.8 |
 | `notes_01.qmd` | R09.2, R09.6, R12.2, R13.1 |
@@ -84,6 +84,7 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `review_01.qmd` | D04.1 |
 | `review_02.qmd` | R06.5, R06.7 |
 | `reviews.qmd` | D04.1, D07 |
+| `scan_stale.sh` | R14.8 |
 | `schedule/calendar.yml` | R02.2 |
 | `select_hw_solutions.qmd` | D03 |
 | `select_solutions.qmd` | D03 |
@@ -129,9 +130,16 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `_revisions_spring2027/EXAM_STYLE.md` | R12.1 |
 | `_revisions_spring2027/SEQUENCE.md` | D01 |
 | `_revisions_spring2027/SKILLS.md` | R04.1 |
+| `build_key_examples.py` | R14.2 |
 | `calendar.qmd` | R02.3 |
 | `downloads/MATH341_Spring2027_Calendar.ics` | R02.3 |
 | `downloads/MATH341_Spring2027_Calendar.pdf` | R02.3 |
+| `key_examples.qmd` | R14.2 |
+| `key_examples.yml` | R14.1 |
+| `key_examples_01.qmd` | R14.3 |
+| `key_examples_02.qmd` | R14.4 |
+| `key_examples_03.qmd` | R14.5 |
+| `key_examples_04.qmd` | R14.6 |
 | `labs.qmd` | R10.9 |
 | `notebooks/_template.ipynb` | R10.2 |
 | `notebooks/lab01_slope_fields.ipynb` | R10.3 |
@@ -166,13 +174,14 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `PracticeBank/u2s3_problems.tex` | R06.6, R06.7 |
 | `PracticeBank/unit2_coverage.tex` | R06.6, R06.7 |
 | `Syllabus/MATH341Spring2027.tex` | R01.4, R04.2 |
-| `_quarto.yml` | D07, R02.3, R06.7, R07.4, R07.8, R10.9, R13.8, R13.9 |
+| `_quarto.yml` | D07, R02.3, R06.7, R07.4, R07.8, R10.9, R13.8, R13.9, R14.7 |
 | `_revisions_spring2027/BACKLOG.md` | D12, F03, R06.1, R12.6 |
 | `_revisions_spring2027/DECISIONS.md` | F04, R12.7 |
+| `examples.qmd` | D07, R14.7 |
 | `examples_01.qmd` | R09.2, R13.1 |
 | `examples_02.qmd` | R09.2, R13.2 |
 | `examples_06.qmd` | R06.4, R06.7 |
-| `index.qmd` | R01.1, R01.4, R01.5, R04.2 |
+| `index.qmd` | R01.1, R01.4, R01.5, R04.2, R14.7 |
 | `math341_cheatsheet.qmd` | D05, R06.5, R06.7 |
 | `notes.qmd` | D07, R07.8, R13.8 |
 | `notes_01.qmd` | R09.2, R09.6, R12.2, R13.1 |

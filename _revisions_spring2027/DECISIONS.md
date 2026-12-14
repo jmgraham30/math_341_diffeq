@@ -133,6 +133,10 @@ Decision (adopt as course-wide conventions):
 7. Say it on day one: a syllabus line (and first-lecture remark) that no physics background is assumed and that students interpret models rather than derive them from first principles.
 Follow-up: D01 assigns an application list per unit (target: at least one non-physics application per unit, and at least half of application problems overall non-physics); R05.1 checks exam setups against item 6.
 
+### Q27. Key examples pages
+Status: **decided** 2026-12-14 | Affects: R14, R04, R05, R12
+Decision: add four public 'key examples' pages (one per exam block), each an index by skill over the existing worked examples (not a second set of examples), with a printable PDF of each page. Each skill entry gives the textbook section, a short restatement of the result or formula, and links to example(s); one straightforward plus one more complicated example is the usual pattern, not a fixed rule. New short examples are written only where no existing example fits. Pages are generated from a data file and checked for broken anchors and skill coverage. See SPECS R14.
+
 ### Q11. Which copy of the LaTeX materials is canonical?
 Status: **decided 2026-11-30** | Blocks: F05, every tex task
 The website repo has a gitignored `course_materials/` with Exams, Handouts, Homework, ModelProject and Syllabus that duplicate the LaTeX repo. 
@@ -202,6 +206,7 @@ Decision: Same textbook as Fall 2026 (Logan, *A First Course in Differential Equ
 | 2026-11-30 | Naming of inserted notes | New sections between existing notes are named `notes_NN_rMM` (+ `_slides`, and `examples_NN_rMM` likewise), placed in `_quarto.yml` order; numerics Part A = `notes_02_r01`, linear algebra = `notes_08_r01` | R07, R08, D07 |
 | 2026-11-30 | Homework collection | Collected on Fridays (MATH 341) | R01, R03.3, D02 |
 | 2026-12-01 | Q10 linear algebra scope; topic blueprint | 2x2 only inside a Notes 9 rewrite; elimination cut; instructor's `topics_details.md` (tex repo) adopted as the topic-by-topic blueprint for D01 | R08, R13, D01 |
+| 2026-12-14 | Q27 key examples pages | Public; index over existing examples; PDF per page; flexible number of examples per skill; new revision R14 | R14 |
 | 2026-12-12 | Q26 applied, not intimidating | Seven conventions: phenomenon first, physics as a recipe, non-physics models in every unit, parameters and units first, self-contained setups, day-one syllabus line | R01, R05, R09, D01 |
 | 2026-12-02 | Q25 exam cover | No cartoon; no feedback-questionnaire last page (added 12-03); cover modeled on MATH 114 (title block, score table, joke box) with a printed joke on every exam; no bonus problems | R05, R11 |
 | 2026-12-01 | Homework plan | 11 Spring sets (as in Fall), Fridays Feb 5, 12, 19, 26, Mar 12, 19, Apr 2, 9, 16, 23, 30; per-set changes recorded in `topics_details.md` (tex repo). HW12/HW13 shells retired. No convolution or elimination in any problem; every set gets an interpret-with-units part and, where assigned, a required lab part | D02, R09, R10 |

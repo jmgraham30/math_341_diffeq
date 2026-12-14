@@ -20,6 +20,7 @@ Twelve revisions (R01-R11 requested, R12 added from student feedback) plus the d
 | R10 | Colab notebooks (labs) that students must use: slope fields, numerics, phase portraits and more | web |
 | R11 | Attendance and participation as the only extra credit | web, tex |
 | R12 | Exam-aligned worked examples in the slides and notes (added 2026-11-30 from student feedback) | web |
+| R14 | Key examples pages: public index of examples per skill, one page per unit, with printable PDFs (added 2026-12-14) | web |
 
 ## 2. Anchors (from the MATH 114 calendar; confirm for MATH 341)
 
