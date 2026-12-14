@@ -18,6 +18,10 @@ Prompts worth answering for each unit:
 |---|---|---|---|
 | 2026-11-30 | All units | Student feedback: they want more examples/problems worked in lecture that resemble what appears on exams | R12, R05 |
 | 2026-11-30 | Notes 8 (Laplace) | Instructor decision: convolution becomes an additional topic, not core | R06.7 |
+| 2026-12-14 | Attendance | Many students late or absent; the 9:00 a.m. start is the suspected reason (cause not known) | R11, R02, BL-12 |
+| 2026-12-14 | Exams (esp. Exam 2) | Exams too long for the 50-minute period; hope is that four exams fix it | R05 (timing rule), Q3 |
+| 2026-12-14 | Phase lines, nullclines | Students not confident sketching graphs (phase lines for 1D dynamical systems, nullclines in the phase plane) | R13.10, R04, R05 |
+| 2026-12-14 | Homework | Custom homework problems written out in full are preferable: textbook problems have typos, and textbook problems are better used as supplementary practice and in-class examples | Q30, D02 |
 
 ## B. Idea backlog (not yet promoted to a spec)
 
@@ -34,7 +38,9 @@ Template: `BL-nn | idea | why | rough size (S/M/L) | related task | status (new/
 | BL-07 | Per-unit "skills checklist" students can self-assess against | Natural extension of R04 | S | R04 | new |
 | BL-08 | Autograding checks inside lab notebooks (assert-based self-checks, no keys exposed) | Reduces grading load for R10 | M | R10 | new |
 | BL-09 | Unify LaTeX preamble/styles across 341 and 114 (`Styles/exam.sty`) | 114 repo already has `Styles/` | M | R05 | new |
-| BL-10 | Video links with key moments (like MATH 114 `videos.qmd`) | Optional resource | M | | new |
+| BL-10 | Video links with key moments (like MATH 114 `videos.qmd`) | Optional resource | M | R15 | promoted (Q28) |
+| BL-11 | Sketching practice set: short, ungraded or low-stakes phase-line and nullcline sketching drills (hand sketch, then check with the app or lab) | Students are not confident sketching graphs | M | R13.10 | new |
+| BL-12 | Late-arrival-tolerant class opening: first five minutes hold a low-stakes warm-up, with key announcements repeated or posted, so lateness costs little; check how the A&P lateness deduction is worded | 9:00 a.m. lateness and absence problem | S | R11, R02 | new |
 
 ## C. Rejected / deferred ideas (keep so they are not re-proposed)
 

@@ -73,6 +73,7 @@ Task IDs (R07.2 etc.) match `tracker.csv`. Decisions referenced (Qn) are in `DEC
 *MATH 114 model:* `Exams/Spring_2027/{Exam01..04,ExamFinal}`, `build_exams.py`, `verify_exams.py` (computational check of answers), `make_exam_figs.py`, `Styles/exam.sty`, formula sheets in `downloads/`.
 *Work:*
 0. Q26: exam setups are self-contained, terms defined, answerable from the equation; at least half of application items non-physics.
+0a. Exam length (Fall observation 2026-12-14: exams, especially Exam 2, were too long for 50 minutes): beyond going to four exams, R05.1 sets a timing rule (proposal: the instructor's solve time is about one third of the period or less; confirm against `times.json` estimates and a timed pass) and each exam kit records an estimated total time.
 0b. Q29: each problem carries a private LaTeX comment tag (problem type, skill IDs, points, estimated time); never printed or shown to students; `exam_tags.py` extracts a CSV and checks coverage and leakage.
 1. R05.1 Blueprint (in `SEQUENCE.md`): for each exam list skills (R04 IDs), point values, item types (computation, interpretation in context with units (R09), qualitative/graph reading, Python-output reading for lab skills).
 2. R05.2 Tooling: build the 114-style cover (`\examtitle`, `\scoretable`, joke box; Q25) and decide between extending `PracticeBank/tools` and porting 114's `build_exams.py`/`verify_exams.py`; create `Exams/Spring2027/` structure; shared `exam.sty` if adopted (BL-09).
@@ -207,7 +208,7 @@ Python/lab hooks named in the draft: slope fields (Lab 1), numerical methods Par
 | ID | Task | Notes |
 |---|---|---|
 | D01 | **Course sequence v2** (`SEQUENCE.md`): section-by-section unit map, exam coverage, skills mapping, forward-reference audit | Feeds R02-R08; the pivotal artifact |
-| D02 | Homework resequencing: 11 sets, due Fridays Feb 5, 12, 19, 26, Mar 12, 19, Apr 2, 9, 16, 23, 30 (map in `topics_details.md` and DECISIONS); `Homework/Spring2027/HWnn`, each with units/interpretation part and lab pointers; problem lists for the calendar | Fall HW01-HW13 as starting material |
+| D02 | Homework resequencing (problems written out in full, Q30; textbook exercises become a supplementary list): 11 sets, due Fridays Feb 5, 12, 19, 26, Mar 12, 19, Apr 2, 9, 16, 23, 30 (map in `topics_details.md` and DECISIONS); `Homework/Spring2027/HWnn`, each with units/interpretation part and lab pointers; problem lists for the calendar | Fall HW01-HW13 as starting material |
 | D03 | Solutions pages: `solutions_01-10`, `select_solutions`, `select_hw_solutions` re-synced with new numbering; keep selected answers only | |
 | D04 | Reviews: `review_01-03` become `review_01-04`; update `reviews.qmd` and its Colab table | Aligned with 4 exams |
 | D05 | Cheat sheet and glossary: `math341_cheatsheet.qmd`, `Handouts/math341_cheatsheet.tex`, `glossary.qmd` | Units, linear algebra, numerics terms |

@@ -148,6 +148,13 @@ Format (proposal, confirm in R05.1): a comment line directly above each problem,
 Safeguards: (1) a script (`exam_tags.py`) extracts tags into a CSV for coverage and item analysis (feeds R12.6 and the post-semester review); (2) a check that every problem has a tag and every skill is assessed at least once across the semester (R05 acceptance); (3) a check that no tag text appears in compiled PDFs or in generated website pages; (4) if the exam sources are in a public repository, decide whether the comment lines may be committed (the tex repo is separate from the public web repo; confirm its visibility).
 Open: whether the tex repo (Overleaf branch) is shared with anyone who could see the comments; whether solutions PDFs given to students should be built from files that omit comments.
 
+### Q30. Homework problems: custom statements versus textbook references
+Status: **preferred direction recorded** 2026-12-14 (confirm per set) | Affects: D02, R09, R10
+Observation: Fall homework mostly cites Logan exercises by number; the book has typos in many problems.
+Direction: Spring homework problems are written out in full on the homework sheets (custom or adapted from the book, with typos fixed and units and context stated), rather than citing textbook numbers. The textbook exercises become a posted 'supplementary problems' list by section for students to use on their own and for in-class examples. The homework revision map in `topics_details.md` (which lists Fall Logan exercises by page) is then a source list to adapt from, not the final problem list.
+Consequences: more writing time for D02 (raise the estimates); every problem needs a verified answer (answer keys private); the supplementary list needs to be checked for typos or at least flagged; this fits R09 (units and interpretation parts) and Q26 (self-contained setups).
+Open: whether to keep a few unmodified textbook problems; how to publish the supplementary list (a page or in the key examples pages).
+
 ### Q11. Which copy of the LaTeX materials is canonical?
 Status: **decided 2026-11-30** | Blocks: F05, every tex task
 The website repo has a gitignored `course_materials/` with Exams, Handouts, Homework, ModelProject and Syllabus that duplicate the LaTeX repo. 
@@ -217,6 +224,8 @@ Decision: Same textbook as Fall 2026 (Logan, *A First Course in Differential Equ
 | 2026-11-30 | Naming of inserted notes | New sections between existing notes are named `notes_NN_rMM` (+ `_slides`, and `examples_NN_rMM` likewise), placed in `_quarto.yml` order; numerics Part A = `notes_02_r01`, linear algebra = `notes_08_r01` | R07, R08, D07 |
 | 2026-11-30 | Homework collection | Collected on Fridays (MATH 341) | R01, R03.3, D02 |
 | 2026-12-01 | Q10 linear algebra scope; topic blueprint | 2x2 only inside a Notes 9 rewrite; elimination cut; instructor's `topics_details.md` (tex repo) adopted as the topic-by-topic blueprint for D01 | R08, R13, D01 |
+| 2026-12-14 | Q30 homework sourcing | Preferred: custom full-statement homework problems; textbook exercises become a supplementary list | D02 |
+| 2026-12-14 | Fall observations | Lateness/absence, exam length, sketching confidence, homework typos recorded in BACKLOG | R05, R11, R13.10, D02 |
 | 2026-12-14 | Q29 private exam tags | Problem type and learning-objective tags in LaTeX comments, never shown to students; extraction script and checks | R05, R04 |
 | 2026-12-14 | Q28 videos page | 114-style videos.qmd with timestamps replaces per-notes video sections; one embed may stay; new revision R15 | R15 |
 | 2026-12-14 | Q27 key examples pages | Public; index over existing examples; PDF per page; flexible number of examples per skill; new revision R14 | R14 |
