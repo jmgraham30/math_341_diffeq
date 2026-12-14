@@ -23,7 +23,7 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `README.md` | D08 |
 | `Syllabus/MATH341Spring2027.tex` | R01.4, R04.2 |
 | `_COURSE-NOTES.md` | R09.1 |
-| `_quarto.yml` | D07, R02.3, R06.7, R07.4, R07.8, R10.9, R13.8, R13.9, R14.7 |
+| `_quarto.yml` | D07, R02.3, R06.7, R07.4, R07.8, R10.9, R13.8, R13.9, R14.7, R15.2 |
 | `_revisions_spring2027/BACKLOG.md` | D12, F03, R06.1, R12.6 |
 | `_revisions_spring2027/DECISIONS.md` | F04, R12.7 |
 | `_revisions_spring2027/SEQUENCE.md` | R03.1 |
@@ -47,35 +47,35 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `index.qmd` | R01.1, R01.4, R01.5, R04.2, R14.7 |
 | `math341_cheatsheet.qmd` | D05, R06.5, R06.7 |
 | `notes.qmd` | D07, R07.8, R13.8 |
-| `notes_01.qmd` | R09.2, R09.6, R12.2, R13.1 |
+| `notes_01.qmd` | R09.2, R09.6, R12.2, R13.1, R15.7 |
 | `notes_01_slides.qmd` | R09.2, R12.2, R13.1 |
-| `notes_02.qmd` | R07.5, R09.2, R12.2, R13.2 |
+| `notes_02.qmd` | R07.5, R09.2, R12.2, R13.2, R15.7 |
 | `notes_02_r01.qmd` | R12.2 |
 | `notes_02_r01_slides.qmd` | R12.2 |
 | `notes_02_slides.qmd` | R07.5, R09.2, R12.2, R13.2 |
-| `notes_03.qmd` | R07.5, R09.2, R12.2 |
+| `notes_03.qmd` | R07.5, R09.2, R12.2, R15.7 |
 | `notes_03_slides.qmd` | R07.5, R09.2, R12.2 |
-| `notes_04.qmd` | R09.3, R12.3, R13.5 |
+| `notes_04.qmd` | R09.3, R12.3, R13.5, R15.7 |
 | `notes_04_slides.qmd` | R09.3, R12.3, R13.5 |
-| `notes_05.qmd` | R09.3, R12.3 |
+| `notes_05.qmd` | R09.3, R12.3, R15.7 |
 | `notes_05_slides.qmd` | R09.3, R12.3 |
-| `notes_06.qmd` | R06.3, R12.4 |
+| `notes_06.qmd` | R06.3, R12.4, R15.7 |
 | `notes_06_slides.qmd` | R06.3, R12.4 |
-| `notes_07.qmd` | R06.3, R12.4 |
+| `notes_07.qmd` | R06.3, R12.4, R15.7 |
 | `notes_07_slides.qmd` | R06.3, R12.4 |
-| `notes_08.qmd` | R06.3, R06.7, R12.4 |
+| `notes_08.qmd` | R06.3, R06.7, R12.4, R15.7 |
 | `notes_08_slides.qmd` | R06.3, R06.7, R12.4 |
-| `notes_09.qmd` | R08.2, R08.5, R09.4, R12.4 |
+| `notes_09.qmd` | R08.2, R08.5, R09.4, R12.4, R15.7 |
 | `notes_09_slides.qmd` | R08.2, R09.4, R12.4 |
-| `notes_10.qmd` | R08.5, R09.4, R12.4 |
+| `notes_10.qmd` | R08.5, R09.4, R12.4, R15.7 |
 | `notes_10_slides.qmd` | R09.4, R12.4 |
-| `notes_11.qmd` | R08.5, R09.4, R12.5, R13.6 |
+| `notes_11.qmd` | R08.5, R09.4, R12.5, R13.6, R15.7 |
 | `notes_11_slides.qmd` | R09.4, R12.5, R13.6 |
-| `notes_12.qmd` | R09.5, R12.5, R13.7 |
+| `notes_12.qmd` | R09.5, R12.5, R13.7, R15.7 |
 | `notes_12_slides.qmd` | R09.5, R12.5, R13.7 |
-| `notes_13.qmd` | R09.5, R12.5 |
+| `notes_13.qmd` | R09.5, R12.5, R15.7 |
 | `notes_13_slides.qmd` | R09.5, R12.5 |
-| `notes_14.qmd` | R09.5, R12.5, R13.8 |
+| `notes_14.qmd` | R09.5, R12.5, R13.8, R15.7 |
 | `notes_14_slides.qmd` | R07.3, R09.5, R12.5, R13.8 |
 | `oscillator.qmd` | R13.4 |
 | `practice_bank.tex` | R05.8 |
@@ -84,7 +84,7 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `review_01.qmd` | D04.1 |
 | `review_02.qmd` | R06.5, R06.7 |
 | `reviews.qmd` | D04.1, D07 |
-| `scan_stale.sh` | R14.8 |
+| `scan_stale.sh` | R14.8, R15.8 |
 | `schedule/calendar.yml` | R02.2 |
 | `select_hw_solutions.qmd` | D03 |
 | `select_solutions.qmd` | D03 |
@@ -104,6 +104,7 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `topics_01.qmd` | R09.6, R13.1 |
 | `topics_04.qmd` | R13.3 |
 | `topics_08.qmd` | R08.5 |
+| `videos.qmd` | R15.3, R15.4, R15.5, R15.6 |
 | `viz_numerical.qmd` | R07.4 |
 
 ## New files to create
@@ -164,6 +165,7 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `schedule/calendar.yml` | R02.1 |
 | `topics_02_r01.qmd` | R13.9 |
 | `topics_06_r01.qmd` | R06.7 |
+| `videos.qmd` | R15.2 |
 
 ## Files touched by more than one task (batch these edits)
 
@@ -174,7 +176,7 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `PracticeBank/u2s3_problems.tex` | R06.6, R06.7 |
 | `PracticeBank/unit2_coverage.tex` | R06.6, R06.7 |
 | `Syllabus/MATH341Spring2027.tex` | R01.4, R04.2 |
-| `_quarto.yml` | D07, R02.3, R06.7, R07.4, R07.8, R10.9, R13.8, R13.9, R14.7 |
+| `_quarto.yml` | D07, R02.3, R06.7, R07.4, R07.8, R10.9, R13.8, R13.9, R14.7, R15.2 |
 | `_revisions_spring2027/BACKLOG.md` | D12, F03, R06.1, R12.6 |
 | `_revisions_spring2027/DECISIONS.md` | F04, R12.7 |
 | `examples.qmd` | D07, R14.7 |
@@ -184,38 +186,40 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `index.qmd` | R01.1, R01.4, R01.5, R04.2, R14.7 |
 | `math341_cheatsheet.qmd` | D05, R06.5, R06.7 |
 | `notes.qmd` | D07, R07.8, R13.8 |
-| `notes_01.qmd` | R09.2, R09.6, R12.2, R13.1 |
+| `notes_01.qmd` | R09.2, R09.6, R12.2, R13.1, R15.7 |
 | `notes_01_slides.qmd` | R09.2, R12.2, R13.1 |
-| `notes_02.qmd` | R07.5, R09.2, R12.2, R13.2 |
+| `notes_02.qmd` | R07.5, R09.2, R12.2, R13.2, R15.7 |
 | `notes_02_slides.qmd` | R07.5, R09.2, R12.2, R13.2 |
-| `notes_03.qmd` | R07.5, R09.2, R12.2 |
+| `notes_03.qmd` | R07.5, R09.2, R12.2, R15.7 |
 | `notes_03_slides.qmd` | R07.5, R09.2, R12.2 |
-| `notes_04.qmd` | R09.3, R12.3, R13.5 |
+| `notes_04.qmd` | R09.3, R12.3, R13.5, R15.7 |
 | `notes_04_slides.qmd` | R09.3, R12.3, R13.5 |
-| `notes_05.qmd` | R09.3, R12.3 |
+| `notes_05.qmd` | R09.3, R12.3, R15.7 |
 | `notes_05_slides.qmd` | R09.3, R12.3 |
-| `notes_06.qmd` | R06.3, R12.4 |
+| `notes_06.qmd` | R06.3, R12.4, R15.7 |
 | `notes_06_slides.qmd` | R06.3, R12.4 |
-| `notes_07.qmd` | R06.3, R12.4 |
+| `notes_07.qmd` | R06.3, R12.4, R15.7 |
 | `notes_07_slides.qmd` | R06.3, R12.4 |
-| `notes_08.qmd` | R06.3, R06.7, R12.4 |
+| `notes_08.qmd` | R06.3, R06.7, R12.4, R15.7 |
 | `notes_08_slides.qmd` | R06.3, R06.7, R12.4 |
-| `notes_09.qmd` | R08.2, R08.5, R09.4, R12.4 |
+| `notes_09.qmd` | R08.2, R08.5, R09.4, R12.4, R15.7 |
 | `notes_09_slides.qmd` | R08.2, R09.4, R12.4 |
-| `notes_10.qmd` | R08.5, R09.4, R12.4 |
+| `notes_10.qmd` | R08.5, R09.4, R12.4, R15.7 |
 | `notes_10_slides.qmd` | R09.4, R12.4 |
-| `notes_11.qmd` | R08.5, R09.4, R12.5, R13.6 |
+| `notes_11.qmd` | R08.5, R09.4, R12.5, R13.6, R15.7 |
 | `notes_11_slides.qmd` | R09.4, R12.5, R13.6 |
-| `notes_12.qmd` | R09.5, R12.5, R13.7 |
+| `notes_12.qmd` | R09.5, R12.5, R13.7, R15.7 |
 | `notes_12_slides.qmd` | R09.5, R12.5, R13.7 |
-| `notes_13.qmd` | R09.5, R12.5 |
+| `notes_13.qmd` | R09.5, R12.5, R15.7 |
 | `notes_13_slides.qmd` | R09.5, R12.5 |
-| `notes_14.qmd` | R09.5, R12.5, R13.8 |
+| `notes_14.qmd` | R09.5, R12.5, R13.8, R15.7 |
 | `notes_14_slides.qmd` | R07.3, R09.5, R12.5, R13.8 |
 | `review_02.qmd` | R06.5, R06.7 |
 | `reviews.qmd` | D04.1, D07 |
+| `scan_stale.sh` | R14.8, R15.8 |
 | `solutions_05.qmd` | D03, R06.4 |
 | `solutions_06.qmd` | D03, R06.4 |
 | `solutions_07.qmd` | D03, R06.4, R06.7 |
 | `topics.qmd` | D07, R06.7, R13.9 |
 | `topics_01.qmd` | R09.6, R13.1 |
+| `videos.qmd` | R15.3, R15.4, R15.5, R15.6 |

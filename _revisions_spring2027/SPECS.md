@@ -180,6 +180,16 @@ Python/lab hooks named in the draft: slope fields (Lab 1), numerical methods Par
 
 ---
 
+## R15 Videos page with timestamps (new, 2026-12-14)
+
+*Goal:* replace the 'Relevant Videos' sections at the end of the long-form notes (14 files embed iframes) with one public `videos.qmd` page modeled on MATH 114's page (https://math114calculus1.netlify.app/videos): short intro (free, third-party, supplementary; lecture takes precedence), table by textbook section and skill with source, title, runtime and link, and timestamped 'Key moments' lists for the longest or most useful videos.
+*Decided (Q28):* adopt the 114 format; keep an embedded video only where one is clearly the best single resource (Notes 1's 3Blue1Brown video is the candidate, instructor to confirm); everywhere else a notes page gets a one-line pointer ('Another explanation: see Videos, section X').
+*Work:* R15.1 inventory the existing videos from the 14 notes files and design the page (organized by section and R04 skill; per-video note on notation differences or parts to skip); R15.2 create `videos.qmd` from the inventory and add navigation; R15.3-R15.6 find new videos where the revised topics need them (numerical methods, linear algebra, Laplace under the new split, trace-determinant) and add verified key-moment timestamps for each unit just before its exam kit; R15.7 as each notes file is revised (R13, R09, R06, R07, R08) replace its video section with the pointer (touch each file once; this is a checklist item inside those tasks, with a final sweep here); R15.8 link-rot check added to the verify routine (links resolve; run before the semester and at midterm).
+*Cautions:* timestamps from automatic transcripts are approximate; verify by watching and label the page 'approximate'. Third-party notation and topic order differ from the course (flag per video).
+*Depends:* D01 (topic order), R04.1 (skills); coordinated with R14 (key examples link to the videos page).
+*Files:* create `videos.qmd`; modify `_quarto.yml` (navbar or Resources menu), `notes_01.qmd` ... `notes_14.qmd`, slides if they list videos.
+*Accept:* every course skill has at least one video or an explicit 'none'; every key-moment link opens at the stated time within a few seconds; no notes page except the decided ones embeds an iframe; site builds.
+
 ## R14 Key examples pages (new, 2026-12-14)
 
 *Goal:* four public pages (one per exam block) that index the existing worked examples by skill, so students can find the best examples when studying or doing problems; each page has a printable PDF.
@@ -187,7 +197,7 @@ Python/lab hooks named in the draft: slope fields (Lab 1), numerical methods Par
 *Entry format (one per R04 skill):* textbook section; the result or formula restated in one to three lines; Example A (straightforward) and Example B (more complicated), each a link to a heading anchor in `examples_NN.qmd` (or to a new short example only where nothing fits); an optional 'watch for' line for the common mistake.
 *Work:* R14.1 design and data schema; R14.2 generator script (`build_key_examples.py`: data file to four qmd pages and four PDFs, plus an anchor-link check); R14.3-R14.6 write each unit page just before its exam kit; R14.7 navigation (navbar or sidebar entry, links from the syllabus Quick Reference, study guides and review pages); R14.8 link and skill-coverage check (every exam skill has at least one key example; no broken anchors).
 *Depends:* R04.1 (skills list), D01, and the revised examples pages (R12.2-R12.5) so anchors are stable.
-*Files:* create `key_examples_01.qmd` ... `key_examples_04.qmd`, `key_examples.yml` (data), `key_examples.qmd` (index), `build_key_examples.py`, PDFs under `downloads/` (MATH 114 pattern); modify `_quarto.yml`, `index.qmd`, `examples.qmd`.
+*Files:* (R14, also see R15 for the videos page) create `key_examples_01.qmd` ... `key_examples_04.qmd`, `key_examples.yml` (data), `key_examples.qmd` (index), `build_key_examples.py`, PDFs under `downloads/` (MATH 114 pattern); modify `_quarto.yml`, `index.qmd`, `examples.qmd`.
 *Accept:* every skill listed in the syllabus appears; all links resolve; PDFs print on one to three pages per unit page; examples shown are exam-style and verified; no private answer-key material.
 *Risks:* students pattern-match instead of understanding (keep restated results and watch-for lines); anchors break when examples pages are revised (generator checks).
 
