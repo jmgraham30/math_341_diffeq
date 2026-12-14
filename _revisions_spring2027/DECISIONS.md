@@ -141,6 +141,13 @@ Decision: add four public 'key examples' pages (one per exam block), each an ind
 Status: **decided** 2026-12-14 | Affects: R15, R13, R09
 Decision: adopt MATH 114's approach. A public `videos.qmd` page (intro, table by section and skill, timestamped Key moments for the most useful videos, labeled approximate) replaces the 'Relevant Videos' sections at the end of the long-form notes. Keep an embedded video only where one is clearly the best single resource (candidate: the 3Blue1Brown video in Notes 1; instructor to confirm); other notes pages get a one-line pointer. Reasons: targeted viewing instead of whole lectures, lighter pages, one place to update when topics are reordered for Spring 2027, and alignment with skills and key examples. See SPECS R15.
 
+### Q29. Private assessment tags in exam LaTeX (problem type and learning objectives)
+Status: **decided** 2026-12-14 (tag vocabulary to be defined in R05.1) | Affects: R05, R04, R12
+Decision: every Spring 2027 exam problem (and part) carries a LaTeX comment, never printed, that records its problem type and the course learning objectives or skills (R04 IDs) it assesses. The tags are for the instructor's own assessment only: students are not told the problem type, and the tags must not appear in any student-facing output (exam PDFs, solutions handed out, study guides, the website review pages, or the public repo's rendered files).
+Format (proposal, confirm in R05.1): a comment line directly above each problem, for example `% TAG type=interpretation skills=U2.3,C4 pts=12 time=8`, with a fixed vocabulary of problem types (for example computation, interpretation in context with units, qualitative or graph reading, Python-output reading, modeling, proof or explanation).
+Safeguards: (1) a script (`exam_tags.py`) extracts tags into a CSV for coverage and item analysis (feeds R12.6 and the post-semester review); (2) a check that every problem has a tag and every skill is assessed at least once across the semester (R05 acceptance); (3) a check that no tag text appears in compiled PDFs or in generated website pages; (4) if the exam sources are in a public repository, decide whether the comment lines may be committed (the tex repo is separate from the public web repo; confirm its visibility).
+Open: whether the tex repo (Overleaf branch) is shared with anyone who could see the comments; whether solutions PDFs given to students should be built from files that omit comments.
+
 ### Q11. Which copy of the LaTeX materials is canonical?
 Status: **decided 2026-11-30** | Blocks: F05, every tex task
 The website repo has a gitignored `course_materials/` with Exams, Handouts, Homework, ModelProject and Syllabus that duplicate the LaTeX repo. 
@@ -210,6 +217,7 @@ Decision: Same textbook as Fall 2026 (Logan, *A First Course in Differential Equ
 | 2026-11-30 | Naming of inserted notes | New sections between existing notes are named `notes_NN_rMM` (+ `_slides`, and `examples_NN_rMM` likewise), placed in `_quarto.yml` order; numerics Part A = `notes_02_r01`, linear algebra = `notes_08_r01` | R07, R08, D07 |
 | 2026-11-30 | Homework collection | Collected on Fridays (MATH 341) | R01, R03.3, D02 |
 | 2026-12-01 | Q10 linear algebra scope; topic blueprint | 2x2 only inside a Notes 9 rewrite; elimination cut; instructor's `topics_details.md` (tex repo) adopted as the topic-by-topic blueprint for D01 | R08, R13, D01 |
+| 2026-12-14 | Q29 private exam tags | Problem type and learning-objective tags in LaTeX comments, never shown to students; extraction script and checks | R05, R04 |
 | 2026-12-14 | Q28 videos page | 114-style videos.qmd with timestamps replaces per-notes video sections; one embed may stay; new revision R15 | R15 |
 | 2026-12-14 | Q27 key examples pages | Public; index over existing examples; PDF per page; flexible number of examples per skill; new revision R14 | R14 |
 | 2026-12-12 | Q26 applied, not intimidating | Seven conventions: phenomenon first, physics as a recipe, non-physics models in every unit, parameters and units first, self-contained setups, day-one syllabus line | R01, R05, R09, D01 |

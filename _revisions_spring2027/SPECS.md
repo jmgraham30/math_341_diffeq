@@ -73,6 +73,7 @@ Task IDs (R07.2 etc.) match `tracker.csv`. Decisions referenced (Qn) are in `DEC
 *MATH 114 model:* `Exams/Spring_2027/{Exam01..04,ExamFinal}`, `build_exams.py`, `verify_exams.py` (computational check of answers), `make_exam_figs.py`, `Styles/exam.sty`, formula sheets in `downloads/`.
 *Work:*
 0. Q26: exam setups are self-contained, terms defined, answerable from the equation; at least half of application items non-physics.
+0b. Q29: each problem carries a private LaTeX comment tag (problem type, skill IDs, points, estimated time); never printed or shown to students; `exam_tags.py` extracts a CSV and checks coverage and leakage.
 1. R05.1 Blueprint (in `SEQUENCE.md`): for each exam list skills (R04 IDs), point values, item types (computation, interpretation in context with units (R09), qualitative/graph reading, Python-output reading for lab skills).
 2. R05.2 Tooling: build the 114-style cover (`\examtitle`, `\scoretable`, joke box; Q25) and decide between extending `PracticeBank/tools` and porting 114's `build_exams.py`/`verify_exams.py`; create `Exams/Spring2027/` structure; shared `exam.sty` if adopted (BL-09).
 3. R05.3-R05.6 Each exam: exam, solutions (verified by sympy/numpy), study guide (skills list), formula sheet, website review page (collapsible answers, as in 114), no bonus items (Q5); cover sheet per Q25 (114-style title block, score table, printed joke, no cartoon); no feedback-questionnaire page (Q25d). Ready 14 days before the date (PLAN section 7).
@@ -80,7 +81,7 @@ Task IDs (R07.2 etc.) match `tracker.csv`. Decisions referenced (Qn) are in `DEC
 5. R05.8 Practice bank: re-tag items to the new unit map; regenerate bank, timed sets, practice finals; retire `exam3_drills`.
 6. Optional: alternate/make-up forms (BL-04).
 *New files:* everything under [tex] `Exams/Spring2027/`; [web] `review_04.qmd`; new `PracticeBank` items for numerics, linear algebra, units and interpretation.
-*Accept:* each exam solvable in the time limit (timed pass by you or `times.json` estimate); all answers machine-verified; every skill assessed at least once across the semester; no item depends on material taught after the exam; kit PDFs compile.
+*Accept:* every problem tagged (Q29) and no tag text visible in any student-facing output; each exam solvable in the time limit (timed pass by you or `times.json` estimate); all answers machine-verified; every skill assessed at least once across the semester; no item depends on material taught after the exam; kit PDFs compile.
 *Depends:* R04.1, D01; each exam also depends on its unit's content tasks.
 
 ## R06 Revise the Laplace transform notes and slides
