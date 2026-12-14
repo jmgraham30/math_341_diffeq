@@ -119,6 +119,7 @@ Decision: _______
 Status: **decided** 2026-12-02 | Affects: R05, R11
 Decision: (a) No cartoon on the MATH 341 exam cover (Fall used a full-page figure, e.g. `Figures/exam1fig.jpg`). (b) The cover follows MATH 114's design: title block (exam name, date, time and points, coverage line), score table, and a joke box (`\examtitle`, `\scoretable`, `\setjoke`, `\jokebox` in 114's `Styles/exam.sty`). Every MATH 341 exam keeps a joke on the cover; 114's box can also be left empty and filled in by hand, but for 341 each exam gets a printed joke. (c) No bonus problems on any Spring exam (confirms Q5; Fall Exam 1 had 'Bonus 10 pts').
 (d) Added 2026-12-03: no anonymous exam-feedback questionnaire as the last page of any Spring exam (Fall had an optional one; few students completed it and it wasted paper). Exams end with the last problem.
+Joke bank: see `EXAM_JOKES.md` (five jokes supplied 2026-12-14, one per exam and the final).
 Open detail: MATH 341 needs a coverage line and a calculator-policy line on the cover (Fall had a calculator policy and instructions); keep them, in 114's layout. Whether to share one `exam.sty` with 114 is BL-09 (decide in R05.2).
 
 ### Q26. Keeping the course applied without intimidating non-physics students
