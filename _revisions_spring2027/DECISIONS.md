@@ -162,6 +162,10 @@ Decision: the instructor prints in black and white only, so every PDF, and every
 Rules: (1) distinguish curves by line style (solid, dashed, dotted, dash-dot) and markers, plus direct labels, not by color alone; (2) shaded regions get hatch patterns or clearly different gray levels; (3) use a gray-safe, perceptually uniform colormap or a gray colormap for heat maps and slope-field color coding; (4) hyperlinks in print builds use black or underline (no blue-only meaning); (5) no colored text carrying instructions, and no light colors (yellow, light green) for text or thin lines; (6) exam figures are produced in a grayscale-first style and checked in grayscale; (7) callout boxes and tables must have borders, not only colored backgrounds.
 Implementation: F06 creates a shared matplotlib style (line-style/marker cycler, gray-safe colormaps) and LaTeX settings, plus a grayscale preview/check script run for every PDF; it is part of the global definition of done.
 
+### Q32. Dates on notes and slides follow the calendar (week level)
+Status: **decided** 2026-12-15 | Affects: R02, all notes and slides
+Decision: every long-form notes page and slide deck shows the week in which its section is taught (for example "Week of Feb 8"), generated from `schedule/calendar.yml` by the calendar builder (as MATH 114's `build_calendar.py` does for slide decks), replacing `date: today` in the slides. The exact class days stay in the calendar only. A section that spans two weeks shows its first week plus "continues the following week". Review pages and exam study guides use the exact exam dates. A verify check confirms that every note and deck is on the calendar and that its date line matches; a file not on the calendar produces a warning. Rationale: week-level dates survive snow days and flex-day shifts, and keep the exact dates in one place.
+
 ### Q11. Which copy of the LaTeX materials is canonical?
 Status: **decided 2026-11-30** | Blocks: F05, every tex task
 The website repo has a gitignored `course_materials/` with Exams, Handouts, Homework, ModelProject and Syllabus that duplicate the LaTeX repo. 
@@ -231,6 +235,7 @@ Decision: Same textbook as Fall 2026 (Logan, *A First Course in Differential Equ
 | 2026-11-30 | Naming of inserted notes | New sections between existing notes are named `notes_NN_rMM` (+ `_slides`, and `examples_NN_rMM` likewise), placed in `_quarto.yml` order; numerics Part A = `notes_02_r01`, linear algebra = `notes_08_r01` | R07, R08, D07 |
 | 2026-11-30 | Homework collection | Collected on Fridays (MATH 341) | R01, R03.3, D02 |
 | 2026-12-01 | Q10 linear algebra scope; topic blueprint | 2x2 only inside a Notes 9 rewrite; elimination cut; instructor's `topics_details.md` (tex repo) adopted as the topic-by-topic blueprint for D01 | R08, R13, D01 |
+| 2026-12-15 | Q32 week-level dates | Notes and slides show the week of the section from calendar.yml; exact days only in the calendar; verify check | R02 |
 | 2026-12-15 | Q31 grayscale printing | All PDFs and figures must be legible in grayscale; shared figure style and check script (F06); added to definition of done | all |
 | 2026-12-14 | Q30 homework sourcing | Preferred: custom full-statement homework problems; textbook exercises become a supplementary list | D02 |
 | 2026-12-14 | Fall observations | Lateness/absence, exam length, sketching confidence, homework typos recorded in BACKLOG | R05, R11, R13.10, D02 |
