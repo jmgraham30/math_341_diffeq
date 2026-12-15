@@ -19,6 +19,8 @@ Task IDs (R07.2 etc.) match `tracker.csv`. Decisions referenced (Qn) are in `DEC
 
 **F05 Canonical source for LaTeX** (Q11): done; the LaTeX repo is canonical and the `course_materials/` copy was deleted.
 
+**F06 Grayscale-safe output (Q31) [both].** Create (a) a shared matplotlib style module for notes, slides, labs and exam figures (line-style and marker cycler, direct-label helper, gray-safe colormaps, hatch for fills), (b) LaTeX settings for print builds (black links, bordered boxes), (c) `check_grayscale.py` that converts each compiled PDF (and any figure folder) to grayscale PNG previews (for example with `pdftoppm -gray`) for your visual check and reports risky constructs in the sources (`\textcolor`, `\color`, `colorlinks` with colored output, light-colored plot colors, color-only legends). Fall figures (for example `Exams/Fall2026/*/Figures/exam1fig.jpg`, exam slope-field figures) are regenerated in the new style where reused. *Accept:* style module documented in `_COURSE-NOTES.md`; check script runs on a Fall exam and flags known color uses; a regenerated slope-field figure is distinguishable in grayscale.
+
 ---
 
 ## R01 Update syllabus for Spring 2027 (online and LaTeX)
@@ -82,7 +84,7 @@ Task IDs (R07.2 etc.) match `tracker.csv`. Decisions referenced (Qn) are in `DEC
 5. R05.8 Practice bank: re-tag items to the new unit map; regenerate bank, timed sets, practice finals; retire `exam3_drills`.
 6. Optional: alternate/make-up forms (BL-04).
 *New files:* everything under [tex] `Exams/Spring2027/`; [web] `review_04.qmd`; new `PracticeBank` items for numerics, linear algebra, units and interpretation.
-*Accept:* every problem tagged (Q29) and no tag text visible in any student-facing output; each exam solvable in the time limit (timed pass by you or `times.json` estimate); all answers machine-verified; every skill assessed at least once across the semester; no item depends on material taught after the exam; kit PDFs compile.
+*Accept:* every PDF checked in grayscale (Q31, F06); every problem tagged (Q29) and no tag text visible in any student-facing output; each exam solvable in the time limit (timed pass by you or `times.json` estimate); all answers machine-verified; every skill assessed at least once across the semester; no item depends on material taught after the exam; kit PDFs compile.
 *Depends:* R04.1, D01; each exam also depends on its unit's content tasks.
 
 ## R06 Revise the Laplace transform notes and slides
@@ -200,7 +202,7 @@ Python/lab hooks named in the draft: slope fields (Lab 1), numerical methods Par
 *Work:* R14.1 design and data schema; R14.2 generator script (`build_key_examples.py`: data file to four qmd pages and four PDFs, plus an anchor-link check); R14.3-R14.6 write each unit page just before its exam kit; R14.7 navigation (navbar or sidebar entry, links from the syllabus Quick Reference, study guides and review pages); R14.8 link and skill-coverage check (every exam skill has at least one key example; no broken anchors).
 *Depends:* R04.1 (skills list), D01, and the revised examples pages (R12.2-R12.5) so anchors are stable.
 *Files:* (R14, also see R15 for the videos page) create `key_examples_01.qmd` ... `key_examples_04.qmd`, `key_examples.yml` (data), `key_examples.qmd` (index), `build_key_examples.py`, PDFs under `downloads/` (MATH 114 pattern); modify `_quarto.yml`, `index.qmd`, `examples.qmd`.
-*Accept:* every skill listed in the syllabus appears; all links resolve; PDFs print on one to three pages per unit page; examples shown are exam-style and verified; no private answer-key material.
+*Accept:* every skill listed in the syllabus appears; all links resolve; PDFs legible in grayscale (Q31); PDFs print on one to three pages per unit page; examples shown are exam-style and verified; no private answer-key material.
 *Risks:* students pattern-match instead of understanding (keep restated results and watch-for lines); anchors break when examples pages are revised (generator checks).
 
 ## D: Derived work forced by the above

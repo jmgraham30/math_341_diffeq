@@ -152,4 +152,5 @@ Each unit has a **release checklist**: notes + slides, examples, practice items,
 3. Every printed answer is verified by computation (sympy/numpy), per the MATH 114 standard.
 4. Notebooks run top-to-bottom in a fresh Colab runtime.
 5. `scan_stale.sh` reports nothing new.
-6. Tracker row set to `done`, CHANGELOG line added, committed on `spring2027-revisions`.
+6. Every PDF and figure touched is legible in grayscale (Q31; `check_grayscale.py`).
+7. Tracker row set to `done`, CHANGELOG line added, committed on `spring2027-revisions`.

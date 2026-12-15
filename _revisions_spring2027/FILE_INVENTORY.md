@@ -119,6 +119,7 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `Exams/Spring2027/Exam03/` | R05.5 |
 | `Exams/Spring2027/Exam04/` | R05.6 |
 | `Exams/Spring2027/Final/` | R05.7 |
+| `Exams/Spring2027/exam_tags.py` | R05.9 |
 | `Homework/Spring2027/` | D02.2, D02.3, D02.4, D02.5 |
 | `Homework/Spring2027/HW01Spring2027.tex` | D02.1 |
 | `Homework/Spring2027/HW02Spring2027.tex` | D02.1 |
@@ -133,6 +134,7 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `_revisions_spring2027/SKILLS.md` | R04.1 |
 | `build_key_examples.py` | R14.2 |
 | `calendar.qmd` | R02.3 |
+| `check_grayscale.py` | F06 |
 | `downloads/MATH341_Spring2027_Calendar.ics` | R02.3 |
 | `downloads/MATH341_Spring2027_Calendar.pdf` | R02.3 |
 | `key_examples.qmd` | R14.2 |
@@ -163,6 +165,7 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `review_04.qmd` | R05.6 |
 | `schedule/build_calendar.py` | R02.1 |
 | `schedule/calendar.yml` | R02.1 |
+| `styles/diffeq_gray.mplstyle` | F06 |
 | `topics_02_r01.qmd` | R13.9 |
 | `topics_06_r01.qmd` | R06.7 |
 | `videos.qmd` | R15.2 |
