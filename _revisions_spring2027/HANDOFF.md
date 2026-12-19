@@ -13,7 +13,7 @@ Written 2026-12-19 for a new Claude chat (possibly on a different computer and a
 
 ## 2. Repositories and environment
 
-All on the instructor's Mac under `~/Documents/GitHub/`; both are public GitHub repos with branch `main` (since 2026-12-19 both carry the tag `fall2026-final`; the web repo works on branch `spring2027-revisions`, the tex repo stays on `main` per Q33):
+All on the instructor's Mac under `~/Documents/GitHub/`; the web repo is public and the tex repo is private (confirmed 2026-12-19), both with branch `main` (since 2026-12-19 both carry the tag `fall2026-final`; the web repo works on branch `spring2027-revisions`, the tex repo stays on `main` per Q33):
 
 | Folder | Remote | Contents |
 |---|---|---|
@@ -80,7 +80,7 @@ Added later: **R12** exam-style worked examples in lecture (from student feedbac
 - **Q22** HW3, HW6, HW9 are due on the Friday right after an exam (Feb 19, Mar 19, Apr 16); keep, fold into the earlier set, or move the due date. **Q23** whether unassigned Logan material (4.6 nonhomogeneous systems, 5.2, 5.4, 5.5, 2.4.1 Cauchy-Euler) stays out. **Q24** homework format (keep jokes and history essays? completion vs correctness grading? lab scoring).
 - Confirm "no exams in the last week of classes" and the class-day estimates; whether to keep an oscillator lab; Spring late-homework policy; number of Spring HW sets (draft is 11).
 - Check by hand (the exercise texts were not visible, only numbers): whether Logan p.190 (4.1) exercises use elimination, whether p.162 (3.3) and p.173-174 (3.4) use convolution, whether Fall HW11 problem 1 needs an existence statement.
-- Tex repo visibility (for Q29 tags).
+- Tex repo visibility: settled 2026-12-19, private (Q29).
 - After the semester he wants to consider the course evaluations (especially comments) and decide on more revisions; plus exam item analysis, homework/lab data, downstream-course feedback, an AI-tools policy for labs and homework, and a scope-freeze date (suggested Jan 22). A "post-semester review" task has been proposed but not yet added.
 
 ## 7. Spring 2027 topic order and homework plan (summary)

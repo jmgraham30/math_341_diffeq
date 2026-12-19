@@ -151,6 +151,7 @@ Format (proposal, confirm in R05.1): a comment line directly above each problem,
 Safeguards: (1) a script (`exam_tags.py`) extracts tags into a CSV for coverage and item analysis (feeds R12.6 and the post-semester review); (2) a check that every problem has a tag and every skill is assessed at least once across the semester (R05 acceptance); (3) a check that no tag text appears in compiled PDFs or in generated website pages; (4) if the exam sources are in a public repository, decide whether the comment lines may be committed (the tex repo is separate from the public web repo; confirm its visibility).
 Open: whether the tex repo (Overleaf branch) is shared with anyone who could see the comments; whether solutions PDFs given to students should be built from files that omit comments.
 
+Visibility confirmed 2026-12-19: the tex repo (`math_341_diffeq_tex`) is **private**, so the comment tags may be committed there; safeguard (4) is settled. Safeguard (3) still applies to anything compiled into public PDFs or copied to the public web repo.
 ### Q30. Homework problems: custom statements versus textbook references
 Status: **preferred direction recorded** 2026-12-14 (confirm per set) | Affects: D02, R09, R10
 Observation: Fall homework mostly cites Logan exercises by number; the book has typos in many problems.
@@ -236,6 +237,7 @@ Decision: as recommended. The `fall2026-final` tag is the archive; the live site
 
 | Date | Question | Decision | Affects |
 |---|---|---|---|
+| 2026-12-19 | Q29 repo visibility | Tex repo is private: exam tags (and answer keys) may be committed there; the web repo is public | R05.9, R10.10 |
 | 2026-12-19 | Q9 Laplace observations | Rewrite targets partial-fraction form selection, when/how to use each shift theorem, piecewise functions as Heaviside combinations | R06, R12, R14 |
 | 2026-12-19 | Q22, Q23 | HW3 folded into the Feb 12 set (10 graded sets); HW6 light; HW9 kept. Unassigned Logan sections stay out | D02, R03.3, R05, R13 |
 | 2026-12-19 | Q24 (partial) | Keep jokes and history essays (essays revised for less repetition, more applications/extensions); grading mode and lab scoring open | D02 |
