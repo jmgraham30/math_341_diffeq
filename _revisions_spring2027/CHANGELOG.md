@@ -11,3 +11,4 @@ One line per finished task: date | task ID | what changed | repo@commit.
 | 2026-12-14 | R15 | Videos page with timestamps added to the plan (Q28) | |
 | 2026-12-19 | F01 | Tag fall2026-final; web branch; Fall archive: Tagged fall2026-final in both repos (web a0f7677, tex 52c18ba); web branch spring2027-revisions; tex stays on main (Q33); Fall archive = tag (Q34) | |
 | 2026-12-19 | F03 | Fall 2026 retrospective: pacing, exam item analysis, HW pain points, Laplace/LA/: Retrospective written (RETRO_FALL2026.md, BACKLOG section A); Q9, Q22, Q23 decided; Q24 partial | |
+| 2026-12-19 | F04 | Resolve remaining decisions in DECISIONS.md (only Q9 observations, Q17 marker de: All P1-blocking decisions settled (Q9, Q22, Q23, Q24, Q29, Q33, Q34); Q17 label detail non-blocking | |

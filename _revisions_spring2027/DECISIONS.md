@@ -113,9 +113,9 @@ Fall assigned no homework from: 4.6 nonhomogeneous systems (a Fall examples page
 Decision: They stay out of the required sequence (4.6, 5.2, 5.4, 5.5, 2.4.1, 2.5-2.6). They may appear only as additional topics or extra-time material.
 
 ### Q24. Homework format details
-Status: **partly decided 2026-12-19** | Blocks: D02.1-D02.4 (grading and lab scoring only)
+Status: **decided 2026-12-19** | Was blocking: D02.1-D02.4
 Keep the 'For your amusement' jokes and the history-of-applications essay in each set (about a page per set, a distinctive feature of Fall)? Grade homework for completion (as MATH 114 does) or for correctness? How are labs graded within the set (a fixed fraction of the set, a separate rubric score)?
-Decision (partial): keep the jokes and the history-of-applications essays in every set; revise the essays to reduce repetition and to highlight additional applications or extensions. Still open: completion vs correctness grading; how labs are scored within a set.
+Decision (partial): keep the jokes and the history-of-applications essays in every set; revise the essays to reduce repetition and to highlight additional applications or extensions. Grading: homework and labs are graded for completion; labs are simply part of the homework set they belong to (no separate lab score).
 
 ### Q25. Exam cover sheet and exam bonus items
 Status: **decided** 2026-12-02 | Affects: R05, R11
@@ -182,6 +182,7 @@ Options for submission: share-link to the student's Colab copy; download as PDF/
 Rec.: download as PDF with outputs visible and upload to the LMS, plus the `.ipynb`; completion-and-rubric grading; one resubmission per lab.
 Decision: adopt the recommendation. Students download the completed notebook as a PDF with outputs visible and upload it to the LMS together with the `.ipynb`; graded by rubric (completion, correctness of key outputs, one written interpretation with units); one resubmission per lab. Fallbacks (students without Google accounts, Colab outages): local conda environment from `diffeq_py_environment.yml` and the existing `apps/` HTML tools; documented on `labs.qmd`. The existing AI-use policy applies. Note: because labs are graded inside homework, the rubric is applied to the lab portion of each assignment, and the resubmission rule applies to that portion.
 
+Amended 2026-12-19 (Q24): labs are graded for completion as part of their homework set; the rubric's 'correctness of key outputs' criterion is dropped (labs keep self-check cells and the interpretation-with-units prompt, which must be completed).
 ### Q13. Where do notebooks live, and how do students open them?
 Status: **decided 2026-11-30** | Blocks: R10.1
 Today the Colab links point at `_site/*.ipynb` (auto-exported from the notes). For required labs I recommend a dedicated, hand-authored `notebooks/` folder in the website repo with stable filenames (`lab01_slope_fields.ipynb`, ...), opened via `https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/notebooks/<file>` and a "Save a copy in Drive" instruction. Keys are not in the repo (see R10.10).
@@ -237,6 +238,7 @@ Decision: as recommended. The `fall2026-final` tag is the archive; the live site
 
 | Date | Question | Decision | Affects |
 |---|---|---|---|
+| 2026-12-19 | Q24 (complete), Q12 amended | Homework and labs graded for completion; labs are part of their homework set, no separate lab score or correctness rubric | D02, R10, R01, D09 |
 | 2026-12-19 | Q29 repo visibility | Tex repo is private: exam tags (and answer keys) may be committed there; the web repo is public | R05.9, R10.10 |
 | 2026-12-19 | Q9 Laplace observations | Rewrite targets partial-fraction form selection, when/how to use each shift theorem, piecewise functions as Heaviside combinations | R06, R12, R14 |
 | 2026-12-19 | Q22, Q23 | HW3 folded into the Feb 12 set (10 graded sets); HW6 light; HW9 kept. Unassigned Logan sections stay out | D02, R03.3, R05, R13 |
