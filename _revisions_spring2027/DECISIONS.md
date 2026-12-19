@@ -182,7 +182,7 @@ Options for submission: share-link to the student's Colab copy; download as PDF/
 Rec.: download as PDF with outputs visible and upload to the LMS, plus the `.ipynb`; completion-and-rubric grading; one resubmission per lab.
 Decision: adopt the recommendation. Students download the completed notebook as a PDF with outputs visible and upload it to the LMS together with the `.ipynb`; graded by rubric (completion, correctness of key outputs, one written interpretation with units); one resubmission per lab. Fallbacks (students without Google accounts, Colab outages): local conda environment from `diffeq_py_environment.yml` and the existing `apps/` HTML tools; documented on `labs.qmd`. The existing AI-use policy applies. Note: because labs are graded inside homework, the rubric is applied to the lab portion of each assignment, and the resubmission rule applies to that portion.
 
-Amended 2026-12-19 (Q24): labs are graded for completion as part of their homework set; the rubric's 'correctness of key outputs' criterion is dropped (labs keep self-check cells and the interpretation-with-units prompt, which must be completed).
+Amended 2026-12-19 (Q24): labs are graded for completion as part of their homework set; the rubric's 'correctness of key outputs' criterion is dropped (labs keep self-check cells and the interpretation-with-units prompt, which must be completed). No lab resubmission (removed 2026-12-19).
 ### Q13. Where do notebooks live, and how do students open them?
 Status: **decided 2026-11-30** | Blocks: R10.1
 Today the Colab links point at `_site/*.ipynb` (auto-exported from the notes). For required labs I recommend a dedicated, hand-authored `notebooks/` folder in the website repo with stable filenames (`lab01_slope_fields.ipynb`, ...), opened via `https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/notebooks/<file>` and a "Save a copy in Drive" instruction. Keys are not in the repo (see R10.10).
@@ -238,6 +238,7 @@ Decision: as recommended. The `fall2026-final` tag is the archive; the live site
 
 | Date | Question | Decision | Affects |
 |---|---|---|---|
+| 2026-12-19 | Q12 amended | Lab resubmission removed | R10, R01 |
 | 2026-12-19 | Q24 (complete), Q12 amended | Homework and labs graded for completion; labs are part of their homework set, no separate lab score or correctness rubric | D02, R10, R01, D09 |
 | 2026-12-19 | Q29 repo visibility | Tex repo is private: exam tags (and answer keys) may be committed there; the web repo is public | R05.9, R10.10 |
 | 2026-12-19 | Q9 Laplace observations | Rewrite targets partial-fraction form selection, when/how to use each shift theorem, piecewise functions as Heaviside combinations | R06, R12, R14 |
