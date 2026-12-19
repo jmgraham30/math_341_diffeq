@@ -22,6 +22,11 @@ Prompts worth answering for each unit:
 | 2026-12-14 | Exams (esp. Exam 2) | Exams too long for the 50-minute period; hope is that four exams fix it | R05 (timing rule), Q3 |
 | 2026-12-14 | Phase lines, nullclines | Students not confident sketching graphs (phase lines for 1D dynamical systems, nullclines in the phase plane) | R13.10, R04, R05 |
 | 2026-12-14 | Homework | Custom homework problems written out in full are preferable: textbook problems have typos, and textbook problems are better used as supplementary practice and in-class examples | Q30, D02 |
+| 2026-12-19 | Pacing (all notes) | All Fall notes were covered with time left for some extra topics; class-day estimates are not under pressure from Fall pacing | D01 |
+| 2026-12-19 | Laplace (Notes 6-8) | Students struggled to (1) choose the correct partial-fraction decomposition, (2) know when and how to apply the shift theorems, (3) write piecewise-defined functions as combinations of Heaviside functions | Q9, R06, R12 |
+| 2026-12-19 | Eigenproblem (Notes 10) | Students struggled to find eigenvalues and eigenvectors, especially in the complex case | R08, R13, R12 |
+| 2026-12-19 | Exam scores (aggregate, n = 25) | See RETRO_FALL2026.md. Exam 1 was the lowest exam for 13 of 25 students; Exam 2 scores include points added back through corrections, so they overstate first-attempt performance; no per-problem scores, so item analysis must come from the graded papers (F07) | R05, F07 |
+| 2026-12-19 | Homework | Keep the 'For your amusement' jokes and the history-of-applications essays; revise the essays to reduce repetition and to highlight additional applications or extensions | D02, Q24 |
 
 ## B. Idea backlog (not yet promoted to a spec)
 

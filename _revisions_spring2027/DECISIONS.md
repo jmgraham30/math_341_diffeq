@@ -71,10 +71,12 @@ Decision: unlike MATH 114, MATH 341 keeps worked examples in the slides and in t
 Refined 2026-12-01: mixed approach, applied sparingly (see decision log). Remaining detail (not blocking): to keep decks usable, mark exam-style examples with a consistent label (e.g. an 'Exam-style' tag or box with skill ID and time estimate), and consider a 'your turn' problem after selected examples with the solution on the next slide or collapsed in the notes.
 
 ### Q9. What is wrong with the current Laplace sections? (R06)
-Status: **partly decided 2026-11-30; Q9a decided; Fall observations still needed** | Blocks: R06.2-R06.6
+Status: **decided 2026-12-19 (observations received)** | Was blocking: R06.2-R06.6
 Decided so far: convolution moves out of the core Laplace sequence to an additional topic (new `topics_06_r01.qmd`, your suggested name; see R06.7). Convolution appears in Fall notes 6, 7 and 8, `examples_06`, `review_02`, `solutions_07`, the cheat sheets, Exam 2, HW07 and the practice bank (u2s3), so removal has to be systematic. Q9a decided 2026-11-30: impulses (delta function) and the transfer function stay in the core Laplace unit. Still needed: your Fall observations on what else to change in Notes 6-8 (BACKLOG section A).
 I have not read the notes closely enough to say what to change, and the best evidence is your Fall teaching experience. Please capture, in BACKLOG.md under "Fall 2026 observations", for each of Notes 6, 7, 8: what confused students, what you skipped or improvised, what exam errors recurred, what you wish the notes did. Candidate directions to react to: transform-table-first presentation; a clearer treatment of the shifting theorems and piecewise (Heaviside) forcing; fewer proof-like detours; partial fraction practice as a reusable skill; tie Laplace back to second-order models and transfer functions; trim convolution/delta to what is examined.
 
+Fall observations (2026-12-19): students struggled to (1) choose the correct partial-fraction form, (2) know when and how to apply the shift theorems, (3) write piecewise functions with Heaviside functions.
+Decision: the R06 rewrite targets those three skills: partial fractions as a reusable skill with a form-selection guide (distinct linear, repeated, irreducible quadratic factors) and practice; a 'which shift, when' decision guide (first shift: multiplication by e^{at} / shift in s; second shift: Heaviside factor / e^{-as}) with paired worked examples; a recipe for writing piecewise functions as Heaviside combinations (switch on, switch off) with practice in both directions. Exam-style examples (R12) and the Unit 3 key examples (R14) cover all three. Convolution out of the core and impulses and the transfer function kept are unchanged (Q9a).
 ### Q10. Linear algebra scope for R08
 Status: **decided 2026-12-01 (from `topics_details.md`)**
 Decision: 2x2 only, taught inside a rewrite of Notes 9: matrix and matrix-vector multiplication, inverses, trace, determinants, solving linear systems by Cramer's rule and matrix inversion, linear independence (determinant condition), eigenvalues and eigenvectors. The method of elimination is cut. No 3x3 extension or matrix exponential is planned. Open follow-up: if the rewritten Notes 9 becomes too long, split the linear algebra into `notes_08_r01`.
@@ -100,20 +102,20 @@ The paragraph in `topics_details.md` under 'Solving Initial Value Problems' is u
 Decision: All Laplace IVP solving lives entirely in Notes 7. The IVP example currently in Notes 6 moves to Notes 7. Notes 6 covers definition, basic properties (with the derivative-property proofs moved in from Notes 7) and the inverse transform; Notes 7 carries the three-step method and its examples.
 
 ### Q22. Friday collection versus exam timing (HW3, HW6, HW9 fall after exams)
-Status: **open** | Blocks: D02.1-D02.4, R03.3
+Status: **decided 2026-12-19** | Was blocking: D02.1-D02.4, R03.3
 With Friday collection and the decided exam dates, three sets fall just after an exam and cover content that the exam also covers: HW3 (Fri Feb 19; phase line and bifurcation, Exam 1 is Feb 17), HW6 (Fri Mar 19; Exam 2 is Mar 16, and Laplace has only just begun), HW9 (Fri Apr 16; Exam 3 is Apr 13). Options: (a) keep them and treat them as post-exam consolidation graded for completion; (b) fold that content into the previous Friday's set and collect nothing after the exam; (c) allow a non-Friday due date in exam weeks (for example the Monday before the exam). 
 Rec.: (b) for HW3 (move phase-line problems into a Feb 12 set or practice problems) and keep light sets where content is new (HW6).
-Decision: _______
+Decision: Recommendation accepted. HW3's phase-line and bifurcation problems fold into the set due Fri Feb 12 (or become practice problems), so nothing is collected on Fri Feb 19 after Exam 1. HW6 (Fri Mar 19) stays as a light set on the new Laplace material. HW9 (Fri Apr 16) stays: its content (eigenvalue problem, solving linear systems) is Unit 4 material, not on Exam 3. Consequence: 10 graded sets instead of 11; D02 settles the numbering and checks that the Feb 12 set (which also holds Lab 2) is not too long.
 
 ### Q23. Which unassigned Logan material is in scope for Spring?
-Status: **open** | Blocks: D02.3-D02.4, R05, R13
+Status: **decided 2026-12-19** | Was blocking: D02.3-D02.4, R05, R13
 Fall assigned no homework from: 4.6 nonhomogeneous systems (a Fall examples page `examples_09` covers it), 5.2 nonlinear mechanics, 5.4 advanced techniques (periodic orbits), 5.5 bifurcations, 2.4.1 Cauchy-Euler, 2.5-2.6 (starred). `topics_details.md` does not list them. Confirm they stay out of the required sequence (additional topic or not covered).
-Decision: _______
+Decision: They stay out of the required sequence (4.6, 5.2, 5.4, 5.5, 2.4.1, 2.5-2.6). They may appear only as additional topics or extra-time material.
 
 ### Q24. Homework format details
-Status: **open** | Blocks: D02.1-D02.4
+Status: **partly decided 2026-12-19** | Blocks: D02.1-D02.4 (grading and lab scoring only)
 Keep the 'For your amusement' jokes and the history-of-applications essay in each set (about a page per set, a distinctive feature of Fall)? Grade homework for completion (as MATH 114 does) or for correctness? How are labs graded within the set (a fixed fraction of the set, a separate rubric score)?
-Decision: _______
+Decision (partial): keep the jokes and the history-of-applications essays in every set; revise the essays to reduce repetition and to highlight additional applications or extensions. Still open: completion vs correctness grading; how labs are scored within a set.
 
 ### Q25. Exam cover sheet and exam bonus items
 Status: **decided** 2026-12-02 | Affects: R05, R11
@@ -234,6 +236,9 @@ Decision: as recommended. The `fall2026-final` tag is the archive; the live site
 
 | Date | Question | Decision | Affects |
 |---|---|---|---|
+| 2026-12-19 | Q9 Laplace observations | Rewrite targets partial-fraction form selection, when/how to use each shift theorem, piecewise functions as Heaviside combinations | R06, R12, R14 |
+| 2026-12-19 | Q22, Q23 | HW3 folded into the Feb 12 set (10 graded sets); HW6 light; HW9 kept. Unassigned Logan sections stay out | D02, R03.3, R05, R13 |
+| 2026-12-19 | Q24 (partial) | Keep jokes and history essays (essays revised for less repetition, more applications/extensions); grading mode and lab scoring open | D02 |
 | 2026-12-19 | Q33, Q34 tex workflow, Fall archive | Tex repo: Spring work on `main` (no branch; Overleaf sync kept). Web repo: `spring2027-revisions` branch. Fall archive = `fall2026-final` tag | F01, PLAN 8, D11 |
 | 2026-12-19 | Post-semester review, scope freeze | Added F07 (post-semester review, incl. course evaluations when released and AI-tools policy; target Jan 15) and F08 (scope freeze Fri Jan 22) | tracker, SPECS |
 | 2026-11-30 | Q1 meeting pattern | MTWF 9:00-9:50 a.m., LSC 329 | R02, D01, R03 |
