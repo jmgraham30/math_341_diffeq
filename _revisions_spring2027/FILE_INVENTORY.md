@@ -24,9 +24,10 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `Syllabus/MATH341Spring2027.tex` | R01.4, R04.2 |
 | `_COURSE-NOTES.md` | R09.1 |
 | `_quarto.yml` | D07, R02.3, R06.7, R07.4, R07.8, R10.9, R13.8, R13.9, R14.7, R15.2 |
-| `_revisions_spring2027/BACKLOG.md` | D12, F03, R06.1, R12.6 |
-| `_revisions_spring2027/DECISIONS.md` | F04, R12.7 |
+| `_revisions_spring2027/BACKLOG.md` | D12, F03, F07, R06.1, R12.6 |
+| `_revisions_spring2027/DECISIONS.md` | F04, F07, F08, R12.7 |
 | `_revisions_spring2027/SEQUENCE.md` | R03.1 |
+| `_revisions_spring2027/tracker.csv` | F08 |
 | `de_model_project.qmd` | R09.8 |
 | `diffeq_py_environment.yml` | D08 |
 | `exam3_drills.tex` | R05.8 |
@@ -84,7 +85,8 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `review_01.qmd` | D04.1 |
 | `review_02.qmd` | R06.5, R06.7 |
 | `reviews.qmd` | D04.1, D07 |
-| `scan_stale.sh` | R14.8, R15.8 |
+| `scan_stale.sh` | R02.4, R14.8, R15.8 |
+| `schedule/build_calendar.py` | R02.4 |
 | `schedule/calendar.yml` | R02.2 |
 | `select_hw_solutions.qmd` | D03 |
 | `select_solutions.qmd` | D03 |
@@ -180,8 +182,8 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `PracticeBank/unit2_coverage.tex` | R06.6, R06.7 |
 | `Syllabus/MATH341Spring2027.tex` | R01.4, R04.2 |
 | `_quarto.yml` | D07, R02.3, R06.7, R07.4, R07.8, R10.9, R13.8, R13.9, R14.7, R15.2 |
-| `_revisions_spring2027/BACKLOG.md` | D12, F03, R06.1, R12.6 |
-| `_revisions_spring2027/DECISIONS.md` | F04, R12.7 |
+| `_revisions_spring2027/BACKLOG.md` | D12, F03, F07, R06.1, R12.6 |
+| `_revisions_spring2027/DECISIONS.md` | F04, F07, F08, R12.7 |
 | `examples.qmd` | D07, R14.7 |
 | `examples_01.qmd` | R09.2, R13.1 |
 | `examples_02.qmd` | R09.2, R13.2 |
@@ -219,7 +221,7 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `notes_14_slides.qmd` | R07.3, R09.5, R12.5, R13.8 |
 | `review_02.qmd` | R06.5, R06.7 |
 | `reviews.qmd` | D04.1, D07 |
-| `scan_stale.sh` | R14.8, R15.8 |
+| `scan_stale.sh` | R02.4, R14.8, R15.8 |
 | `solutions_05.qmd` | D03, R06.4 |
 | `solutions_06.qmd` | D03, R06.4 |
 | `solutions_07.qmd` | D03, R06.4, R06.7 |
