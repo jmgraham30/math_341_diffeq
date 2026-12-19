@@ -9,3 +9,4 @@ One line per finished task: date | task ID | what changed | repo@commit.
 | 2026-11-30 | F05 | course_materials/ deleted by instructor; LaTeX repo canonical | |
 | 2026-12-14 | R14 | Key examples pages added to the plan (Q27) | |
 | 2026-12-14 | R15 | Videos page with timestamps added to the plan (Q28) | |
+| 2026-12-19 | F01 | Tag fall2026-final; create spring2027-revisions branch in both repos; decide Fal: Tagged fall2026-final in both repos (web a0f7677, tex 52c18ba); web branch spring2027-revisions; tex stays on main (Q33); Fall archive = tag (Q34) | |

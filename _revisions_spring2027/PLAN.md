@@ -128,9 +128,8 @@ Each unit has a **release checklist**: notes + slides, examples, practice items,
 
 ## 8. Git and deployment strategy
 
-- At the end of Fall (after Dec 19): tag both repos `fall2026-final`. Create branch `spring2027-revisions` in each. Do all work there.
+- Done 2026-12-19 (F01): both repos tagged `fall2026-final` (the Fall archive, Q34). **Web repo:** all Spring work on branch `spring2027-revisions`, merged to `main` at release (D11). **Tex repo:** no branch; Spring work on `main`, locally and on Overleaf (Q33), since nothing there is deployed and Overleaf syncs only with `main`. Sync rules: pull before and push after every local session; on Overleaf, pull from GitHub before editing and push after; never edit the same file in both places on the same day.
 - The website appears to be deployed from committed output (`_site/` is tracked and the Colab links point into `_site/`), so a release needs a full re-render and a deliberate merge to `main` (task D11). Until then the live Fall site stays stable. Consider a Netlify branch deploy (or a frozen copy of the tag) to keep a Fall 2026 archive and to preview the Spring branch before merging.
-- The LaTeX repo has an Overleaf branch (`overleaf-2026-06-25-1155`); decide whether Spring work happens on Overleaf or locally and merge deliberately to avoid conflicting histories.
 - The LaTeX repo is canonical; the old gitignored `course_materials/` copy in the website repo has been deleted (Q11).
 - Commit per task, message prefix = task ID (`R07.2: split notes_14 ...`). That makes `CHANGELOG.md` and `git log` agree.
 
@@ -153,4 +152,4 @@ Each unit has a **release checklist**: notes + slides, examples, practice items,
 4. Notebooks run top-to-bottom in a fresh Colab runtime.
 5. `scan_stale.sh` reports nothing new.
 6. Every PDF and figure touched is legible in grayscale (Q31; `check_grayscale.py`).
-7. Tracker row set to `done`, CHANGELOG line added, committed on `spring2027-revisions`.
+7. Tracker row set to `done`, CHANGELOG line added, committed (web repo: on `spring2027-revisions`; tex repo: on `main`, Q33).

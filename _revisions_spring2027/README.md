@@ -25,7 +25,7 @@ The folder starts with `_`, so Quarto ignores it when rendering the website. It 
 
 Capture ideas in `BACKLOG.md`. Settle the blocking questions in `DECISIONS.md`. Promote a backlog item to a spec in `SPECS.md`
 and a row in `tracker.csv`. Work from `python3 _revisions_spring2027/status.py ready`, which lists tasks whose dependencies are done.
-Do the work on the `spring2027-revisions` branch of each repo (see PLAN.md section 8). When a task meets its acceptance checks, run
+Do the work on the `spring2027-revisions` branch of the web repo and on `main` of the tex repo (see PLAN.md section 8, DECISIONS Q33). When a task meets its acceptance checks, run
 `python3 _revisions_spring2027/status.py done <ID> "short note"`, which marks it done and appends to `CHANGELOG.md`; then commit.
 
 ## Status vocabulary
@@ -55,7 +55,7 @@ bash _revisions_spring2027/scan_stale.sh                 # stale-string scan acr
 Paste this at the start of a session so nothing has to be re-explained:
 
 > Read `_revisions_spring2027/README.md`, `PLAN.md`, and the spec for task `<ID>` in `SPECS.md`, then run `status.py show <ID>`.
-> Work only on that task, on the `spring2027-revisions` branch. Follow the conventions in `_COURSE-NOTES.md`.
+> Work only on that task, on the `spring2027-revisions` branch (web repo) or `main` (tex repo, pull first). Follow the conventions in `_COURSE-NOTES.md`.
 > When finished, check each acceptance item in the spec, run `scan_stale.sh`, and update the tracker and changelog.
 
 (`_COURSE-NOTES.md` for MATH 341 does not exist yet; creating it is task F02. The MATH 114 version is a good model.)

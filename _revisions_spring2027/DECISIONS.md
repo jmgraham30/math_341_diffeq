@@ -202,16 +202,16 @@ Decision: Same textbook as Fall 2026 (Logan, *A First Course in Differential Equ
 ---
 
 ### Q33. Where Spring 2027 LaTeX work happens (Overleaf vs local; branch in the tex repo)
-Status: **open (recommendation given 2026-12-19)** | Blocks: F01 (tex branch only), PLAN section 8
+Status: **decided 2026-12-19** | Was blocking: F01 (tex branch only), PLAN section 8
 Facts: the tex repo is connected to Overleaf through Overleaf's GitHub sync, which only syncs with the repository's default branch (`main`); when a sync conflicts it pushes an `overleaf-YYYY-MM-DD-HHMM` branch (Nov 26 was merged; a June one, `overleaf-2026-06-25-1155`, is still on origin with one commit touching `ModelProject/vanderpol_poster.tex`, 66 commits behind `main`). Unlike the web repo, nothing in the tex repo is deployed to students, and the Fall state is preserved by the `fall2026-final` tag.
 Options: (a) no long-lived branch in the tex repo: Spring work on `main`, locally (latexmk, and Claude's sessions) and on Overleaf when convenient; (b) a `spring2027-revisions` branch in the tex repo, worked on locally only, with Overleaf idle or limited to `main` until a merge; (c) Overleaf only.
 Rec.: (a). The branch exists in the web repo to keep the live site stable; the tex repo has no live output, and Spring files go into new folders (`Exams/Spring2027/`, `Homework/Spring2027/`, `Syllabus/MATH341Spring2027.tex`), so Fall files are not overwritten. A branch would cut Overleaf off (b) or create conflict branches. Rules: pull before every local session and push after it; on Overleaf, sync from GitHub before editing and push to GitHub after; do not edit the same file in both places on the same day; commit messages keep the task-ID prefix. Delete the stale June Overleaf branch once you confirm its poster edit is not needed.
-Decision: _______
+Decision: (a), as recommended. No branch in the tex repo; Spring LaTeX work on `main` (locally and on Overleaf), with the sync rules above. The stale June Overleaf branch can be deleted after a check.
 
 ### Q34. Archive of the Fall 2026 website
-Status: **open (recommendation given 2026-12-19)** | Blocks: F01 (archive part)
+Status: **decided 2026-12-19** | Was blocking: F01 (archive part)
 Rec.: the `fall2026-final` tag is the archive; the live site (deployed from `main`'s `_site/`) stays the Fall site until release D11.1 (Jan 25), after which Fall can be rebuilt from the tag if ever needed. Optional: turn on Netlify branch deploys for `spring2027-revisions` to preview the Spring site before the merge (a Netlify setting only you can change).
-Decision: _______
+Decision: as recommended. The `fall2026-final` tag is the archive; the live site stays Fall until D11.1; Netlify branch deploys optional (your setting).
 
 ## Homework revision map (summary; details in `math_341_diffeq_tex/topics_details.md`)
 
@@ -234,6 +234,7 @@ Decision: _______
 
 | Date | Question | Decision | Affects |
 |---|---|---|---|
+| 2026-12-19 | Q33, Q34 tex workflow, Fall archive | Tex repo: Spring work on `main` (no branch; Overleaf sync kept). Web repo: `spring2027-revisions` branch. Fall archive = `fall2026-final` tag | F01, PLAN 8, D11 |
 | 2026-12-19 | Post-semester review, scope freeze | Added F07 (post-semester review, incl. course evaluations when released and AI-tools policy; target Jan 15) and F08 (scope freeze Fri Jan 22) | tracker, SPECS |
 | 2026-11-30 | Q1 meeting pattern | MTWF 9:00-9:50 a.m., LSC 329 | R02, D01, R03 |
 | 2026-12-01 | Q2, Q7 exam dates and blocks | Plan A: Wed Feb 17, Tue Mar 16, Tue Apr 13, Fri May 7; blocks as in Q7 | R02, R03, R05, R01 |

@@ -13,7 +13,7 @@ Written 2026-12-19 for a new Claude chat (possibly on a different computer and a
 
 ## 2. Repositories and environment
 
-All on the instructor's Mac under `~/Documents/GitHub/`; both are public GitHub repos with branch `main` (the planned `spring2027-revisions` branch and the `fall2026-final` tag do not exist yet; that is task F01):
+All on the instructor's Mac under `~/Documents/GitHub/`; both are public GitHub repos with branch `main` (since 2026-12-19 both carry the tag `fall2026-final`; the web repo works on branch `spring2027-revisions`, the tex repo stays on `main` per Q33):
 
 | Folder | Remote | Contents |
 |---|---|---|

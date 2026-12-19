@@ -9,7 +9,7 @@ Task IDs (R07.2 etc.) match `tracker.csv`. Decisions referenced (Qn) are in `DEC
 
 ## F: Foundations (before any revision)
 
-**F01 Snapshot and branch.** Tag both repos `fall2026-final` after Dec 19; create `spring2027-revisions` in each; decide how the Fall site is archived (PLAN section 8). *Accept:* tags pushed; Fall site still reachable; branches exist.
+**F01 Snapshot and branch.** Tag both repos `fall2026-final` after Dec 19; create `spring2027-revisions` in the web repo (tex repo stays on `main`, Q33); decide how the Fall site is archived (PLAN section 8). *Accept:* tags pushed; Fall site still reachable; branches exist.
 
 **F02 Handoff notes `_COURSE-NOTES.md` [web].** Model on `math_114_calc_I/_COURSE-NOTES.md`: scope, pedagogy rules (what stays), repo layout, style conventions (boxes, palette, fences, alt text), tooling quirks (conda `diffeq_py`, Quarto, how `_site` is deployed, what `course_materials/` is), open items. This lets any later session (yours or Claude's) start from conventions rather than guesswork. *Accept:* a collaborator can add a note page without asking questions.
 
@@ -224,5 +224,5 @@ Python/lab hooks named in the draft: slope fields (Lab 1), numerical methods Par
 | D08 | Environment: reconcile README/`diffeq_py_environment.yml` (Python 3.14.x pins) with Colab's versions; document both paths | |
 | D09 | LMS setup: gradebook categories, lab dropboxes, attendance, calendar upload; confirm final-exam date when posted | Q15 |
 | D10 | Full QA: `quarto render` clean; link check; all tex compile; all notebooks run in fresh Colab; `.ics` import test | Before release |
-| D11 | Release: merge `spring2027-revisions` to `main`, re-render `_site`, deploy, verify live | |
+| D11 | Release: merge the web repo's `spring2027-revisions` to `main`, re-render `_site`, deploy, verify live | |
 | D12 | Mid-semester and final retrospective; triage backlog | |
