@@ -457,44 +457,64 @@ def make_tex(cfg, rows, built):
     return "\n".join(out) + "\n"
 
 
-def slide_date_text(days):
-    """'February 3, 2027' or, for multi-day sections, 'February 8 and 10, 2027'."""
-    days = sorted(days)
-    if len(days) == 1:
-        d = days[0]
-        return f"{d:%B} {d.day}, {d.year}"
-    parts = []
-    for i, d in enumerate(days):
-        if i == 0 or d.month != days[i - 1].month:
-            parts.append(f"{d:%B} {d.day}")
+def week_text(days):
+    """Week-level date for a notes section (Q32): 'Week of Feb 8', plus a note when it runs into a second week."""
+    weeks = sorted({week_start(d) for d in days})
+    first = weeks[0]
+    txt = f"Week of {first:%b} {first.day}"
+    if len(weeks) == 2:
+        if weeks[1] - first == dt.timedelta(days=7):
+            txt += " (continues the following week)"
         else:
-            parts.append(str(d.day))
-    txt = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + (" and " if len(parts) == 2 or True else "") + parts[-1]
-    return f"{txt}, {days[-1].year}"
+            txt += f" (continues the week of {weeks[1]:%b} {weeks[1].day})"
+    elif len(weeks) > 2:
+        last = weeks[-1]
+        txt += f" (continues through the week of {last:%b} {last.day})"
+    return txt
 
 
-def update_slide_dates(rows):
-    """Set `date:` in each notes_*_slides.qmd front matter to the class day(s) on which that notes file is taught."""
+def note_dates(rows, cfg, write=False):
+    """Q32 / R02.4: give every notes_*.qmd and notes_*_slides.qmd a week-level `date:` line from the calendar.
+    Long-form notes also get `language: {title-block-published: "Taught"}` so the title block reads
+    'Taught: Week of ...'. Returns (changed, mismatched, unscheduled, missing_files).
+    write=False only checks; write=True rewrites the front matter of files whose date line is out of date."""
     keydays = {}
     for r in rows:
         if r["kind"] == "topic":
             for k in notes_keys(r["item"]):
                 keydays.setdefault(k, []).append(r["date"])
-    changed, missing = [], []
-    for f in sorted(glob.glob(os.path.join(ROOT, "notes_*_slides.qmd"))):
-        k = os.path.basename(f)[len("notes_"):-len("_slides.qmd")]
+    skip = {str(k) for k in (cfg.get("dates_skip") or [])}
+    changed, mismatched, unscheduled = [], [], []
+    seen = set()
+    for f in sorted(glob.glob(os.path.join(ROOT, "notes_*.qmd"))):
+        base = os.path.basename(f)
+        slides = base.endswith("_slides.qmd")
+        k = base[len("notes_"):-len("_slides.qmd") if slides else -len(".qmd")]
+        seen.add(k)
+        if k in skip:
+            continue
         if k not in keydays:
-            missing.append(os.path.basename(f))
+            unscheduled.append(base)
             continue
         txt = open(f, encoding="utf-8").read()
         head_end = txt.index("\n---", 3)
         head, rest = txt[:head_end], txt[head_end:]
-        new = f'date: "{slide_date_text(keydays[k])}"'
-        head2 = re.sub(r"(?m)^date:.*$", lambda _: new, head, count=1)
+        new_date = f'date: "{week_text(keydays[k])}"'
+        if re.search(r"(?m)^date:.*$", head):
+            head2 = re.sub(r"(?m)^date:.*$", lambda _: new_date, head, count=1)
+        else:  # insert after subtitle (or title)
+            anchor = re.search(r"(?m)^subtitle:.*$", head) or re.search(r"(?m)^title:.*$", head)
+            head2 = head[:anchor.end()] + "\n" + new_date + head[anchor.end():]
+        if not slides and not re.search(r"(?m)^language:", head2):
+            m = re.search(r"(?m)^date:.*$", head2)
+            head2 = head2[:m.end()] + '\nlanguage: {title-block-published: "Taught"}' + head2[m.end():]
         if head2 != head:
-            open(f, "w", encoding="utf-8", newline="").write(head2 + rest)
-            changed.append(os.path.basename(f))
-    return changed, missing
+            mismatched.append(base)
+            if write:
+                open(f, "w", encoding="utf-8", newline="").write(head2 + rest)
+                changed.append(base)
+    missing_files = [f"notes_{k}.qmd" for k in keydays if k not in seen]
+    return changed, mismatched, unscheduled, missing_files
 
 
 # -------------------------------------------------------------------- main
@@ -502,12 +522,26 @@ def update_slide_dates(rows):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tex-dir", default=os.path.join(ROOT, "..", "math_341_diffeq_tex", "Calendar", "Spring2027"))
-    ap.add_argument("--slide-dates", action="store_true", help="rewrite the date line of the notes slide decks (off by default; R02.4)")
+    ap.add_argument("--note-dates", "--slide-dates", dest="note_dates", action="store_true",
+                    help="write week-level dates (Q32) into every notes page and slide deck")
+    ap.add_argument("--check-dates", action="store_true",
+                    help="only check the notes and slide dates against the calendar (no other output); exit 1 if any is out of date")
     ap.add_argument("--pdf", action="store_true", help="compile the PDF with xelatex and copy it to downloads/")
     a = ap.parse_args()
     cfg = yaml.safe_load(open(CFG))
     rows, warnings, all_days = build(cfg)
     built = dt.date.today()
+    if a.check_dates:
+        _, mism, unsched, missing = note_dates(rows, cfg, write=False)
+        for m_ in mism:
+            print(f"DATES: {m_} has a date line that does not match the calendar (run build_calendar.py --note-dates)")
+        for m_ in unsched:
+            print(f"DATES: {m_} is not on the calendar (add it to calendar.yml, or to dates_skip)")
+        for m_ in missing:
+            print(f"DATES: note: {m_} is on the calendar but does not exist yet")
+        if not (mism or unsched):
+            print("DATES: every notes page and slide deck matches the calendar")
+        sys.exit(1 if (mism or unsched) else 0)
 
     open(os.path.join(ROOT, "_calendar-body.md"), "w").write(html_body(cfg, rows, built))
     os.makedirs(os.path.join(ROOT, "downloads"), exist_ok=True)
@@ -530,11 +564,17 @@ def main():
                     shutil.copy(pdf, os.path.join(ROOT, "downloads", name + ".pdf"))
         else:
             warnings.append("xelatex not found; PDF not built")
-    if a.slide_dates:
-        ch, miss = update_slide_dates(rows)
-        print(f"Slide dates updated in {len(ch)} decks.")
-        for m_ in miss:
-            warnings.append(f"{m_} is not on the calendar; its date was left unchanged")
+    if a.note_dates:
+        ch, _, unsched, missing = note_dates(rows, cfg, write=True)
+        print(f"Week dates written to {len(ch)} notes pages and slide decks.")
+        for m_ in unsched:
+            warnings.append(f"{m_} is not on the calendar; its date was left unchanged (add it to dates_skip if that is intended)")
+    else:
+        _, mism, unsched, _ = note_dates(rows, cfg, write=False)
+        for m_ in mism:
+            warnings.append(f"{m_}: date line out of date; run with --note-dates")
+        for m_ in unsched:
+            warnings.append(f"{m_} is not on the calendar")
     # text summary
     for r in rows:
         s, t = describe(r)
