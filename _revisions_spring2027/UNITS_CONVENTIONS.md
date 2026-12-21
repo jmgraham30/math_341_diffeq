@@ -1,4 +1,4 @@
-# Units, interpretation and modeling conventions (R09.1) — draft for approval
+# Units, interpretation and modeling conventions (R09.1) — approved 2026-12-21
 
 Drafted 2026-12-21. These apply to every notes page, slide deck, examples page, lab, homework set and exam written or revised for Spring 2027 (R09.2-R09.7, and the R06, R07, R08 rewrites). Once approved, the checklist in section 7 goes into `_COURSE-NOTES.md` and the CSS in section 6 into `styles.css`. Planning only; no course file changed.
 
@@ -61,7 +61,7 @@ A custom div with the class `.interpret-box`, starting with the bold label **Wha
 
 ## 6. Styling (website and slides), grayscale-safe
 
-Both boxes are distinguished by their **label and border style**, not by color (Q31): the check box has a solid left border, the interpretation box a dashed full border, both on a light-gray background with dark text in light and dark themes. Proposed CSS (added to `styles.css`, and to a new `slides.css` that each deck's header gains when the deck is next edited):
+Both boxes are distinguished by their **label and border style**, not by color (Q31): the check box has a solid left border, the interpretation box a dashed full border, both on a light-gray background with dark text in light and dark themes. CSS (added to `styles.css` and the new `slides.css` on 2026-12-21; each deck's header gains `css: slides.css` when the deck is next edited):
 
 ```css
 .check-box, .interpret-box {

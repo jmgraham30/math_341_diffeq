@@ -254,6 +254,7 @@ Decision: (a) Calculators: Fall 2026 policy kept (non-programmable scientific ca
 
 | Date | Question | Decision | Affects |
 |---|---|---|---|
+| 2026-12-21 | Units conventions (R09.1) | Approved (UNITS_CONVENTIONS.md): box labels 'Units check' and 'What does this mean?'; finance example kept in Unit 1; CSS added to styles.css and slides.css; checklist in _COURSE-NOTES.md | R09.2-R09.7, R06, R07, R08, D02, R05 |
 | 2026-12-21 | Numerics split (R07.1) | Design and S1.4 exam scope approved (NUMERICS_SPLIT.md); notes_14 becomes a stub page linking to notes_02_r01 and notes_12_r01, removed from the sidebar, deleted at the summer renumbering | R07.2-R07.8, R10 Lab 2, D02.1, R05.3 |
 | 2026-12-21 | Q37 exam aids, final, late HW | Fall calculator policy kept; formula sheets allowed on exams; final weights units roughly equally; MATH 114 late-homework policy; syllabus drafts approved (SYLLABUS_TEXT.md) | R01, R03, R05 |
 | 2026-12-21 | Skills list (R04.1) | Approved (SKILLS.md): course skills C1-C8 and unit skills S1.1-S4.5 with S3.5 split (S3.6 2x2 eigenvalues/eigenvectors); the syllabus's four learning outcomes stay unchanged, with the skills listed under them | R04.2, R05.1, R12, R14, R15, Q29 tags |
