@@ -49,7 +49,7 @@ table.cal .nt{font-size:.9em}
 </tbody></table>
 <h3 class="cal-week">Week 5: Mon Feb 22 &ndash; Fri Feb 26</h3>
 <table class="cal"><thead><tr><th>Date</th><th>Notes</th><th>Topic</th><th>Materials and notes</th></tr></thead><tbody>
-<tr class="topic" data-date="2027-02-22"><td class="d">Mon Feb 22</td><td class="s">notes_03_r01</td><td>Existence and uniqueness (Torricelli&#x27;s law and the empty bucket)</td><td></td></tr>
+<tr class="topic" data-date="2027-02-22"><td class="d">Mon Feb 22</td><td class="s">notes_03_r01</td><td>Existence and uniqueness (Torricelli&#x27;s law and the empty bucket)</td><td><a href="notes_03_r01.html">notes_03_r01</a> &middot; <a href="notes_03_r01_slides.html">Slides</a></td></tr>
 <tr class="topic" data-date="2027-02-23"><td class="d">Tue Feb 23</td><td class="s">notes_03_r02</td><td>Second-order models: Newton&#x27;s law, spring-mass, simple harmonic oscillator</td><td></td></tr>
 <tr class="topic" data-date="2027-02-24"><td class="d">Wed Feb 24</td><td class="s">notes_03_r02</td><td>Damped oscillator; Euler-Lagrange; nondimensionalization</td><td></td></tr>
 <tr class="topic" data-date="2027-02-26"><td class="d">Fri Feb 26</td><td class="s">Notes 4</td><td>Linear second-order equations; constant coefficients: distinct real roots</td><td><a href="notes_04.html">Notes 4</a> &middot; <a href="notes_04_slides.html">Slides</a><br><span class="nt">Last class before Spring Break.</span></td></tr>
