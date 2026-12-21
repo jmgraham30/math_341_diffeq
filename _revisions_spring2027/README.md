@@ -22,6 +22,7 @@ The folder starts with `_`, so Quarto ignores it when rendering the website. It 
 | `SKILLS.md` | Course skills (C1-C8) and unit skills (S1.1-S4.5) with IDs (R04.1) | When content or exam coverage changes |
 | `SYLLABUS_TEXT.md` | Paste-ready syllabus blocks: grading, A&P, exams, final, homework (R03, R11); [confirm] items open | Before R01.1/R01.2 |
 | `NUMERICS_SPLIT.md` | Design of the notes_14 split into notes_02_r01 and notes_12_r01 (R07.1) | Before R07.2-R07.8 |
+| `UNITS_CONVENTIONS.md` | Units, interpretation and modeling conventions; box classes and CSS (R09.1) | Before any notes, homework or exam rewrite |
 | `HANDOFF.md` | Full-context hand-off for starting a new chat (read first) | Update before moving to a new chat or machine |
 | `FILE_INVENTORY.md` | Generated list of files to modify, files to create, and files touched by several tasks (`status.py inventory`) | Regenerate after editing the tracker |
 | `status.py` | Reads `tracker.csv`: what is ready, blocked, due soon, or touches a given file | Start of every work session |
