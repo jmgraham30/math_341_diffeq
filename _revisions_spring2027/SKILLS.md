@@ -13,7 +13,7 @@ By the end of MATH 341 you should be able to:
 | C3 | **Transform:** use Laplace transforms to solve initial value problems, including ones with switched (piecewise) or impulsive forcing. | 3 |
 | C4 | **Analyze qualitatively:** describe long-term behavior without a formula, using phase lines, equilibria and stability, bifurcations, phase portraits, nullclines and linearization. | 4 |
 | C5 | **Use linear algebra:** use 2x2 matrices, determinants and eigenvalues/eigenvectors to solve and classify linear systems. | 3, 4 |
-| C6 | **Approximate:** compute numerical solutions (Euler, improved Euler, RK4, `solve_ivp`), and judge their accuracy and the effect of step size. | 4 |
+| C6 | **Approximate:** compute numerical solutions (Euler, modified Euler, RK4, `solve_ivp`), and judge their accuracy and the effect of step size. | 4 |
 | C7 | **Interpret and check:** explain what a solution means in context, with units, and check it (units and dimensions, special cases, plots, substitution). | 2 |
 | C8 | **Compute:** use Python (in Colab) to explore models, make plots and check hand work. | 2, 4 |
 
