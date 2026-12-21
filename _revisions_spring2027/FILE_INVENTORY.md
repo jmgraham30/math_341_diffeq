@@ -126,6 +126,7 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `Homework/Spring2027/HW01Spring2027.tex` | D02.1 |
 | `Homework/Spring2027/HW02Spring2027.tex` | D02.1 |
 | `Homework/Spring2027/PracticePhaseLines.tex` | D02.1 |
+| `Styles/diffeq341print.sty (tex)` | F06 |
 | `Syllabus/MATH341Spring2027.tex` | R01.2 |
 | `Syllabus/MATH341_AtAGlance_Spring2027.tex` | R01.3 |
 | `_COURSE-NOTES.md` | F02 |
@@ -137,7 +138,6 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `_revisions_spring2027/SKILLS.md` | R04.1 |
 | `build_key_examples.py` | R14.2 |
 | `calendar.qmd` | R02.3 |
-| `check_grayscale.py` | F06 |
 | `downloads/MATH341_Spring2027_Calendar.ics` | R02.3 |
 | `downloads/MATH341_Spring2027_Calendar.pdf` | R02.3 |
 | `key_examples.qmd` | R14.2 |
@@ -169,6 +169,8 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `schedule/build_calendar.py` | R02.1 |
 | `schedule/calendar.yml` | R02.1 |
 | `styles/diffeq_gray.mplstyle` | F06 |
+| `styles/diffeq_plot.py` | F06 |
+| `tools/check_grayscale.py` | F06 |
 | `topics_02_r01.qmd` | R13.9 |
 | `topics_06_r01.qmd` | R06.7 |
 | `videos.qmd` | R15.2 |

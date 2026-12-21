@@ -29,3 +29,4 @@ One line per finished task: date | task ID | what changed | repo@commit.
 | 2026-12-21 | R09.1 | Conventions for units, dimension checks, interpretation boxes, plot labels; add : Conventions approved; CSS in styles.css and slides.css; checklist in _COURSE-NOTES.md | |
 | 2026-12-21 | R12.1 | Define exam-style example standard and marker (length, time, units/interpretatio: EXAM_STYLE.md approved; CSS added; collapsed solutions | |
 | 2026-12-21 | R10.1 | Notebook architecture: notebooks/ folder, naming, Colab URL pattern (Q13); submi: LABS_ARCHITECTURE.md approved | |
+| 2026-12-21 | F06 | Grayscale-safe output (Q31): shared matplotlib style, LaTeX print settings, chec: styles/diffeq_gray.mplstyle + diffeq_plot.py; tools/check_grayscale.py (flags Fall Exam 1 colored links); tex Styles/diffeq341print.sty; slope-field test reads in grayscale | |
