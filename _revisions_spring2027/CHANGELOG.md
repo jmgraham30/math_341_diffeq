@@ -44,3 +44,6 @@ One line per finished task: date | task ID | what changed | repo@commit.
 | 2026-12-21 | R13.10 | Graph-sketching support (Fall observation): checklist boxes for phase lines and : Sketching checklists (phase line, solution curves, bifurcation diagram) in Notes 3 and slides | |
 | 2026-12-21 | R07.5 | Notes_02 uses solve_ivp before numerics: label as black box with forward referen: solve_ivp labeled as numerical solver with pointer to Notes 2.5 in Notes 1-3 | |
 | 2026-12-21 | D02.1 | Homework HW1-HW2 (due Feb 5, 12) and phase-line practice set (Q36): Fall HW01-HW: HW1, HW2, phase-line practice set + private answer keys; answers verified; compiled (fonts checked on a default-font copy) | |
+| 2026-12-21 | R01.5 | Quick Reference box content list (class, office hours, contact, textbook, grade,: Quick Reference callout in index.qmd | |
+| 2026-12-21 | R10.11 | Draft syllabus text: labs required within homework sets, computing requirement, : Computing and Labs section in index.qmd (from SYLLABUS_TEXT.md) | |
+| 2026-12-21 | R11.2 | Draft A&P policy text, stating it is the only extra credit: A&P section in index.qmd | |
