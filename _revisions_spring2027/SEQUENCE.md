@@ -78,8 +78,8 @@ With numerics A at 3 days, Unit 1 needs about 12 content days and has 11. Unit 2
 | 44 | Apr 19 | Fri Apr 23 | Notes 11 | Trace-determinant classification (phase-plane tool); Lab 4 assigned |
 | 45 | Apr 26 | Mon Apr 26 | Notes 11 | Phase portraits practice; stability |
 | 46 | Apr 26 | Tue Apr 27 | Notes 12 | Nonlinear systems: equilibria, nullclines, population models |
-| 47 | Apr 26 | Wed Apr 28 | Notes 12 | Linearization and the Jacobian |
-| 48 | Apr 26 | Fri Apr 30 | Notes 12 | Phase portraits of nonlinear systems; Lab 5 assigned |
+| 47 | Apr 26 | Wed Apr 28 | Notes 12 | Linearization and the Jacobian; Lab 5 assigned |
+| 48 | Apr 26 | Fri Apr 30 | Notes 12 | Phase portraits of nonlinear systems |
 | 49 | May 03 | Mon May 03 | notes_12_r01 | Numerics B: methods for systems, solve_ivp, stiffness |
 | 50 | May 03 | Tue May 04 | Notes 13 | Applications of nonlinear systems |
 | 51 | May 03 | Wed May 05 | Review | Review for Exam 4 |

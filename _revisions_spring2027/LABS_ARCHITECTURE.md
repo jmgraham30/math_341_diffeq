@@ -1,4 +1,4 @@
-# Labs: architecture (R10.1) — draft for approval
+# Labs: architecture (R10.1) — approved 2026-12-21
 
 Drafted 2026-12-21. Already decided: labs are required parts of homework sets, completion-graded, no resubmission (Q12, Q24); hand-authored notebooks in `notebooks/` of the public web repo, opened in Colab from GitHub, keys kept private (Q13). This note fixes the remaining details. Planning only; no course file changed.
 
@@ -10,11 +10,11 @@ Drafted 2026-12-21. Already decided: labs are required parts of homework sets, c
 | `notebooks/lab02_numerical_methods.ipynb` | Euler, modified Euler, RK4; error and order; `solve_ivp` | HW2 | Feb 8 / Feb 12 | S1.4 |
 | `notebooks/lab03_oscillators.ipynb` | Oscillators, damping, resonance | HW4 (optional) | Mar 8 / Mar 12 | S2.4, S2.5 |
 | `notebooks/lab04_linear_systems.ipynb` | Eigenvalues and phase portraits of linear systems | HW9 | Apr 23 / Apr 30 | S4.1, S4.2 |
-| `notebooks/lab05_nonlinear_systems.ipynb` | Nullclines, linearization, phase portraits, simulation | HW10 | Apr 30 / May 5 | S4.3-S4.5 |
+| `notebooks/lab05_nonlinear_systems.ipynb` | Nullclines, linearization, phase portraits, simulation | HW10 | Apr 28 / May 5 | S4.3-S4.5 |
 
 - **Required: Labs 1, 2, 4, 5** (the homework plan, Q36). **Lab 3 is optional enrichment:** built only if time allows after Unit 1, and not graded. The number is kept so that file names stay stable.
-- **Proposed: drop Lab 6** (model-project lab or Laplace with SymPy) from Spring 2027 and park it in the backlog. Four required labs already fill the homework sets that have room.
-- **Lab 5's due date:** assigned Fri Apr 30 and due Wed May 5 gives three class days, which is tight for a 50-60 minute lab. Option: open it on Wed Apr 28, with the linearization material already taught, so students have a full week.
+- **Lab 6 dropped** (decided 2026-12-21): the model-project lab or Laplace-with-SymPy idea is parked in the backlog (BL-13).
+- **Lab 5 opens Wed Apr 28** (decided 2026-12-21), after linearization is taught, giving a full week before it is due Wed May 5.
 
 ## 2. Repository layout and links
 
@@ -39,7 +39,7 @@ Style: follows UNITS_CONVENTIONS.md (units, axis labels) and the grayscale rule.
 ## 4. Grading and integrity
 
 - **Graded for completion** within the homework set (Q24). Complete means the checklist is met; outputs and written answers must be present. No resubmission.
-- **AI use:** follows the syllabus AI policy. A lab-specific sentence (R10.11) is decided with the AI-tools policy in the post-semester review (F07); proposed: "You may ask an AI tool to explain an error message or a Python command; the code and the written interpretation must be your own."
+- **AI use:** follows the syllabus AI policy. A lab-specific sentence (R10.11) is decided (2026-12-21): "You may ask an AI tool to explain an error message or a Python command; the code and the written interpretation must be your own." The broader AI policy for homework is still part of the post-semester review (F07).
 
 ## 5. Fallbacks
 

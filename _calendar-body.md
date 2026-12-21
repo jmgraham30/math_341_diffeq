@@ -113,8 +113,8 @@ table.cal .nt{font-size:.9em}
 <table class="cal"><thead><tr><th>Date</th><th>Notes</th><th>Topic</th><th>Materials and notes</th></tr></thead><tbody>
 <tr class="topic" data-date="2027-04-26"><td class="d">Mon Apr 26</td><td class="s">Notes 11</td><td>Phase portraits practice; stability</td><td><a href="notes_11.html">Notes 11</a> &middot; <a href="notes_11_slides.html">Slides</a></td></tr>
 <tr class="topic" data-date="2027-04-27"><td class="d">Tue Apr 27</td><td class="s">Notes 12</td><td>Nonlinear systems: equilibria, nullclines, population models</td><td><a href="notes_12.html">Notes 12</a> &middot; <a href="notes_12_slides.html">Slides</a></td></tr>
-<tr class="topic" data-date="2027-04-28"><td class="d">Wed Apr 28</td><td class="s">Notes 12</td><td>Linearization and the Jacobian</td><td><a href="notes_12.html">Notes 12</a> &middot; <a href="notes_12_slides.html">Slides</a></td></tr>
-<tr class="topic" data-date="2027-04-30"><td class="d">Fri Apr 30</td><td class="s">Notes 12</td><td>Phase portraits of nonlinear systems; Lab 5 assigned</td><td><a href="notes_12.html">Notes 12</a> &middot; <a href="notes_12_slides.html">Slides</a></td></tr>
+<tr class="topic" data-date="2027-04-28"><td class="d">Wed Apr 28</td><td class="s">Notes 12</td><td>Linearization and the Jacobian; Lab 5 assigned</td><td><a href="notes_12.html">Notes 12</a> &middot; <a href="notes_12_slides.html">Slides</a></td></tr>
+<tr class="topic" data-date="2027-04-30"><td class="d">Fri Apr 30</td><td class="s">Notes 12</td><td>Phase portraits of nonlinear systems</td><td><a href="notes_12.html">Notes 12</a> &middot; <a href="notes_12_slides.html">Slides</a></td></tr>
 <tr class="hw" data-date="2027-04-30"><td class="d"></td><td class="s">HW 9 due</td><td colspan="2">Covers Notes 11, Notes 12; includes Lab 4 (phase portraits)</td></tr>
 </tbody></table>
 <h3 class="cal-week">Week 14: Mon May 3 &ndash; Fri May 7</h3>

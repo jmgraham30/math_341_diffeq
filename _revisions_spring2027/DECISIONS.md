@@ -254,6 +254,7 @@ Decision: (a) Calculators: Fall 2026 policy kept (non-programmable scientific ca
 
 | Date | Question | Decision | Affects |
 |---|---|---|---|
+| 2026-12-21 | Labs (R10.1) | Approved (LABS_ARCHITECTURE.md): required Labs 1, 2, 4, 5; Lab 3 optional; Lab 6 dropped (BL-13); Lab 5 opens Wed Apr 28; AI sentence for labs adopted ('you may ask an AI tool to explain an error message or a Python command; the code and the written interpretation must be your own') | R10.2-R10.12, R01, calendar |
 | 2026-12-21 | Q17 details, R12.1 | Exam-style standard approved (EXAM_STYLE.md): about one per class day, at least two per skill before its exam; label 'Exam-style · skill · about N min' in a double-bordered box; solutions collapsed in the long-form notes; statement only on slides | R12.2-R12.7, R05.1 |
 | 2026-12-21 | Units conventions (R09.1) | Approved (UNITS_CONVENTIONS.md): box labels 'Units check' and 'What does this mean?'; finance example kept in Unit 1; CSS added to styles.css and slides.css; checklist in _COURSE-NOTES.md | R09.2-R09.7, R06, R07, R08, D02, R05 |
 | 2026-12-21 | Numerics split (R07.1) | Design and S1.4 exam scope approved (NUMERICS_SPLIT.md); notes_14 becomes a stub page linking to notes_02_r01 and notes_12_r01, removed from the sidebar, deleted at the summer renumbering | R07.2-R07.8, R10 Lab 2, D02.1, R05.3 |

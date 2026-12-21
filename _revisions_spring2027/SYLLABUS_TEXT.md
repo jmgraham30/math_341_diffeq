@@ -107,6 +107,18 @@ Problems are written out in full on each assignment. Each assignment also has a 
 
 ---
 
+## Computing and labs (R10.11)
+
+### Computing
+
+Python is part of this course. Four homework sets (HW1, HW2, HW9 and HW10) include a required **computing lab**: a notebook that you open in Google Colab from the [Labs](labs.qmd) page, work through, and submit with that homework set. No installation is needed, and no programming experience is assumed; each lab takes about an hour. Submit two files to the Brightspace assignment for the homework set: the notebook (`.ipynb`) and a PDF of it with all outputs showing. Labs are graded for completion, like the rest of the homework: every cell run, every plot labeled, every written question answered.
+
+If you do not have a Google account, or Colab is unavailable, you can run the same notebooks on a campus computer or on your own computer with the course's Python environment (instructions on the course page). Contact me early if you run into trouble.
+
+**AI and the labs.** The *Use of AI* policy applies. In particular, you may ask an AI tool to explain an error message or a Python command; the code and the written interpretation must be your own.
+
+---
+
 ## Remove from the Fall syllabus
 
 - The whole "Write Your Own Exam Problems" section (Q5).
