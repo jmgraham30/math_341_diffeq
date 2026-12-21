@@ -19,3 +19,4 @@ One line per finished task: date | task ID | what changed | repo@commit.
 | 2026-12-21 | R02.1 | Port calendar tooling from MATH 114 (schedule/build_calendar.py, calendar.yml) a: schedule/build_calendar.py ported and adapted (notes keys, hw sets with Q36 check, grayscale PDF) | |
 | 2026-12-21 | R02.2 | Fill calendar.yml segments from SEQUENCE.md with the decided exam dates; build; : calendar.yml filled from SEQUENCE.md; build has no warnings; exams on fixed dates | |
 | 2026-12-21 | R04.1 | Draft skills list: 6-8 course-level and 3-5 per-unit skills with IDs: SKILLS.md approved: C1-C8, 21 unit skills (S3.6 split out); outcomes table unchanged | |
+| 2026-12-21 | R03.1 | Exam coverage map (Q7 decided) and dates (Q2 decided: Feb 17, Mar 16, Apr 13, Ma: Exam coverage table in SEQUENCE.md | |

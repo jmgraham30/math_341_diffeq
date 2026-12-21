@@ -118,6 +118,17 @@ HW10 is due Wed May 5, the Exam 4 review day, covering through Apr 30; numerics 
 - Content that moves (topics_details): Euler-Lagrange and second-order applications from Notes 1 to `notes_03_r02`; Hamilton's equations and interacting populations from Notes 1 to Notes 9. Notes 1's "Euler's equation" example is used only for classification (Cauchy-Euler solving stays out, Q23).
 - Notes 11 includes nonhomogeneous systems (Logan 4.6, out of scope, Q23); trimming it is part of making Notes 11 fit 3 days.
 
+## Exam coverage (R03.1)
+
+Each topic is assigned to exactly one exam (dates fixed, Q2; coverage per Q7 as amended 2026-12-21). The final is cumulative.
+
+| Exam | Date | Topics | Skills |
+|---|---|---|---|
+| Exam 1 | Wed Feb 17 | Notes 1 (DEs, classification, IVPs, first-order models, units); Notes 2 (slope fields, separable, linear first-order); notes_02_r01 (Euler, error and order, improved Euler, RK4); Notes 3 phase lines and stability | S1.1-S1.5 |
+| Exam 2 | Tue Mar 16 | Notes 3 bifurcation; notes_03_r01 existence and uniqueness; notes_03_r02 second-order models and nondimensionalization; Notes 4 (constant coefficients, undetermined coefficients); Notes 5 (variation of parameters, resonance) | S2.1-S2.5 |
+| Exam 3 | Tue Apr 13 | Notes 6-8 (Laplace transforms, inverse transforms, IVPs, discontinuous and impulsive forcing, transfer functions); Notes 9 (systems, 2x2 linear algebra, eigenvalues and eigenvectors) | S3.1-S3.6 |
+| Exam 4 | Fri May 7 | Notes 10 (solving linear systems); Notes 11 (phase plane, trace-determinant); Notes 12 (nonlinear systems, linearization, phase portraits); notes_12_r01 (numerics for systems); Notes 13 (applications) | S4.1-S4.5 |
+
 ## What this map feeds
 
 R02 (calendar.yml segments), R03.1 (exam coverage text), R04.1 (per-unit skills), D02 (homework), R05 (exam blueprints), and the just-in-time release dates in PLAN section 7. Under the proposed map, the Unit 2 release must include the bifurcation half of Notes 3.
