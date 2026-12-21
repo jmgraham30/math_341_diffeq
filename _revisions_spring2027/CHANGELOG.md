@@ -47,3 +47,4 @@ One line per finished task: date | task ID | what changed | repo@commit.
 | 2026-12-21 | R01.5 | Quick Reference box content list (class, office hours, contact, textbook, grade,: Quick Reference callout in index.qmd | |
 | 2026-12-21 | R10.11 | Draft syllabus text: labs required within homework sets, computing requirement, : Computing and Labs section in index.qmd (from SYLLABUS_TEXT.md) | |
 | 2026-12-21 | R11.2 | Draft A&P policy text, stating it is the only extra credit: A&P section in index.qmd | |
+| 2026-12-21 | R01.2 | Syllabus tex mirroring index.qmd (review): Syllabus/MATH341Spring2027.tex generated from index.qmd by Syllabus/build/make_syllabus.py (pandoc); grayscale via diffeq341print; compiled on a default-font copy (15 pp.); LuaLaTeX compile on the Mac pending | |
