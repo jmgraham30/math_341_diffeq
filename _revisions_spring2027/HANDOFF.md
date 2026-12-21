@@ -131,3 +131,6 @@ Done in this chat (details in DECISIONS log, CHANGELOG, tracker):
 - **Unit 1 course materials (first edits):** new notes_02_r01 (+slides, examples_02_r01), notes_12_r01 moved from notes_14 (refresh pending, R07.6), notes_14 stub; Notes 1-3 and slides revised (units, models, exam-style problems, sketching checklists, grayscale); Labs 1-2 + template (keys in tex `Labs/`); labs.qmd; HW1, HW2, phase-line practice set (+ keys) in tex `Homework/Spring2027/`.
 
 Still open for Unit 1: examples_01/02 conventions pass (R09.2), fresh-Colab lab test after the merge (R10.12), week labels (R02.4), Exam 1 kit (R05, due Feb 3), syllabus pages (R01.1-R01.2), quarto render check of every changed page (not possible in the sandbox).
+
+**Exams (2026-12-21, third chat).** The exam blueprint, tooling and the Exam 1 kit live in the private tex repo under `Exams/Spring2027/` (`BLUEPRINT.md`, `exam341.sty` in `Styles/`, `build_exams.py`, `verify_exams.py`, `exam_tags.py`, `Exam01/`). Nothing that reveals exam content goes in this public repo. Build with `python3 Exams/Spring2027/build_exams.py 01` from the tex repo root, then run `verify_exams.py` and `exam_tags.py`.
+
