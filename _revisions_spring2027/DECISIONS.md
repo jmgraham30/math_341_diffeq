@@ -234,6 +234,10 @@ Decision: 10 sets; a Friday set covers material taught through the Wednesday bef
 Status: **decided 2026-12-21** | Affects: R01, R03.3, R03.4, R05 (formula sheets)
 Decision: (a) Calculators: Fall 2026 policy kept (non-programmable scientific calculator allowed; bring your own; no sharing; no other devices). (b) Formula sheets are allowed on MATH 341 exams: one is attached to each exam and posted in advance as a study aid; no other notes. (c) The final weights the four units roughly equally. (d) Late homework: MATH 114's policy (up to two emailed late requests before the due date, each up to two class days; after that, minus 10 percentage points per class day; nothing accepted after the last day of class).
 
+### Q38. Exam blueprint, exam review pages, make-up forms
+Status: **decided 2026-12-21** | Affects: R05
+Decision: (1) The exam blueprint (private, tex `Exams/Spring2027/BLUEPRINT.md`) is approved as drafted: 100 points, 5-6 problems, at most 40 estimated student-minutes (instructor solve time about 16 minutes or less), about 2.5 points per estimated minute, and private tags in MATH 114's format `% ASSESS | problem=... | type=... | skills=... | time=...` (this replaces the `% TAG` format proposed in Q29). (2) Each exam gets a MATH 114-style review page (problems by skill with collapsible answers, then a sample exam with answers); `review_01.qmd` is now the Exam 1 review, and Fall's techniques review moved to `moved_content/review_01_fall2026.qmd` (not rendered). Reviews 2 and 3 stay as topic summaries until their exams' review pages replace or join them. (3) Make-up Form B for an exam is written only when a make-up is needed (the tooling supports it).
+
 ## Homework revision map (summary; details in `math_341_diffeq_tex/topics_details.md`)
 
 | Fall set (Logan pages) | Fate in Spring | What must change |
@@ -255,6 +259,7 @@ Decision: (a) Calculators: Fall 2026 policy kept (non-programmable scientific ca
 
 | Date | Question | Decision | Affects |
 |---|---|---|---|
+| 2026-12-21 | Q38 Exam blueprint, review pages, make-up forms | Blueprint approved as drafted (100 pts, 5-6 problems, at most 40 estimated student-minutes, about 2.5 pts/min, MATH 114-style `% ASSESS` tags); review_01.qmd replaced by a 114-style Exam 1 review page with a sample exam (Fall techniques review kept in moved_content, unlisted); make-up Form B written only when needed | R05 |
 | 2026-12-21 | DE model project dates | Topic proposal due Fri Mar 19; final submission due Mon Apr 26 (project page, tex guideline, syllabus, calendar) | R01, R02, Q14 |
 | 2026-12-21 | Q30, inserted-notes titles | Q30 decided: collected problems written in full, textbook exercises as a not-collected practice list. Titles 'Notes 2.5', 'Notes 3.5', 'Notes 3.6', 'Notes 12.5' kept | D02, R13, R07 |
 | 2026-12-21 | Labs (R10.1) | Approved (LABS_ARCHITECTURE.md): required Labs 1, 2, 4, 5; Lab 3 optional; Lab 6 dropped (BL-13); Lab 5 opens Wed Apr 28; AI sentence for labs adopted ('you may ask an AI tool to explain an error message or a Python command; the code and the written interpretation must be your own') | R10.2-R10.12, R01, calendar |
