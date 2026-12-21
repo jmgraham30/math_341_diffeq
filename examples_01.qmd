@@ -18,16 +18,31 @@ import sympy as sym                       # SymPy for symbolic mathematics
 import matplotlib as mpl                  # Matplotlib for plotting
 import matplotlib.pyplot as plt           # Matplotlib pyplot interface
 from scipy.integrate import solve_ivp     # ODE solver
-mpl.rcParams['figure.dpi'] = 150
-mpl.rcParams['axes.spines.top'] = False
-mpl.rcParams['axes.spines.right'] = False
+from IPython.display import Math, display
+try:
+    from styles.diffeq_plot import use_style, label_line, EQ_STYLE
+except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
+    import os, urllib.request
+    os.makedirs("styles", exist_ok=True)
+    for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
+    from styles.diffeq_plot import use_style, label_line, EQ_STYLE
+use_style()
 ```
 
-In this document, we will work through the details of showing that a particular function solves a particular differential equation. This is a common task in the study of differential equations, and it involves verifying that the function satisfies the equation when substituted into it.
+In this document, we work through the details of showing that a particular function solves a particular differential equation: substitute the function into the equation and check that both sides agree. Each example is a model, so we also check its units and say what the solution means (Notes 1).
 
-## Example 1
+## Example 1 — Adoption of a New App
 
-Here we will show both "by hand" and using SymPy that the function $x(t) = \frac{1}{1+Ae^{-t}}$ is a solution to the ODE $\frac{dx}{dt} = x(1-x)$.
+Let $x(t)$ be the fraction of the students on a campus who use a new app, $t$ months after its launch. A simple model of how word of mouth spreads it is
+$$
+\frac{dx}{dt} = x(1-x).
+$$
+Here we show both "by hand" and using SymPy that the function $x(t) = \frac{1}{1+Ae^{-t}}$ is a solution of this equation for every constant $A$.
+
+::: {.check-box}
+**Units check.** $x$ is a fraction, so it has no units, and $dx/dt$ is in 1/month. The right side $x(1-x)$ has no units at all, so the equation is really $\dfrac{dx}{dt} = r\,x(1-x)$ with a hidden rate constant $r = 1$ per month. Writing the model with $r$ shows what sets the time scale: doubling $r$ makes the app spread twice as fast.
+:::
 
 ### By Hand
 
@@ -96,7 +111,11 @@ $$
 $$
 
 ::: {.callout-tip}
-**Long-run behavior.** Since $e^{-t} \to 0$ as $t \to \infty$, we have $x(t) \to 1$ for any $x_0 \in (0, 1)$.  The constant solution $x = 1$ is a **stable equilibrium**.  Likewise $x = 0$ is an **unstable equilibrium**: solutions starting slightly above zero still move away toward $x = 1$.
+**Long-run behavior.** Since $e^{-t} \to 0$ as $t \to \infty$, we have $x(t) \to 1$ for any $x_0 \in (0, 1)$.  The constant solution $x = 1$ is a **stable equilibrium**.  Likewise $x = 0$ is an **unstable equilibrium**: solutions starting slightly above zero still move away toward $x = 1$ (Notes 3).
+:::
+
+::: {.interpret-box}
+**What does this mean?** If even a small fraction of students use the app at launch ($0 < x_0 < 1$), the model predicts that eventually almost everyone uses it ($x \to 1$). Growth is slow at first (few users to spread the word), fastest when half the students use it ($x(1-x)$ is largest at $x = \tfrac12$), and slow again near the end (few students left to convince). With $x_0 = 0.02$, half the campus uses it after $t = \ln 49 \approx 3.9$ months.
 :::
 
 ### Using SymPy
@@ -110,7 +129,6 @@ t, A, x0 = sym.symbols('t A x_0', real=True)
 
 x = sym.S(1) / (1 + A * sym.exp(-t))
 
-from IPython.display import Math, display
 display(Math(r'x(t) = ' + sym.latex(x)))
 ```
 
@@ -167,44 +185,97 @@ The plot below shows solution curves of the IVP
 $$
 \frac{dx}{dt} = x(1-x), \qquad x(0) = x_0
 $$
-for a range of initial values $x_0$.  The formula used is $x(t) = \dfrac{x_0}{x_0 + (1-x_0)e^{-t}}$.
+for several starting fractions $x_0$ between 0 and 1.  The formula used is $x(t) = \dfrac{x_0}{x_0 + (1-x_0)e^{-t}}$.
 
 ```{python}
 #| code-fold: true
 #| code-summary: "Show the code"
 #| label: fig-logistic-ivp
-#| fig-cap: "Solutions of $dx/dt = x(1-x)$ for various initial conditions $x_0$. All solutions with $x_0 \\in (0,1)$ increase toward the stable equilibrium $x=1$ (upper dashed line), while solutions with $x_0 > 1$ decrease toward it. The unstable equilibrium $x=0$ (lower dashed line) repels nearby solutions."
+#| fig-cap: "Solutions of $dx/dt = x(1-x)$ for several starting fractions $x_0$. Every solution with $0 < x_0 < 1$ rises along an S-shaped curve toward the stable equilibrium $x = 1$ (dotted line)."
+#| fig-alt: "Six S-shaped solution curves, labeled by their starting values from 0.02 to 0.9, all rising toward the dotted line x = 1."
 
-t_vals = np.linspace(-3, 6, 500)
+t_vals = np.linspace(0, 8, 500)
 
-# Initial conditions: below 0, near 0, spread through (0,1), above 1
-x0_list = [-0.3, 0.02, 0.1, 0.3, 0.5, 0.7, 0.9, 0.98, 1.5, 2.5]
-
-cmap = plt.cm.RdYlBu
-colors = cmap(np.linspace(0.05, 0.95, len(x0_list)))
+# Initial fractions of users (between 0 and 1, as the model is about fractions)
+x0_list = [0.02, 0.1, 0.3, 0.5, 0.7, 0.9]
 
 fig, ax = plt.subplots(figsize=(8, 5))
-
-for x0_val, color in zip(x0_list, colors):
-    # Avoid division by zero when x0 = 0 or x0 = 1
-    denom = x0_val + (1 - x0_val) * np.exp(-t_vals)
-    # Mask near-zero denominators for display stability
-    with np.errstate(divide='ignore', invalid='ignore'):
-        x_sol = np.where(np.abs(denom) > 1e-10, x0_val / denom, np.nan)
-    ax.plot(t_vals, x_sol, color=color, lw=2,
-            label=f'$x_0 = {x0_val}$')
+for x0_val in x0_list:
+    x_sol = x0_val / (x0_val + (1 - x0_val) * np.exp(-t_vals))
+    line, = ax.plot(t_vals, x_sol, color="black", lw=1.4, linestyle="-")
+    ax.text(-0.15, x0_val, f"$x_0 = {x0_val}$", ha="right", va="center", fontsize=9)
 
 # Equilibria
-ax.axhline(1, color='black', linestyle='--', lw=1.2, label='Stable eq. $x=1$')
-ax.axhline(0, color='gray',  linestyle='--', lw=1.2, label='Unstable eq. $x=0$')
+ax.axhline(1, **EQ_STYLE)
+ax.axhline(0, **EQ_STYLE)
+ax.text(8, 1.02, "stable equilibrium $x = 1$", ha="right", va="bottom", fontsize=9)
+ax.text(8, 0.02, "unstable equilibrium $x = 0$", ha="right", va="bottom", fontsize=9)
 
-ax.set_ylim(-0.6, 3.0)
-ax.set_xlabel('$t$', fontsize=13)
-ax.set_ylabel('$x(t)$', fontsize=13)
-ax.set_title(r'Solutions of $\dfrac{dx}{dt} = x(1-x)$ for various $x_0$', fontsize=13)
-ax.legend(fontsize=8, ncol=2, loc='upper left')
+ax.set_xlim(-1.4, 8); ax.set_ylim(-0.05, 1.1)
+ax.set_xlabel("Time $t$ (months)")
+ax.set_ylabel("Fraction of students using the app, $x$")
+ax.set_title(r"Solutions of $dx/dt = x(1-x)$ for several $x_0$")
 plt.tight_layout()
 plt.show()
+```
+
+## Example 2 — A Chemical Reaction: Checking Units Before Verifying
+
+In a reaction in which two molecules of a substance combine (a second-order reaction), the concentration $c(t)$ of the substance, in mol/L, $t$ minutes after the start, satisfies
+$$
+\frac{dc}{dt} = -k\,c^2, \qquad c(0) = c_0,
+$$
+where $k > 0$ is the rate constant. We show that
+$$
+c(t) = \frac{c_0}{1 + k c_0 t}
+$$
+solves this initial value problem, find the units of $k$, and see what the solution says about the reaction.
+
+::: {.check-box}
+**Units check.** The left side $dc/dt$ is in (mol/L)/min. On the right, $c^2$ is in (mol/L)$^2$, so $k$ must be in
+$$
+\frac{\text{(mol/L)/min}}{\text{(mol/L)}^2} = \frac{\text{L}}{\text{mol}\cdot\text{min}}.
+$$
+Then $k c_0 t$ has units $\frac{\text{L}}{\text{mol}\cdot\text{min}}\cdot\frac{\text{mol}}{\text{L}}\cdot\text{min}$, which cancel: the denominator $1 + kc_0t$ has no units, and $c(t)$ is in mol/L, as it should be. A formula that added a number to $kc_0t$ with units would be wrong before any calculus.
+:::
+
+### By Hand
+
+**Step 1 — Left side.** With $c(t) = c_0\,(1 + k c_0 t)^{-1}$, the chain rule gives
+$$
+\frac{dc}{dt} = -c_0\,(1 + kc_0t)^{-2}\cdot k c_0 = -\frac{k c_0^2}{(1 + kc_0t)^2}.
+$$
+
+**Step 2 — Right side.**
+$$
+-k\,c^2 = -k\,\frac{c_0^2}{(1 + kc_0t)^2}.
+$$
+
+**Step 3 — Compare.** The two sides agree for every $t$. $\checkmark$
+
+**Step 4 — Initial condition.** $c(0) = \dfrac{c_0}{1 + 0} = c_0$. $\checkmark$
+
+**A numerical case.** With $k = 0.5$ L/(mol·min) and $c_0 = 2$ mol/L, $kc_0 = 1$ per minute and
+$$
+c(t) = \frac{2}{1 + t}\ \text{mol/L}.
+$$
+The concentration halves to 1 mol/L at $t = 1$ minute, halves again to 0.5 mol/L at $t = 3$ minutes, and again to 0.25 mol/L at $t = 7$ minutes.
+
+::: {.interpret-box}
+**What does this mean?** The concentration falls toward $0$ but more and more slowly. Unlike radioactive decay ($c' = -kc$, Notes 1), the **half-life is not constant**: the time for $c$ to halve is $1/(k\,c)$, so it doubles each time the concentration halves (1, then 2, then 4 minutes above). The reaction slows down because molecules must meet in pairs, and at low concentration they rarely meet. Chemists use exactly this pattern in data to tell a second-order reaction from a first-order one.
+:::
+
+### Using SymPy
+
+```{python}
+t, k, c0 = sym.symbols('t k c_0', positive=True)
+c = c0 / (1 + k * c0 * t)
+residual = sym.simplify(sym.diff(c, t) - (-k * c**2))
+print("dc/dt - (-k c^2) =", residual, "  c(0) =", c.subs(t, 0))
+
+# half-lives for k = 0.5, c0 = 2: solve c(t) = 1, 0.5, 0.25
+c_num = c.subs({k: sym.Rational(1, 2), c0: 2})
+print("times to reach 1, 0.5, 0.25 mol/L:", [sym.solve(sym.Eq(c_num, v), t)[0] for v in (1, sym.Rational(1, 2), sym.Rational(1, 4))])
 ```
 
 ---
