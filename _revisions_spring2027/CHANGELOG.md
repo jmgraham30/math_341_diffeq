@@ -27,3 +27,4 @@ One line per finished task: date | task ID | what changed | repo@commit.
 | 2026-12-21 | R11.2 | Draft A&P policy text, stating it is the only extra credit: approved in SYLLABUS_TEXT.md (Q37) | |
 | 2026-12-21 | R07.1 | Design the split of notes_14 (decided: Part A = 6.2 after linear first-order, as: NUMERICS_SPLIT.md approved; notes_14 stub decided | |
 | 2026-12-21 | R09.1 | Conventions for units, dimension checks, interpretation boxes, plot labels; add : Conventions approved; CSS in styles.css and slides.css; checklist in _COURSE-NOTES.md | |
+| 2026-12-21 | R12.1 | Define exam-style example standard and marker (length, time, units/interpretatio: EXAM_STYLE.md approved; CSS added; collapsed solutions | |

@@ -1,4 +1,4 @@
-# Exam-style examples: standard and label (R12.1) — draft for approval
+# Exam-style examples: standard and label (R12.1) — approved 2026-12-21
 
 Drafted 2026-12-21. Decided earlier (Q17, 2026-12-01): a mixed approach, used sparingly. Slides keep definitions, recipes, figures and modeling examples in full; *selected* hand-skill examples appear on the slide as problem statements with an Exam-style label and are solved live; the long-form notes keep every full solution and the code. Pilot on `notes_02_r01` and one Laplace note, review after Unit 1 (R12.7). This file fixes the details. Planning only; no course file changed.
 
@@ -49,7 +49,7 @@ The amount of drug $x$ (mg) in a patient satisfies $x' = -0.2x$, $x(0) = 100$, w
 ```
 
 - **Time estimate:** use the practice-bank time for the most similar item, or the instructor's solve time times 2.5. Recalibrate after each exam (R12.6).
-- **Styling (grayscale-safe, Q31):** a double border, which tells it apart from the Units check box (solid left border) and the What does this mean? box (dashed border). Proposed CSS, for `styles.css` and `slides.css`:
+- **Styling (grayscale-safe, Q31):** a double border, which tells it apart from the Units check box (solid left border) and the What does this mean? box (dashed border). CSS (added to `styles.css` and `slides.css` on 2026-12-21):
 
 ```css
 .exam-style {

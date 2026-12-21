@@ -66,7 +66,7 @@ Decision: Laplace stays before linear systems, as in Fall.
 ## Revision-specific questions
 
 ### Q17. How are exam-style examples built into lecture? (R12)
-Status: **decided 2026-11-30 (details open)** | Blocks: R12.1-R12.6 (only the details)
+Status: **decided 2026-11-30; details decided 2026-12-21 (EXAM_STYLE.md)**
 Student feedback (Fall 2026): more lecture examples and problems similar to exam problems.
 Decision: unlike MATH 114, MATH 341 keeps worked examples in the slides and in the long-form notes. The exam-style examples therefore go into those existing documents (and `examples_NN.qmd`), not into a separate in-class page.
 Refined 2026-12-01: mixed approach, applied sparingly (see decision log). Remaining detail (not blocking): to keep decks usable, mark exam-style examples with a consistent label (e.g. an 'Exam-style' tag or box with skill ID and time estimate), and consider a 'your turn' problem after selected examples with the solution on the next slide or collapsed in the notes.
@@ -254,6 +254,7 @@ Decision: (a) Calculators: Fall 2026 policy kept (non-programmable scientific ca
 
 | Date | Question | Decision | Affects |
 |---|---|---|---|
+| 2026-12-21 | Q17 details, R12.1 | Exam-style standard approved (EXAM_STYLE.md): about one per class day, at least two per skill before its exam; label 'Exam-style · skill · about N min' in a double-bordered box; solutions collapsed in the long-form notes; statement only on slides | R12.2-R12.7, R05.1 |
 | 2026-12-21 | Units conventions (R09.1) | Approved (UNITS_CONVENTIONS.md): box labels 'Units check' and 'What does this mean?'; finance example kept in Unit 1; CSS added to styles.css and slides.css; checklist in _COURSE-NOTES.md | R09.2-R09.7, R06, R07, R08, D02, R05 |
 | 2026-12-21 | Numerics split (R07.1) | Design and S1.4 exam scope approved (NUMERICS_SPLIT.md); notes_14 becomes a stub page linking to notes_02_r01 and notes_12_r01, removed from the sidebar, deleted at the summer renumbering | R07.2-R07.8, R10 Lab 2, D02.1, R05.3 |
 | 2026-12-21 | Q37 exam aids, final, late HW | Fall calculator policy kept; formula sheets allowed on exams; final weights units roughly equally; MATH 114 late-homework policy; syllabus drafts approved (SYLLABUS_TEXT.md) | R01, R03, R05 |
