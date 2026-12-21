@@ -1,6 +1,6 @@
-# Skills list (R04.1) — draft for approval
+# Skills list (R04.1) — approved 2026-12-21
 
-Drafted 2026-12-21. Student-facing: each skill starts with a verb and can be assessed. The four learning outcomes in the syllabus (Table 1) stay as they are; the skills sit under them. **Course skills** (C) say what a student can do by the end of the course; **unit skills** (S) say what they can do by each exam. The IDs are used in the syllabus (R04.2), study guides, exam blueprints (R05.1), the private exam tags (Q29), the exam-style example labels (R12), and the key-examples and videos pages (R14, R15).
+Drafted 2026-12-21. Student-facing: each skill starts with a verb and can be assessed. The four learning outcomes in the syllabus (Table 1) stay as they are; the skills sit under them. **Course skills** (C) say what a student can do by the end of the course; **unit skills** (S) say what they can do by each exam. Decided 2026-12-21: the syllabus's four learning outcomes stay unchanged, with the skills listed under them; S3.5 was split so 2x2 eigenvalues/eigenvectors (S3.6) are tracked on their own. The IDs are used in the syllabus (R04.2), study guides, exam blueprints (R05.1), the private exam tags (Q29), the exam-style example labels (R12), and the key-examples and videos pages (R14, R15).
 
 ## Course skills
 
@@ -47,7 +47,8 @@ By the end of MATH 341 you should be able to:
 | S3.2 | Find inverse transforms: choose the correct partial-fraction form, complete the square, and decide which property (shift or switching) applies. | 6 | HW6, Exam 3 | C3 |
 | S3.3 | Solve initial value problems with Laplace transforms, including discontinuous forcing, and interpret the solution of a circuit or oscillator model. | 7 | HW6, Exam 3 | C3, C7 |
 | S3.4 | Solve initial value problems with impulses (delta functions), and find a transfer function and an impulse response. | 8 | HW7, Exam 3 | C3 |
-| S3.5 | Rewrite a second-order equation or a two-species model as a first-order system in matrix form, with units; compute 2x2 products, determinants, traces and inverses; solve 2x2 linear systems; and find eigenvalues and eigenvectors (real and complex). | 9 | HW7-HW8, Exam 3 | C1, C5 |
+| S3.5 | Rewrite a second-order equation or a two-species model as a first-order system in matrix form, with units; compute 2x2 products, determinants, traces and inverses; and solve 2x2 linear systems (Cramer's rule, inverse). | 9 | HW7, Exam 3 | C1, C5 |
+| S3.6 | Find the eigenvalues and eigenvectors of a 2x2 matrix, real and complex, and check them by substitution. | 9 | HW8, Exam 3 (and used throughout Unit 4) | C5, C7 |
 
 ### Unit 4 — Linear and nonlinear systems (Exam 4, Fri May 7)
 
@@ -64,5 +65,5 @@ By the end of MATH 341 you should be able to:
 - Every unit skill maps to at least one graded assessment. S1.5 and S4.5 are assessed only on exams and labs (their homework is practice, Q36). S4.5's exam items will be reading Python output, since exams are written.
 - Every course skill appears in at least two units. C8 (Python) is assessed through labs and homework, and on exams only by reading output.
 - C7 (interpret and check) is in every unit, matching the "interpret with units" part of every homework set (R09).
-- Exam 3 is widest (S3.1-S3.5): Laplace and the start of linear algebra. R05.1 sets the point split.
-- These skills are what the exam blueprints draw from; the final covers all 20.
+- Exam 3 is widest (S3.1-S3.6): Laplace and the start of linear algebra. R05.1 sets the point split.
+- These skills are what the exam blueprints draw from; the final covers all 21.

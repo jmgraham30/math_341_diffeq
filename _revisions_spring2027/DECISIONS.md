@@ -250,6 +250,7 @@ Decision: 10 sets; a Friday set covers material taught through the Wednesday bef
 
 | Date | Question | Decision | Affects |
 |---|---|---|---|
+| 2026-12-21 | Skills list (R04.1) | Approved (SKILLS.md): course skills C1-C8 and unit skills S1.1-S4.5 with S3.5 split (S3.6 2x2 eigenvalues/eigenvectors); the syllabus's four learning outcomes stay unchanged, with the skills listed under them | R04.2, R05.1, R12, R14, R15, Q29 tags |
 | 2026-12-21 | D01 map; Q7 amended; Q36 | Day-by-day map approved (SEQUENCE.md); bifurcation moves to Exam 2; homework rule 'covers material through the Wednesday before', 10 sets (HW10 Wed May 5) | R02, R03.1, R04.1, D02, R05, PLAN 7 |
 | 2026-12-21 | Laplace structure (R06.2) | Approved as in AUDIT_LAPLACE.md sec. 8: Notes 6 definition/properties/inverse (3 days), Notes 7 IVPs incl. a worked-problems day (3.5), Notes 8 impulses and transfer functions without convolution (1.5), convolution in topics_06_r01, toolkit handout | R06.3-R06.7, D01 |
 | 2026-12-21 | Q35 property names | 'Shift property' and 'switching property' everywhere; 'first/second shifting theorem' mentioned once | R06, R12, R14, D02, R05 |
