@@ -259,6 +259,7 @@ Decision: (1) The exam blueprint (private, tex `Exams/Spring2027/BLUEPRINT.md`) 
 
 | Date | Question | Decision | Affects |
 |---|---|---|---|
+| 2026-12-21 | select_solutions.qmd (Fall's 'Solutions to Select Homework Exercises', unlisted) | Left deleted for now: it follows Fall homework numbering, and public homework solutions sit uneasily with private answer keys. It went missing through an accidental commit (77bad9a); recover with `git checkout fall2026-final -- select_solutions.qmd` if wanted | R02, D02 |
 | 2026-12-21 | Q38 Exam blueprint, review pages, make-up forms | Blueprint approved as drafted (100 pts, 5-6 problems, at most 40 estimated student-minutes, about 2.5 pts/min, MATH 114-style `% ASSESS` tags); review_01.qmd replaced by a 114-style Exam 1 review page with a sample exam (Fall techniques review kept in moved_content, unlisted); make-up Form B written only when needed | R05 |
 | 2026-12-21 | DE model project dates | Topic proposal due Fri Mar 19; final submission due Mon Apr 26 (project page, tex guideline, syllabus, calendar) | R01, R02, Q14 |
 | 2026-12-21 | Q30, inserted-notes titles | Q30 decided: collected problems written in full, textbook exercises as a not-collected practice list. Titles 'Notes 2.5', 'Notes 3.5', 'Notes 3.6', 'Notes 12.5' kept | D02, R13, R07 |
