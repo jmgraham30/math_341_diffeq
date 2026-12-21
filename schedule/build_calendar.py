@@ -459,18 +459,26 @@ def make_tex(cfg, rows, built):
 
 def week_text(days):
     """Week-level date for a notes section (Q32): 'Week of Feb 8', plus a note when it runs into a second week."""
+    first, fmt = week_date(days)
+    words = fmt.replace("[", "").replace("]", "")
+    return words.replace("MMM D", f"{first:%b} {first.day}")
+
+
+def week_date(days):
+    """(Monday of the first week, Quarto date-format string). Quarto parses `date:`, so the date itself must be a
+    real date (an unparseable string such as "Week of Jan 25" is read as January 25, 2001); the wording goes in
+    `date-format`, with literal text in [brackets]."""
     weeks = sorted({week_start(d) for d in days})
     first = weeks[0]
-    txt = f"Week of {first:%b} {first.day}"
+    fmt = "[Week of] MMM D"
     if len(weeks) == 2:
         if weeks[1] - first == dt.timedelta(days=7):
-            txt += " (continues the following week)"
+            fmt += " [(continues the following week)]"
         else:
-            txt += f" (continues the week of {weeks[1]:%b} {weeks[1].day})"
+            fmt += f" [(continues the week of {weeks[1]:%b} {weeks[1].day})]"
     elif len(weeks) > 2:
-        last = weeks[-1]
-        txt += f" (continues through the week of {last:%b} {last.day})"
-    return txt
+        fmt += f" [(continues through the week of {weeks[-1]:%b} {weeks[-1].day})]"
+    return first, fmt
 
 
 def note_dates(rows, cfg, write=False):
@@ -499,14 +507,16 @@ def note_dates(rows, cfg, write=False):
         txt = open(f, encoding="utf-8").read()
         head_end = txt.index("\n---", 3)
         head, rest = txt[:head_end], txt[head_end:]
-        new_date = f'date: "{week_text(keydays[k])}"'
-        if re.search(r"(?m)^date:.*$", head):
-            head2 = re.sub(r"(?m)^date:.*$", lambda _: new_date, head, count=1)
+        monday, fmt = week_date(keydays[k])
+        new_date = f'date: {monday.isoformat()}\ndate-format: "{fmt}"'
+        head2 = re.sub(r"(?m)^date-format:.*\n?", "", head)          # rewritten together with date:
+        if re.search(r"(?m)^date:.*$", head2):
+            head2 = re.sub(r"(?m)^date:.*$", lambda _: new_date, head2, count=1)
         else:  # insert after subtitle (or title)
-            anchor = re.search(r"(?m)^subtitle:.*$", head) or re.search(r"(?m)^title:.*$", head)
-            head2 = head[:anchor.end()] + "\n" + new_date + head[anchor.end():]
+            anchor = re.search(r"(?m)^subtitle:.*$", head2) or re.search(r"(?m)^title:.*$", head2)
+            head2 = head2[:anchor.end()] + "\n" + new_date + head2[anchor.end():]
         if not slides and not re.search(r"(?m)^language:", head2):
-            m = re.search(r"(?m)^date:.*$", head2)
+            m = re.search(r"(?m)^date-format:.*$", head2)
             head2 = head2[:m.end()] + '\nlanguage: {title-block-published: "Taught"}' + head2[m.end():]
         if head2 != head:
             mismatched.append(base)
