@@ -34,11 +34,11 @@ table.cal .nt{font-size:.9em}
 </tbody></table>
 <h3 class="cal-week">Week 3: Mon Feb 8 &ndash; Fri Feb 12</h3>
 <table class="cal"><thead><tr><th>Date</th><th>Notes</th><th>Topic</th><th>Materials and notes</th></tr></thead><tbody>
-<tr class="topic" data-date="2027-02-08"><td class="d">Mon Feb 8</td><td class="s">notes_02_r01</td><td>Numerical methods: Euler&#x27;s method by hand and in code; Lab 2 assigned</td><td><a href="notes_02_r01.html">notes_02_r01</a> &middot; <a href="notes_02_r01_slides.html">Slides</a></td></tr>
-<tr class="topic" data-date="2027-02-09"><td class="d">Tue Feb 9</td><td class="s">notes_02_r01</td><td>Numerical methods: error, step size, order of a method</td><td><a href="notes_02_r01.html">notes_02_r01</a> &middot; <a href="notes_02_r01_slides.html">Slides</a></td></tr>
-<tr class="topic" data-date="2027-02-10"><td class="d">Wed Feb 10</td><td class="s">notes_02_r01</td><td>Numerical methods: improved Euler and RK4; solve_ivp as a tool</td><td><a href="notes_02_r01.html">notes_02_r01</a> &middot; <a href="notes_02_r01_slides.html">Slides</a></td></tr>
+<tr class="topic" data-date="2027-02-08"><td class="d">Mon Feb 8</td><td class="s">Notes 2.5</td><td>Numerical methods: Euler&#x27;s method by hand and in code; Lab 2 assigned</td><td><a href="notes_02_r01.html">Notes 2.5</a> &middot; <a href="notes_02_r01_slides.html">Slides</a></td></tr>
+<tr class="topic" data-date="2027-02-09"><td class="d">Tue Feb 9</td><td class="s">Notes 2.5</td><td>Numerical methods: error, step size, order of a method</td><td><a href="notes_02_r01.html">Notes 2.5</a> &middot; <a href="notes_02_r01_slides.html">Slides</a></td></tr>
+<tr class="topic" data-date="2027-02-10"><td class="d">Wed Feb 10</td><td class="s">Notes 2.5</td><td>Numerical methods: improved Euler and RK4; solve_ivp as a tool</td><td><a href="notes_02_r01.html">Notes 2.5</a> &middot; <a href="notes_02_r01_slides.html">Slides</a></td></tr>
 <tr class="topic" data-date="2027-02-12"><td class="d">Fri Feb 12</td><td class="s">Notes 3</td><td>Autonomous equations; equilibria; phase lines</td><td><a href="notes_03.html">Notes 3</a> &middot; <a href="notes_03_slides.html">Slides</a></td></tr>
-<tr class="hw" data-date="2027-02-12"><td class="d"></td><td class="s">HW 2 due</td><td colspan="2">Covers Notes 2, notes_02_r01; includes Lab 2 (numerical methods)</td></tr>
+<tr class="hw" data-date="2027-02-12"><td class="d"></td><td class="s">HW 2 due</td><td colspan="2">Covers Notes 2, Notes 2.5; includes Lab 2 (numerical methods)</td></tr>
 </tbody></table>
 <h3 class="cal-week">Week 4: Mon Feb 15 &ndash; Fri Feb 19</h3>
 <table class="cal"><thead><tr><th>Date</th><th>Notes</th><th>Topic</th><th>Materials and notes</th></tr></thead><tbody>
@@ -49,11 +49,11 @@ table.cal .nt{font-size:.9em}
 </tbody></table>
 <h3 class="cal-week">Week 5: Mon Feb 22 &ndash; Fri Feb 26</h3>
 <table class="cal"><thead><tr><th>Date</th><th>Notes</th><th>Topic</th><th>Materials and notes</th></tr></thead><tbody>
-<tr class="topic" data-date="2027-02-22"><td class="d">Mon Feb 22</td><td class="s">notes_03_r01</td><td>Existence and uniqueness (Torricelli&#x27;s law and the empty bucket)</td><td><a href="notes_03_r01.html">notes_03_r01</a> &middot; <a href="notes_03_r01_slides.html">Slides</a></td></tr>
-<tr class="topic" data-date="2027-02-23"><td class="d">Tue Feb 23</td><td class="s">notes_03_r02</td><td>Second-order models: Newton&#x27;s law, spring-mass, simple harmonic oscillator</td><td></td></tr>
-<tr class="topic" data-date="2027-02-24"><td class="d">Wed Feb 24</td><td class="s">notes_03_r02</td><td>Damped oscillator; Euler-Lagrange; nondimensionalization</td><td></td></tr>
+<tr class="topic" data-date="2027-02-22"><td class="d">Mon Feb 22</td><td class="s">Notes 3.5</td><td>Existence and uniqueness (Torricelli&#x27;s law and the empty bucket)</td><td><a href="notes_03_r01.html">Notes 3.5</a> &middot; <a href="notes_03_r01_slides.html">Slides</a></td></tr>
+<tr class="topic" data-date="2027-02-23"><td class="d">Tue Feb 23</td><td class="s">Notes 3.6</td><td>Second-order models: Newton&#x27;s law, spring-mass, simple harmonic oscillator</td><td></td></tr>
+<tr class="topic" data-date="2027-02-24"><td class="d">Wed Feb 24</td><td class="s">Notes 3.6</td><td>Damped oscillator; Euler-Lagrange; nondimensionalization</td><td></td></tr>
 <tr class="topic" data-date="2027-02-26"><td class="d">Fri Feb 26</td><td class="s">Notes 4</td><td>Linear second-order equations; constant coefficients: distinct real roots</td><td><a href="notes_04.html">Notes 4</a> &middot; <a href="notes_04_slides.html">Slides</a><br><span class="nt">Last class before Spring Break.</span></td></tr>
-<tr class="hw" data-date="2027-02-26"><td class="d"></td><td class="s">HW 3 due</td><td colspan="2">Covers Notes 3, notes_03_r01, notes_03_r02</td></tr>
+<tr class="hw" data-date="2027-02-26"><td class="d"></td><td class="s">HW 3 due</td><td colspan="2">Covers Notes 3, Notes 3.5, Notes 3.6</td></tr>
 <tr class="break" data-date="2027-03-07"><td colspan="4">Spring Break: Sat Feb 27 &ndash; Sun Mar 7</td></tr>
 </tbody></table>
 <h3 class="cal-week">Week 6: Mon Mar 8 &ndash; Fri Mar 12</h3>
@@ -119,7 +119,7 @@ table.cal .nt{font-size:.9em}
 </tbody></table>
 <h3 class="cal-week">Week 14: Mon May 3 &ndash; Fri May 7</h3>
 <table class="cal"><thead><tr><th>Date</th><th>Notes</th><th>Topic</th><th>Materials and notes</th></tr></thead><tbody>
-<tr class="topic" data-date="2027-05-03"><td class="d">Mon May 3</td><td class="s">notes_12_r01</td><td>Numerical methods for systems: solve_ivp, stiffness</td><td><a href="notes_12_r01.html">notes_12_r01</a> &middot; <a href="notes_12_r01_slides.html">Slides</a></td></tr>
+<tr class="topic" data-date="2027-05-03"><td class="d">Mon May 3</td><td class="s">Notes 12.5</td><td>Numerical methods for systems: solve_ivp, stiffness</td><td><a href="notes_12_r01.html">Notes 12.5</a> &middot; <a href="notes_12_r01_slides.html">Slides</a></td></tr>
 <tr class="topic" data-date="2027-05-04"><td class="d">Tue May 4</td><td class="s">Notes 13</td><td>Applications of nonlinear systems</td><td><a href="notes_13.html">Notes 13</a> &middot; <a href="notes_13_slides.html">Slides</a></td></tr>
 <tr class="review" data-date="2027-05-05"><td class="d">Wed May 5</td><td class="s"></td><td>Review for Exam 4</td><td></td></tr>
 <tr class="hw" data-date="2027-05-05"><td class="d"></td><td class="s">HW 10 due</td><td colspan="2">Covers Notes 12; includes Lab 5 (nonlinear systems) (due on the Exam 4 review day)</td></tr>

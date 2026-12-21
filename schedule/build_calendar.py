@@ -50,7 +50,11 @@ def notes_keys(it):
 def notes_label(it):
     ks = notes_keys(it)
     def one(k):
-        return f"Notes {int(k)}" if k.isdigit() else f"notes_{k}"
+        # inserted sections are numbered like the site: 02_r01 -> Notes 2.5, 03_r02 -> Notes 3.6, 12_r01 -> Notes 12.5
+        if k.isdigit():
+            return f"Notes {int(k)}"
+        m = re.fullmatch(r"(\d+)_r(\d+)", k)
+        return f"Notes {int(m.group(1))}.{4 + int(m.group(2))}" if m else f"notes_{k}"
     return " / ".join(one(k) for k in ks)
 
 
