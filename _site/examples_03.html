@@ -595,9 +595,15 @@ window.Quarto = {
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib <span class="im">as</span> mpl                  <span class="co"># Matplotlib for plotting</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt           <span class="co"># Matplotlib pyplot interface</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> Math, display</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>mpl.rcParams[<span class="st">'figure.dpi'</span>] <span class="op">=</span> <span class="dv">150</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>mpl.rcParams[<span class="st">'axes.spines.top'</span>] <span class="op">=</span> <span class="va">False</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>mpl.rcParams[<span class="st">'axes.spines.right'</span>] <span class="op">=</span> <span class="va">False</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> styles.diffeq_plot <span class="im">import</span> use_style, label_line, EXACT, EQ_STYLE</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">ImportError</span>:  <span class="co"># e.g. in Colab: fetch the course plotting style from the repo</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> os, urllib.request</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    os.makedirs(<span class="st">"styles"</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _f <span class="kw">in</span> [<span class="st">"diffeq_plot.py"</span>, <span class="st">"diffeq_gray.mplstyle"</span>]:</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        urllib.request.urlretrieve(<span class="st">"https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/"</span> <span class="op">+</span> _f, <span class="st">"styles/"</span> <span class="op">+</span> _f)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> styles.diffeq_plot <span class="im">import</span> use_style, label_line, EXACT, EQ_STYLE</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>use_style()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p>In this document we work through fully solved examples for the topics covered in Sections 2.2 and 2.3 of the text <span class="citation" data-cites="logan2015first">(<a href="#ref-logan2015first" role="doc-biblioref">Logan 2015</a>)</span>:</p>
@@ -605,7 +611,21 @@ window.Quarto = {
 <li><strong>§2.2</strong> — Homogeneous second-order linear constant-coefficient ODEs. The three cases for the characteristic roots (real distinct, repeated, complex conjugate) are each illustrated.</li>
 <li><strong>§2.3</strong> — Nonhomogeneous equations solved by the <strong>method of undetermined coefficients</strong>, with polynomial, exponential, and sinusoidal forcing functions, including the modification rule when a term in the trial solution duplicates a homogeneous solution.</li>
 </ul>
+<p>These examples go with <a href="https://math341diffeq.netlify.app/notes_04">Notes 4</a>. The spring-mass model behind several of them (<span class="math inline">\(m y'' + b y' + k y = F(t)\)</span>, with natural frequency <span class="math inline">\(\omega_0\)</span> and damping ratio <span class="math inline">\(\zeta\)</span>) is in <a href="https://math341diffeq.netlify.app/notes_03_r02">Notes 3.6</a>.</p>
 <p>Each example is worked “by hand” first and then verified using <a href="https://www.sympy.org/">SymPy</a>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Notation.</strong> On this page the unknown function is called <span class="math inline">\(y(t)\)</span>; it plays the role of <span class="math inline">\(x(t)\)</span> in the notes. Everything else (primes for <span class="math inline">\(d/dt\)</span>, <span class="math inline">\(t\)</span> for time) is the same.</p>
+</div>
+</div>
 <hr>
 <section id="homogeneous-equations" class="level2">
 <h2 class="anchored" data-anchor-id="homogeneous-equations">§2.2 Homogeneous Equations</h2>
@@ -699,11 +719,11 @@ Tip
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Several solution curves via different (C1, C2) pairs</span></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> C1, C2 <span class="kw">in</span> [(<span class="op">-</span><span class="fl">0.5</span>, <span class="fl">1.5</span>), (<span class="dv">0</span>, <span class="dv">1</span>), (<span class="fl">0.3</span>, <span class="fl">0.3</span>), (<span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.5</span>), (<span class="op">-</span><span class="fl">0.2</span>, <span class="fl">0.8</span>)]:</span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    y_sol <span class="op">=</span> C1<span class="op">*</span>np.exp(<span class="dv">3</span><span class="op">*</span>t_vals) <span class="op">+</span> C2<span class="op">*</span>np.exp(<span class="op">-</span><span class="dv">2</span><span class="op">*</span>t_vals)</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    ax.plot(t_vals, y_sol, color<span class="op">=</span><span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="fl">1.2</span>, alpha<span class="op">=</span><span class="fl">0.55</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    ax.plot(t_vals, y_sol, color<span class="op">=</span><span class="st">'0.6'</span>, lw<span class="op">=</span><span class="fl">1.0</span>, linestyle<span class="op">=</span><span class="st">'-'</span>)</span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Particular solution C1=1/5, C2=4/5</span></span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>y_part <span class="op">=</span> (<span class="dv">1</span><span class="op">/</span><span class="dv">5</span>)<span class="op">*</span>np.exp(<span class="dv">3</span><span class="op">*</span>t_vals) <span class="op">+</span> (<span class="dv">4</span><span class="op">/</span><span class="dv">5</span>)<span class="op">*</span>np.exp(<span class="op">-</span><span class="dv">2</span><span class="op">*</span>t_vals)</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, y_part, color<span class="op">=</span><span class="st">'tomato'</span>, lw<span class="op">=</span><span class="fl">2.2</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, y_part, color<span class="op">=</span><span class="st">'black'</span>, lw<span class="op">=</span><span class="fl">2.4</span>, linestyle<span class="op">=</span><span class="st">'-'</span>,</span>
 <span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="vs">y</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=1,</span><span class="ch">\;</span><span class="vs"> y</span><span class="er">\</span><span class="vs">prime</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=-1</span><span class="dv">$</span><span class="vs">'</span>)</span>
 <span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="dv">0</span>, <span class="dv">1</span>, <span class="st">'ko'</span>, ms<span class="op">=</span><span class="dv">6</span>, zorder<span class="op">=</span><span class="dv">5</span>)</span>
 <span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
@@ -722,7 +742,7 @@ Tip
 <img src="examples_03_files/figure-html/fig-ex1-output-1.png" width="1034" height="584" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ex1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: Solutions of <span class="math inline">\(y'' - y' - 6y = 0\)</span> for several initial conditions. The particular solution satisfying <span class="math inline">\(y(0)=1\)</span>, <span class="math inline">\(y'(0)=-1\)</span> is highlighted in red.
+Figure&nbsp;1: Solutions of <span class="math inline">\(y'' - y' - 6y = 0\)</span> for several initial conditions. The particular solution satisfying <span class="math inline">\(y(0)=1\)</span>, <span class="math inline">\(y'(0)=-1\)</span> is drawn thick.
 </figcaption>
 </figure>
 </div>
@@ -779,6 +799,9 @@ y'(0) = -3C_1 + C_2 = -3.
 <p>The particular solution is <span class="math display">\[
 \boxed{y(t) = (2 + 3t)\,e^{-3t}.}
 \]</span></p>
+<div class="interpret-box">
+<p><strong>What does this mean?</strong> Read <span class="math inline">\(y\)</span> as the displacement (cm) of a mass on a spring, <span class="math inline">\(t\)</span> in seconds: <span class="math inline">\(y'' + 6y' + 9y = 0\)</span> has <span class="math inline">\(\omega_0 = 3\)</span> rad/s and <span class="math inline">\(\gamma = 3\)</span>/s, so <span class="math inline">\(\zeta = 1\)</span>, <strong>critically damped</strong> (the repeated root is the signature). The mass starts 2 cm from rest, moving toward it at 3 cm/s, and returns to rest without ever passing through it, since <span class="math inline">\(2 + 3t &gt; 0\)</span>. Critical damping is the fastest return without overshoot, which is what a car’s shock absorbers aim for.</p>
+</div>
 </section>
 <section id="ex2-sympy" class="level4">
 <h4 class="anchored" data-anchor-id="ex2-sympy">Using SymPy</h4>
@@ -805,10 +828,10 @@ y'(0) = -3C_1 + C_2 = -3.
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> C1, C2 <span class="kw">in</span> [(<span class="dv">1</span>, <span class="dv">0</span>), (<span class="dv">0</span>, <span class="dv">1</span>), (<span class="dv">1</span>, <span class="op">-</span><span class="dv">4</span>), (<span class="dv">3</span>, <span class="dv">1</span>), (<span class="op">-</span><span class="dv">1</span>, <span class="dv">2</span>)]:</span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    y_sol <span class="op">=</span> (C1 <span class="op">+</span> C2<span class="op">*</span>t_vals)<span class="op">*</span>np.exp(<span class="op">-</span><span class="dv">3</span><span class="op">*</span>t_vals)</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    ax.plot(t_vals, y_sol, color<span class="op">=</span><span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="fl">1.2</span>, alpha<span class="op">=</span><span class="fl">0.55</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    ax.plot(t_vals, y_sol, color<span class="op">=</span><span class="st">'0.6'</span>, lw<span class="op">=</span><span class="fl">1.0</span>, linestyle<span class="op">=</span><span class="st">'-'</span>)</span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>y_part <span class="op">=</span> (<span class="dv">2</span> <span class="op">+</span> <span class="dv">3</span><span class="op">*</span>t_vals)<span class="op">*</span>np.exp(<span class="op">-</span><span class="dv">3</span><span class="op">*</span>t_vals)</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, y_part, color<span class="op">=</span><span class="st">'tomato'</span>, lw<span class="op">=</span><span class="fl">2.2</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, y_part, color<span class="op">=</span><span class="st">'black'</span>, lw<span class="op">=</span><span class="fl">2.4</span>, linestyle<span class="op">=</span><span class="st">'-'</span>,</span>
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="vs">y</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=2,</span><span class="ch">\;</span><span class="vs"> y</span><span class="er">\</span><span class="vs">prime</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=-3</span><span class="dv">$</span><span class="vs">'</span>)</span>
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="dv">0</span>, <span class="dv">2</span>, <span class="st">'ko'</span>, ms<span class="op">=</span><span class="dv">6</span>, zorder<span class="op">=</span><span class="dv">5</span>)</span>
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
@@ -826,7 +849,7 @@ y'(0) = -3C_1 + C_2 = -3.
 <img src="examples_03_files/figure-html/fig-ex2-output-1.png" width="1034" height="584" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ex2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: Solutions of <span class="math inline">\(y'' + 6y' + 9y = 0\)</span> (repeated root <span class="math inline">\(r=-3\)</span>). All solutions decay to zero. The particular solution satisfying <span class="math inline">\(y(0)=2\)</span>, <span class="math inline">\(y'(0)=-3\)</span> is highlighted in red.
+Figure&nbsp;2: Solutions of <span class="math inline">\(y'' + 6y' + 9y = 0\)</span> (repeated root <span class="math inline">\(r=-3\)</span>). All solutions decay to zero. The particular solution satisfying <span class="math inline">\(y(0)=2\)</span>, <span class="math inline">\(y'(0)=-3\)</span> is drawn thick.
 </figcaption>
 </figure>
 </div>
@@ -870,6 +893,9 @@ y'(0) = C_2\bigl[0 + 3\bigr] = 3C_2 = 3 \;\Longrightarrow\; C_2 = 1.
 <p>The particular solution is <span class="math display">\[
 \boxed{y(t) = e^{2t}\sin(3t).}
 \]</span></p>
+<div class="interpret-box">
+<p><strong>What does this mean?</strong> The roots <span class="math inline">\(2 \pm 3i\)</span> have a <strong>positive</strong> real part, so the oscillation grows like <span class="math inline">\(e^{2t}\)</span>. In the spring language of Notes 3.6 the middle coefficient would be a <em>negative</em> damping, <span class="math inline">\(b &lt; 0\)</span>: the system is fed energy on every swing instead of losing it. Passive springs and circuits never do this, but systems with an energy source can: the squeal of a microphone held near its speaker is a growing oscillation of this kind.</p>
+</div>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -909,11 +935,11 @@ Tip
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> C1, C2 <span class="kw">in</span> [(<span class="dv">1</span>, <span class="dv">0</span>), (<span class="fl">0.5</span>, <span class="fl">0.5</span>), (<span class="op">-</span><span class="fl">0.5</span>, <span class="dv">1</span>), (<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>)]:</span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    y_sol <span class="op">=</span> np.exp(<span class="dv">2</span><span class="op">*</span>t_vals)<span class="op">*</span>(C1<span class="op">*</span>np.cos(<span class="dv">3</span><span class="op">*</span>t_vals) <span class="op">+</span> C2<span class="op">*</span>np.sin(<span class="dv">3</span><span class="op">*</span>t_vals))</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    ax.plot(t_vals, y_sol, color<span class="op">=</span><span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="fl">1.2</span>, alpha<span class="op">=</span><span class="fl">0.55</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    ax.plot(t_vals, y_sol, color<span class="op">=</span><span class="st">'0.6'</span>, lw<span class="op">=</span><span class="fl">1.0</span>, linestyle<span class="op">=</span><span class="st">'-'</span>)</span>
 <span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Particular solution C1=0, C2=1</span></span>
 <span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>y_part <span class="op">=</span> np.exp(<span class="dv">2</span><span class="op">*</span>t_vals)<span class="op">*</span>np.sin(<span class="dv">3</span><span class="op">*</span>t_vals)</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, y_part, color<span class="op">=</span><span class="st">'tomato'</span>, lw<span class="op">=</span><span class="fl">2.2</span>,</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, y_part, color<span class="op">=</span><span class="st">'black'</span>, lw<span class="op">=</span><span class="fl">2.4</span>, linestyle<span class="op">=</span><span class="st">'-'</span>,</span>
 <span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="vs">y = e</span><span class="dv">^</span><span class="vs">{2t}</span><span class="dv">\s</span><span class="vs">in</span><span class="kw">(</span><span class="vs">3t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
 <span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Envelope</span></span>
@@ -936,7 +962,7 @@ Tip
 <img src="examples_03_files/figure-html/fig-ex3-output-1.png" width="1034" height="584" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ex3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: Solutions of <span class="math inline">\(y'' - 4y' + 13y = 0\)</span> (complex roots <span class="math inline">\(r = 2\pm 3i\)</span>). The growing exponential envelope <span class="math inline">\(\pm e^{2t}\)</span> is shown dashed. The particular solution <span class="math inline">\(y = e^{2t}\sin(3t)\)</span> is highlighted in red.
+Figure&nbsp;3: Solutions of <span class="math inline">\(y'' - 4y' + 13y = 0\)</span> (complex roots <span class="math inline">\(r = 2\pm 3i\)</span>). The growing exponential envelope <span class="math inline">\(\pm e^{2t}\)</span> is shown dashed. The particular solution <span class="math inline">\(y = e^{2t}\sin(3t)\)</span> is drawn thick.
 </figcaption>
 </figure>
 </div>
@@ -1220,6 +1246,12 @@ y'(0) = 3C_2 = 0 \;\Longrightarrow\; C_2 = 0.
 <p>The particular solution is remarkably clean: <span class="math display">\[
 \boxed{y(t) = \cos(2t).}
 \]</span></p>
+<div class="check-box">
+<p><strong>Units check.</strong> With <span class="math inline">\(y\)</span> in cm and <span class="math inline">\(t\)</span> in s, every term is in <span class="math inline">\(\mathrm{cm/s^2}\)</span>: <span class="math inline">\(y''\)</span>, <span class="math inline">\(9y\)</span> (so <span class="math inline">\(9\)</span> is in <span class="math inline">\(1/\mathrm{s^2}\)</span>, <span class="math inline">\(\omega_0 = 3\)</span> rad/s) and the forcing <span class="math inline">\(5\cos 2t\)</span> (so <span class="math inline">\(5\)</span> is in <span class="math inline">\(\mathrm{cm/s^2}\)</span>: a force per unit mass).</p>
+</div>
+<div class="interpret-box">
+<p><strong>What does this mean?</strong> An undamped spring with natural frequency 3 rad/s is pushed at 2 rad/s. Usually the motion would mix both rhythms (as in <span class="math inline">\(\cos 2t - \cos 3t\)</span>, the last exam-style problem of Notes 4). Here the initial conditions happen to match the steady-state motion exactly (<span class="math inline">\(y_p = \cos 2t\)</span> has <span class="math inline">\(y_p(0) = 1\)</span>, <span class="math inline">\(y_p'(0) = 0\)</span>), so the natural-frequency part has coefficient zero and the mass simply follows the push.</p>
+</div>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1261,9 +1293,9 @@ Tip
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>y_part_plot <span class="op">=</span> np.cos(<span class="dv">2</span><span class="op">*</span>t_vals)</span>
 <span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, y_full,      color<span class="op">=</span><span class="st">'tomato'</span>,    lw<span class="op">=</span><span class="fl">2.2</span>,</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, y_full,      color<span class="op">=</span><span class="st">'black'</span>, lw<span class="op">=</span><span class="fl">2.4</span>, linestyle<span class="op">=</span><span class="st">'-'</span>,</span>
 <span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="vs">y</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs"> = </span><span class="er">\</span><span class="vs">cos</span><span class="kw">(</span><span class="vs">2t</span><span class="kw">)</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="vs">full solution</span><span class="kw">)</span><span class="vs">'</span>)</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, y_part_plot, color<span class="op">=</span><span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="fl">1.4</span>, ls<span class="op">=</span><span class="st">'--'</span>,</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, y_part_plot, color<span class="op">=</span><span class="st">'0.4'</span>, lw<span class="op">=</span><span class="fl">1.4</span>, ls<span class="op">=</span><span class="st">'--'</span>,</span>
 <span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="vs">y_p = </span><span class="er">\</span><span class="vs">cos</span><span class="kw">(</span><span class="vs">2t</span><span class="kw">)</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="vs">particular</span><span class="kw">)</span><span class="vs">'</span>)</span>
 <span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
 <span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="dv">0</span>, <span class="dv">1</span>, <span class="st">'ko'</span>, ms<span class="op">=</span><span class="dv">6</span>, zorder<span class="op">=</span><span class="dv">5</span>)</span>
@@ -1330,6 +1362,9 @@ y_p'' = -6A\sin(3t) + 6B\cos(3t) - 9At\cos(3t) - 9Bt\sin(3t).
 <p><span class="math display">\[
 \boxed{y(t) = C_1\cos(3t) + C_2\sin(3t) + \frac{5}{6}\,t\sin(3t).}
 \]</span></p>
+<div class="interpret-box">
+<p><strong>What does this mean?</strong> The push has the same frequency as the spring’s natural frequency, 3 rad/s, and there is no damping: <strong>resonance</strong>. Each push adds to the swing, and the amplitude of <span class="math inline">\(\tfrac56 t\sin 3t\)</span> grows by about <span class="math inline">\(\tfrac56\)</span> cm every second without bound (until the model breaks, or the spring does). With even a little damping the growth stops at a large but finite amplitude, about <span class="math inline">\(1/(2\zeta)\)</span> times the static stretch (<a href="https://math341diffeq.netlify.app/notes_05">Notes 5</a>).</p>
+</div>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1363,11 +1398,11 @@ Note
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>envelope <span class="op">=</span> (<span class="dv">5</span><span class="op">/</span><span class="dv">6</span>)<span class="op">*</span>t_vals</span>
 <span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, y_res,      color<span class="op">=</span><span class="st">'tomato'</span>,    lw<span class="op">=</span><span class="fl">1.8</span>,</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, y_res,      color<span class="op">=</span><span class="st">'black'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, linestyle<span class="op">=</span><span class="st">'-'</span>,</span>
 <span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="vs">y_p = </span><span class="ch">\f</span><span class="vs">rac</span><span class="op">{5}{6}</span><span class="ch">\,</span><span class="vs">t</span><span class="dv">\s</span><span class="vs">in</span><span class="kw">(</span><span class="vs">3t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals,  envelope,  color<span class="op">=</span><span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>,</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals,  envelope,  color<span class="op">=</span><span class="st">'0.45'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>,</span>
 <span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="er">\</span><span class="vs">pm</span><span class="ch">\f</span><span class="vs">rac</span><span class="op">{5}{6}</span><span class="ch">\,</span><span class="vs">t</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="vs">linear envelope</span><span class="kw">)</span><span class="vs">'</span>)</span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, <span class="op">-</span>envelope,  color<span class="op">=</span><span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, <span class="op">-</span>envelope,  color<span class="op">=</span><span class="st">'0.45'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
 <span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
 <span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
 <span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">y</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
@@ -1401,7 +1436,7 @@ Logan, J David. 2015. <em>A First Course in Differential Equations, Third Editio
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1410,7 +1445,7 @@ Logan, J David. 2015. <em>A First Course in Differential Equations, Third Editio
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div id="session-info" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
