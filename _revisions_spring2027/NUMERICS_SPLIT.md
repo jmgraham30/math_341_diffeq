@@ -1,4 +1,4 @@
-# Numerics split design (R07.1) — draft for approval
+# Numerics split design (R07.1) — approved 2026-12-21
 
 Drafted 2026-12-21. Fall `notes_14.qmd` (Logan 6.2-6.3, taught in week 13) becomes two notes: **Part A, `notes_02_r01`** (first-order IVPs, 3 days, Feb 8-10, Exam 1, skill S1.4) and **Part B, `notes_12_r01`** (systems, 1 day, May 3, Exam 4, skill S4.5). Planning only; no course file changed.
 
@@ -31,7 +31,7 @@ Drafted 2026-12-21. Fall `notes_14.qmd` (Logan 6.2-6.3, taught in week 13) becom
 5. Checking a numerical answer: against an exact solution, against the slope field, and by halving h. Link to the numerics app (`viz_numerical`).
 6. An exam-style example (R12 label) combining a 2-step Euler computation with an order-from-table question.
 
-**Exam scope for S1.4 (proposal):** Euler by hand for up to 3 steps (a scientific calculator is allowed, Q37); at most one modified-Euler step; identify the order from an error table and name the method; predict the error for a new h; interpret a result with units. RK4 is recognized by its order but never computed by hand on an exam.
+**Exam scope for S1.4 (approved):** Euler by hand for up to 3 steps (a scientific calculator is allowed, Q37); at most one modified-Euler step; identify the order from an error table and name the method; predict the error for a new h; interpret a result with units. RK4 is recognized by its order but never computed by hand on an exam.
 
 ## Part B: `notes_12_r01` — "Numerical Methods for Systems" (1 day, May 3)
 
@@ -44,7 +44,7 @@ From `notes_14`: Euler, modified Euler and RK4 for systems (one formula slide ea
 - **The numerics app** (`viz_numerical.qmd`, `apps/numerical.html`) stays in the Interactive Apps menu, linked from Part A Day 3 and from Part B.
 - **Sidebar and `notes.qmd`:** `notes_02_r01` after `notes_02`; `notes_12_r01` after `notes_12`; Colab table rows for both.
 
-## Decision needed: what happens to `notes_14`
+## Decided 2026-12-21: `notes_14` becomes a stub page
 
 `notes_14.qmd`, its slides and its URL are linked from `notes.qmd`, `examples.qmd` and possibly from outside (Brightspace, old links).
 - **Recommended:** replace `notes_14.qmd` with a short stub page saying that the content moved to `notes_02_r01` and `notes_12_r01`, with links. Remove it from the sidebar. Old links keep working, and the Fall version stays available in the `fall2026-final` tag. Delete the stub at the summer 2027 renumbering (BL-03).

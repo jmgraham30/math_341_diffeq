@@ -76,8 +76,8 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `notes_12_slides.qmd` | R09.5, R12.5, R13.7 |
 | `notes_13.qmd` | R09.5, R12.5, R15.7 |
 | `notes_13_slides.qmd` | R09.5, R12.5 |
-| `notes_14.qmd` | R09.5, R12.5, R13.8, R15.7 |
-| `notes_14_slides.qmd` | R07.3, R09.5, R12.5, R13.8 |
+| `notes_14.qmd` | R07.8, R09.5, R12.5, R13.8, R15.7 |
+| `notes_14_slides.qmd` | R07.3, R07.8, R09.5, R12.5, R13.8 |
 | `oscillator.qmd` | R13.4 |
 | `practice_bank.tex` | R05.8 |
 | `practice_bank_solutions.tex` | R05.8 |
@@ -218,8 +218,8 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `notes_12_slides.qmd` | R09.5, R12.5, R13.7 |
 | `notes_13.qmd` | R09.5, R12.5, R15.7 |
 | `notes_13_slides.qmd` | R09.5, R12.5 |
-| `notes_14.qmd` | R09.5, R12.5, R13.8, R15.7 |
-| `notes_14_slides.qmd` | R07.3, R09.5, R12.5, R13.8 |
+| `notes_14.qmd` | R07.8, R09.5, R12.5, R13.8, R15.7 |
+| `notes_14_slides.qmd` | R07.3, R07.8, R09.5, R12.5, R13.8 |
 | `review_02.qmd` | R06.5, R06.7 |
 | `reviews.qmd` | D04.1, D07 |
 | `scan_stale.sh` | R02.4, R14.8, R15.8 |

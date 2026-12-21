@@ -25,3 +25,4 @@ One line per finished task: date | task ID | what changed | repo@commit.
 | 2026-12-21 | R03.4 | Draft final-exam statement: cumulative coverage and weighting: approved in SYLLABUS_TEXT.md (Q37) | |
 | 2026-12-21 | R11.1 | Turn decided A&P scheme (+3 points, weekly scoring) into exact syllabus language: approved in SYLLABUS_TEXT.md (Q37) | |
 | 2026-12-21 | R11.2 | Draft A&P policy text, stating it is the only extra credit: approved in SYLLABUS_TEXT.md (Q37) | |
+| 2026-12-21 | R07.1 | Design the split of notes_14 (decided: Part A = 6.2 after linear first-order, as: NUMERICS_SPLIT.md approved; notes_14 stub decided | |
