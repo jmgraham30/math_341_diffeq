@@ -43,3 +43,4 @@ One line per finished task: date | task ID | what changed | repo@commit.
 | 2026-12-21 | R12.2 | Unit 1: add exam-style worked examples (verified, skill-tagged, time-estimated) : Unit 1 exam-style problems: Notes 1 (2), Notes 2 (5), Notes 2.5 (3), Notes 3 (2 S1.5 + 1 S2.1); notes and slides | |
 | 2026-12-21 | R13.10 | Graph-sketching support (Fall observation): checklist boxes for phase lines and : Sketching checklists (phase line, solution curves, bifurcation diagram) in Notes 3 and slides | |
 | 2026-12-21 | R07.5 | Notes_02 uses solve_ivp before numerics: label as black box with forward referen: solve_ivp labeled as numerical solver with pointer to Notes 2.5 in Notes 1-3 | |
+| 2026-12-21 | D02.1 | Homework HW1-HW2 (due Feb 5, 12) and phase-line practice set (Q36): Fall HW01-HW: HW1, HW2, phase-line practice set + private answer keys; answers verified; compiled (fonts checked on a default-font copy) | |
