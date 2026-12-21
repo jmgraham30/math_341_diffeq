@@ -2998,6 +2998,270 @@
     "text": "References\n\n\nLogan, J David. 2015. A First Course in Differential Equations, Third Edition."
   },
   {
+    "objectID": "notes_03_r02.html",
+    "href": "notes_03_r02.html",
+    "title": "Notes 3.6",
+    "section": "",
+    "text": "Show the code\nimport numpy as np\nimport sympy as sym\nimport matplotlib.pyplot as plt\nfrom scipy.integrate import solve_ivp     # numerical solver (Notes 2.5), used only for figures\ntry:\n    from styles.diffeq_plot import use_style, label_line, EXACT, EQ_STYLE\nexcept ImportError:  # e.g. in Colab: fetch the course plotting style from the repo\n    import os, urllib.request\n    os.makedirs(\"styles\", exist_ok=True)\n    for _f in [\"diffeq_plot.py\", \"diffeq_gray.mplstyle\"]:\n        urllib.request.urlretrieve(\"https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/\" + _f, \"styles/\" + _f)\n    from styles.diffeq_plot import use_style, label_line, EXACT, EQ_STYLE\nuse_style()",
+    "crumbs": [
+      "Notes",
+      "Notes 3.6"
+    ]
+  },
+  {
+    "objectID": "notes_03_r02.html#goals",
+    "href": "notes_03_r02.html#goals",
+    "title": "Notes 3.6",
+    "section": "Goals",
+    "text": "Goals\nIn these notes, we will:\n\nSee why some models need a second derivative, and why their initial value problems need two initial conditions.\nBuild the spring-mass equation \\(m x'' + b x' + k x = 0\\) from Newton’s law (as a recipe), and say what \\(m\\), \\(b\\) and \\(k\\) are, with their units.\nRewrite it as \\(x'' + 2\\gamma x' + \\omega_0^2 x = 0\\) and interpret \\(\\omega_0\\) (natural frequency) and \\(\\gamma\\) (damping rate).\nNondimensionalize the damped oscillator to \\(u'' + 2\\zeta u' + u = 0\\), and explain why one number, the damping ratio \\(\\zeta\\), decides how every oscillator behaves.\nRecognize the same equation in two other settings: an electric circuit and a drug taken by mouth.",
+    "crumbs": [
+      "Notes",
+      "Notes 3.6"
+    ]
+  },
+  {
+    "objectID": "notes_03_r02.html#sec-phenomenon",
+    "href": "notes_03_r02.html#sec-phenomenon",
+    "title": "Notes 3.6",
+    "section": "Start With the Phenomenon",
+    "text": "Start With the Phenomenon\nOpen the oscillator tool and play with it before reading on. A mass hangs on a spring; pull it down and let go. Try a heavier mass, a stiffer spring, more friction. Three things are visible right away:\n\nWith no friction, the mass bounces forever, with a fixed rhythm.\nA heavier mass bounces more slowly; a stiffer spring bounces more quickly.\nWith friction the bounces die out, and with a lot of friction the mass just creeps back to rest without bouncing.\n\nThese notes build the equation behind the tool and explain each observation.",
+    "crumbs": [
+      "Notes",
+      "Notes 3.6"
+    ]
+  },
+  {
+    "objectID": "notes_03_r02.html#sec-why-second",
+    "href": "notes_03_r02.html#sec-why-second",
+    "title": "Notes 3.6",
+    "section": "Why a Second Derivative?",
+    "text": "Why a Second Derivative?\nFor a first-order model such as \\(x' = f(t, x)\\), knowing the state \\(x\\) now tells us the rate of change now. A moving mass is different: knowing where it is does not tell us where it is going. A mass passing through the middle of its swing could be moving up or down, fast or slow. What the forces determine is the acceleration, the rate of change of the velocity:\n\\[\nx(t) = \\text{position}, \\qquad x'(t) = \\text{velocity}, \\qquad x''(t) = \\text{acceleration}.\n\\]\nSo the model is a second-order equation, and an initial value problem needs two initial conditions: the starting position \\(x(0)\\) and the starting velocity \\(x'(0)\\).\n\n\n\n\n\n\nTip\n\n\n\nNotation. Physics books often write time derivatives with dots: \\(\\dot{x} = dx/dt\\) and \\(\\ddot{x} = d^2x/dt^2\\). We use primes, \\(x'\\) and \\(x''\\). They mean the same thing.",
+    "crumbs": [
+      "Notes",
+      "Notes 3.6"
+    ]
+  },
+  {
+    "objectID": "notes_03_r02.html#sec-newton",
+    "href": "notes_03_r02.html#sec-newton",
+    "title": "Notes 3.6",
+    "section": "Newton’s Law as a Recipe",
+    "text": "Newton’s Law as a Recipe\nNewton’s second law says: mass times acceleration equals the total force,\n\\[\nm\\,x'' = F_{\\text{total}}.\n\\]\nFor a mass \\(m\\) (kg) on a spring, with \\(x\\) (m) the displacement from the resting position (positive = stretched) and \\(t\\) in seconds, two forces act:\n\n\n\n\n\n\n\n\nForce\nFormula\nMeaning of the parameter\n\n\n\n\nSpring (Hooke’s law)\n\\(-k\\,x\\)\n\\(k &gt; 0\\) is the stiffness (N/m): the force per meter of stretch. The minus sign: the spring pulls back toward rest.\n\n\nFriction (damping)\n\\(-b\\,x'\\)\n\\(b \\ge 0\\) is the damping coefficient (kg/s): resistance proportional to speed, as in a shock absorber. The minus sign: it opposes the motion.\n\n\n\n(A newton is \\(1\\ \\mathrm{N} = 1\\ \\mathrm{kg\\cdot m/s^2}\\). For a hanging spring, gravity only shifts the resting position; measuring \\(x\\) from that position removes it from the equation.)\nAdding the forces:\n\\[\nm\\,x'' = -k\\,x - b\\,x' \\qquad\\Longrightarrow\\qquad \\boxed{m\\,x'' + b\\,x' + k\\,x = 0.}\n\\]\n\nUnits check. Every term must be a force, in newtons \\(= \\mathrm{kg\\cdot m/s^2}\\). \\(m x''\\): kg times \\(\\mathrm{m/s^2}\\). \\(b x'\\): (kg/s) times (m/s) \\(= \\mathrm{kg\\cdot m/s^2}\\). \\(k x\\): (N/m) times m \\(=\\) N. All three agree.",
+    "crumbs": [
+      "Notes",
+      "Notes 3.6"
+    ]
+  },
+  {
+    "objectID": "notes_03_r02.html#sec-sho",
+    "href": "notes_03_r02.html#sec-sho",
+    "title": "Notes 3.6",
+    "section": "The Simple Harmonic Oscillator",
+    "text": "The Simple Harmonic Oscillator\nWith no friction (\\(b = 0\\)), divide by \\(m\\):\n\\[\nx'' + \\omega_0^2\\,x = 0, \\qquad \\omega_0 = \\sqrt{\\frac{k}{m}}.\n\\]\nThis is the simple harmonic oscillator. You can check (as in Notes 1) that \\(x = \\cos(\\omega_0 t)\\) and \\(x = \\sin(\\omega_0 t)\\) both solve it: for example \\((\\cos\\omega_0 t)'' = -\\omega_0^2\\cos\\omega_0 t\\). Every combination \\(x(t) = A\\cos(\\omega_0 t) + B\\sin(\\omega_0 t)\\) solves it too (Notes 4 shows these are all the solutions). The two constants \\(A\\) and \\(B\\) are fixed by the two initial conditions: \\(x(0) = A\\) and \\(x'(0) = \\omega_0 B\\).\nThe solutions repeat every period \\(T = 2\\pi/\\omega_0\\).\n\nUnits check. \\(k/m\\) has units \\((\\mathrm{N/m})/\\mathrm{kg} = (\\mathrm{kg/s^2})/\\mathrm{kg} = 1/\\mathrm{s^2}\\), so \\(\\omega_0\\) is in 1/s (often written rad/s), \\(\\omega_0 t\\) has no units (as it must, inside cosine), and \\(T = 2\\pi/\\omega_0\\) is in seconds.\n\nExample 1. A 0.5 kg mass on a spring with \\(k = 18\\) N/m: \\(\\omega_0 = \\sqrt{18/0.5} = 6\\) rad/s and \\(T = 2\\pi/6 \\approx 1.05\\) s. Pulled down 0.1 m and released from rest (\\(x(0) = 0.1\\), \\(x'(0) = 0\\)): \\(x(t) = 0.1\\cos(6t)\\) m. With a 2 kg mass on the same spring, \\(\\omega_0 = 3\\) rad/s and \\(T \\approx 2.09\\) s.\n\n\nShow the code\nt = np.linspace(0, 4, 800)\nfig, ax = plt.subplots(figsize=(8, 3.6))\nax.plot(t, 0.1 * np.cos(6 * t), color=\"black\", lw=2, linestyle=\"-\", label=\"$m = 0.5$ kg\")\nax.plot(t, 0.1 * np.cos(3 * t), color=\"0.35\", lw=2, linestyle=\"--\", label=\"$m = 2$ kg\")\nax.axhline(0, color=\"0.7\", lw=0.8)\nax.set_xlabel(\"Time $t$ (s)\"); ax.set_ylabel(\"Displacement $x$ (m)\")\nax.legend(loc=\"upper right\", fontsize=9)\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: The same spring (\\(k = 18\\) N/m) with a 0.5 kg mass (solid, period about 1.05 s) and a 2 kg mass (dashed, period about 2.09 s), both released from rest at 0.1 m.\n\n\n\n\n\n\nWhat does this mean? \\(\\omega_0 = \\sqrt{k/m}\\) explains the tool: a stiffer spring (larger \\(k\\)) bounces faster, a heavier mass (larger \\(m\\)) bounces slower, and quadrupling the mass doubles the period. The amplitude does not affect the period: a big bounce and a small bounce take the same time. That is why a spring (or a pendulum, for small swings) can keep time.",
+    "crumbs": [
+      "Notes",
+      "Notes 3.6"
+    ]
+  },
+  {
+    "objectID": "notes_03_r02.html#sec-lagrange",
+    "href": "notes_03_r02.html#sec-lagrange",
+    "title": "Notes 3.6",
+    "section": "Another Route: Energy and the Euler–Lagrange Equation",
+    "text": "Another Route: Energy and the Euler–Lagrange Equation\nNewton’s law works with forces. An equivalent route, due to Lagrange, works with energy, which is often easier for complicated systems. For the frictionless spring:\n\nkinetic energy (energy of motion): \\(T = \\tfrac12 m (x')^2\\),\npotential energy (energy stored in the stretched spring): \\(V = \\tfrac12 k x^2\\).\n\nThe Lagrangian is \\(L = T - V\\), and the Euler–Lagrange equation (a recipe, from the calculus of variations) is\n\\[\n\\frac{d}{dt}\\left(\\frac{\\partial L}{\\partial x'}\\right) - \\frac{\\partial L}{\\partial x} = 0.\n\\]\nTreating \\(x\\) and \\(x'\\) as separate variables when taking the partial derivatives: \\(\\partial L/\\partial x' = m x'\\) and \\(\\partial L/\\partial x = -k x\\). So\n\\[\n\\frac{d}{dt}(m x') + k x = 0 \\qquad\\Longrightarrow\\qquad m x'' + k x = 0,\n\\]\nthe same equation as Newton’s law gives. Friction, which removes energy, is added to this route separately; we will not need that. The point to keep: different routes lead to the same differential equation, and the equation is the object we study.",
+    "crumbs": [
+      "Notes",
+      "Notes 3.6"
+    ]
+  },
+  {
+    "objectID": "notes_03_r02.html#sec-damped",
+    "href": "notes_03_r02.html#sec-damped",
+    "title": "Notes 3.6",
+    "section": "Adding Damping",
+    "text": "Adding Damping\nWith friction, divide \\(m x'' + b x' + k x = 0\\) by \\(m\\):\n\\[\n\\boxed{x'' + 2\\gamma\\,x' + \\omega_0^2\\,x = 0, \\qquad \\gamma = \\frac{b}{2m}, \\quad \\omega_0 = \\sqrt{\\frac{k}{m}}.}\n\\]\nThis is the form used in Notes 4 and in the oscillator tool. (The factor 2 makes later formulas tidier.)\n\n\n\n\n\n\n\n\nParameter\nUnits\nWhat it controls\n\n\n\n\n\\(\\omega_0 = \\sqrt{k/m}\\)\n1/s\nNatural frequency: how fast the system would oscillate without friction. Time scale \\(1/\\omega_0\\).\n\n\n\\(\\gamma = b/(2m)\\)\n1/s\nDamping rate: how fast friction drains the motion. Time scale \\(1/\\gamma\\).\n\n\n\nTwo parameters with the same units means two competing time scales: the oscillation time \\(1/\\omega_0\\) and the damping time \\(1/\\gamma\\). Which one is shorter decides what we see.\n\nIf \\(\\gamma\\) is small compared with \\(\\omega_0\\), the mass completes many bounces before friction matters: decaying oscillations.\nIf \\(\\gamma\\) is large compared with \\(\\omega_0\\), friction wins before even one bounce: the mass creeps back to rest.\n\nThe next section turns this comparison into a single number.",
+    "crumbs": [
+      "Notes",
+      "Notes 3.6"
+    ]
+  },
+  {
+    "objectID": "notes_03_r02.html#sec-nondim",
+    "href": "notes_03_r02.html#sec-nondim",
+    "title": "Notes 3.6",
+    "section": "Nondimensionalization",
+    "text": "Nondimensionalization\nA dimensionless version of a model measures each variable in a natural unit taken from the problem itself. It shows how many parameters really matter.\nStep 1: choose scales. Measure time in units of \\(1/\\omega_0\\) and displacement in units of the starting displacement \\(X = x(0)\\):\n\\[\n\\tau = \\omega_0\\,t \\quad(\\text{no units}), \\qquad u = \\frac{x}{X} \\quad(\\text{no units}).\n\\]\nStep 2: change variables. By the chain rule, \\(\\dfrac{d}{dt} = \\omega_0\\dfrac{d}{d\\tau}\\), so \\(x' = X\\omega_0\\,\\dfrac{du}{d\\tau}\\) and \\(x'' = X\\omega_0^2\\,\\dfrac{d^2u}{d\\tau^2}\\). Substituting into \\(x'' + 2\\gamma x' + \\omega_0^2 x = 0\\):\n\\[\nX\\omega_0^2\\,\\frac{d^2u}{d\\tau^2} + 2\\gamma X\\omega_0\\,\\frac{du}{d\\tau} + \\omega_0^2 X u = 0.\n\\]\nStep 3: divide by \\(X\\omega_0^2\\):\n\\[\n\\boxed{\\frac{d^2u}{d\\tau^2} + 2\\zeta\\,\\frac{du}{d\\tau} + u = 0, \\qquad \\zeta = \\frac{\\gamma}{\\omega_0} = \\frac{b}{2\\sqrt{mk}}.}\n\\]\nThe three parameters \\(m\\), \\(b\\), \\(k\\) have collapsed into one, the damping ratio \\(\\zeta\\) (Greek “zeta”).\n\nUnits check. \\(\\zeta = \\gamma/\\omega_0\\) is (1/s)/(1/s): no units. From the original parameters, \\(\\sqrt{mk}\\) has units \\(\\sqrt{\\mathrm{kg}\\cdot\\mathrm{kg/s^2}} = \\mathrm{kg/s}\\), the same as \\(b\\). A number without units is the same in every system of units, which is why it can classify behavior.\n\n\n\nShow the code\ntau = np.linspace(0, 20, 1000)\nfig, ax = plt.subplots(figsize=(8, 4))\nstyles = {0: (\"black\", \"-\"), 0.1: (\"0.35\", \"--\"), 0.5: (\"0.2\", \":\"), 1: (\"0.45\", \"-.\"), 2: (\"black\", (0, (8, 2, 1, 2, 1, 2)))}\nfor zeta in [0, 0.1, 0.5, 1, 2]:\n    sol = solve_ivp(lambda s, y: [y[1], -2 * zeta * y[1] - y[0]], (0, 20), [1, 0], t_eval=tau, rtol=1e-9)\n    col, ls = styles[zeta]\n    line, = ax.plot(tau, sol.y[0], lw=1.8, color=col, linestyle=ls, label=f\"$\\\\zeta = {zeta}$\")\nax.axhline(0, color=\"0.7\", lw=0.8)\nax.set_xlabel(r\"Dimensionless time $\\tau = \\omega_0 t$\"); ax.set_ylabel(\"$u = x/X$\")\nax.legend(ncol=5, fontsize=9, loc=\"upper center\", bbox_to_anchor=(0.5, 1.13))\nplt.show()\n\n\n\n\n\n\n\n\nFigure 2: Solutions of the dimensionless oscillator \\(u'' + 2\\zeta u' + u = 0\\), \\(u(0) = 1\\), \\(u'(0) = 0\\), for five damping ratios. Small \\(\\zeta\\): many slowly decaying bounces. \\(\\zeta \\ge 1\\): no bounces at all. (Computed numerically with solve_ivp, Notes 2.5; Notes 4 finds the formulas.)\n\n\n\n\n\n\nWhat does this mean? Every spring-mass system with the same damping ratio \\(\\zeta\\) moves the same way: only the time unit \\(1/\\omega_0\\) and the length unit \\(X\\) differ. A car suspension and a bathroom scale with equal \\(\\zeta\\) have the same-shaped response. Notes 4 shows that \\(\\zeta &lt; 1\\) gives decaying oscillations (underdamped), \\(\\zeta = 1\\) is the borderline (critically damped, the fastest return without overshoot, which is what car shock absorbers aim for), and \\(\\zeta &gt; 1\\) creeps back without oscillating (overdamped).",
+    "crumbs": [
+      "Notes",
+      "Notes 3.6"
+    ]
+  },
+  {
+    "objectID": "notes_03_r02.html#sec-disguises",
+    "href": "notes_03_r02.html#sec-disguises",
+    "title": "Notes 3.6",
+    "section": "One Equation, Other Disguises",
+    "text": "One Equation, Other Disguises\nAn electric circuit. A resistor (\\(R\\), ohms), a coil (\\(L\\), henries) and a capacitor (\\(C\\), farads) in a single loop with no source. The charge \\(Q(t)\\) on the capacitor (coulombs) satisfies (Kirchhoff’s law, a recipe)\n\\[\nL\\,Q'' + R\\,Q' + \\frac{1}{C}\\,Q = 0.\n\\]\nThis is the spring-mass equation with new names:\n\n\n\nSpring-mass\nCircuit\nRole\n\n\n\n\nmass \\(m\\)\ncoil \\(L\\)\nresists changes in motion / current\n\n\ndamping \\(b\\)\nresistance \\(R\\)\ndrains energy\n\n\nstiffness \\(k\\)\n\\(1/C\\)\nstores energy and pushes back\n\n\ndisplacement \\(x\\)\ncharge \\(Q\\)\nthe state\n\n\n\nSo \\(\\omega_0 = 1/\\sqrt{LC}\\) and \\(\\zeta = \\dfrac{R}{2}\\sqrt{\\dfrac{C}{L}}\\). A radio tuner is an underdamped circuit with small \\(\\zeta\\), built to respond strongly at one frequency \\(\\omega_0\\). (Switch the oscillator tool to the electrical version to see this.)\nA drug taken by mouth. A pill dissolves in the gut and the drug passes into the blood, from which the body removes it. With \\(G(t)\\) and \\(B(t)\\) the amounts (mg) in the gut and the blood, \\(t\\) in hours, a standard model is\n\\[\nG' = -a\\,G, \\qquad B' = a\\,G - e\\,B,\n\\]\nwhere \\(a\\) (1/h) is the absorption rate and \\(e\\) (1/h) the elimination rate. Differentiate the second equation and use the first, \\(G' = -aG\\), together with \\(aG = B' + eB\\):\n\\[\nB'' = aG' - eB' = -a(aG) - eB' = -a(B' + eB) - eB'\n\\quad\\Longrightarrow\\quad\n\\boxed{B'' + (a + e)\\,B' + a e\\,B = 0.}\n\\]\nThe same form again, with \\(2\\gamma = a + e\\) and \\(\\omega_0^2 = ae\\), so\n\\[\n\\zeta = \\frac{a + e}{2\\sqrt{ae}} \\ \\ge\\ 1,\n\\]\nsince the average of two positive numbers is at least their geometric mean (\\(\\tfrac{a+e}{2} \\ge \\sqrt{ae}\\)).\n\nWhat does this mean? The drug level in the blood can never oscillate: it rises after the pill is taken, peaks, and then falls, which is what is observed. The model’s structure guarantees this, whatever the values of \\(a\\) and \\(e\\). Not every second-order model bounces; the damping ratio tells us which ones do.",
+    "crumbs": [
+      "Notes",
+      "Notes 3.6"
+    ]
+  },
+  {
+    "objectID": "notes_03_r02.html#sec-exam-style",
+    "href": "notes_03_r02.html#sec-exam-style",
+    "title": "Notes 3.6",
+    "section": "Exam-Style Problems",
+    "text": "Exam-Style Problems\n\nExam-style · S2.3 · about 6 min\nA 2 kg mass hangs on a spring of stiffness \\(k = 50\\) N/m, and a damper exerts a force \\(-8\\,x'\\) newtons, where \\(x\\) is the displacement (m) from rest and \\(t\\) is in seconds.\n\nUse Newton’s law to write the differential equation for \\(x\\), and check its units.\nFind \\(\\omega_0\\), \\(\\gamma\\) and \\(\\zeta\\), with units.\nWhat does this mean? Will the mass oscillate? Roughly how long until the motion has mostly died out?\n\n\n\n\n\n\n\n\nTipShow the solution\n\n\n\n\n\n(a) \\(2x'' = -50x - 8x'\\), so \\(2x'' + 8x' + 50x = 0\\). Each term is in newtons: kg·m/s², (kg/s)(m/s), (N/m)(m). So the damper constant 8 is in kg/s.\n(b) Dividing by 2: \\(x'' + 4x' + 25x = 0\\), so \\(\\omega_0 = \\sqrt{25} = 5\\) rad/s (1/s), \\(\\gamma = 4/2 = 2\\) 1/s, and \\(\\zeta = \\gamma/\\omega_0 = 0.4\\) (no units). Check: \\(\\zeta = b/(2\\sqrt{mk}) = 8/(2\\sqrt{100}) = 0.4\\).\n(c) \\(\\zeta = 0.4 &lt; 1\\), so the mass oscillates with decaying bounces (underdamped). The bounces repeat a little less often than \\(2\\pi/\\omega_0 \\approx 1.3\\) s (Notes 4 gives \\(2\\pi/\\sqrt{21} \\approx 1.37\\) s), and the damping time is \\(1/\\gamma = 0.5\\) s, so the motion shrinks by a factor of \\(e\\) every half second and has mostly died out within a few seconds (about 2 s, four damping times).\n\n\n\n\nExam-style · S2.3 · about 7 min\nA damped oscillator satisfies \\(x'' + 0.6\\,x' + 9\\,x = 0\\), with \\(x\\) in cm and \\(t\\) in seconds, \\(x(0) = 2\\) cm and \\(x'(0) = 0\\).\n\nNondimensionalize: with \\(\\tau = 3t\\) and \\(u = x/2\\), show that \\(u'' + 0.2\\,u' + u = 0\\) (primes now mean \\(d/d\\tau\\)), and give \\(u(0)\\) and \\(u'(0)\\).\nWhat are the damping ratio \\(\\zeta\\) and the natural frequency \\(\\omega_0\\)? What does this mean?\nIf the mass were doubled (same spring and damper), how would \\(\\zeta\\) change?\n\n\n\n\n\n\n\n\nTipShow the solution\n\n\n\n\n\n(a) \\(d/dt = 3\\,d/d\\tau\\), so \\(x' = 2\\cdot 3\\,u'\\) and \\(x'' = 2\\cdot 9\\,u''\\). Substituting: \\(18u'' + 0.6\\cdot 6u' + 9\\cdot 2u = 0\\), that is \\(18u'' + 3.6u' + 18u = 0\\); divide by 18: \\(u'' + 0.2u' + u = 0\\). Initial conditions: \\(u(0) = 2/2 = 1\\) and \\(u'(0) = x'(0)/6 = 0\\).\n(b) \\(2\\zeta = 0.2\\), so \\(\\zeta = 0.1\\); \\(\\omega_0 = 3\\) rad/s. A small damping ratio: the oscillator bounces many times (with period about \\(2\\pi/3 \\approx 2.1\\) s) while the amplitude slowly decays.\n(c) \\(\\zeta = b/(2\\sqrt{mk})\\), so doubling \\(m\\) divides \\(\\zeta\\) by \\(\\sqrt2\\): \\(\\zeta \\approx 0.071\\). A heavier mass is damped less (relative to its oscillation) and bounces longer.\n\n\n\n\n\nCheck by computation\nt, w, A, B, a, e = sym.symbols(\"t omega A B a e\", positive=True)\nx = A * sym.cos(w * t) + B * sym.sin(w * t)\nprint(\"SHO:\", sym.simplify(sym.diff(x, t, 2) + w**2 * x))\nprint(\"Example 1: omega0 =\", sym.sqrt(sym.Rational(18) / sym.Rational(1, 2)), \" period =\", float(2 * sym.pi / 6))\n# nondimensionalization of x'' + 2 g x' + w^2 x = 0 with tau = w t, u = x/X\ng, X, tau = sym.symbols(\"gamma X tau\", positive=True)\nu = sym.Function(\"u\")\nxx = X * u(w * t)\nexpr = sym.diff(xx, t, 2) + 2 * g * sym.diff(xx, t) + w**2 * xx\nprint(\"scaled:\", sym.simplify((expr / (X * w**2)).subs(w * t, tau)))\n# drug model: B'' + (a+e) B' + a e B = 0 follows from G' = -aG, B' = aG - eB\nG, Bf = sym.Function(\"G\"), sym.Function(\"B\")\nBpp = sym.diff(a * G(t) - e * Bf(t), t).subs(sym.Derivative(G(t), t), -a * G(t)).subs(sym.Derivative(Bf(t), t), a * G(t) - e * Bf(t))\nprint(\"drug:\", sym.simplify(Bpp + (a + e) * (a * G(t) - e * Bf(t)) + a * e * Bf(t)))\nprint(\"drug zeta &gt;= 1:\", sym.simplify((a + e)**2 - 4 * a * e), \"= (a - e)^2 &gt;= 0\")\n# exam-style 1 and 2\nprint(\"ES1: omega0, gamma, zeta =\", sym.sqrt(25), sym.Rational(4, 2), sym.Rational(2, 5), \"| b/(2 sqrt(mk)) =\", sym.Rational(8) / (2 * sym.sqrt(100)))\nprint(\"ES2: zeta =\", sym.Rational(1, 10), \"| scaled coefficients:\", [sym.Rational(18), sym.Rational(36, 10) / 18, sym.Rational(18) / 18], \"| zeta/sqrt(2) =\", round(0.1 / np.sqrt(2), 3))\n\n\nSHO: 0\nExample 1: omega0 = 6  period = 1.0471975511965979\nscaled: 2*gamma*Derivative(u(tau), tau)/omega + u(tau) + Derivative(u(tau), (tau, 2))\ndrug: 0\ndrug zeta &gt;= 1: -4*a*e + (a + e)**2 = (a - e)^2 &gt;= 0\nES1: omega0, gamma, zeta = 5 2 2/5 | b/(2 sqrt(mk)) = 2/5\nES2: zeta = 1/10 | scaled coefficients: [18, 1/5, 1] | zeta/sqrt(2) = 0.071",
+    "crumbs": [
+      "Notes",
+      "Notes 3.6"
+    ]
+  },
+  {
+    "objectID": "notes_03_r02.html#summary",
+    "href": "notes_03_r02.html#summary",
+    "title": "Notes 3.6",
+    "section": "Summary",
+    "text": "Summary\n\nA moving mass needs a second-order model, and its initial value problems need two initial conditions (position and velocity).\nNewton’s law (a recipe) gives \\(m x'' + b x' + k x = 0\\): mass, damping coefficient, stiffness. Every term is a force.\nDividing by \\(m\\): \\(x'' + 2\\gamma x' + \\omega_0^2 x = 0\\), with natural frequency \\(\\omega_0 = \\sqrt{k/m}\\) and damping rate \\(\\gamma = b/(2m)\\), both in 1/s.\nWithout damping (simple harmonic oscillator) the period is \\(2\\pi/\\omega_0\\), independent of the amplitude.\nNondimensionalizing (\\(\\tau = \\omega_0 t\\), \\(u = x/X\\)) leaves \\(u'' + 2\\zeta u' + u = 0\\): one number, the damping ratio \\(\\zeta = b/(2\\sqrt{mk})\\), decides the behavior.\nThe same equation describes an electric circuit (\\(L\\), \\(R\\), \\(1/C\\) in place of \\(m\\), \\(b\\), \\(k\\)) and the blood level of a drug taken by mouth (\\(\\zeta \\ge 1\\): never oscillates).\n\nThese notes are also viewable as a slide deck presentation: Open slides in full screen\n\n\n\n\n\n\nNote\n\n\n\nNext: Notes 4, second-order linear equations with constant coefficients: solving these equations, and why \\(\\zeta = 1\\) is the dividing line.",
+    "crumbs": [
+      "Notes",
+      "Notes 3.6"
+    ]
+  },
+  {
+    "objectID": "notes_03_r02.html#references",
+    "href": "notes_03_r02.html#references",
+    "title": "Notes 3.6",
+    "section": "References",
+    "text": "References\n\n\nLogan, J David. 2015. A First Course in Differential Equations, Third Edition.",
+    "crumbs": [
+      "Notes",
+      "Notes 3.6"
+    ]
+  },
+  {
+    "objectID": "notes_03_r02.html#reuse",
+    "href": "notes_03_r02.html#reuse",
+    "title": "Notes 3.6",
+    "section": "Reuse",
+    "text": "Reuse\n\n\n\n\n\nCC BY-NC-SA 4.0",
+    "crumbs": [
+      "Notes",
+      "Notes 3.6"
+    ]
+  },
+  {
+    "objectID": "notes_03_r01.html",
+    "href": "notes_03_r01.html",
+    "title": "Notes 3.5",
+    "section": "",
+    "text": "Show the code\nimport numpy as np\nimport sympy as sym\nimport matplotlib.pyplot as plt\ntry:\n    from styles.diffeq_plot import use_style, label_line, EXACT, EQ_STYLE\nexcept ImportError:  # e.g. in Colab: fetch the course plotting style from the repo\n    import os, urllib.request\n    os.makedirs(\"styles\", exist_ok=True)\n    for _f in [\"diffeq_plot.py\", \"diffeq_gray.mplstyle\"]:\n        urllib.request.urlretrieve(\"https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/\" + _f, \"styles/\" + _f)\n    from styles.diffeq_plot import use_style, label_line, EXACT, EQ_STYLE\nuse_style()",
+    "crumbs": [
+      "Notes",
+      "Notes 3.5"
+    ]
+  },
+  {
+    "objectID": "notes_03_r01.html#goals",
+    "href": "notes_03_r01.html#goals",
+    "title": "Notes 3.5",
+    "section": "Goals",
+    "text": "Goals\nIn these notes, we will:\n\nSee, with a draining bucket, that an initial value problem can have more than one solution, and why that matters.\nState the existence and uniqueness theorem for \\(x' = f(t, x)\\), \\(x(t_0) = x_0\\), using continuity of \\(f\\) and of \\(\\partial f/\\partial x\\).\nUse the theorem to decide whether an initial value problem has exactly one solution, and explain what goes wrong when the theorem does not apply.\nConnect uniqueness to things we already use: solution curves never cross, solutions never reach an equilibrium in finite time, and numerical methods have a single answer to aim for.",
+    "crumbs": [
+      "Notes",
+      "Notes 3.5"
+    ]
+  },
+  {
+    "objectID": "notes_03_r01.html#sec-bucket",
+    "href": "notes_03_r01.html#sec-bucket",
+    "title": "Notes 3.5",
+    "section": "A Draining Bucket",
+    "text": "A Draining Bucket\nA bucket of water has a small hole in its bottom. Let \\(h(t)\\) be the depth of the water, in cm, \\(t\\) seconds after we start watching. Torricelli’s law (a recipe from physics; no derivation needed) says that water leaves the hole at speed \\(\\sqrt{2gh}\\), where \\(g = 981\\ \\mathrm{cm/s^2}\\). If the hole has area \\(a\\) and the bucket has cross-sectional area \\(A\\), the depth satisfies\n\\[\n\\frac{dh}{dt} = -k\\sqrt{h}, \\qquad k = \\frac{a}{A}\\sqrt{2g}.\n\\]\nThe deeper the water, the faster it drains; as the bucket empties, the draining slows.\n\nUnits check. The left side is in cm/s and \\(\\sqrt{h}\\) is in \\(\\mathrm{cm}^{1/2}\\), so \\(k\\) must be in \\(\\mathrm{cm}^{1/2}/\\mathrm{s}\\). From the formula: \\(a/A\\) has no units and \\(\\sqrt{2g}\\) is in \\(\\sqrt{\\mathrm{cm/s^2}} = \\mathrm{cm}^{1/2}/\\mathrm{s}\\). They agree.\n\nRunning the clock forward. The equation is separable (Notes 2). With \\(k = 0.1\\ \\mathrm{cm^{1/2}/s}\\) (a hole about \\(1/440\\) of the bucket’s area) and \\(h(0) = 25\\) cm:\n\\[\n\\frac{dh}{\\sqrt{h}} = -k\\,dt \\quad\\Longrightarrow\\quad 2\\sqrt{h} = -kt + C \\quad\\Longrightarrow\\quad \\sqrt{h} = 5 - 0.05\\,t.\n\\]\nSo \\(h(t) = (5 - 0.05t)^2\\) until the bucket is empty, at \\(t = 100\\) s. After that the bucket stays empty: \\(h(t) = 0\\) for \\(t \\ge 100\\). (The formula \\((5 - 0.05t)^2\\) would start increasing again after \\(t = 100\\), which is not what the water does, and it no longer solves the equation there, because \\(\\sqrt{h} = |5 - 0.05t|\\).)\n\\[\nh(t) = \\begin{cases} (5 - 0.05t)^2, & 0 \\le t \\le 100,\\\\ 0, & t \\ge 100.\\end{cases}\n\\]\nNothing strange so far: given the depth now, the equation predicts the future.\nRunning the clock backward. Now suppose we walk into a room and find the bucket empty: \\(h(0) = 0\\). When did it empty? Here are some candidates, one for each emptying time \\(c \\le 0\\):\n\\[\nh_c(t) = \\begin{cases} \\tfrac{k^2}{4}\\,(c - t)^2, & t \\le c,\\\\ 0, & t \\ge c.\\end{cases}\n\\]\nEach \\(h_c\\) is a solution of \\(h' = -k\\sqrt{h}\\) for all \\(t\\) (check: for \\(t &lt; c\\), \\(h_c' = -\\tfrac{k^2}{2}(c - t) = -k\\cdot\\tfrac{k}{2}(c - t) = -k\\sqrt{h_c}\\); for \\(t &gt; c\\) both sides are \\(0\\); and the two pieces join smoothly at \\(t = c\\), where both have slope \\(0\\)). And each satisfies \\(h_c(0) = 0\\). So is \\(h(t) = 0\\) for all \\(t\\), a bucket that was always empty.\n\n\nShow the code\nk = 0.1\nfig, axes = plt.subplots(1, 2, figsize=(10, 4))\n\nt = np.linspace(0, 140, 400)\nh = np.where(t &lt;= 100, (5 - 0.05 * t) ** 2, 0.0)\naxes[0].plot(t, h, **EXACT)\naxes[0].set_xlabel(\"Time $t$ (s)\"); axes[0].set_ylabel(\"Depth $h$ (cm)\")\naxes[0].set_title(\"Draining from $h(0) = 25$ cm\")\n\nt = np.linspace(-60, 20, 400)\nfor c in [-40, -30, -20, -10, 0]:\n    hc = np.where(t &lt;= c, k**2 / 4 * (c - t) ** 2, 0.0)\n    line, = axes[1].plot(t, hc, lw=1.8)\n    axes[1].text(c - 1, 0.6, f\"$c = {c}$\", fontsize=8, rotation=90, ha=\"right\", va=\"bottom\")\naxes[1].axhline(0, **EQ_STYLE)\naxes[1].plot(0, 0, \"ko\", ms=6, zorder=5)\naxes[1].set_xlim(-60, 20); axes[1].set_ylim(-0.5, 10)\naxes[1].set_xlabel(\"Time $t$ (s)\"); axes[1].set_ylabel(\"Depth $h$ (cm)\")\naxes[1].set_title(\"Found empty: $h(0) = 0$\")\nplt.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: Left: the bucket drains from 25 cm and is empty at t = 100 s. Right: five different solutions of \\(h' = -0.1\\sqrt{h}\\) with \\(h(0) = 0\\); the bucket could have emptied at any time \\(c \\le 0\\), or always been empty (dotted).\n\n\n\n\n\n\nWhat does this mean? From an empty bucket, the equation cannot tell us the past: the bucket might have emptied 10 seconds ago, 40 seconds ago, or never held water at all, and every one of these stories satisfies the same equation and the same initial condition. The initial value problem \\(h' = -k\\sqrt{h}\\), \\(h(0) = 0\\) has infinitely many solutions. Compare a nonempty bucket: from \\(h(0) = 25\\) cm there is exactly one history and one future.",
+    "crumbs": [
+      "Notes",
+      "Notes 3.5"
+    ]
+  },
+  {
+    "objectID": "notes_03_r01.html#sec-why",
+    "href": "notes_03_r01.html#sec-why",
+    "title": "Notes 3.5",
+    "section": "Why Uniqueness Matters",
+    "text": "Why Uniqueness Matters\nAlmost everything we have done so far quietly assumes that an initial value problem has exactly one solution:\n\nModels make predictions. We use a model to say what will happen. If several solutions start from the same state, the model does not predict anything.\nSolution curves never cross. In Notes 3 we sketched solution curves using the rule that they never cross the equilibrium lines or each other. At a crossing point, two different solutions would pass through the same point \\((t_0, x_0)\\), so they would both solve the same initial value problem.\nNumerical methods aim at one target. Euler’s method and RK4 (Notes 2.5) approximate the solution through \\((t_0, x_0)\\). If there were several, there would be nothing definite to approximate.\n\nThe theorem below says when this assumption is safe.",
+    "crumbs": [
+      "Notes",
+      "Notes 3.5"
+    ]
+  },
+  {
+    "objectID": "notes_03_r01.html#sec-theorem",
+    "href": "notes_03_r01.html#sec-theorem",
+    "title": "Notes 3.5",
+    "section": "The Existence and Uniqueness Theorem",
+    "text": "The Existence and Uniqueness Theorem\n\n\n\n\n\n\nImportantExistence and uniqueness theorem\n\n\n\nConsider the initial value problem \\[\nx' = f(t, x), \\qquad x(t_0) = x_0.\n\\] Suppose \\(f\\) and \\(\\dfrac{\\partial f}{\\partial x}\\) are both continuous on some rectangle \\(a &lt; t &lt; b\\), \\(c &lt; x &lt; d\\) that contains the point \\((t_0, x_0)\\). Then the initial value problem has exactly one solution on some interval \\(t_0 - \\delta &lt; t &lt; t_0 + \\delta\\) around \\(t_0\\).\n\n\nSome remarks on what the theorem does and does not say:\n\nExistence needs less: if \\(f\\) alone is continuous near \\((t_0, x_0)\\), there is at least one solution near \\(t_0\\). The extra condition on \\(\\partial f/\\partial x\\) is what rules out a second one.\n“On some interval.” The theorem promises a solution near \\(t_0\\), but not for all time. In Notes 2, \\(x' = 2tx^2\\), \\(x(0) = 1\\) has the unique solution \\(x = 1/(1 - t^2)\\), which only exists for \\(-1 &lt; t &lt; 1\\), even though \\(f = 2tx^2\\) and \\(\\partial f/\\partial x = 4tx\\) are continuous everywhere.\nSufficient, not necessary. If the conditions fail, the theorem says nothing: the problem might have no solution, one solution, or many. We then have to look more closely.\nWe only use \\(\\partial f/\\partial x\\). The derivative with respect to \\(x\\) (the unknown), not \\(t\\). A more general condition (Lipschitz continuity) is in Additional Topic 4.\n\n\n\n\n\n\n\nTip\n\n\n\nHow to apply the theorem. (1) Write the equation as \\(x' = f(t, x)\\). (2) Compute \\(\\partial f/\\partial x\\). (3) Find where \\(f\\) or \\(\\partial f/\\partial x\\) fails to be continuous (division by zero, square roots or fractional powers of zero, logarithms of zero). (4) If the initial point \\((t_0, x_0)\\) is away from all of those places, the solution exists and is unique near \\(t_0\\). If it is on one of them, the theorem does not apply.\n\n\nBack to the bucket. Here \\(f(t, h) = -k\\sqrt{h}\\) (defined for \\(h \\ge 0\\)), so\n\\[\n\\frac{\\partial f}{\\partial h} = -\\frac{k}{2\\sqrt{h}},\n\\]\nwhich is continuous for \\(h &gt; 0\\) and blows up as \\(h \\to 0\\). For any starting depth \\(h_0 &gt; 0\\) the theorem applies and the solution is unique. At \\(h_0 = 0\\) the condition fails, and that is exactly where we found infinitely many solutions.",
+    "crumbs": [
+      "Notes",
+      "Notes 3.5"
+    ]
+  },
+  {
+    "objectID": "notes_03_r01.html#sec-examples",
+    "href": "notes_03_r01.html#sec-examples",
+    "title": "Notes 3.5",
+    "section": "Examples",
+    "text": "Examples\nExample 1. \\(x' = t^2 + x^2\\), \\(x(0) = 1\\).\n\\(f = t^2 + x^2\\) and \\(\\partial f/\\partial x = 2x\\) are polynomials, continuous everywhere. So there is exactly one solution near \\(t = 0\\). (We cannot find a formula for it, but numerical methods can approximate it with confidence. It turns out to blow up before \\(t = 1\\): since \\(x' \\ge x^2\\), it grows at least as fast as \\(1/(1 - t)\\). Remark 2 again: unique, but only on an interval.)\nExample 2. \\(x' = x^{1/3}\\), \\(x(0) = 0\\).\n\\(f = x^{1/3}\\) is continuous, so a solution exists. But \\(\\partial f/\\partial x = \\tfrac{1}{3}x^{-2/3}\\) is not defined at \\(x = 0\\), so the theorem does not promise uniqueness. Indeed, two solutions are \\[\nx(t) = 0 \\qquad\\text{and}\\qquad x(t) = \\left(\\tfrac{2t}{3}\\right)^{3/2} \\quad (t \\ge 0).\n\\] Check the second: \\(x' = \\tfrac{3}{2}\\left(\\tfrac{2t}{3}\\right)^{1/2}\\cdot\\tfrac{2}{3} = \\left(\\tfrac{2t}{3}\\right)^{1/2}\\) and \\(x^{1/3} = \\left(\\tfrac{2t}{3}\\right)^{1/2}\\). With the initial condition \\(x(0) = 1\\) instead, the point \\((0, 1)\\) is away from \\(x = 0\\), and the solution is unique.\nExample 3. The logistic model \\(x' = 0.5\\,x\\left(1 - \\dfrac{x}{4}\\right)\\) from Notes 2 and 3 (thousands of fish, years).\n\\(f\\) and \\(\\partial f/\\partial x = 0.5 - 0.25x\\) are continuous everywhere, so every initial value problem has exactly one solution. Two consequences we used in Notes 3:\n\nA population that starts between 0 and 4 thousand stays between them: to leave, its curve would have to cross the equilibrium solution \\(x = 0\\) or \\(x = 4\\).\nIt never actually reaches 4 thousand in finite time: if it did, at that moment it would share the point \\((t^*, 4)\\) with the equilibrium solution \\(x = 4\\). So solutions approach an equilibrium only as \\(t \\to \\infty\\), as the flattening curves in Notes 3 show. The bucket is different: it really does empty in finite time, which is possible only because uniqueness fails at \\(h = 0\\).\n\nExample 4. \\(t\\,x' = 2x\\), with \\(x(0) = 0\\) or \\(x(0) = 1\\).\nIn the form \\(x' = 2x/t\\), the function \\(f = 2x/t\\) is not continuous at \\(t = 0\\), so the theorem does not apply at either initial point. The equation is separable with solutions \\(x = Ct^2\\) (check: \\(t\\cdot 2Ct = 2Ct^2\\)). Every one of them has \\(x(0) = 0\\), so \\(x(0) = 0\\) has infinitely many solutions, and \\(x(0) = 1\\) has none. When the conditions fail, anything can happen.",
+    "crumbs": [
+      "Notes",
+      "Notes 3.5"
+    ]
+  },
+  {
+    "objectID": "notes_03_r01.html#sec-exam-style",
+    "href": "notes_03_r01.html#sec-exam-style",
+    "title": "Notes 3.5",
+    "section": "Exam-Style Problems",
+    "text": "Exam-Style Problems\n\nExam-style · S2.2 · about 6 min\nFor each initial value problem, decide whether the existence and uniqueness theorem guarantees exactly one solution near the initial time. Justify your answer.\n\n\\(x' = \\dfrac{x}{t - 2}\\), \\(x(0) = 1\\)\n\\(x' = (x - 3)^{2/3}\\), \\(x(1) = 3\\)\n\\(x' = \\sin(tx)\\), \\(x(0) = 5\\)\n\nFor (b), find two different solutions.\n\n\n\n\n\n\n\nTipShow the solution\n\n\n\n\n\n(a) \\(f = x/(t - 2)\\) and \\(\\partial f/\\partial x = 1/(t - 2)\\) are continuous except at \\(t = 2\\). The initial point has \\(t = 0\\), away from \\(t = 2\\): exactly one solution near \\(t = 0\\).\n(b) \\(f = (x - 3)^{2/3}\\) is continuous, but \\(\\partial f/\\partial x = \\tfrac{2}{3}(x - 3)^{-1/3}\\) is undefined at \\(x = 3\\), which is where the initial point is. The theorem does not apply. Two solutions: \\(x(t) = 3\\), and \\(x(t) = 3 + \\left(\\tfrac{t - 1}{3}\\right)^3\\). Check the second: \\(x' = 3\\left(\\tfrac{t-1}{3}\\right)^2\\cdot\\tfrac13 = \\left(\\tfrac{t-1}{3}\\right)^2\\) and \\((x - 3)^{2/3} = \\left(\\left(\\tfrac{t-1}{3}\\right)^3\\right)^{2/3} = \\left(\\tfrac{t-1}{3}\\right)^2\\); at \\(t = 1\\), \\(x = 3\\).\n(c) \\(f = \\sin(tx)\\) and \\(\\partial f/\\partial x = t\\cos(tx)\\) are continuous everywhere: exactly one solution near \\(t = 0\\).\n\n\n\n\nExam-style · S2.2 · about 7 min\nThe depth \\(h\\) (in m) of the water in a leaking tank satisfies \\(h' = -0.2\\sqrt{h}\\), with \\(t\\) in minutes. The tank is found empty at \\(t = 10\\): \\(h(10) = 0\\).\n\nWhat are the units of \\(0.2\\)?\nShow that \\(h(t) = 0\\) and \\[\nh(t) = \\begin{cases} 0.01\\,(10 - t)^2, & t \\le 10,\\\\ 0, & t \\ge 10,\\end{cases}\n\\] both solve this initial value problem. Why does this not contradict the existence and uniqueness theorem?\nWhat does this mean? Can the equation tell you when the tank was last 1 m deep?\n\n\n\n\n\n\n\n\nTipShow the solution\n\n\n\n\n\n(a) \\(h'\\) is in m/min and \\(\\sqrt{h}\\) in \\(\\mathrm{m}^{1/2}\\), so \\(0.2\\) is in \\(\\mathrm{m}^{1/2}/\\mathrm{min}\\).\n(b) \\(h = 0\\): both sides are \\(0\\), and \\(h(10) = 0\\). For the second, when \\(t &lt; 10\\): \\(h' = -0.02(10 - t)\\) and \\(-0.2\\sqrt{h} = -0.2\\cdot 0.1\\,(10 - t) = -0.02(10 - t)\\); when \\(t &gt; 10\\) both sides are \\(0\\); at \\(t = 10\\) both pieces are \\(0\\) with slope \\(0\\), and \\(h(10) = 0\\). No contradiction: \\(\\partial f/\\partial h = -0.1/\\sqrt{h}\\) is not continuous at \\(h = 0\\), which is where the initial point lies, so the theorem does not apply.\n(c) No. If the tank emptied at time \\(c \\le 10\\), the solution \\(0.01(c - t)^2\\) is 1 m deep at \\(t = c - 10\\), ten minutes before it emptied. Since every \\(c \\le 10\\) fits the data (and so does a tank that was always empty), the equation alone cannot say when the tank was last 1 m deep. We would need another observation, such as a depth measured earlier.\n\n\n\n\n\nCheck by computation\nt, x, h, c = sym.symbols(\"t x h c\", real=True)\n# bucket: h_c = k^2/4 (c - t)^2 solves h' = -k sqrt(h) for t &lt; c (there sqrt(h) = k/2 (c - t))\nk = sym.Rational(1, 10)\nhc = k**2 / 4 * (c - t)**2\nprint(\"bucket h_c:\", sym.simplify(sym.diff(hc, t) + k * (k / 2) * (c - t)))\nprint(\"bucket from 25 cm empties at t =\", sym.solve(sym.Eq(5 - t / 20, 0), t)[0], \"s\")\n# Example 2 and exam-style (b)\nx2 = (2 * t / 3) ** sym.Rational(3, 2)\nprint(\"Example 2:\", sym.simplify(sym.diff(x2, t) - x2 ** sym.Rational(1, 3)).subs(t, 3))\nxb = 3 + ((t - 1) / 3) ** 3\nprint(\"Exam-style (b):\", sym.simplify(sym.diff(xb, t) - ((t - 1) / 3) ** 2), \"| x(1) =\", xb.subs(t, 1))\n# tank: 0.01 (10 - t)^2 solves h' = -0.2 sqrt(h) for t &lt; 10 (sqrt(h) = 0.1 (10 - t))\nht = sym.Rational(1, 100) * (10 - t) ** 2\nprint(\"tank:\", sym.simplify(sym.diff(ht, t) + sym.Rational(1, 5) * sym.Rational(1, 10) * (10 - t)))\ntt = [r for r in sym.solve(sym.Eq(sym.Rational(1, 100) * (c - t)**2, 1), t) if sym.simplify(c - r) &gt; 0]\nprint(\"tank was 1 m deep at t =\", tt[0], \"(10 minutes before it emptied at time c)\")\n\n\nbucket h_c: 0\nbucket from 25 cm empties at t = 100 s\nExample 2: 0\nExam-style (b): 0 | x(1) = 3\ntank: 0\ntank was 1 m deep at t = c - 10 (10 minutes before it emptied at time c)",
+    "crumbs": [
+      "Notes",
+      "Notes 3.5"
+    ]
+  },
+  {
+    "objectID": "notes_03_r01.html#summary",
+    "href": "notes_03_r01.html#summary",
+    "title": "Notes 3.5",
+    "section": "Summary",
+    "text": "Summary\n\nAn initial value problem can have more than one solution: an empty bucket, \\(h' = -k\\sqrt{h}\\), \\(h(0) = 0\\), has infinitely many pasts.\nTheorem: if \\(f\\) and \\(\\partial f/\\partial x\\) are continuous near \\((t_0, x_0)\\), then \\(x' = f(t, x)\\), \\(x(t_0) = x_0\\) has exactly one solution near \\(t_0\\) (if only \\(f\\) is continuous, at least one).\nTo use it: find where \\(f\\) or \\(\\partial f/\\partial x\\) breaks down, and check whether the initial point is there.\nUniqueness is why solution curves never cross, why solutions approach equilibria only as \\(t \\to \\infty\\), and why numerical methods have a definite target.\n\nThese notes are also viewable as a slide deck presentation: Open slides in full screen\n\n\n\n\n\n\nNote\n\n\n\nNext: Notes 3.6, second-order models: where second-order equations come from, and what their parameters mean.",
+    "crumbs": [
+      "Notes",
+      "Notes 3.5"
+    ]
+  },
+  {
+    "objectID": "notes_03_r01.html#references",
+    "href": "notes_03_r01.html#references",
+    "title": "Notes 3.5",
+    "section": "References",
+    "text": "References\n\n\nLogan, J David. 2015. A First Course in Differential Equations, Third Edition.",
+    "crumbs": [
+      "Notes",
+      "Notes 3.5"
+    ]
+  },
+  {
+    "objectID": "notes_03_r01.html#reuse",
+    "href": "notes_03_r01.html#reuse",
+    "title": "Notes 3.5",
+    "section": "Reuse",
+    "text": "Reuse\n\n\n\n\n\nCC BY-NC-SA 4.0",
+    "crumbs": [
+      "Notes",
+      "Notes 3.5"
+    ]
+  },
+  {
     "objectID": "notes_02_slides.html#what-we-will-cover",
     "href": "notes_02_slides.html#what-we-will-cover",
     "title": "First-Order Equations",
@@ -3527,7 +3791,7 @@
     "href": "notes.html#access-jupyter-notebooks",
     "title": "Notes",
     "section": "Access Jupyter Notebooks",
-    "text": "Access Jupyter Notebooks\nEach section of notes has an associated Jupyter notebook, which can be run via Google Colab. Just click the “Open in Colab” button below for the notebook you want. The notebooks contain all of the code used in the notes, and can be modified and can be modified for exploring on your own.\n\n\n\nNotebook\nOpen in Colab\n\n\n\n\nNotes 1\n\n\n\nNotes 2\n\n\n\nNotes 2.5\n\n\n\nNotes 3\n\n\n\nNotes 4\n\n\n\nNotes 5\n\n\n\nNotes 6\n\n\n\nNotes 7\n\n\n\nNotes 8\n\n\n\nNotes 9\n\n\n\nNotes 10\n\n\n\nNotes 11\n\n\n\nNotes 12\n\n\n\nNotes 12.5\n\n\n\nNotes 13",
+    "text": "Access Jupyter Notebooks\nEach section of notes has an associated Jupyter notebook, which can be run via Google Colab. Just click the “Open in Colab” button below for the notebook you want. The notebooks contain all of the code used in the notes, and can be modified and can be modified for exploring on your own.\n\n\n\nNotebook\nOpen in Colab\n\n\n\n\nNotes 1\n\n\n\nNotes 2\n\n\n\nNotes 2.5\n\n\n\nNotes 3\n\n\n\nNotes 3.5\n\n\n\nNotes 3.6\n\n\n\nNotes 4\n\n\n\nNotes 5\n\n\n\nNotes 6\n\n\n\nNotes 7\n\n\n\nNotes 8\n\n\n\nNotes 9\n\n\n\nNotes 10\n\n\n\nNotes 11\n\n\n\nNotes 12\n\n\n\nNotes 12.5\n\n\n\nNotes 13",
     "crumbs": [
       "Notes"
     ]
@@ -4190,7 +4454,7 @@
     "href": "calendar.html",
     "title": "Course Calendar",
     "section": "",
-    "text": "This page lists what we plan to cover in each class meeting, with links to the notes and slides for each day. Exams are on fixed dates; the topics between them may shift if class is cancelled (for example, because of snow). If the plan changes, this page is updated and the cancelled day is marked. Homework rows show what each set covers; the assignment itself is posted on Brightspace.\nDownloads: Printable PDF · Calendar file (.ics) for Google, Apple, or Outlook. To get automatic updates in your own calendar app, subscribe to the .ics link instead of importing it.\n\nMeets Mon, Tue, Wed, Fri, 9:00–9:50 a.m., room LSC 329. Last updated December 21, 2026. Jump to today\nWeek 1: Wed Jan 27 – Fri Jan 29\n\n\n\n\n\n\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nWed Jan 27\nNotes 1\nCourse overview; what a differential equation is; variables, parameters, units; solutions\nNotes 1 · Slides\nClasses begin.\n\n\nFri Jan 29\nNotes 1\nClassification; initial value problems; first-order models with units\nNotes 1 · Slides\n\n\n\n\nWeek 2: Mon Feb 1 – Fri Feb 5\n\n\n\n\n\n\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Feb 1\nNotes 2\nSlope fields (slope-field tool); Lab 1 assigned\nNotes 2 · Slides\n\n\nTue Feb 2\nNotes 2\nSeparable equations; separable initial value problems\nNotes 2 · Slides\nLast day to add/drop with no grade.\n\n\nWed Feb 3\nNotes 2\nSeparable models; linear first-order equations (integrating factor)\nNotes 2 · Slides\n\n\nFri Feb 5\nNotes 2\nLinear first-order equations: initial value problems and models with units\nNotes 2 · Slides\n\n\n\nHW 1 due\nCovers Notes 1, Notes 2; includes Lab 1 (slope fields)\n\n\n\n\nWeek 3: Mon Feb 8 – Fri Feb 12\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Feb 8\nnotes_02_r01\nNumerical methods: Euler's method by hand and in code; Lab 2 assigned\nnotes_02_r01 · Slides\n\n\nTue Feb 9\nnotes_02_r01\nNumerical methods: error, step size, order of a method\nnotes_02_r01 · Slides\n\n\nWed Feb 10\nnotes_02_r01\nNumerical methods: improved Euler and RK4; solve_ivp as a tool\nnotes_02_r01 · Slides\n\n\nFri Feb 12\nNotes 3\nAutonomous equations; equilibria; phase lines\nNotes 3 · Slides\n\n\n\nHW 2 due\nCovers Notes 2, notes_02_r01; includes Lab 2 (numerical methods)\n\n\n\n\nWeek 4: Mon Feb 15 – Fri Feb 19\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Feb 15\nNotes 3\nStability; phase-line sketching practice; logistic and harvesting models\nNotes 3 · Slides\n\n\nTue Feb 16\n\nReview for Exam 1\n\n\n\nWed Feb 17\n\nEXAM 1 (in class): covers Notes 1-2, numerical methods for first-order equations, phase lines and stability\n\n\n\nFri Feb 19\nNotes 3\nBifurcation\nNotes 3 · Slides\n\n\n\n\nWeek 5: Mon Feb 22 – Fri Feb 26\n\n\n\n\n\n\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Feb 22\nnotes_03_r01\nExistence and uniqueness (Torricelli's law and the empty bucket)\n\n\n\nTue Feb 23\nnotes_03_r02\nSecond-order models: Newton's law, spring-mass, simple harmonic oscillator\n\n\n\nWed Feb 24\nnotes_03_r02\nDamped oscillator; Euler-Lagrange; nondimensionalization\n\n\n\nFri Feb 26\nNotes 4\nLinear second-order equations; constant coefficients: distinct real roots\nNotes 4 · Slides\nLast class before Spring Break.\n\n\n\nHW 3 due\nCovers Notes 3, notes_03_r01, notes_03_r02\n\n\nSpring Break: Sat Feb 27 – Sun Mar 7\n\n\n\n\nWeek 6: Mon Mar 8 – Fri Mar 12\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Mar 8\nNotes 4\nComplex and repeated roots; damping regimes (oscillator tool)\nNotes 4 · Slides\n\n\nTue Mar 9\nNotes 4\nNonhomogeneous equations: undetermined coefficients\nNotes 4 · Slides\n\n\nWed Mar 10\nNotes 5\nVariation of parameters\nNotes 5 · Slides\n\n\nFri Mar 12\nNotes 5\nForced oscillations and resonance\nNotes 5 · Slides\n\n\n\nHW 4 due\nCovers Notes 4, Notes 5\n\n\n\n\nWeek 7: Mon Mar 15 – Fri Mar 19\n\n\n\n\n\n\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Mar 15\n\nReview for Exam 2\n\n\n\nTue Mar 16\n\nEXAM 2 (in class): covers bifurcation, existence and uniqueness, second-order linear equations\n\n\n\nWed Mar 17\nNotes 6\nLaplace transform: motivation, definition, transforms from the definition, linearity, table\nNotes 6 · Slides\nMid-semester grades due.\n\n\nFri Mar 19\nNotes 6\nDerivative formulas; shift property; Heaviside functions and piecewise functions\nNotes 6 · Slides\nDE model project: topic proposal due.\n\n\n\nHW 5 due\nCovers Notes 6 (light set)\n\n\n\n\nWeek 8: Mon Mar 22 – Fri Mar 26\n\n\n\n\n\n\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Mar 22\nNotes 6\nSwitching property; which property?; inverse transforms and partial fractions\nNotes 6 · Slides\n\n\nTue Mar 23\nNotes 7\nSolving initial value problems: the three-step method; distinct, repeated, complex poles\nNotes 7 · Slides\n\n\nWed Mar 24\nNotes 7\nInitial value problems: forced oscillator; discontinuous forcing\nNotes 7 · Slides\nLast class before Easter Break.\n\n\nEaster Break: Thu Mar 25 – Mon Mar 29\n\n\n\n\nWeek 9: Tue Mar 30 – Fri Apr 2\n\n\n\n\n\n\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nTue Mar 30\nNotes 7\nDiscontinuous forcing: RC circuit, one-hump sine, square pulse\nNotes 7 · Slides\n\n\nWed Mar 31\nNotes 7 / Notes 8\nLaplace worked problems (exam-style); impulses and the delta function\nNotes 7 · Slides · Notes 8 · Slides\nRuns on a Monday schedule (no effect on this section).\n\n\nFri Apr 2\nNotes 8\nInitial value problems with impulses; transfer function and impulse response\nNotes 8 · Slides\n\n\n\nHW 6 due\nCovers Notes 6, Notes 7\n\n\n\n\nWeek 10: Mon Apr 5 – Fri Apr 9\n\n\n\n\n\n\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Apr 5\nNotes 9\nSystems: motivation, notation, units\nNotes 9 · Slides\n\n\nTue Apr 6\nNotes 9\n2x2 linear algebra: products, inverse, determinant, trace\nNotes 9 · Slides\n\n\nWed Apr 7\nNotes 9\nSolving 2x2 linear systems (Cramer's rule, inverse); linear independence\nNotes 9 · Slides\n\n\nFri Apr 9\nNotes 9\nEigenvalues and eigenvectors of 2x2 matrices (real and complex)\nNotes 9 · Slides\nLast day to withdraw with a W grade.\n\n\n\nHW 7 due\nCovers Notes 7 / Notes 8, Notes 8, Notes 9\n\n\n\n\nWeek 11: Mon Apr 12 – Fri Apr 16\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Apr 12\n\nReview for Exam 3\n\n\n\nTue Apr 13\n\nEXAM 3 (in class): covers Laplace transforms, systems motivation, 2x2 linear algebra\n\n\n\nWed Apr 14\nNotes 10\nThe eigenvalue problem for linear systems; real distinct eigenvalues\nNotes 10 · Slides\n\n\nFri Apr 16\nNotes 10\nComplex eigenvalues: real solutions\nNotes 10 · Slides\n\n\n\n\nWeek 12: Mon Apr 19 – Fri Apr 23\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Apr 19\nNotes 10\nRepeated eigenvalues; general solutions and initial value problems\nNotes 10 · Slides\n\n\nTue Apr 20\nNotes 10\nEigenvalues and eigenvectors worked problems (exam-style)\nNotes 10 · Slides\n\n\nWed Apr 21\nNotes 11\nThe phase plane for linear systems; nullclines; sketching\nNotes 11 · Slides\n\n\nFri Apr 23\nNotes 11\nTrace-determinant classification (phase-plane tool); Lab 4 assigned\nNotes 11 · Slides\n\n\n\nHW 8 due\nCovers Notes 9, Notes 10\n\n\n\n\nWeek 13: Mon Apr 26 – Fri Apr 30\n\n\n\n\n\n\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Apr 26\nNotes 11\nPhase portraits practice; stability\nNotes 11 · Slides\nDE model project: final submission due.\n\n\nTue Apr 27\nNotes 12\nNonlinear systems: equilibria, nullclines, population models\nNotes 12 · Slides\n\n\nWed Apr 28\nNotes 12\nLinearization and the Jacobian; Lab 5 assigned\nNotes 12 · Slides\n\n\nFri Apr 30\nNotes 12\nPhase portraits of nonlinear systems\nNotes 12 · Slides\n\n\n\nHW 9 due\nCovers Notes 11, Notes 12; includes Lab 4 (phase portraits)\n\n\n\n\nWeek 14: Mon May 3 – Fri May 7\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon May 3\nnotes_12_r01\nNumerical methods for systems: solve_ivp, stiffness\nnotes_12_r01 · Slides\n\n\nTue May 4\nNotes 13\nApplications of nonlinear systems\nNotes 13 · Slides\n\n\nWed May 5\n\nReview for Exam 4\n\n\n\n\nHW 10 due\nCovers Notes 12; includes Lab 5 (nonlinear systems) (due on the Exam 4 review day)\n\n\nFri May 7\n\nEXAM 4 (in class): covers linear systems, phase plane, nonlinear systems, numerical methods for systems\n\n\n\n\n\nWeek 15: Mon May 10 – Fri May 14\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon May 10\n\nExtra day: additional topic or catch-up\n\n\n\nTue May 11\n\nExtra day: additional topic or catch-up\n\n\n\nWed May 12\n\nFinal exam review\n\n\n\nFri May 14\n\nFinal exam review\nLast day of class.\n\n\n\n\nFinal exam\n\n\n\nCumulative final exam\nMon May 17 -- Fri May 21, 2027 (date, time and room to be announced)"
+    "text": "This page lists what we plan to cover in each class meeting, with links to the notes and slides for each day. Exams are on fixed dates; the topics between them may shift if class is cancelled (for example, because of snow). If the plan changes, this page is updated and the cancelled day is marked. Homework rows show what each set covers; the assignment itself is posted on Brightspace.\nDownloads: Printable PDF · Calendar file (.ics) for Google, Apple, or Outlook. To get automatic updates in your own calendar app, subscribe to the .ics link instead of importing it.\n\nMeets Mon, Tue, Wed, Fri, 9:00–9:50 a.m., room LSC 329. Last updated December 21, 2026. Jump to today\nWeek 1: Wed Jan 27 – Fri Jan 29\n\n\n\n\n\n\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nWed Jan 27\nNotes 1\nCourse overview; what a differential equation is; variables, parameters, units; solutions\nNotes 1 · Slides\nClasses begin.\n\n\nFri Jan 29\nNotes 1\nClassification; initial value problems; first-order models with units\nNotes 1 · Slides\n\n\n\n\nWeek 2: Mon Feb 1 – Fri Feb 5\n\n\n\n\n\n\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Feb 1\nNotes 2\nSlope fields (slope-field tool); Lab 1 assigned\nNotes 2 · Slides\n\n\nTue Feb 2\nNotes 2\nSeparable equations; separable initial value problems\nNotes 2 · Slides\nLast day to add/drop with no grade.\n\n\nWed Feb 3\nNotes 2\nSeparable models; linear first-order equations (integrating factor)\nNotes 2 · Slides\n\n\nFri Feb 5\nNotes 2\nLinear first-order equations: initial value problems and models with units\nNotes 2 · Slides\n\n\n\nHW 1 due\nCovers Notes 1, Notes 2; includes Lab 1 (slope fields)\n\n\n\n\nWeek 3: Mon Feb 8 – Fri Feb 12\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Feb 8\nNotes 2.5\nNumerical methods: Euler's method by hand and in code; Lab 2 assigned\nNotes 2.5 · Slides\n\n\nTue Feb 9\nNotes 2.5\nNumerical methods: error, step size, order of a method\nNotes 2.5 · Slides\n\n\nWed Feb 10\nNotes 2.5\nNumerical methods: improved Euler and RK4; solve_ivp as a tool\nNotes 2.5 · Slides\n\n\nFri Feb 12\nNotes 3\nAutonomous equations; equilibria; phase lines\nNotes 3 · Slides\n\n\n\nHW 2 due\nCovers Notes 2, Notes 2.5; includes Lab 2 (numerical methods)\n\n\n\n\nWeek 4: Mon Feb 15 – Fri Feb 19\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Feb 15\nNotes 3\nStability; phase-line sketching practice; logistic and harvesting models\nNotes 3 · Slides\n\n\nTue Feb 16\n\nReview for Exam 1\n\n\n\nWed Feb 17\n\nEXAM 1 (in class): covers Notes 1-2, numerical methods for first-order equations, phase lines and stability\n\n\n\nFri Feb 19\nNotes 3\nBifurcation\nNotes 3 · Slides\n\n\n\n\nWeek 5: Mon Feb 22 – Fri Feb 26\n\n\n\n\n\n\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Feb 22\nNotes 3.5\nExistence and uniqueness (Torricelli's law and the empty bucket)\nNotes 3.5 · Slides\n\n\nTue Feb 23\nNotes 3.6\nSecond-order models: Newton's law, spring-mass, simple harmonic oscillator\nNotes 3.6 · Slides\n\n\nWed Feb 24\nNotes 3.6\nDamped oscillator; Euler-Lagrange; nondimensionalization\nNotes 3.6 · Slides\n\n\nFri Feb 26\nNotes 4\nLinear second-order equations; constant coefficients: distinct real roots\nNotes 4 · Slides\nLast class before Spring Break.\n\n\n\nHW 3 due\nCovers Notes 3, Notes 3.5, Notes 3.6\n\n\nSpring Break: Sat Feb 27 – Sun Mar 7\n\n\n\n\nWeek 6: Mon Mar 8 – Fri Mar 12\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Mar 8\nNotes 4\nComplex and repeated roots; damping regimes (oscillator tool)\nNotes 4 · Slides\n\n\nTue Mar 9\nNotes 4\nNonhomogeneous equations: undetermined coefficients\nNotes 4 · Slides\n\n\nWed Mar 10\nNotes 5\nVariation of parameters\nNotes 5 · Slides\n\n\nFri Mar 12\nNotes 5\nForced oscillations and resonance\nNotes 5 · Slides\n\n\n\nHW 4 due\nCovers Notes 4, Notes 5\n\n\n\n\nWeek 7: Mon Mar 15 – Fri Mar 19\n\n\n\n\n\n\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Mar 15\n\nReview for Exam 2\n\n\n\nTue Mar 16\n\nEXAM 2 (in class): covers bifurcation, existence and uniqueness, second-order linear equations\n\n\n\nWed Mar 17\nNotes 6\nLaplace transform: motivation, definition, transforms from the definition, linearity, table\nNotes 6 · Slides\nMid-semester grades due.\n\n\nFri Mar 19\nNotes 6\nDerivative formulas; shift property; Heaviside functions and piecewise functions\nNotes 6 · Slides\nDE model project: topic proposal due.\n\n\n\nHW 5 due\nCovers Notes 6 (light set)\n\n\n\n\nWeek 8: Mon Mar 22 – Fri Mar 26\n\n\n\n\n\n\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Mar 22\nNotes 6\nSwitching property; which property?; inverse transforms and partial fractions\nNotes 6 · Slides\n\n\nTue Mar 23\nNotes 7\nSolving initial value problems: the three-step method; distinct, repeated, complex poles\nNotes 7 · Slides\n\n\nWed Mar 24\nNotes 7\nInitial value problems: forced oscillator; discontinuous forcing\nNotes 7 · Slides\nLast class before Easter Break.\n\n\nEaster Break: Thu Mar 25 – Mon Mar 29\n\n\n\n\nWeek 9: Tue Mar 30 – Fri Apr 2\n\n\n\n\n\n\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nTue Mar 30\nNotes 7\nDiscontinuous forcing: RC circuit, one-hump sine, square pulse\nNotes 7 · Slides\n\n\nWed Mar 31\nNotes 7 / Notes 8\nLaplace worked problems (exam-style); impulses and the delta function\nNotes 7 · Slides · Notes 8 · Slides\nRuns on a Monday schedule (no effect on this section).\n\n\nFri Apr 2\nNotes 8\nInitial value problems with impulses; transfer function and impulse response\nNotes 8 · Slides\n\n\n\nHW 6 due\nCovers Notes 6, Notes 7\n\n\n\n\nWeek 10: Mon Apr 5 – Fri Apr 9\n\n\n\n\n\n\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Apr 5\nNotes 9\nSystems: motivation, notation, units\nNotes 9 · Slides\n\n\nTue Apr 6\nNotes 9\n2x2 linear algebra: products, inverse, determinant, trace\nNotes 9 · Slides\n\n\nWed Apr 7\nNotes 9\nSolving 2x2 linear systems (Cramer's rule, inverse); linear independence\nNotes 9 · Slides\n\n\nFri Apr 9\nNotes 9\nEigenvalues and eigenvectors of 2x2 matrices (real and complex)\nNotes 9 · Slides\nLast day to withdraw with a W grade.\n\n\n\nHW 7 due\nCovers Notes 7 / Notes 8, Notes 8, Notes 9\n\n\n\n\nWeek 11: Mon Apr 12 – Fri Apr 16\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Apr 12\n\nReview for Exam 3\n\n\n\nTue Apr 13\n\nEXAM 3 (in class): covers Laplace transforms, systems motivation, 2x2 linear algebra\n\n\n\nWed Apr 14\nNotes 10\nThe eigenvalue problem for linear systems; real distinct eigenvalues\nNotes 10 · Slides\n\n\nFri Apr 16\nNotes 10\nComplex eigenvalues: real solutions\nNotes 10 · Slides\n\n\n\n\nWeek 12: Mon Apr 19 – Fri Apr 23\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Apr 19\nNotes 10\nRepeated eigenvalues; general solutions and initial value problems\nNotes 10 · Slides\n\n\nTue Apr 20\nNotes 10\nEigenvalues and eigenvectors worked problems (exam-style)\nNotes 10 · Slides\n\n\nWed Apr 21\nNotes 11\nThe phase plane for linear systems; nullclines; sketching\nNotes 11 · Slides\n\n\nFri Apr 23\nNotes 11\nTrace-determinant classification (phase-plane tool); Lab 4 assigned\nNotes 11 · Slides\n\n\n\nHW 8 due\nCovers Notes 9, Notes 10\n\n\n\n\nWeek 13: Mon Apr 26 – Fri Apr 30\n\n\n\n\n\n\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon Apr 26\nNotes 11\nPhase portraits practice; stability\nNotes 11 · Slides\nDE model project: final submission due.\n\n\nTue Apr 27\nNotes 12\nNonlinear systems: equilibria, nullclines, population models\nNotes 12 · Slides\n\n\nWed Apr 28\nNotes 12\nLinearization and the Jacobian; Lab 5 assigned\nNotes 12 · Slides\n\n\nFri Apr 30\nNotes 12\nPhase portraits of nonlinear systems\nNotes 12 · Slides\n\n\n\nHW 9 due\nCovers Notes 11, Notes 12; includes Lab 4 (phase portraits)\n\n\n\n\nWeek 14: Mon May 3 – Fri May 7\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon May 3\nNotes 12.5\nNumerical methods for systems: solve_ivp, stiffness\nNotes 12.5 · Slides\n\n\nTue May 4\nNotes 13\nApplications of nonlinear systems\nNotes 13 · Slides\n\n\nWed May 5\n\nReview for Exam 4\n\n\n\n\nHW 10 due\nCovers Notes 12; includes Lab 5 (nonlinear systems) (due on the Exam 4 review day)\n\n\nFri May 7\n\nEXAM 4 (in class): covers linear systems, phase plane, nonlinear systems, numerical methods for systems\n\n\n\n\n\nWeek 15: Mon May 10 – Fri May 14\n\n\n\n\nDate\nNotes\nTopic\nMaterials and notes\n\n\n\n\nMon May 10\n\nExtra day: additional topic or catch-up\n\n\n\nTue May 11\n\nExtra day: additional topic or catch-up\n\n\n\nWed May 12\n\nFinal exam review\n\n\n\nFri May 14\n\nFinal exam review\nLast day of class.\n\n\n\n\nFinal exam\n\n\n\nCumulative final exam\nMon May 17 -- Fri May 21, 2027 (date, time and room to be announced)"
   },
   {
     "objectID": "examples.html",
@@ -5523,6 +5787,202 @@
       "Notes",
       "Notes 3"
     ]
+  },
+  {
+    "objectID": "notes_03_r01_slides.html#what-we-will-cover",
+    "href": "notes_03_r01_slides.html#what-we-will-cover",
+    "title": "Existence and Uniqueness of Solutions",
+    "section": "What We Will Cover",
+    "text": "What We Will Cover\n\nA draining bucket: an initial value problem with infinitely many solutions\nWhy uniqueness matters: predictions, curves that never cross, numerical methods\nThe theorem: continuity of \\(f\\) and \\(\\partial f/\\partial x\\)\nUsing it: examples, and what happens when it does not apply\n\n\n\n\n\n\n\nNote\n\n\nLogan Section 1.5.3. Skill S2.2. More in Additional Topic 4."
+  },
+  {
+    "objectID": "notes_03_r01_slides.html#torricellis-law",
+    "href": "notes_03_r01_slides.html#torricellis-law",
+    "title": "Existence and Uniqueness of Solutions",
+    "section": "Torricelli’s law",
+    "text": "Torricelli’s law\nWater drains through a small hole in the bottom of a bucket. Depth \\(h\\) (cm), time \\(t\\) (s):\n\\[\n\\frac{dh}{dt} = -k\\sqrt{h}, \\qquad k = \\frac{a}{A}\\sqrt{2g}\n\\]\n\n\\(a\\) = area of the hole, \\(A\\) = area of the bucket, \\(g = 981\\ \\mathrm{cm/s^2}\\) (a physics recipe)\nDeeper water drains faster; the draining slows as the bucket empties\n\n\nUnits check. \\(h'\\) is in cm/s and \\(\\sqrt{h}\\) in \\(\\mathrm{cm}^{1/2}\\), so \\(k\\) is in \\(\\mathrm{cm}^{1/2}/\\mathrm{s}\\); so is \\(\\sqrt{2g}\\)."
+  },
+  {
+    "objectID": "notes_03_r01_slides.html#forward-one-future",
+    "href": "notes_03_r01_slides.html#forward-one-future",
+    "title": "Existence and Uniqueness of Solutions",
+    "section": "Forward: one future",
+    "text": "Forward: one future\nWith \\(k = 0.1\\) and \\(h(0) = 25\\) cm (separable):\n\\[\n2\\sqrt{h} = -kt + C \\;\\Rightarrow\\; \\sqrt{h} = 5 - 0.05t \\;\\Rightarrow\\;\nh(t) = \\begin{cases} (5 - 0.05t)^2, & 0 \\le t \\le 100\\\\ 0, & t \\ge 100\\end{cases}\n\\]\nEmpty at \\(t = 100\\) s, and empty from then on."
+  },
+  {
+    "objectID": "notes_03_r01_slides.html#backward-many-pasts",
+    "href": "notes_03_r01_slides.html#backward-many-pasts",
+    "title": "Existence and Uniqueness of Solutions",
+    "section": "Backward: many pasts",
+    "text": "Backward: many pasts\nFound empty: \\(h(0) = 0\\). For every emptying time \\(c \\le 0\\),\n\\[\nh_c(t) = \\begin{cases} \\tfrac{k^2}{4}(c - t)^2, & t \\le c\\\\ 0, & t \\ge c\\end{cases}\n\\]\nsolves \\(h' = -k\\sqrt{h}\\) with \\(h(0) = 0\\). So does \\(h(t) = 0\\)."
+  },
+  {
+    "objectID": "notes_03_r01_slides.html#what-does-it-mean",
+    "href": "notes_03_r01_slides.html#what-does-it-mean",
+    "title": "Existence and Uniqueness of Solutions",
+    "section": "What does it mean?",
+    "text": "What does it mean?\n\nWhat does this mean? From an empty bucket the equation cannot tell us the past: it might have emptied 10 s ago, 40 s ago, or never held water. The initial value problem has infinitely many solutions. From \\(h(0) = 25\\) cm there is exactly one."
+  },
+  {
+    "objectID": "notes_03_r01_slides.html#why-uniqueness-matters",
+    "href": "notes_03_r01_slides.html#why-uniqueness-matters",
+    "title": "Existence and Uniqueness of Solutions",
+    "section": "Why uniqueness matters",
+    "text": "Why uniqueness matters\n\nModels predict: several solutions from one state means no prediction\nCurves never cross (Notes 3): a crossing point would start two solutions\nNumerical methods (Notes 2.5) approximate the solution: there must be one"
+  },
+  {
+    "objectID": "notes_03_r01_slides.html#existence-and-uniqueness",
+    "href": "notes_03_r01_slides.html#existence-and-uniqueness",
+    "title": "Existence and Uniqueness of Solutions",
+    "section": "Existence and uniqueness",
+    "text": "Existence and uniqueness\n\n\n\n\n\n\nImportant\n\n\nIf \\(f\\) and \\(\\dfrac{\\partial f}{\\partial x}\\) are continuous on a rectangle containing \\((t_0, x_0)\\), then \\[\nx' = f(t, x), \\qquad x(t_0) = x_0\n\\] has exactly one solution on some interval around \\(t_0\\).\n\n\n\n\n\\(f\\) continuous alone: at least one solution\nOnly near \\(t_0\\): \\(x' = 2tx^2\\), \\(x(0) = 1\\) gives \\(x = 1/(1 - t^2)\\), only for \\(|t| &lt; 1\\)\nConditions fail: the theorem says nothing (none, one, or many)"
+  },
+  {
+    "objectID": "notes_03_r01_slides.html#how-to-apply-it",
+    "href": "notes_03_r01_slides.html#how-to-apply-it",
+    "title": "Existence and Uniqueness of Solutions",
+    "section": "How to apply it",
+    "text": "How to apply it\n\nWrite \\(x' = f(t, x)\\)\nCompute \\(\\partial f/\\partial x\\)\nFind where \\(f\\) or \\(\\partial f/\\partial x\\) breaks down (dividing by \\(0\\), \\(\\sqrt{0}\\), \\(0^{-1/3}\\), \\(\\ln 0\\))\nInitial point away from those places: unique solution near \\(t_0\\)\n\nBucket: \\(\\dfrac{\\partial f}{\\partial h} = -\\dfrac{k}{2\\sqrt{h}}\\) blows up at \\(h = 0\\), exactly where uniqueness failed."
+  },
+  {
+    "objectID": "notes_03_r01_slides.html#examples",
+    "href": "notes_03_r01_slides.html#examples",
+    "title": "Existence and Uniqueness of Solutions",
+    "section": "Examples",
+    "text": "Examples\n\n\n\n\n\n\n\n\nInitial value problem\n\\(\\partial f/\\partial x\\)\nConclusion\n\n\n\n\n\\(x' = t^2 + x^2\\), \\(x(0) = 1\\)\n\\(2x\\)\nunique (blows up before \\(t = 1\\))\n\n\n\\(x' = x^{1/3}\\), \\(x(0) = 0\\)\n\\(\\tfrac13 x^{-2/3}\\)\nnot guaranteed: \\(x = 0\\) and \\(x = (2t/3)^{3/2}\\)\n\n\n\\(x' = x^{1/3}\\), \\(x(0) = 1\\)\n\\(\\tfrac13 x^{-2/3}\\)\nunique (away from \\(x = 0\\))\n\n\n\\(t x' = 2x\\), \\(x(0) = 0\\)\n\\(2/t\\)\nmany: \\(x = Ct^2\\)\n\n\n\\(t x' = 2x\\), \\(x(0) = 1\\)\n\\(2/t\\)\nnone"
+  },
+  {
+    "objectID": "notes_03_r01_slides.html#uniqueness-and-equilibria",
+    "href": "notes_03_r01_slides.html#uniqueness-and-equilibria",
+    "title": "Existence and Uniqueness of Solutions",
+    "section": "Uniqueness and equilibria",
+    "text": "Uniqueness and equilibria\nLogistic \\(x' = 0.5\\,x(1 - x/4)\\): \\(f\\) and \\(\\partial f/\\partial x\\) are continuous everywhere.\n\nA population between 0 and 4 thousand stays between them\nIt never reaches 4 in finite time: it would share a point with the solution \\(x = 4\\)\nThe bucket does empty in finite time, possible only because uniqueness fails at \\(h = 0\\)"
+  },
+  {
+    "objectID": "notes_03_r01_slides.html#exam-style-problem",
+    "href": "notes_03_r01_slides.html#exam-style-problem",
+    "title": "Existence and Uniqueness of Solutions",
+    "section": "Exam-style problem",
+    "text": "Exam-style problem\n\nExam-style · S2.2 · about 6 min\nDoes the theorem guarantee exactly one solution near the initial time? Justify.\n\n\\(x' = \\dfrac{x}{t - 2}\\), \\(x(0) = 1\\)\n\\(x' = (x - 3)^{2/3}\\), \\(x(1) = 3\\) (find two solutions)\n\\(x' = \\sin(tx)\\), \\(x(0) = 5\\)"
+  },
+  {
+    "objectID": "notes_03_r01_slides.html#exam-style-problem-1",
+    "href": "notes_03_r01_slides.html#exam-style-problem-1",
+    "title": "Existence and Uniqueness of Solutions",
+    "section": "Exam-style problem",
+    "text": "Exam-style problem\n\nExam-style · S2.2 · about 7 min\nA leaking tank: depth \\(h\\) (m), \\(t\\) in minutes, \\(h' = -0.2\\sqrt{h}\\), found empty: \\(h(10) = 0\\).\n\nUnits of \\(0.2\\)?\nShow that \\(h = 0\\) and \\(h = 0.01(10 - t)^2\\) for \\(t \\le 10\\) (then \\(0\\)) both solve it. Why is this not a contradiction?\nWhat does this mean? Can the equation tell you when the tank was last 1 m deep?"
+  },
+  {
+    "objectID": "notes_03_r01_slides.html#summary",
+    "href": "notes_03_r01_slides.html#summary",
+    "title": "Existence and Uniqueness of Solutions",
+    "section": "Summary",
+    "text": "Summary\n\nAn empty bucket, \\(h' = -k\\sqrt{h}\\), \\(h(0) = 0\\): infinitely many solutions\nTheorem: \\(f\\) and \\(\\partial f/\\partial x\\) continuous near \\((t_0, x_0)\\) \\(\\Rightarrow\\) exactly one solution near \\(t_0\\)\nCheck where \\(f\\) or \\(\\partial f/\\partial x\\) breaks down\nUniqueness: curves never cross; equilibria reached only as \\(t \\to \\infty\\); numerical methods have a target\n\nNext: Notes 3.6, second-order models."
+  },
+  {
+    "objectID": "notes_03_r01_slides.html#references",
+    "href": "notes_03_r01_slides.html#references",
+    "title": "Existence and Uniqueness of Solutions",
+    "section": "References",
+    "text": "References"
+  },
+  {
+    "objectID": "notes_03_r02_slides.html#what-we-will-cover",
+    "href": "notes_03_r02_slides.html#what-we-will-cover",
+    "title": "Second-Order Models: Oscillators and Their Parameters",
+    "section": "What We Will Cover",
+    "text": "What We Will Cover\n\nWhy second order: position, velocity, acceleration; two initial conditions\nNewton’s law as a recipe: \\(m x'' + b x' + k x = 0\\)\nSimple harmonic oscillator: natural frequency and period\nDamping and nondimensionalization: one number, \\(\\zeta\\), decides the behavior\nOther disguises: an electric circuit, a drug taken by mouth\n\n\n\n\n\n\n\nNote\n\n\nLogan Section 2.1. Skill S2.3. No physics background assumed. Try the oscillator tool."
+  },
+  {
+    "objectID": "notes_03_r02_slides.html#what-the-tool-shows",
+    "href": "notes_03_r02_slides.html#what-the-tool-shows",
+    "title": "Second-Order Models: Oscillators and Their Parameters",
+    "section": "What the tool shows",
+    "text": "What the tool shows\n\nNo friction: bounces forever, with a fixed rhythm\nHeavier mass: slower; stiffer spring: faster\nFriction: bounces die out; a lot of friction: creeps back without bouncing"
+  },
+  {
+    "objectID": "notes_03_r02_slides.html#why-a-second-derivative",
+    "href": "notes_03_r02_slides.html#why-a-second-derivative",
+    "title": "Second-Order Models: Oscillators and Their Parameters",
+    "section": "Why a second derivative?",
+    "text": "Why a second derivative?\n\\[\nx = \\text{position}, \\qquad x' = \\text{velocity}, \\qquad x'' = \\text{acceleration}\n\\]\n\nPosition alone does not tell us where the mass is going\nForces determine the acceleration\nSo: a second-order equation, and two initial conditions, \\(x(0)\\) and \\(x'(0)\\)\n\nPhysics books write \\(\\dot{x}\\), \\(\\ddot{x}\\) for \\(x'\\), \\(x''\\)."
+  },
+  {
+    "objectID": "notes_03_r02_slides.html#newtons-law-as-a-recipe",
+    "href": "notes_03_r02_slides.html#newtons-law-as-a-recipe",
+    "title": "Second-Order Models: Oscillators and Their Parameters",
+    "section": "Newton’s law as a recipe",
+    "text": "Newton’s law as a recipe\n\\[\nm\\,x'' = \\text{total force}\n\\]\n\n\n\nForce\nFormula\nParameter\n\n\n\n\nSpring (Hooke)\n\\(-kx\\)\nstiffness \\(k\\) (N/m)\n\n\nDamper\n\\(-bx'\\)\ndamping coefficient \\(b\\) (kg/s)\n\n\n\n\\[\n\\boxed{m\\,x'' + b\\,x' + k\\,x = 0}\n\\]\n\nUnits check. Each term is a force (N \\(=\\) kg·m/s²): \\(m x''\\), \\((\\mathrm{kg/s})(\\mathrm{m/s})\\), \\((\\mathrm{N/m})(\\mathrm{m})\\)."
+  },
+  {
+    "objectID": "notes_03_r02_slides.html#the-simple-harmonic-oscillator",
+    "href": "notes_03_r02_slides.html#the-simple-harmonic-oscillator",
+    "title": "Second-Order Models: Oscillators and Their Parameters",
+    "section": "The simple harmonic oscillator",
+    "text": "The simple harmonic oscillator\nNo friction: \\(x'' + \\omega_0^2 x = 0\\), with \\(\\omega_0 = \\sqrt{k/m}\\) (1/s)\n\nSolutions \\(A\\cos\\omega_0 t + B\\sin\\omega_0 t\\); \\(x(0) = A\\), \\(x'(0) = \\omega_0 B\\)\nPeriod \\(T = 2\\pi/\\omega_0\\), independent of the amplitude\n\nExample: \\(k = 18\\) N/m. \\(m = 0.5\\) kg: \\(\\omega_0 = 6\\), \\(T \\approx 1.05\\) s. \\(m = 2\\) kg: \\(\\omega_0 = 3\\), \\(T \\approx 2.09\\) s."
+  },
+  {
+    "objectID": "notes_03_r02_slides.html#another-route-energy",
+    "href": "notes_03_r02_slides.html#another-route-energy",
+    "title": "Second-Order Models: Oscillators and Their Parameters",
+    "section": "Another route: energy",
+    "text": "Another route: energy\nKinetic \\(T = \\tfrac12 m (x')^2\\), potential \\(V = \\tfrac12 k x^2\\), Lagrangian \\(L = T - V\\).\nEuler–Lagrange (a recipe): \\[\n\\frac{d}{dt}\\left(\\frac{\\partial L}{\\partial x'}\\right) - \\frac{\\partial L}{\\partial x} = 0\n\\;\\Longrightarrow\\; \\frac{d}{dt}(m x') + kx = 0\n\\;\\Longrightarrow\\; m x'' + kx = 0\n\\]\nSame equation, different route. The equation is what we study."
+  },
+  {
+    "objectID": "notes_03_r02_slides.html#the-damped-oscillator",
+    "href": "notes_03_r02_slides.html#the-damped-oscillator",
+    "title": "Second-Order Models: Oscillators and Their Parameters",
+    "section": "The damped oscillator",
+    "text": "The damped oscillator\n\\[\nx'' + 2\\gamma x' + \\omega_0^2 x = 0, \\qquad \\gamma = \\frac{b}{2m}, \\quad \\omega_0 = \\sqrt{\\frac{k}{m}}\n\\]\n\n\n\nParameter\nUnits\nControls\n\n\n\n\n\\(\\omega_0\\)\n1/s\nnatural frequency; time scale \\(1/\\omega_0\\)\n\n\n\\(\\gamma\\)\n1/s\ndamping rate; time scale \\(1/\\gamma\\)\n\n\n\nTwo competing time scales: which is shorter decides what we see."
+  },
+  {
+    "objectID": "notes_03_r02_slides.html#nondimensionalize",
+    "href": "notes_03_r02_slides.html#nondimensionalize",
+    "title": "Second-Order Models: Oscillators and Their Parameters",
+    "section": "Nondimensionalize",
+    "text": "Nondimensionalize\nScales: \\(\\tau = \\omega_0 t\\), \\(u = x/X\\) with \\(X = x(0)\\). Chain rule \\(\\frac{d}{dt} = \\omega_0\\frac{d}{d\\tau}\\):\n\\[\nX\\omega_0^2 u'' + 2\\gamma X\\omega_0 u' + \\omega_0^2 X u = 0\n\\;\\Longrightarrow\\;\n\\boxed{u'' + 2\\zeta u' + u = 0, \\quad \\zeta = \\frac{\\gamma}{\\omega_0} = \\frac{b}{2\\sqrt{mk}}}\n\\]\nThree parameters \\(m, b, k\\) collapse to one: the damping ratio \\(\\zeta\\) (no units)."
+  },
+  {
+    "objectID": "notes_03_r02_slides.html#one-number-decides",
+    "href": "notes_03_r02_slides.html#one-number-decides",
+    "title": "Second-Order Models: Oscillators and Their Parameters",
+    "section": "One number decides",
+    "text": "One number decides\n\n\n\n\n\n\n\n\n\n\nWhat does this mean? Same \\(\\zeta\\), same motion, up to the time unit \\(1/\\omega_0\\) and length unit \\(X\\). \\(\\zeta &lt; 1\\) bounces, \\(\\zeta = 1\\) is the borderline, \\(\\zeta &gt; 1\\) creeps back (Notes 4)."
+  },
+  {
+    "objectID": "notes_03_r02_slides.html#other-disguises",
+    "href": "notes_03_r02_slides.html#other-disguises",
+    "title": "Second-Order Models: Oscillators and Their Parameters",
+    "section": "Other disguises",
+    "text": "Other disguises\nCircuit: \\(L Q'' + R Q' + \\frac{1}{C} Q = 0\\), with \\(m \\to L\\), \\(b \\to R\\), \\(k \\to 1/C\\): \\(\\omega_0 = 1/\\sqrt{LC}\\), \\(\\zeta = \\frac{R}{2}\\sqrt{C/L}\\).\nDrug by mouth: gut \\(G' = -aG\\), blood \\(B' = aG - eB\\) (rates in 1/h). Then \\[\nB'' + (a + e)B' + aeB = 0, \\qquad \\zeta = \\frac{a + e}{2\\sqrt{ae}} \\ge 1\n\\]\n\nWhat does this mean? The blood level rises, peaks and falls; it can never oscillate, whatever \\(a\\) and \\(e\\) are."
+  },
+  {
+    "objectID": "notes_03_r02_slides.html#exam-style-problem",
+    "href": "notes_03_r02_slides.html#exam-style-problem",
+    "title": "Second-Order Models: Oscillators and Their Parameters",
+    "section": "Exam-style problem",
+    "text": "Exam-style problem\n\nExam-style · S2.3 · about 6 min\nA 2 kg mass on a spring with \\(k = 50\\) N/m; a damper exerts \\(-8x'\\) N (\\(x\\) in m, \\(t\\) in s).\n\nWrite the equation from Newton’s law and check units.\nFind \\(\\omega_0\\), \\(\\gamma\\), \\(\\zeta\\) with units.\nWhat does this mean? Does it oscillate? Roughly how long until the motion dies out?"
+  },
+  {
+    "objectID": "notes_03_r02_slides.html#exam-style-problem-1",
+    "href": "notes_03_r02_slides.html#exam-style-problem-1",
+    "title": "Second-Order Models: Oscillators and Their Parameters",
+    "section": "Exam-style problem",
+    "text": "Exam-style problem\n\nExam-style · S2.3 · about 7 min\n\\(x'' + 0.6x' + 9x = 0\\), \\(x\\) in cm, \\(t\\) in s, \\(x(0) = 2\\), \\(x'(0) = 0\\).\n\nWith \\(\\tau = 3t\\), \\(u = x/2\\): show \\(u'' + 0.2u' + u = 0\\); give \\(u(0)\\), \\(u'(0)\\).\nFind \\(\\zeta\\) and \\(\\omega_0\\). What does this mean?\nDouble the mass (same spring and damper): how does \\(\\zeta\\) change?"
+  },
+  {
+    "objectID": "notes_03_r02_slides.html#summary",
+    "href": "notes_03_r02_slides.html#summary",
+    "title": "Second-Order Models: Oscillators and Their Parameters",
+    "section": "Summary",
+    "text": "Summary\n\nSecond-order models: two initial conditions (position, velocity)\nNewton: \\(m x'' + b x' + kx = 0\\); divide by \\(m\\): \\(x'' + 2\\gamma x' + \\omega_0^2 x = 0\\)\n\\(\\omega_0 = \\sqrt{k/m}\\), period \\(2\\pi/\\omega_0\\) (amplitude doesn’t matter)\nNondimensionalize: \\(u'' + 2\\zeta u' + u = 0\\), \\(\\zeta = b/(2\\sqrt{mk})\\) decides the behavior\nSame equation: RLC circuit; drug by mouth (\\(\\zeta \\ge 1\\))\n\nNext: Notes 4, solving these equations."
+  },
+  {
+    "objectID": "notes_03_r02_slides.html#references",
+    "href": "notes_03_r02_slides.html#references",
+    "title": "Second-Order Models: Oscillators and Their Parameters",
+    "section": "References",
+    "text": "References"
   },
   {
     "objectID": "notes_04.html",
