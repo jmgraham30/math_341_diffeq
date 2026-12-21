@@ -32,5 +32,7 @@ for dir in "$WEB" "$TEX"; do
   done
 done
 # Week dates on notes and slides (Q32, R02.4): every notes page and deck must match calendar.yml.
+echo "=============== fenced divs (tools/check_divs.py)"
+(cd "$WEB" && python3 tools/check_divs.py) | sed 's/^/    /'
 echo "=============== week dates (schedule/build_calendar.py --check-dates)"
 PYTHONDONTWRITEBYTECODE=1 python3 "$WEB/schedule/build_calendar.py" --check-dates | sed 's/^/    /'
