@@ -675,20 +675,21 @@ Always try undetermined coefficients first when applicable — it is faster and 
 ::: {.exam-style}
 **Exam-style** · S2.5 · about 7 min
 
-Use variation of parameters to find a particular solution of $x'' - 2x' + x = \dfrac{e^t}{1 + t^2}$, then write the general solution. (The homogeneous solutions are $e^t$ and $te^t$.)
+Use variation of parameters to find a particular solution of $x'' - 2x' + x = \dfrac{e^t}{t^2}$ for $t > 0$, then write the general solution. (The homogeneous solutions are $e^t$ and $te^t$.)
 :::
 
 ::: {.callout-tip collapse="true" title="Show the solution"}
-$x_1 = e^t$, $x_2 = te^t$, $W = e^t(e^t + te^t) - te^t\,e^t = e^{2t}$, $g = \dfrac{e^t}{1 + t^2}$.
+$x_1 = e^t$, $x_2 = te^t$, $W = e^t(e^t + te^t) - te^t\,e^t = e^{2t}$, $g = \dfrac{e^t}{t^2}$.
 
-$u_1' = -\dfrac{x_2 g}{W} = -\dfrac{t}{1 + t^2}$, so $u_1 = -\tfrac12\ln(1 + t^2)$. $\quad u_2' = \dfrac{x_1 g}{W} = \dfrac{1}{1 + t^2}$, so $u_2 = \arctan t$.
+$u_1' = -\dfrac{x_2 g}{W} = -\dfrac{1}{t}$, so $u_1 = -\ln t$. $\quad u_2' = \dfrac{x_1 g}{W} = \dfrac{1}{t^2}$, so $u_2 = -\dfrac{1}{t}$.
 
+$x_p = -e^t\ln t - \dfrac1t\cdot te^t = -e^t\ln t - e^t$. The last term is a homogeneous solution, so it can be absorbed into $C_1e^t$:
 $$
-x_p = -\tfrac12 e^t\ln(1 + t^2) + te^t\arctan t,
+x_p = -e^t\ln t,
 \qquad
-x = C_1e^t + C_2te^t - \tfrac12 e^t\ln(1 + t^2) + te^t\arctan t.
+x = C_1e^t + C_2te^t - e^t\ln t \quad (t > 0).
 $$
-(Undetermined coefficients cannot be used: $1/(1 + t^2)$ is not in its table.)
+(Undetermined coefficients cannot be used: $1/t^2$ is not in its table.)
 :::
 
 ::: {.exam-style}
@@ -719,8 +720,9 @@ $$
 #| code-summary: "Check by computation"
 
 ts = sym.Symbol('t', real=True)
-xpv = -sym.exp(ts)*sym.log(1 + ts**2)/2 + ts*sym.exp(ts)*sym.atan(ts)
-print("VoP exam-style:", sym.simplify(sym.diff(xpv, ts, 2) - 2*sym.diff(xpv, ts) + xpv - sym.exp(ts)/(1 + ts**2)))
+ts = sym.Symbol('t', positive=True)
+xpv = -sym.exp(ts)*sym.log(ts)
+print("VoP exam-style:", sym.simplify(sym.diff(xpv, ts, 2) - 2*sym.diff(xpv, ts) + xpv - sym.exp(ts)/ts**2))
 Amp = lambda Om, w0, g, F: F / np.sqrt((w0**2 - Om**2)**2 + 4 * g**2 * Om**2)
 print("Example 5:", [round(Amp(O, 2, 0.2, 1), 3) for O in (1, 2, 3)])
 print("Forced exam-style:", round(Amp(3, 5, 1, 5), 3), Amp(5, 5, 1, 5), "| peak at", round(np.sqrt(23), 2), round(Amp(np.sqrt(23), 5, 1, 5), 3), "| b doubled:", Amp(5, 5, 2, 5))

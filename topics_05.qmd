@@ -18,10 +18,20 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
 from IPython.display import Math, display
-mpl.rcParams['figure.dpi'] = 150
-mpl.rcParams['axes.spines.top'] = False
-mpl.rcParams['axes.spines.right'] = False
+try:
+    from styles.diffeq_plot import use_style, label_line, EXACT, EQ_STYLE
+except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
+    import os, urllib.request
+    os.makedirs("styles", exist_ok=True)
+    for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
+    from styles.diffeq_plot import use_style, label_line, EXACT, EQ_STYLE
+use_style()
 ```
+
+::: {.callout-note}
+**Where this fits.** The core course material on these models is in [Notes 3.6](https://math341diffeq.netlify.app/notes_03_r02) (the spring-mass model, its parameters and the damping ratio $\zeta$), [Notes 4](https://math341diffeq.netlify.app/notes_04) (solving it) and [Notes 5](https://math341diffeq.netlify.app/notes_05) (forced oscillations and resonance). This additional topic goes further: Hooke's law from a Taylor expansion, energy and its dissipation, and more on resonance. Here $\gamma_m$ is the damping rate called $\gamma = b/(2m)$ in the notes.
+:::
 
 This section provides a deeper look at the classical mechanics background for
 the second-order linear ODEs studied in Chapter 2 of [@logan2015first],
@@ -179,19 +189,19 @@ t_plot = np.linspace(0, 2*np.pi, 500)
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
 
 # Time-domain solutions
-ICs = [(1.5, 0.0, 'steelblue', '$x_0=1.5,\\ v_0=0$'),
-       (0.5, 2.0, 'darkorange', '$x_0=0.5,\\ v_0=2$'),
-       (0.0, 3.0, 'crimson',  '$x_0=0,\\ v_0=3$')]
+ICs = [(1.5, 0.0, 'black', '$x_0=1.5,\\ v_0=0$'),
+       (0.5, 2.0, '0.4', '$x_0=0.5,\\ v_0=2$'),
+       (0.0, 3.0, '0.2',  '$x_0=0,\\ v_0=3$')]
 
 def sho_ode(t, y): return [y[1], -omega0**2*y[0]]
 
-for x0, v0, color, lbl in ICs:
+for (x0, v0, color, lbl), ls in zip(ICs, ['-', '--', ':', '-.', (0, (8, 2, 1, 2, 1, 2)), (0, (1, 1))]):
     sol = solve_ivp(sho_ode, (0, 2*np.pi), [x0, v0], dense_output=True, max_step=0.01)
-    axes[0].plot(t_plot, sol.sol(t_plot)[0], color=color, lw=2, label=lbl)
+    axes[0].plot(t_plot, sol.sol(t_plot)[0], color=color, linestyle=ls, lw=2, label=lbl)
 
 axes[0].axhline(0, color='k', lw=0.5)
 axes[0].set_xlabel('$t$'); axes[0].set_ylabel('$x(t)$')
-axes[0].set_title(r'SHO: $x\'\'+4x=0$, three initial conditions')
+axes[0].set_title(r"SHO: $x''+4x=0$, three initial conditions")
 axes[0].legend(fontsize=8.5)
 axes[0].set_xticks([0, np.pi/2, np.pi, 3*np.pi/2, 2*np.pi])
 axes[0].set_xticklabels(['$0$', r'$\pi/2$', r'$\pi$', r'$3\pi/2$', r'$2\pi$'])
@@ -205,11 +215,11 @@ E_grid = 0.5*m_v*V**2 + 0.5*k_v*X**2
 E_levels = [0.5*k_v*A**2 for A in [0.5, 1.0, 1.5, np.sqrt(0.5**2 + (2/omega0)**2), 3/omega0]]
 E_levels = sorted(set([round(e, 3) for e in E_levels]))
 
-for x0, v0, color, lbl in ICs:
+for (x0, v0, color, lbl), ls in zip(ICs, ['-', '--', ':', '-.', (0, (8, 2, 1, 2, 1, 2)), (0, (1, 1))]):
     sol2 = solve_ivp(sho_ode, (0, 2*np.pi), [x0, v0], dense_output=True, max_step=0.005)
     t_ph = np.linspace(0, 2*np.pi, 600)
     xp, vp = sol2.sol(t_ph)
-    axes[1].plot(xp, vp, color=color, lw=2, label=lbl)
+    axes[1].plot(xp, vp, color=color, linestyle=ls, lw=2, label=lbl)
 
 axes[1].plot(0, 0, 'ko', markersize=8, zorder=5, label='Equilibrium')
 axes[1].set_xlabel('$x$'); axes[1].set_ylabel("$x'$")
@@ -244,8 +254,7 @@ $$
 $$
 This is the **[damped oscillator equation](https://en.wikipedia.org/wiki/Harmonic_oscillator#Damped_harmonic_oscillator)**.
 
-Dividing by $m$ and writing $2\gamma_m = \gamma/m$ (the damping ratio per unit
-mass) and $\omega_0^2 = k/m$:
+Dividing by $m$ and writing $2\gamma_m = \gamma/m$ (the damping rate) and $\omega_0^2 = k/m$:
 $$
 x'' + 2\gamma_m\,x' + \omega_0^2\,x = 0.
 $$
@@ -292,25 +301,25 @@ t_plot = np.linspace(0, 8, 600)
 x0, v0 = 1.0, 0.0
 
 regimes = [
-    (0.3,  'steelblue',  'Underdamped $\\gamma_m=0.3$'),
-    (2.0,  'darkorange', 'Critically damped $\\gamma_m=2.0$'),
-    (3.5,  'crimson',    'Overdamped $\\gamma_m=3.5$'),
+    (0.3,  'black',  'Underdamped $\\gamma_m=0.3$'),
+    (2.0,  '0.4', 'Critically damped $\\gamma_m=2.0$'),
+    (3.5,  '0.2',    'Overdamped $\\gamma_m=3.5$'),
 ]
 
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
 
-for gamma_m, color, lbl in regimes:
+for (gamma_m, color, lbl), ls in zip(regimes, ['-', '--', ':', '-.', (0, (8, 2, 1, 2, 1, 2)), (0, (1, 1))]):
     def dho(t, y, g=gamma_m):
         return [y[1], -2*g*y[1] - omega0**2*y[0]]
     sol = solve_ivp(dho, (0, 8), [x0, v0], t_eval=t_plot, max_step=0.02)
-    axes[0].plot(sol.t, sol.y[0], color=color, lw=2, label=lbl)
-    axes[1].plot(sol.y[0], sol.y[1], color=color, lw=2, label=lbl)
+    axes[0].plot(sol.t, sol.y[0], color=color, linestyle=ls, lw=2, label=lbl)
+    axes[1].plot(sol.y[0], sol.y[1], color=color, linestyle=ls, lw=2, label=lbl)
 
 # Underdamped envelope
 gamma_m_ud = 0.3
-axes[0].plot(t_plot,  np.exp(-gamma_m_ud*t_plot), color='steelblue', lw=1, ls=':',
+axes[0].plot(t_plot,  np.exp(-gamma_m_ud*t_plot), color='black', lw=1, ls=':',
              label='Envelope $\\pm e^{-\\gamma_m t}$')
-axes[0].plot(t_plot, -np.exp(-gamma_m_ud*t_plot), color='steelblue', lw=1, ls=':')
+axes[0].plot(t_plot, -np.exp(-gamma_m_ud*t_plot), color='black', lw=1, ls=':')
 axes[0].axhline(0, color='k', lw=0.5)
 axes[0].set_xlabel('$t$'); axes[0].set_ylabel('$x(t)$')
 axes[0].set_title(r'Damped oscillator: three regimes ($\omega_0=2$)')
@@ -405,8 +414,8 @@ T_u = 0.5*m_v*v_u**2
 V_u = 0.5*k_v*x_u**2
 E_u = T_u + V_u
 
-axes[0].plot(t_plot, T_u, color='steelblue',  lw=2, label='$T = \\frac{1}{2}m(x\')^2$')
-axes[0].plot(t_plot, V_u, color='crimson',    lw=2, label='$V = \\frac{1}{2}kx^2$')
+axes[0].plot(t_plot, T_u, color='black', linestyle='-', lw=2, label='$T = \\frac{1}{2}m(x\')^2$')
+axes[0].plot(t_plot, V_u, color='0.4', linestyle='--', lw=2, label='$V = \\frac{1}{2}kx^2$')
 axes[0].plot(t_plot, E_u, color='black',      lw=2, ls='--', label='$E = T+V$ (conserved)')
 axes[0].set_xlabel('$t$'); axes[0].set_ylabel('Energy')
 axes[0].set_title('Undamped: energy conservation')
@@ -425,10 +434,10 @@ V_d = 0.5*k_v*x_d**2
 E_d = T_d + V_d
 E0  = E_d[0]
 
-axes[1].plot(t_plot2, T_d, color='steelblue',  lw=2, label='$T$')
-axes[1].plot(t_plot2, V_d, color='crimson',    lw=2, label='$V$')
+axes[1].plot(t_plot2, T_d, color='black', linestyle='-', lw=2, label='$T$')
+axes[1].plot(t_plot2, V_d, color='0.4', linestyle='--', lw=2, label='$V$')
 axes[1].plot(t_plot2, E_d, color='black',      lw=2.5, ls='--', label='$E = T+V$')
-axes[1].fill_between(t_plot2, E_d, E0, alpha=0.15, color='seagreen',
+axes[1].fill_between(t_plot2, E_d, E0, alpha=0.15, color='0.55',
                      label='Energy dissipated')
 axes[1].set_xlabel('$t$'); axes[1].set_ylabel('Energy')
 axes[1].set_title(f'Damped ($\\gamma={gamma_v}$): energy dissipation')
@@ -495,17 +504,17 @@ x_t = sol.sol(t_plot)[0]
 fig, axes = plt.subplots(1, 2, figsize=(11, 4))
 
 # Mechanical
-axes[0].plot(t_plot, x_t, color='steelblue', lw=2.5, label='Displacement $x(t)$')
+axes[0].plot(t_plot, x_t, color='black', linestyle='-', lw=2.5, label='Displacement $x(t)$')
 axes[0].axhline(0, color='k', lw=0.5)
 axes[0].set_xlabel('$t$'); axes[0].set_ylabel('$x(t)$')
-axes[0].set_title(r'Spring–mass: $mx\'\'+\gamma x\'+kx=0$')
+axes[0].set_title(r"Spring–mass: $mx''+\gamma x'+kx=0$")
 axes[0].set_ylim(-1.2, 1.2); axes[0].legend(fontsize=9)
 
 # Electrical (same ODE, different variable name)
-axes[1].plot(t_plot, x_t, color='darkorange', lw=2.5, ls='--', label='Charge $Q(t)$')
+axes[1].plot(t_plot, x_t, color='0.35', lw=2.5, ls='--', label='Charge $Q(t)$')
 axes[1].axhline(0, color='k', lw=0.5)
 axes[1].set_xlabel('$t$'); axes[1].set_ylabel('$Q(t)$')
-axes[1].set_title(r'RLC circuit: $LQ\'\'+RQ\'+Q/C=0$')
+axes[1].set_title(r"RLC circuit: $LQ''+RQ'+Q/C=0$")
 axes[1].set_ylim(-1.2, 1.2); axes[1].legend(fontsize=9)
 
 plt.suptitle(f'Mechanical–Electrical Analogy ($\\omega_0={omega0}$, '
@@ -572,10 +581,10 @@ Omega_arr = np.linspace(0.01, 5, 600)
 
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
 
-colors_amp = plt.cm.plasma(np.linspace(0.1, 0.85, len(gamma_m_vals)))
-for gm, color in zip(gamma_m_vals, colors_amp):
+colors_amp = plt.cm.Greys(np.linspace(0.95, 0.45, len(gamma_m_vals)))
+for gm, color, ls in zip(gamma_m_vals, colors_amp, ['-', '--', ':', '-.', (0, (8, 2, 1, 2, 1, 2)), (0, (1, 1))]):
     G = 1.0 / np.sqrt((omega0**2 - Omega_arr**2)**2 + (2*gm*Omega_arr)**2)
-    axes[0].plot(Omega_arr, G, color=color, lw=2, label=f'$\\gamma_m={gm}$')
+    axes[0].plot(Omega_arr, G, color=color, linestyle=ls, lw=2, label=f'$\\gamma_m={gm}$')
     if gm < omega0/np.sqrt(2):
         Omega_res = np.sqrt(omega0**2 - 2*gm**2)
         axes[0].plot(Omega_res, 1/np.sqrt((omega0**2-Omega_res**2)**2+(2*gm*Omega_res)**2),
@@ -590,13 +599,13 @@ axes[0].legend(fontsize=8, ncol=2); axes[0].set_ylim(0, 6)
 # Time-domain for three Omega values
 gm_fixed = 0.3
 t_plot = np.linspace(0, 20, 800)
-for Omega_val, color, lbl in [(1.0, 'steelblue', '$\\Omega=1$ (below)'),
-                               (2.0, 'crimson',   '$\\Omega=2=\\omega_0$ (resonance)'),
-                               (3.5, 'seagreen',  '$\\Omega=3.5$ (above)')]:
+for (Omega_val, color, lbl), ls in zip([(1.0, 'black', '$\\Omega=1$ (below)'),
+                               (2.0, '0.2',   '$\\Omega=2=\\omega_0$ (resonance)'),
+                               (3.5, '0.55',  '$\\Omega=3.5$ (above)')], ['-', '--', ':', '-.', (0, (8, 2, 1, 2, 1, 2)), (0, (1, 1))]):
     def forced(t, y, Ov=Omega_val):
         return [y[1], -2*gm_fixed*y[1] - omega0**2*y[0] + np.cos(Ov*t)]
     sol_f = solve_ivp(forced, (0, 20), [0.0, 0.0], t_eval=t_plot, max_step=0.02)
-    axes[1].plot(sol_f.t, sol_f.y[0], color=color, lw=1.8, label=lbl)
+    axes[1].plot(sol_f.t, sol_f.y[0], color=color, linestyle=ls, lw=1.8, label=lbl)
 
 axes[1].axhline(0, color='k', lw=0.5)
 axes[1].set_xlabel('$t$'); axes[1].set_ylabel('$x(t)$')
@@ -640,7 +649,7 @@ def sho_forced_res(t, y): return [y[1], -omega0**2*y[0] + np.cos(omega0*t)]
 sol_res = solve_ivp(sho_forced_res, (0, 20), [0.0, 0.0], t_eval=t_plot, max_step=0.01)
 
 fig, ax = plt.subplots(figsize=(10, 4))
-ax.plot(sol_res.t, sol_res.y[0], color='crimson', lw=2, label='Resonant solution $x(t)$')
+ax.plot(sol_res.t, sol_res.y[0], color='black', linestyle='-', lw=2, label='Resonant solution $x(t)$')
 ax.plot(t_plot,  t_plot/4, color='gray', lw=1.5, ls='--', label='Envelope $\\pm t/4$')
 ax.plot(t_plot, -t_plot/4, color='gray', lw=1.5, ls='--')
 ax.axhline(0, color='k', lw=0.5)

@@ -18,9 +18,15 @@ import sympy as sym                       # SymPy for symbolic mathematics
 import matplotlib as mpl                  # Matplotlib for plotting
 import matplotlib.pyplot as plt           # Matplotlib pyplot interface
 from IPython.display import Math, display
-mpl.rcParams['figure.dpi'] = 150
-mpl.rcParams['axes.spines.top'] = False
-mpl.rcParams['axes.spines.right'] = False
+try:
+    from styles.diffeq_plot import use_style, label_line, EXACT, EQ_STYLE
+except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
+    import os, urllib.request
+    os.makedirs("styles", exist_ok=True)
+    for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
+    from styles.diffeq_plot import use_style, label_line, EXACT, EQ_STYLE
+use_style()
 ```
 
 In this document we work through fully solved examples for the topics covered in
@@ -34,8 +40,14 @@ Sections 2.2 and 2.3 of the text [@logan2015first]:
   including the modification rule when a term in the trial solution duplicates a
   homogeneous solution.
 
+These examples go with [Notes 4](https://math341diffeq.netlify.app/notes_04). The spring-mass model behind several of them ($m y'' + b y' + k y = F(t)$, with natural frequency $\omega_0$ and damping ratio $\zeta$) is in [Notes 3.6](https://math341diffeq.netlify.app/notes_03_r02).
+
 Each example is worked "by hand" first and then verified using
 [SymPy](https://www.sympy.org/).
+
+::: {.callout-note}
+**Notation.** On this page the unknown function is called $y(t)$; it plays the role of $x(t)$ in the notes. Everything else (primes for $d/dt$, $t$ for time) is the same.
+:::
 
 ---
 
@@ -144,7 +156,7 @@ display(Math(r'\text{Particular solution: }\quad' + sym.latex(part1)))
 
 ```{python}
 #| label: fig-ex1
-#| fig-cap: "Solutions of $y'' - y' - 6y = 0$ for several initial conditions. The particular solution satisfying $y(0)=1$, $y'(0)=-1$ is highlighted in red."
+#| fig-cap: "Solutions of $y'' - y' - 6y = 0$ for several initial conditions. The particular solution satisfying $y(0)=1$, $y'(0)=-1$ is drawn thick."
 #| code-fold: true
 #| code-summary: "Show the code"
 
@@ -154,11 +166,11 @@ fig, ax = plt.subplots(figsize=(7, 4))
 # Several solution curves via different (C1, C2) pairs
 for C1, C2 in [(-0.5, 1.5), (0, 1), (0.3, 0.3), (0.5, -0.5), (-0.2, 0.8)]:
     y_sol = C1*np.exp(3*t_vals) + C2*np.exp(-2*t_vals)
-    ax.plot(t_vals, y_sol, color='steelblue', lw=1.2, alpha=0.55)
+    ax.plot(t_vals, y_sol, color='0.6', lw=1.0, linestyle='-')
 
 # Particular solution C1=1/5, C2=4/5
 y_part = (1/5)*np.exp(3*t_vals) + (4/5)*np.exp(-2*t_vals)
-ax.plot(t_vals, y_part, color='tomato', lw=2.2,
+ax.plot(t_vals, y_part, color='black', lw=2.4, linestyle='-',
         label=r'$y(0)=1,\; y\prime(0)=-1$')
 ax.plot(0, 1, 'ko', ms=6, zorder=5)
 
@@ -233,6 +245,10 @@ $$
 \boxed{y(t) = (2 + 3t)\,e^{-3t}.}
 $$
 
+::: {.interpret-box}
+**What does this mean?** Read $y$ as the displacement (cm) of a mass on a spring, $t$ in seconds: $y'' + 6y' + 9y = 0$ has $\omega_0 = 3$ rad/s and $\gamma = 3$/s, so $\zeta = 1$, **critically damped** (the repeated root is the signature). The mass starts 2 cm from rest, moving toward it at 3 cm/s, and returns to rest without ever passing through it, since $2 + 3t > 0$. Critical damping is the fastest return without overshoot, which is what a car's shock absorbers aim for.
+:::
+
 #### Using SymPy {#ex2-sympy}
 
 ```{python}
@@ -249,7 +265,7 @@ display(Math(r'\text{Particular solution: }\quad' + sym.latex(part2)))
 
 ```{python}
 #| label: fig-ex2
-#| fig-cap: "Solutions of $y'' + 6y' + 9y = 0$ (repeated root $r=-3$). All solutions decay to zero. The particular solution satisfying $y(0)=2$, $y'(0)=-3$ is highlighted in red."
+#| fig-cap: "Solutions of $y'' + 6y' + 9y = 0$ (repeated root $r=-3$). All solutions decay to zero. The particular solution satisfying $y(0)=2$, $y'(0)=-3$ is drawn thick."
 #| code-fold: true
 #| code-summary: "Show the code"
 
@@ -258,10 +274,10 @@ fig, ax = plt.subplots(figsize=(7, 4))
 
 for C1, C2 in [(1, 0), (0, 1), (1, -4), (3, 1), (-1, 2)]:
     y_sol = (C1 + C2*t_vals)*np.exp(-3*t_vals)
-    ax.plot(t_vals, y_sol, color='steelblue', lw=1.2, alpha=0.55)
+    ax.plot(t_vals, y_sol, color='0.6', lw=1.0, linestyle='-')
 
 y_part = (2 + 3*t_vals)*np.exp(-3*t_vals)
-ax.plot(t_vals, y_part, color='tomato', lw=2.2,
+ax.plot(t_vals, y_part, color='black', lw=2.4, linestyle='-',
         label=r'$y(0)=2,\; y\prime(0)=-3$')
 ax.plot(0, 2, 'ko', ms=6, zorder=5)
 ax.axhline(0, color='gray', lw=0.8, ls='--')
@@ -330,6 +346,10 @@ $$
 \boxed{y(t) = e^{2t}\sin(3t).}
 $$
 
+::: {.interpret-box}
+**What does this mean?** The roots $2 \pm 3i$ have a **positive** real part, so the oscillation grows like $e^{2t}$. In the spring language of Notes 3.6 the middle coefficient would be a *negative* damping, $b < 0$: the system is fed energy on every swing instead of losing it. Passive springs and circuits never do this, but systems with an energy source can: the squeal of a microphone held near its speaker is a growing oscillation of this kind.
+:::
+
 ::: {.callout-tip}
 **Amplitude growth.**  Because $\alpha = 2 > 0$, the exponential envelope $e^{2t}$ grows
 without bound; the oscillations increase in amplitude.  If $\alpha < 0$ the envelope
@@ -353,7 +373,7 @@ display(Math(r'\text{Particular solution: }\quad' + sym.latex(part3)))
 
 ```{python}
 #| label: fig-ex3
-#| fig-cap: "Solutions of $y'' - 4y' + 13y = 0$ (complex roots $r = 2\\pm 3i$). The growing exponential envelope $\\pm e^{2t}$ is shown dashed. The particular solution $y = e^{2t}\\sin(3t)$ is highlighted in red."
+#| fig-cap: "Solutions of $y'' - 4y' + 13y = 0$ (complex roots $r = 2\\pm 3i$). The growing exponential envelope $\\pm e^{2t}$ is shown dashed. The particular solution $y = e^{2t}\\sin(3t)$ is drawn thick."
 #| code-fold: true
 #| code-summary: "Show the code"
 
@@ -362,11 +382,11 @@ fig, ax = plt.subplots(figsize=(7, 4))
 
 for C1, C2 in [(1, 0), (0.5, 0.5), (-0.5, 1), (1, -1)]:
     y_sol = np.exp(2*t_vals)*(C1*np.cos(3*t_vals) + C2*np.sin(3*t_vals))
-    ax.plot(t_vals, y_sol, color='steelblue', lw=1.2, alpha=0.55)
+    ax.plot(t_vals, y_sol, color='0.6', lw=1.0, linestyle='-')
 
 # Particular solution C1=0, C2=1
 y_part = np.exp(2*t_vals)*np.sin(3*t_vals)
-ax.plot(t_vals, y_part, color='tomato', lw=2.2,
+ax.plot(t_vals, y_part, color='black', lw=2.4, linestyle='-',
         label=r'$y = e^{2t}\sin(3t)$')
 
 # Envelope
@@ -722,6 +742,14 @@ $$
 \boxed{y(t) = \cos(2t).}
 $$
 
+::: {.check-box}
+**Units check.** With $y$ in cm and $t$ in s, every term is in $\mathrm{cm/s^2}$: $y''$, $9y$ (so $9$ is in $1/\mathrm{s^2}$, $\omega_0 = 3$ rad/s) and the forcing $5\cos 2t$ (so $5$ is in $\mathrm{cm/s^2}$: a force per unit mass).
+:::
+
+::: {.interpret-box}
+**What does this mean?** An undamped spring with natural frequency 3 rad/s is pushed at 2 rad/s. Usually the motion would mix both rhythms (as in $\cos 2t - \cos 3t$, the last exam-style problem of Notes 4). Here the initial conditions happen to match the steady-state motion exactly ($y_p = \cos 2t$ has $y_p(0) = 1$, $y_p'(0) = 0$), so the natural-frequency part has coefficient zero and the mass simply follows the push.
+:::
+
 ::: {.callout-tip}
 This IVP happens to be satisfied by the particular solution alone.  In general the
 homogeneous terms will be nonzero after applying the initial conditions.
@@ -754,9 +782,9 @@ y_hom  = np.zeros_like(t_vals)        # homogeneous part vanishes for this IVP
 y_part_plot = np.cos(2*t_vals)
 
 fig, ax = plt.subplots(figsize=(8, 4))
-ax.plot(t_vals, y_full,      color='tomato',    lw=2.2,
+ax.plot(t_vals, y_full,      color='black', lw=2.4, linestyle='-',
         label=r'$y(t) = \cos(2t)$ (full solution)')
-ax.plot(t_vals, y_part_plot, color='steelblue', lw=1.4, ls='--',
+ax.plot(t_vals, y_part_plot, color='0.4', lw=1.4, ls='--',
         label=r'$y_p = \cos(2t)$ (particular)')
 ax.axhline(0, color='gray', lw=0.8)
 ax.plot(0, 1, 'ko', ms=6, zorder=5)
@@ -830,6 +858,10 @@ $$
 \boxed{y(t) = C_1\cos(3t) + C_2\sin(3t) + \frac{5}{6}\,t\sin(3t).}
 $$
 
+::: {.interpret-box}
+**What does this mean?** The push has the same frequency as the spring's natural frequency, 3 rad/s, and there is no damping: **resonance**. Each push adds to the swing, and the amplitude of $\tfrac56 t\sin 3t$ grows by about $\tfrac56$ cm every second without bound (until the model breaks, or the spring does). With even a little damping the growth stops at a large but finite amplitude, about $1/(2\zeta)$ times the static stretch ([Notes 5](https://math341diffeq.netlify.app/notes_05)).
+:::
+
 ::: {.callout-note}
 **Resonance.**  The particular solution $y_p = \dfrac{5}{6}\,t\sin(3t)$ grows in
 amplitude without bound as $t \to \infty$ because the forcing frequency exactly matches
@@ -860,11 +892,11 @@ y_res = (5/6)*t_vals*np.sin(3*t_vals)
 envelope = (5/6)*t_vals
 
 fig, ax = plt.subplots(figsize=(8, 4))
-ax.plot(t_vals, y_res,      color='tomato',    lw=1.8,
+ax.plot(t_vals, y_res,      color='black', lw=1.8, linestyle='-',
         label=r'$y_p = \frac{5}{6}\,t\sin(3t)$')
-ax.plot(t_vals,  envelope,  color='steelblue', lw=1, ls='--',
+ax.plot(t_vals,  envelope,  color='0.45', lw=1, ls='--',
         label=r'$\pm\frac{5}{6}\,t$ (linear envelope)')
-ax.plot(t_vals, -envelope,  color='steelblue', lw=1, ls='--')
+ax.plot(t_vals, -envelope,  color='0.45', lw=1, ls='--')
 ax.axhline(0, color='gray', lw=0.8)
 ax.set_xlabel(r'$t$', fontsize=13)
 ax.set_ylabel(r'$y$', fontsize=13)

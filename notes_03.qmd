@@ -834,6 +834,36 @@ print(sym.solve(sym.Eq(0.5*xx*(1 - xx/4) - hh, 0), xx), sym.maximum(0.5*xx*(1 - 
 ```
 :::
 
+::: {.exam-style}
+**Exam-style** · S2.1 · about 7 min
+
+In a disease that people can catch again after recovering, the fraction $I$ of a town that is infected satisfies $I' = \beta I(1 - I) - 0.2\,I$, with $t$ in days. Here $0.2$/day is the recovery rate and $\beta > 0$ (per day) measures how easily the disease spreads.
+
+(a) Find the equilibria as functions of $\beta$ and classify their stability.
+
+(b) Sketch the bifurcation diagram ($\beta$ horizontal, $I^*$ vertical, only $0 \le I^* \le 1$ is meaningful). At which $\beta$ is the bifurcation, and what type is it?
+
+(c) What does this mean? When does the disease die out, and what fraction of the town is infected in the long run if $\beta = 0.5$ per day?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+(a) $I' = I\bigl(\beta - 0.2 - \beta I\bigr)$, so $I^* = 0$ and $I^* = 1 - \dfrac{0.2}{\beta}$. With $f(I) = \beta I(1 - I) - 0.2I$, $f'(I) = \beta(1 - 2I) - 0.2$: $f'(0) = \beta - 0.2$ and $f'\bigl(1 - 0.2/\beta\bigr) = 0.2 - \beta$. So for $\beta < 0.2$, $I^* = 0$ is stable (and the other equilibrium is negative, not meaningful); for $\beta > 0.2$, $I^* = 0$ is unstable and $I^* = 1 - 0.2/\beta$ is stable.
+
+(b) The branch $I^* = 0$ is solid for $\beta < 0.2$ and dashed for $\beta > 0.2$; the branch $I^* = 1 - 0.2/\beta$ crosses it at $\beta = 0.2$ and is solid (stable) for $\beta > 0.2$, rising toward 1. The two branches cross and exchange stability at $\beta = 0.2$: a **transcritical** bifurcation.
+
+(c) If $\beta < 0.2$/day, people recover faster than they infect others and the disease dies out. If $\beta > 0.2$/day it persists at the level $1 - 0.2/\beta$; for $\beta = 0.5$ that is $1 - 0.4 = 0.6$, so 60% of the town is infected at any time. The threshold is $\beta/0.2 = 1$: epidemiologists call $\beta/\gamma$ the basic reproduction number $R_0$, the number of people one infected person infects, and the disease persists exactly when $R_0 > 1$.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+II = sym.Symbol("I", real=True); bb = sym.Symbol("beta", positive=True)
+fI = bb*II*(1 - II) - sym.Rational(1, 5)*II
+eqs = sym.solve(sym.Eq(fI, 0), II)
+print("equilibria:", eqs, "| f'(0) =", sym.diff(fI, II).subs(II, 0), "| f'(I*) =", sym.simplify(sym.diff(fI, II).subs(II, 1 - sym.Rational(1, 5)/bb)))
+print("beta = 0.5:", 1 - sym.Rational(1, 5)/sym.Rational(1, 2))
+```
+:::
+
 ### Application: The Spruce Budworm Model
 
 A classical ecological bifurcation occurs in the **[spruce budworm model](https://en.wikipedia.org/wiki/Spruce_budworm)**, proposed by Ludwig, Jones, and Holling (1978).[^budworm-ref]  The dimensionless form is:

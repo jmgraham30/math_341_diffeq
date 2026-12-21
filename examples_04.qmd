@@ -18,9 +18,15 @@ import sympy as sym                       # SymPy for symbolic mathematics
 import matplotlib as mpl                  # Matplotlib for plotting
 import matplotlib.pyplot as plt           # Matplotlib pyplot interface
 from IPython.display import Math, display
-mpl.rcParams['figure.dpi'] = 150
-mpl.rcParams['axes.spines.top'] = False
-mpl.rcParams['axes.spines.right'] = False
+try:
+    from styles.diffeq_plot import use_style, label_line, EXACT, EQ_STYLE
+except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
+    import os, urllib.request
+    os.makedirs("styles", exist_ok=True)
+    for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
+    from styles.diffeq_plot import use_style, label_line, EXACT, EQ_STYLE
+use_style()
 ```
 
 In this document we work through fully solved examples for the topic covered in
@@ -32,6 +38,12 @@ cases involving rational, trigonometric, and logarithmic forcing functions — p
 the situations where the method of undetermined coefficients does *not* apply.  Each
 example is worked completely by hand and then verified using
 [SymPy](https://www.sympy.org/).
+
+These examples go with [Notes 5](https://math341diffeq.netlify.app/notes_05), which derives the method and also covers forced oscillations and resonance.
+
+::: {.callout-note}
+**Notation.** On this page the unknown function is called $y(t)$; it plays the role of $x(t)$ in the notes, and $y_1$, $y_2$ play the roles of $x_1$, $x_2$. Everything else is the same.
+:::
 
 ---
 
@@ -253,9 +265,9 @@ fig, ax = plt.subplots(figsize=(7, 5))
 
 for C1, C2 in [(-1, 0), (1, 0), (0, -1), (0, 1), (-1, 1)]:
     y_sol = C1*cos_t + C2*sin_t + yp
-    ax.plot(t_vals, y_sol, color='steelblue', lw=1.2, alpha=0.55)
+    ax.plot(t_vals, y_sol, color='0.6', lw=1.0, linestyle='-')
 
-ax.plot(t_vals, yp, color='tomato', lw=2.2,
+ax.plot(t_vals, yp, color='black', lw=2.4, linestyle='-',
         label=r'$y_p = \cos t\,\ln(\cos t) + t\sin t$')
 ax.axhline(0, color='gray', lw=0.8, ls='--')
 ax.set_xlim(-np.pi/2, np.pi/2)
@@ -411,9 +423,9 @@ fig, ax = plt.subplots(figsize=(7, 5))
 
 for C1, C2 in [(0.5, 0.2), (-0.3, 0.5), (0.2, -0.4), (-0.2, -0.3), (0.4, 0.5)]:
     y_sol = C1*t_vals**2 + C2/t_vals + yp_vals
-    ax.plot(t_vals, y_sol, color='steelblue', lw=1.2, alpha=0.55)
+    ax.plot(t_vals, y_sol, color='0.6', lw=1.0, linestyle='-')
 
-ax.plot(t_vals, yp_vals, color='tomato', lw=2.2,
+ax.plot(t_vals, yp_vals, color='black', lw=2.4, linestyle='-',
         label=r'$y_p = t^2\ln t$')
 ax.axhline(0, color='gray', lw=0.8, ls='--')
 ax.set_xlim(0, 3)
@@ -511,9 +523,9 @@ fig, ax = plt.subplots(figsize=(7, 5))
 
 for C1, C2 in [(1, 0), (-1, 0), (0, 1), (0.5, -0.5), (-0.5, 0.5)]:
     y_sol = C1*np.cos(2*t_vals) + C2*np.sin(2*t_vals) + yp4
-    ax.plot(t_vals, y_sol, color='steelblue', lw=1.2, alpha=0.55)
+    ax.plot(t_vals, y_sol, color='0.6', lw=1.0, linestyle='-')
 
-ax.plot(t_vals, yp4, color='tomato', lw=2.2,
+ax.plot(t_vals, yp4, color='black', lw=2.4, linestyle='-',
         label=r'$y_p$  ($C_1=C_2=0$)')
 ax.axhline(0, color='gray', lw=0.8, ls='--')
 ax.set_xlim(0, np.pi/2)
@@ -710,9 +722,9 @@ y_ivp_plot = np.exp(t_vals)*(t_vals + t_vals*np.arctan(t_vals)
                              - 0.5*np.log(t_vals**2 + 1))
 
 fig, ax = plt.subplots(figsize=(7, 5))
-ax.plot(t_vals, y_ivp_plot,            color='tomato',    lw=2.2,
+ax.plot(t_vals, y_ivp_plot,            color='black', lw=2.4, linestyle='-',
         label=r'$y(t)$ (IVP solution)')
-ax.plot(t_vals, np.exp(t_vals),     color='steelblue', lw=1.2, ls='--',
+ax.plot(t_vals, np.exp(t_vals),     color='0.4', lw=1.2, ls='--',
         label=r'$e^t$')
 ax.plot(t_vals, t_vals*np.exp(t_vals), color='gray',   lw=1.2, ls=':',
         label=r'$te^t$')
