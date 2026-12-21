@@ -129,6 +129,10 @@ Each topic is assigned to exactly one exam (dates fixed, Q2; coverage per Q7 as 
 | Exam 3 | Tue Apr 13 | Notes 6-8 (Laplace transforms, inverse transforms, IVPs, discontinuous and impulsive forcing, transfer functions); Notes 9 (systems, 2x2 linear algebra, eigenvalues and eigenvectors) | S3.1-S3.6 |
 | Exam 4 | Fri May 7 | Notes 10 (solving linear systems); Notes 11 (phase plane, trace-determinant); Notes 12 (nonlinear systems, linearization, phase portraits); notes_12_r01 (numerics for systems); Notes 13 (applications) | S4.1-S4.5 |
 
+## Numerics split (R07.1)
+
+Part A `notes_02_r01` (Feb 8-10, Exam 1) and Part B `notes_12_r01` (May 3, Exam 4); design in NUMERICS_SPLIT.md.
+
 ## What this map feeds
 
 R02 (calendar.yml segments), R03.1 (exam coverage text), R04.1 (per-unit skills), D02 (homework), R05 (exam blueprints), and the just-in-time release dates in PLAN section 7. Under the proposed map, the Unit 2 release must include the bifurcation half of Notes 3.
