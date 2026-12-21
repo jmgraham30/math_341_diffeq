@@ -155,12 +155,13 @@ Open: whether the tex repo (Overleaf branch) is shared with anyone who could see
 
 Visibility confirmed 2026-12-19: the tex repo (`math_341_diffeq_tex`) is **private**, so the comment tags may be committed there; safeguard (4) is settled. Safeguard (3) still applies to anything compiled into public PDFs or copied to the public web repo.
 ### Q30. Homework problems: custom statements versus textbook references
-Status: **preferred direction recorded** 2026-12-14 (confirm per set) | Affects: D02, R09, R10
+Status: **decided 2026-12-21** (was: preferred direction, confirm per set) | Affects: D02, R09, R10
 Observation: Fall homework mostly cites Logan exercises by number; the book has typos in many problems.
 Direction: Spring homework problems are written out in full on the homework sheets (custom or adapted from the book, with typos fixed and units and context stated), rather than citing textbook numbers. The textbook exercises become a posted 'supplementary problems' list by section for students to use on their own and for in-class examples. The homework revision map in `topics_details.md` (which lists Fall Logan exercises by page) is then a source list to adapt from, not the final problem list.
 Consequences: more writing time for D02 (raise the estimates); every problem needs a verified answer (answer keys private); the supplementary list needs to be checked for typos or at least flagged; this fits R09 (units and interpretation parts) and Q26 (self-contained setups).
 Open: whether to keep a few unmodified textbook problems; how to publish the supplementary list (a page or in the key examples pages).
 
+Decision (2026-12-21, after HW1-HW2): every collected problem is written out in full (original problems, since the Logan exercise texts were not available when writing); the Fall textbook selections become a 'Recommended textbook practice (not collected)' list on each set; Fall custom problems (e.g. Fall HW04 numerics) are reused verbatim where they fit.
 ### Q31. Everything printed must work in grayscale
 Status: **decided** 2026-12-15 | Affects: all PDFs (exams, solutions, study guides, formula sheets, syllabus, calendar, homework, key examples pages), all figures
 Decision: the instructor prints in black and white only, so every PDF, and every figure that can end up in one, must be fully legible and unambiguous in grayscale. Color may be used as decoration or redundancy, never as the only carrier of meaning.
@@ -254,6 +255,7 @@ Decision: (a) Calculators: Fall 2026 policy kept (non-programmable scientific ca
 
 | Date | Question | Decision | Affects |
 |---|---|---|---|
+| 2026-12-21 | Q30, inserted-notes titles | Q30 decided: collected problems written in full, textbook exercises as a not-collected practice list. Titles 'Notes 2.5', 'Notes 3.5', 'Notes 3.6', 'Notes 12.5' kept | D02, R13, R07 |
 | 2026-12-21 | Labs (R10.1) | Approved (LABS_ARCHITECTURE.md): required Labs 1, 2, 4, 5; Lab 3 optional; Lab 6 dropped (BL-13); Lab 5 opens Wed Apr 28; AI sentence for labs adopted ('you may ask an AI tool to explain an error message or a Python command; the code and the written interpretation must be your own') | R10.2-R10.12, R01, calendar |
 | 2026-12-21 | Q17 details, R12.1 | Exam-style standard approved (EXAM_STYLE.md): about one per class day, at least two per skill before its exam; label 'Exam-style · skill · about N min' in a double-bordered box; solutions collapsed in the long-form notes; statement only on slides | R12.2-R12.7, R05.1 |
 | 2026-12-21 | Units conventions (R09.1) | Approved (UNITS_CONVENTIONS.md): box labels 'Units check' and 'What does this mean?'; finance example kept in Unit 1; CSS added to styles.css and slides.css; checklist in _COURSE-NOTES.md | R09.2-R09.7, R06, R07, R08, D02, R05 |
