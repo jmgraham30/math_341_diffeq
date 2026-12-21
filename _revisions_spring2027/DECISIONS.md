@@ -255,6 +255,7 @@ Decision: (a) Calculators: Fall 2026 policy kept (non-programmable scientific ca
 
 | Date | Question | Decision | Affects |
 |---|---|---|---|
+| 2026-12-21 | DE model project dates | Topic proposal due Fri Mar 19; final submission due Mon Apr 26 (project page, tex guideline, syllabus, calendar) | R01, R02, Q14 |
 | 2026-12-21 | Q30, inserted-notes titles | Q30 decided: collected problems written in full, textbook exercises as a not-collected practice list. Titles 'Notes 2.5', 'Notes 3.5', 'Notes 3.6', 'Notes 12.5' kept | D02, R13, R07 |
 | 2026-12-21 | Labs (R10.1) | Approved (LABS_ARCHITECTURE.md): required Labs 1, 2, 4, 5; Lab 3 optional; Lab 6 dropped (BL-13); Lab 5 opens Wed Apr 28; AI sentence for labs adopted ('you may ask an AI tool to explain an error message or a Python command; the code and the written interpretation must be your own') | R10.2-R10.12, R01, calendar |
 | 2026-12-21 | Q17 details, R12.1 | Exam-style standard approved (EXAM_STYLE.md): about one per class day, at least two per skill before its exam; label 'Exam-style · skill · about N min' in a double-bordered box; solutions collapsed in the long-form notes; statement only on slides | R12.2-R12.7, R05.1 |
