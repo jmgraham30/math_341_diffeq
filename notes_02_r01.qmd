@@ -1,0 +1,555 @@
+---
+title: "Notes 2.5"
+subtitle: "Numerical Methods for First-Order Equations"
+jupyter: diffeq_py
+license: "CC BY-NC-SA 4.0"
+bibliography: diffeq_bib.bib
+execute:
+  warning: false
+  error: false
+---
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+try:
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX
+except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
+    import os, urllib.request
+    os.makedirs("styles", exist_ok=True)
+    for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX
+use_style()
+```
+
+::: {.callout-note}
+**Estimated reading time:** 60--80 minutes. This material corresponds to **Section 6.2** of [@logan2015first]. It comes right after first-order linear equations (Notes 2) and before phase lines (Notes 3). Numerical methods for *systems* come later, in Notes 12.5.
+:::
+
+## Goals
+
+In these notes, we will:
+
+1. Explain why numerical methods are needed, and what a numerical solution is: approximate values $X_n \approx x(t_n)$ at times $t_n$ separated by a step size $h$, measured in the units of $t$.
+2. Carry out **Euler's method** by hand for a few steps, in a table, and interpret it as following the slope field.
+3. Measure the **error** of a numerical solution against an exact solution, and explain what it means for a method to have **order** $p$.
+4. Read the order of a method from an error table, predict the error for a new step size, and choose a step size that meets a tolerance stated in context.
+5. Use the **modified Euler method** and the **fourth-order Runge--Kutta method (RK4)**, compare them by accuracy and cost, and use `solve_ivp` as a tool.
+
+---
+
+## Why Numerical Methods?
+
+Most differential equations that come out of real models cannot be solved with a formula. Even when a formula exists, it may be too complicated to be useful. Numerical methods replace the exact solution by a table of approximate values that a computer (or a careful person with a calculator) can produce.
+
+The problem: given the initial value problem
+
+$$
+x' = f(t, x), \qquad x(t_0) = x_0,
+$$
+
+find approximations $X_0, X_1, X_2, \ldots$ to the solution at the equally spaced times
+
+$$
+t_n = t_0 + nh, \qquad n = 0, 1, 2, \ldots
+$$
+
+The number $h > 0$ is the **step size**. It has the units of $t$: if $t$ is measured in hours, then $h = 0.5$ means half an hour. We start from $X_0 = x_0$ and use a rule that computes $X_{n+1}$ from $X_n$, applied once per step.
+
+---
+
+## The Euler Method {#sec-euler}
+
+### Following the slope field
+
+At the point $(t_n, X_n)$ the differential equation tells us the slope of the solution through that point: it is $f(t_n, X_n)$. That is exactly the slope drawn in the slope field (Notes 2). **Euler's method follows that slope in a straight line for a time $h$:**
+
+::: {.callout-important}
+## The Euler Method
+$$
+X_{n+1} = X_n + h\,f(t_n, X_n), \qquad X_0 = x_0.
+$$
+New value = old value + (step size) $\times$ (slope at the old point).
+:::
+
+The same formula comes from integrating $x' = f(t,x)$ from $t_n$ to $t_{n+1}$,
+$$
+x(t_{n+1}) - x(t_n) = \int_{t_n}^{t_{n+1}} f(t, x(t))\,dt,
+$$
+and approximating the integral by a rectangle whose height is the value of $f$ at the left endpoint: $h\,f(t_n, x(t_n))$.
+
+The animation follows Euler's method for $x' = t - x$, $x(0) = 1$ with $h = 0.25$: at each step the method moves along the local slope, and the gap between the approximation and the exact solution grows.
+
+![Euler's method for $x'=t-x$, $x(0)=1$, $h=0.25$: each step follows the slope at its starting point; the gap between the approximation and the exact solution is the error.](euler_animation.gif)
+
+### Euler's method by hand
+
+By hand, organize the work in a table: one row per step.
+
+**Example 1** [@logan2015first, Example 6.3]. Use Euler's method with $h = 0.25$ to approximate the solution of
+$$
+x' = t - x, \qquad x(0) = 1
+$$
+at $t = 0.75$. Compare with the exact solution $x(t) = t - 1 + 2e^{-t}$, which we can find with an integrating factor (Notes 2). Here $t$ and $x$ are dimensionless.
+
+Here $f(t, x) = t - x$ and $X_{n+1} = X_n + 0.25\,(t_n - X_n)$.
+
+| $n$ | $t_n$ | $X_n$ | slope $f(t_n, X_n) = t_n - X_n$ | $X_{n+1} = X_n + 0.25 \cdot \text{slope}$ |
+|---|---|---|---|---|
+| 0 | 0 | 1 | $0 - 1 = -1$ | $1 + 0.25(-1) = 0.75$ |
+| 1 | 0.25 | 0.75 | $0.25 - 0.75 = -0.5$ | $0.75 + 0.25(-0.5) = 0.625$ |
+| 2 | 0.5 | 0.625 | $0.5 - 0.625 = -0.125$ | $0.625 + 0.25(-0.125) = 0.59375$ |
+| 3 | 0.75 | 0.59375 | | |
+
+So $x(0.75) \approx X_3 = 0.59375$. The exact value is $x(0.75) = 0.75 - 1 + 2e^{-0.75} \approx 0.69473$, so the **error** is
+$$
+x(0.75) - X_3 \approx 0.69473 - 0.59375 = 0.10098.
+$$
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-euler-ex1
+#| fig-cap: "Example 1: three Euler steps (dashed, circles) for $x'=t-x$, $x(0)=1$, $h=0.25$, and the exact solution (solid). The method follows the slope at the start of each step; the solution curves upward, so each step undershoots."
+
+def f1(t, x):
+    return t - x
+
+def euler(f, t0, x0, h, N):
+    """N Euler steps of size h from (t0, x0). Returns arrays t and X."""
+    t = t0 + h * np.arange(N + 1)
+    X = np.zeros(N + 1)
+    X[0] = x0
+    for n in range(N):
+        X[n + 1] = X[n] + h * f(t[n], X[n])
+    return t, X
+
+t_e, X_e = euler(f1, 0, 1, 0.25, 3)
+tt = np.linspace(0, 0.75, 200)
+fig, ax = plt.subplots(figsize=(6, 3.4))
+ax.plot(tt, tt - 1 + 2 * np.exp(-tt), **EXACT, label="exact solution")
+ax.plot(t_e, X_e, **APPROX, label="Euler, $h=0.25$")
+for n, (tn, Xn) in enumerate(zip(t_e, X_e)):
+    ax.annotate(f"$X_{n}$", (tn, Xn), textcoords="offset points", xytext=(4, -14), fontsize=9)
+ax.set_xlabel("$t$"); ax.set_ylabel("$x$")
+ax.legend()
+plt.show()
+```
+
+The second example is a model, so the numbers carry units.
+
+**Example 2** (a drug infusion). A patient receives a drug through an IV at a constant rate, and the body eliminates the drug at a rate proportional to the amount present.
+
+| Symbol | Meaning | Units | Dimension |
+|---|---|---|---|
+| $t$ | time since the infusion started | h | $\mathsf{T}$ |
+| $x$ | amount of drug in the body | mg | $\mathsf{M}$ |
+| $r = 10$ | infusion rate | mg/h | $\mathsf{M}\,\mathsf{T}^{-1}$ |
+| $k = 0.2$ | elimination rate constant | $\mathrm{h}^{-1}$ | $\mathsf{T}^{-1}$ |
+
+$$
+x' = r - kx = 10 - 0.2x, \qquad x(0) = 0.
+$$
+
+::: {.check-box}
+**Units check.** $[x'] = \mathsf{M}\,\mathsf{T}^{-1}$; $[r] = \mathsf{M}\,\mathsf{T}^{-1}$; $[kx] = \mathsf{T}^{-1}\cdot\mathsf{M} = \mathsf{M}\,\mathsf{T}^{-1}$. Every term matches.
+:::
+
+Use Euler's method with $h = 1\,\mathrm{h}$ to estimate the amount of drug after $3\,\mathrm{h}$, and compare with the exact solution $x(t) = 50\left(1 - e^{-0.2t}\right)$ (a linear equation, Notes 2).
+
+| $n$ | $t_n$ (h) | $X_n$ (mg) | slope $10 - 0.2X_n$ (mg/h) | $X_{n+1}$ (mg) |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 10 | $0 + 1(10) = 10$ |
+| 1 | 1 | 10 | 8 | $10 + 1(8) = 18$ |
+| 2 | 2 | 18 | 6.4 | $18 + 1(6.4) = 24.4$ |
+| 3 | 3 | 24.4 | | |
+
+Euler gives $x(3) \approx 24.4\,\mathrm{mg}$; the exact value is $50(1 - e^{-0.6}) \approx 22.56\,\mathrm{mg}$, so the error is about $-1.84\,\mathrm{mg}$. Here Euler *overestimates*: the slope decreases as the drug builds up, and each step uses the slope from the start of the hour, which is the largest slope during that hour.
+
+::: {.interpret-box}
+**What does this mean?** After 3 hours of infusion the patient has about $22.6\,\mathrm{mg}$ of the drug, still well below the long-run level $r/k = 50\,\mathrm{mg}$. Euler with one-hour steps overstates the amount by almost $2\,\mathrm{mg}$, about 8%; for a dosing decision we would use a smaller step or a better method.
+:::
+
+### Euler's method in code
+
+The table is a loop. The function `euler` used for the figure above is all we need:
+
+```python
+def euler(f, t0, x0, h, N):
+    t = t0 + h * np.arange(N + 1)
+    X = np.zeros(N + 1)
+    X[0] = x0
+    for n in range(N):
+        X[n + 1] = X[n] + h * f(t[n], X[n])
+    return t, X
+```
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+f2 = lambda t, x: 10 - 0.2 * x
+t2, X2 = euler(f2, 0, 0, 1.0, 3)
+print("t (h):  ", t2)
+print("X (mg): ", X2)
+print("exact:  ", np.round(50 * (1 - np.exp(-0.2 * t2)), 4))
+```
+
+Lab 2 starts from this function.
+
+::: {.exam-style}
+**Exam-style** · S1.4 · about 6 min
+
+A cup of coffee cools according to Newton's law of cooling, $T' = -0.1\,(T - 20)$, where $T$ is the temperature in ${}^\circ\mathrm{C}$ and $t$ is the time in minutes, with $T(0) = 90$.
+
+(a) Use Euler's method with $h = 2\,\mathrm{min}$ to estimate $T(4)$.
+
+(b) The exact solution is $T(t) = 20 + 70e^{-0.1t}$. Find the error of your estimate.
+
+(c) What does this mean? Is the estimate too high or too low, and why?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+(a) $f(t, T) = -0.1(T - 20)$. Step 1: slope $-0.1(90 - 20) = -7\,{}^\circ\mathrm{C}/\mathrm{min}$, so $T_1 = 90 + 2(-7) = 76$. Step 2: slope $-0.1(76 - 20) = -5.6$, so $T_2 = 76 + 2(-5.6) = 64.8$. Thus $T(4) \approx 64.8\,{}^\circ\mathrm{C}$.
+
+(b) $T(4) = 20 + 70e^{-0.4} \approx 66.92\,{}^\circ\mathrm{C}$, so the error is $66.92 - 64.8 \approx 2.12\,{}^\circ\mathrm{C}$.
+
+(c) The estimate is about $2\,{}^\circ\mathrm{C}$ too low: the coffee cools fastest at the start of each step, and Euler uses that fastest rate for the whole two minutes, so it overstates the cooling.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+fc = lambda t, T: -0.1 * (T - 20)
+_, Tc = euler(fc, 0, 90, 2.0, 2)
+print(Tc, 20 + 70 * np.exp(-0.4), 20 + 70 * np.exp(-0.4) - Tc[-1])
+```
+:::
+
+---
+
+## Error, Step Size and Order {#sec-error}
+
+### Local and global error
+
+Each Euler step makes a small mistake, the **local error**, because the slope changes during the step. For Euler the local error is proportional to $h^2$. To reach a fixed time $T$ we take $N = (T - t_0)/h$ steps, so the mistakes add up to a **global error** proportional to $N h^2 \propto h$.
+
+::: {.callout-important}
+## Order of a method
+A method has **order $p$** if its global error at a fixed time is approximately $C h^p$ for small $h$ (with $C$ depending on the problem, not on $h$). Then **halving $h$ divides the error by about $2^p$.**
+
+- Euler: order 1 (halving $h$ about halves the error).
+- Modified Euler: order 2 (halving $h$ divides the error by about 4).
+- RK4: order 4 (halving $h$ divides the error by about 16).
+:::
+
+For Example 1, here is the Euler error at $t = 2$ (exact value $x(2) = 1 + 2e^{-2} \approx 1.27067$):
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+exact1 = lambda t: t - 1 + 2 * np.exp(-t)
+print(f"{'h':>8} {'X(2)':>10} {'error':>10} {'ratio':>7}")
+prev = None
+for h in [0.5, 0.25, 0.125, 0.0625]:
+    N = round(2 / h)
+    _, X = euler(f1, 0, 1, h, N)
+    err = exact1(2) - X[-1]
+    ratio = f"{prev / err:7.2f}" if prev else ""
+    print(f"{h:8.4f} {X[-1]:10.5f} {err:10.5f} {ratio}")
+    prev = err
+```
+
+Each time $h$ is halved, the error is cut roughly in half (ratios near 2): Euler is first order.
+
+### Reading the order from a table
+
+In practice we often see only a table of errors. Two ways to read off the order:
+
+1. **Ratios.** If the ratio of consecutive errors, when $h$ is halved, is about $2^p$, the method has order $p$. Ratios near 2, 4 and 16 mean orders 1, 2 and 4.
+2. **Logarithms.** $p \approx \log_2(\text{ratio})$. On a log-log plot of error against $h$, the points lie on a line of slope $p$.
+
+**Example 3** (order from a table). An unknown method (Euler, modified Euler or RK4) is used to approximate the solution of the logistic model $x' = 0.5\,x(1 - x/4)$, $x(0) = 1$ at $t = 4$. The errors are:
+
+| $h$ | 0.5 | 0.25 | 0.125 |
+|---|---|---|---|
+| error | $5.174\times 10^{-3}$ | $1.307\times 10^{-3}$ | $3.282\times 10^{-4}$ |
+
+(a) Find the order. (b) Which method is it? (c) Predict the error for $h = 0.0625$.
+
+(a) Ratios: $5.174\times10^{-3} / 1.307\times10^{-3} \approx 3.96$ and $1.307\times10^{-3} / 3.282\times10^{-4} \approx 3.98$. Both are close to $4 = 2^2$, so the order is $p = 2$ ($\log_2 3.98 \approx 1.99$).
+
+(b) The modified Euler method is the second-order method in our list.
+
+(c) Halving $h$ again divides the error by about 4: error $\approx 3.282\times10^{-4}/4 \approx 8.2\times 10^{-5}$. (The actual error is $8.22\times10^{-5}$.)
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+def modified_euler(f, t0, x0, h, N):
+    t = t0 + h * np.arange(N + 1)
+    X = np.zeros(N + 1); X[0] = x0
+    for n in range(N):
+        k1 = f(t[n], X[n])
+        k2 = f(t[n + 1], X[n] + h * k1)
+        X[n + 1] = X[n] + h / 2 * (k1 + k2)
+    return t, X
+
+fL = lambda t, x: 0.5 * x * (1 - x / 4)
+xL = lambda t: 4 / (1 + 3 * np.exp(-0.5 * t))
+for h in [0.5, 0.25, 0.125, 0.0625]:
+    _, X = modified_euler(fL, 0, 1, h, round(4 / h))
+    print(f"h = {h:6.4f}  error = {abs(xL(4) - X[-1]):.4g}")
+```
+
+### Choosing a step size
+
+**Example 4** (step size for a tolerance). In Example 2, Euler's error at $t = 3\,\mathrm{h}$ was about $1.84\,\mathrm{mg}$ with $h = 1\,\mathrm{h}$. How small must $h$ be for the error to be under $0.1\,\mathrm{mg}$?
+
+Euler is first order: error $\approx C h$. Using $h = 1$, $C \approx 1.84\,\mathrm{mg/h}$, so we need $1.84\,h < 0.1$, that is $h < 0.054\,\mathrm{h}$, about 3 minutes. A computation confirms that $h = 0.05\,\mathrm{h}$ (60 steps) gives an error of about $0.08\,\mathrm{mg}$. The estimate $C \approx 1.84$ from a single large step is rough (the true constant for small $h$ is closer to 1.6), but it errs on the safe side here.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+exact2 = lambda t: 50 * (1 - np.exp(-0.2 * t))
+for h in [1, 0.5, 0.25, 0.1, 0.05]:
+    _, X = euler(f2, 0, 0, h, round(3 / h))
+    print(f"h = {h:5.2f} h   error = {abs(exact2(3) - X[-1]):.4f} mg")
+```
+
+::: {.interpret-box}
+**What does this mean?** To know the amount of drug after 3 hours to within $0.1\,\mathrm{mg}$ with Euler's method, we need steps of about 3 minutes, 60 steps in all. A higher-order method needs far fewer steps; that is the point of the next section.
+:::
+
+### Where errors come from
+
+- **Truncation error:** from replacing the solution by straight steps; this is the $C h^p$ error above.
+- **Roundoff error:** computers store numbers with about 16 significant digits. It matters only for extremely small $h$ or very many steps.
+- **Instability:** if $h$ is too large for the problem, the approximations can oscillate or blow up even when the true solution is calm. We return to this ("stiff" equations) in Notes 12.5.
+
+::: {.exam-style}
+**Exam-style** · S1.4 · about 7 min
+
+A numerical method was used to approximate $x(1)$ for an initial value problem. The errors were:
+
+| $h$ | 0.2 | 0.1 | 0.05 |
+|---|---|---|---|
+| error | $0.0410$ | $0.0208$ | $0.0105$ |
+
+(a) Estimate the order of the method. Which of Euler, modified Euler or RK4 could it be?
+
+(b) Predict the error for $h = 0.025$.
+
+(c) About how small must $h$ be for the error to be below $0.001$?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+(a) Ratios: $0.0410/0.0208 \approx 1.97$ and $0.0208/0.0105 \approx 1.98$, both close to $2 = 2^1$. Order 1: Euler's method.
+
+(b) Halving $h$ halves the error: about $0.0105/2 \approx 0.0053$.
+
+(c) Error $\approx C h$ with $C \approx 0.0105/0.05 = 0.21$. We need $0.21\,h < 0.001$, so $h < 0.0048$: about ten times smaller than $0.05$ (roughly $h = 0.005$).
+:::
+
+---
+
+## Better Methods: Modified Euler and RK4 {#sec-better}
+
+### The modified Euler method
+
+Euler uses only the slope at the start of the step. A better idea: take a trial Euler step, look at the slope where it lands, and **average the two slopes**. This is the integral from @sec-euler approximated by the trapezoidal rule instead of a rectangle.
+
+::: {.callout-important}
+## The Modified Euler Method
+$$
+\begin{aligned}
+k_1 &= f(t_n, X_n) &&\text{(slope at the start)}\\
+k_2 &= f(t_n + h,\; X_n + h k_1) &&\text{(slope at the end of a trial Euler step)}\\
+X_{n+1} &= X_n + \tfrac{h}{2}\,(k_1 + k_2) &&\text{(step with the average slope)}
+\end{aligned}
+$$
+It has order 2 and uses two evaluations of $f$ per step.
+:::
+
+This is Logan's name for it. The same method is also called the **improved Euler method**, **Heun's method**, or a **second-order Runge--Kutta method (RK2)**; you will meet all of these names in other books.
+
+**Example 5.** One step of modified Euler for the drug model $x' = 10 - 0.2x$, $x(0) = 0$, with $h = 1\,\mathrm{h}$:
+$$
+k_1 = 10 - 0.2(0) = 10, \qquad k_2 = 10 - 0.2\,(0 + 1\cdot 10) = 8, \qquad X_1 = 0 + \tfrac{1}{2}(10 + 8) = 9\,\mathrm{mg}.
+$$
+The exact value is $x(1) = 50(1 - e^{-0.2}) \approx 9.063\,\mathrm{mg}$: an error of $0.063\,\mathrm{mg}$, compared with $0.94\,\mathrm{mg}$ for one Euler step (which gave $10$).
+
+### The fourth-order Runge--Kutta method (RK4)
+
+RK4 samples the slope four times per step (at the start, twice at the midpoint, and at the end) and takes a weighted average:
+
+::: {.callout-important}
+## The Runge--Kutta Method (RK4)
+$$
+\begin{aligned}
+k_1 &= f(t_n,\; X_n), & k_2 &= f\!\left(t_n + \tfrac{h}{2},\; X_n + \tfrac{h}{2}k_1\right),\\
+k_3 &= f\!\left(t_n + \tfrac{h}{2},\; X_n + \tfrac{h}{2}k_2\right), & k_4 &= f(t_n + h,\; X_n + h k_3),
+\end{aligned}
+$$
+$$
+X_{n+1} = X_n + \frac{h}{6}\,(k_1 + 2k_2 + 2k_3 + k_4).
+$$
+It has order 4 and uses four evaluations of $f$ per step.
+:::
+
+For the drug model with $h = 1\,\mathrm{h}$, one RK4 step gives $9.0633\,\mathrm{mg}$, within $0.0002\,\mathrm{mg}$ of the exact $9.0635\,\mathrm{mg}$ (the four slopes are worked out on the examples page). On exams you will recognize RK4 by its formula and its order; you will not be asked to carry it out by hand.
+
+### Comparing the three methods
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-compare
+#| fig-cap: "Left: Euler, modified Euler and RK4 with $h=0.5$ for $x'=t-x$, $x(0)=1$, against the exact solution. Right: error at $t=2$ against $h$ on log-log axes; the slopes 1, 2 and 4 are the orders."
+
+def rk4(f, t0, x0, h, N):
+    t = t0 + h * np.arange(N + 1)
+    X = np.zeros(N + 1); X[0] = x0
+    for n in range(N):
+        k1 = f(t[n], X[n])
+        k2 = f(t[n] + h / 2, X[n] + h / 2 * k1)
+        k3 = f(t[n] + h / 2, X[n] + h / 2 * k2)
+        k4 = f(t[n] + h, X[n] + h * k3)
+        X[n + 1] = X[n] + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+    return t, X
+
+methods = [("Euler", euler, "o"), ("modified Euler", modified_euler, "s"), ("RK4", rk4, "^")]
+fig, (axl, axr) = plt.subplots(1, 2, figsize=(9, 3.6))
+tt = np.linspace(0, 2, 300)
+axl.plot(tt, exact1(tt), **EXACT, label="exact")
+for (name, m, mk), ls in zip(methods, ["--", ":", "-."]):
+    t_m, X_m = m(f1, 0, 1, 0.5, 4)
+    axl.plot(t_m, X_m, linestyle=ls, marker=mk, color="0.3", label=name)
+axl.set_xlabel("$t$"); axl.set_ylabel("$x$"); axl.legend()
+hs = np.array([0.5, 0.25, 0.125, 0.0625, 0.03125])
+for (name, m, mk), ls in zip(methods, ["--", ":", "-."]):
+    errs = [abs(exact1(2) - m(f1, 0, 1, h, round(2 / h))[1][-1]) for h in hs]
+    axr.loglog(hs, errs, linestyle=ls, marker=mk, color="0.2", label=name)
+axr.set_xlabel("step size $h$"); axr.set_ylabel("error at $t=2$"); axr.legend()
+plt.tight_layout(); plt.show()
+```
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the error table"
+print(f"{'method':<16} {'h=0.5':>10} {'h=0.25':>10} {'ratio':>7}")
+for name, m, _ in methods:
+    e1 = abs(exact1(2) - m(f1, 0, 1, 0.5, 4)[1][-1])
+    e2 = abs(exact1(2) - m(f1, 0, 1, 0.25, 8)[1][-1])
+    print(f"{name:<16} {e1:10.3g} {e2:10.3g} {e1 / e2:7.2f}")
+```
+
+| Method | Order | Error at $t = 2$, $h = 0.5$ | Error, $h = 0.25$ | Ratio |
+|---|---|---:|---:|---:|
+| Euler | 1 | $0.146$ | $0.0704$ | $2.07$ |
+| Modified Euler | 2 | $0.0345$ | $0.00689$ | $5.01$ |
+| RK4 | 4 | $4.29\times10^{-4}$ | $2.17\times10^{-5}$ | $19.8$ |
+
+With steps this large the ratios are only roughly $2$, $4$ and $16$; they approach those values as $h$ shrinks (see the log-log plot).
+
+**Cost versus accuracy.** To get the error at $t = 2$ below $10^{-4}$: RK4 needs $h = 0.25$, that is 8 steps and $8 \times 4 = 32$ evaluations of $f$; Euler needs about 5,500 steps (one evaluation each). Higher order pays for its extra work many times over.
+
+### `solve_ivp`: letting the computer choose the steps
+
+In practice we use a library solver. SciPy's `solve_ivp` uses a Runge--Kutta method of order 5 (with an order-4 estimate of the error) and **chooses the step size automatically** so that the estimated error stays below tolerances you set (`rtol`, relative; `atol`, absolute). Earlier notes used it to draw solution curves; now you know what it does.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-solve-ivp
+#| fig-cap: "The drug model solved with solve_ivp (solid) and with Euler, h = 1 h (dashed, circles)."
+
+sol = solve_ivp(lambda t, x: 10 - 0.2 * x, (0, 12), [0.0], rtol=1e-8, atol=1e-10, dense_output=True)
+tt = np.linspace(0, 12, 300)
+fig, ax = plt.subplots(figsize=(6, 3.4))
+ax.plot(tt, sol.sol(tt)[0], **EXACT, label="solve_ivp")
+t_e, X_e = euler(f2, 0, 0, 1.0, 12)
+ax.plot(t_e, X_e, **APPROX, label="Euler, $h = 1$ h")
+ax.axhline(50, color="black", linestyle=":", linewidth=1)
+ax.text(12, 50.8, "$r/k = 50$ mg", ha="right", fontsize=9)
+ax.set_xlabel("Time $t$ (h)"); ax.set_ylabel("Drug amount $x$ (mg)"); ax.legend(loc="lower right")
+plt.show()
+print("solve_ivp x(3) =", sol.sol(3)[0], " exact =", 50 * (1 - np.exp(-0.6)))
+```
+
+### Checking a numerical answer
+
+A numerical answer should always be checked:
+
+1. **Against an exact solution**, when one exists (as in all the examples here).
+2. **Against the slope field**: the computed curve should follow the slopes.
+3. **By halving $h$**: if the answer barely changes, it has probably converged; if it changes a lot, the step is too large.
+4. **Against the model**: amounts of drug cannot be negative, temperatures should approach the room temperature, and so on.
+
+The [numerical methods app](viz_numerical.qmd) lets you compare the methods and step sizes interactively.
+
+::: {.exam-style}
+**Exam-style** · S1.4 · about 7 min
+
+The amount of a drug $x$ (mg) in a patient's body satisfies $x' = -0.2x$, $x(0) = 100$, with $t$ in hours.
+
+(a) Use Euler's method with $h = 1\,\mathrm{h}$ to estimate $x(2)$.
+
+(b) The exact value is $x(2) = 100e^{-0.4}$. Find the error.
+
+(c) What does this mean? Would $h = 0.5\,\mathrm{h}$ give a larger or smaller error, and by about how much?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+(a) $X_1 = 100 + 1(-0.2\cdot 100) = 80$, $X_2 = 80 + 1(-0.2\cdot 80) = 64$. So $x(2) \approx 64\,\mathrm{mg}$.
+
+(b) $100e^{-0.4} \approx 67.03\,\mathrm{mg}$; the error is about $3.03\,\mathrm{mg}$ (Euler underestimates).
+
+(c) Euler is first order, so halving $h$ should about halve the error, to roughly $1.5\,\mathrm{mg}$. (Check: with $h = 0.5$, Euler gives $65.61\,\mathrm{mg}$, an error of $1.42\,\mathrm{mg}$.) After 2 hours about $67\,\mathrm{mg}$ remains, and one-hour Euler steps understate that by about 3 mg.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+fd = lambda t, x: -0.2 * x
+for h in [1.0, 0.5]:
+    _, X = euler(fd, 0, 100, h, round(2 / h))
+    print(h, X[-1], 100 * np.exp(-0.4) - X[-1])
+```
+:::
+
+---
+
+## Summary
+
+| Method | Rule | Order | Evaluations of $f$ per step |
+|---|---|---|---|
+| Euler | $X_{n+1} = X_n + h f(t_n, X_n)$ | 1 | 1 |
+| Modified Euler | average of the slopes at the start and at the end of a trial Euler step | 2 | 2 |
+| RK4 | weighted average of four slopes | 4 | 4 |
+| `solve_ivp` | RK45 with automatic step size | 5 (adaptive) | varies |
+
+- A method of order $p$ has error about $C h^p$: halving $h$ divides the error by about $2^p$.
+- Read the order from an error table with ratios or $\log_2$ of the ratios; use it to predict errors and to choose $h$.
+- Always check numerical answers: exact solutions, slope fields, halving $h$, and common sense about the model.
+
+These notes are also viewable as a slide deck presentation: [Open slides in full screen](https://math341diffeq.netlify.app/notes_02_r01_slides.html){target="_blank"}
+
+::: {.callout-note}
+**Next:** Notes 3, one-dimensional dynamical systems: what solutions do in the long run, without solving.
+:::
+
+---
+
+## References
+
+::: {#refs}
+:::
+
+## Reuse
+
+[![](http://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-nc-sa.png?raw=1){fig-align="left" width=15%}](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode)
+
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
