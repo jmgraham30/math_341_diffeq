@@ -23,6 +23,7 @@ The folder starts with `_`, so Quarto ignores it when rendering the website. It 
 | `SYLLABUS_TEXT.md` | Paste-ready syllabus blocks: grading, A&P, exams, final, homework (R03, R11); [confirm] items open | Before R01.1/R01.2 |
 | `NUMERICS_SPLIT.md` | Design of the notes_14 split into notes_02_r01 and notes_12_r01 (R07.1) | Before R07.2-R07.8 |
 | `UNITS_CONVENTIONS.md` | Units, interpretation and modeling conventions; box classes and CSS (R09.1) | Before any notes, homework or exam rewrite |
+| `EXAM_STYLE.md` | Exam-style example standard, label and CSS; exam length scale (R12.1) | Before any notes or slides rewrite |
 | `HANDOFF.md` | Full-context hand-off for starting a new chat (read first) | Update before moving to a new chat or machine |
 | `FILE_INVENTORY.md` | Generated list of files to modify, files to create, and files touched by several tasks (`status.py inventory`) | Regenerate after editing the tracker |
 | `status.py` | Reads `tracker.csv`: what is ready, blocked, due soon, or touches a given file | Start of every work session |
