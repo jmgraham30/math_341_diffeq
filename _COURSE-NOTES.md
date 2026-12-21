@@ -60,7 +60,8 @@ This file is kept **identical in both repos** (`math_341_diffeq/_COURSE-NOTES.md
 - `PracticeBank/`: `uNsM_{problems,answers,solutions}.tex` by unit and section, `make_drills.py`, `times.json` (timing data); built by the root files `practice_bank*.tex`, `timed_sets.tex`, `exam3_drills.tex`, `practice_finals.tex`.
 - Also `Handouts/` (Laplace table, 2D linear algebra, trace-determinant plane, cheat sheet), `Syllabus/`, `ModelProject/`, `Figures/`, and `topics_details.md` (the instructor's topic blueprint).
 - **Build:** LuaLaTeX via `latexmkrc`, run from the repo root so relative paths such as `Figures/...` resolve, e.g. `latexmk Exams/Spring2027/Exam01/....tex`.
-- **Exam tags (Q29):** every exam problem carries a private `%` comment tag (type, skills, points, time); `exam_tags.py` extracts and checks them. Tag text must never appear in a compiled PDF or in the public repo.
+- **Exams (R05, Q38):** `Exams/Spring2027/` holds the private `BLUEPRINT.md` (size and timing rule, content rules, tag format), `Styles/exam341.sty` (114-style cover with joke box; grayscale), and the tools: `make_exam_figs.py` (figures into `Figures/exams2027/`), `build_exams.py NN` (exam + key, formula sheet, study guide), `verify_exams.py` (rechecks every answer, including the public review pages), `exam_tags.py` (tags, points, time, skill coverage, leak check). One source per exam builds the exam and the key (`\KEY`); a make-up Form B (`\AB{..}{..}`) only when needed.
+- **Exam tags (Q29, Q38):** a private comment directly above every scorable part, `% ASSESS | problem=4b | type=computation | skills=S1.3,C2 | time=6`. Tag text must never appear in a compiled PDF or in the public repo; nothing that reveals an exam's content goes in the public repo.
 
 ## 5. Style conventions
 
@@ -74,6 +75,7 @@ This file is kept **identical in both repos** (`math_341_diffeq/_COURSE-NOTES.md
   - Colab labs inline the same settings in their setup cell instead.
   - LaTeX: `\usepackage{Styles/diffeq341print}` early in the preamble (tex repo) turns all colors gray and links black.
   - Check: `python3 tools/check_grayscale.py <files or folders>` writes grayscale previews of PDFs and images to `_grayscale_previews/` (gitignored; needs `pdftoppm`, macOS `brew install poppler`, and Pillow) and flags colored text, colored links, light colors and color-only curves. Look at the previews before printing.
+- **Writing checklist (R09.7, R11.3, Q26, Q38).** Every homework set has a required part *Interpret in context, with units* (state what the result means, with units). Every exam: 100 points in 5-6 problems, at most 40 estimated student-minutes; at least one `interpretation` part (checked by `exam_tags.py`); at least half of the application problems non-physics; setups self-contained (every symbol and unit defined); answer keys carry a rubric line for each part, including units where a problem has them; no bonus problems, no corrections for points, no feedback questionnaire, no cartoon; a printed joke on the cover (`EXAM_JOKES.md`); answers machine-checked; figures grayscale.
 - **Week labels (Q32, planned):** notes and slides show the week they are taught ("Week of Feb 8"), generated from `calendar.yml`.
 - **Quarto rules:** a 3-colon fence cannot nest inside another 3-colon fence (use 4+ colons outside). Figure alt text must avoid double quotes, backslashes and dollar signs. Use `$...$` and `$$...$$`; in raw HTML use `\( \)`.
 - **Code in notes:** `solve_ivp` appears in folded figure code before numerics are taught. Add a one-line comment pointing to `notes_02_r01` when a file is next edited; do not teach it in the prose before then.
@@ -91,5 +93,4 @@ This file is kept **identical in both repos** (`math_341_diffeq/_COURSE-NOTES.md
 
 - Final exam date, time and room not posted.
 - Course evaluations not yet released (F07, with exam item analysis and the AI-tools policy for labs and homework).
-- Exam-style label details (Q17) and the R05 timing rule to confirm.
 - Scope freeze Fri Jan 22 (F08).
