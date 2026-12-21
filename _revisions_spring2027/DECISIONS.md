@@ -229,6 +229,10 @@ Status: **decided 2026-12-21** (D01) | Affects: D02, R02, R01, R10
 The draft due dates were set before the day map; against it most sets fell due on or before the day their material was taught.
 Decision: 10 sets; a Friday set covers material taught through the Wednesday before: HW1 Fri Feb 5 (Notes 1, slope fields, separable; Lab 1); HW2 Fri Feb 12 (linear first-order, numerics A; Lab 2); ungraded practice on phase lines before Exam 1; HW3 Fri Feb 26 (bifurcation, existence/uniqueness, second-order motivation); HW4 Fri Mar 12 (constant coefficients, undetermined coefficients, variation of parameters; resonance as practice); HW5 Fri Mar 19 (light: transforms from the definition); HW6 Fri Apr 2 (Laplace properties, Heaviside, inverse/partial fractions, IVPs, discontinuous forcing); HW7 Fri Apr 9 (impulses, transfer function, systems motivation, 2x2 algebra); HW8 Fri Apr 23 (2x2 eigenvalues/eigenvectors, Notes 10); HW9 Fri Apr 30 (Notes 11 phase plane, nonlinear equilibria and linearization; Lab 4); HW10 Wed May 5 (nonlinear phase portraits; Lab 5; numerics B and applications as practice). Nothing collected Fri Feb 19 or Fri Apr 16. HW10's date (Wed May 5, the Exam 4 review day, rather than Mon May 10 after the exam) is Claude's choice, consistent with Q22's aim of collecting nothing right after an exam; change it if you prefer.
 
+### Q37. Exam aids, final weighting, late homework
+Status: **decided 2026-12-21** | Affects: R01, R03.3, R03.4, R05 (formula sheets)
+Decision: (a) Calculators: Fall 2026 policy kept (non-programmable scientific calculator allowed; bring your own; no sharing; no other devices). (b) Formula sheets are allowed on MATH 341 exams: one is attached to each exam and posted in advance as a study aid; no other notes. (c) The final weights the four units roughly equally. (d) Late homework: MATH 114's policy (up to two emailed late requests before the due date, each up to two class days; after that, minus 10 percentage points per class day; nothing accepted after the last day of class).
+
 ## Homework revision map (summary; details in `math_341_diffeq_tex/topics_details.md`)
 
 | Fall set (Logan pages) | Fate in Spring | What must change |
@@ -250,6 +254,7 @@ Decision: 10 sets; a Friday set covers material taught through the Wednesday bef
 
 | Date | Question | Decision | Affects |
 |---|---|---|---|
+| 2026-12-21 | Q37 exam aids, final, late HW | Fall calculator policy kept; formula sheets allowed on exams; final weights units roughly equally; MATH 114 late-homework policy; syllabus drafts approved (SYLLABUS_TEXT.md) | R01, R03, R05 |
 | 2026-12-21 | Skills list (R04.1) | Approved (SKILLS.md): course skills C1-C8 and unit skills S1.1-S4.5 with S3.5 split (S3.6 2x2 eigenvalues/eigenvectors); the syllabus's four learning outcomes stay unchanged, with the skills listed under them | R04.2, R05.1, R12, R14, R15, Q29 tags |
 | 2026-12-21 | D01 map; Q7 amended; Q36 | Day-by-day map approved (SEQUENCE.md); bifurcation moves to Exam 2; homework rule 'covers material through the Wednesday before', 10 sets (HW10 Wed May 5) | R02, R03.1, R04.1, D02, R05, PLAN 7 |
 | 2026-12-21 | Laplace structure (R06.2) | Approved as in AUDIT_LAPLACE.md sec. 8: Notes 6 definition/properties/inverse (3 days), Notes 7 IVPs incl. a worked-problems day (3.5), Notes 8 impulses and transfer functions without convolution (1.5), convolution in topics_06_r01, toolkit handout | R06.3-R06.7, D01 |

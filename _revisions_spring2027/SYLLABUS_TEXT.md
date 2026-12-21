@@ -1,6 +1,6 @@
 # Syllabus text drafts (R03.1-R03.4, R11.1-R11.2)
 
-Drafted 2026-12-21. These are blocks ready to paste into `index.qmd` (R01.1) and the tex syllabus (R01.2). Wording follows the Fall 2026 MATH 341 syllabus where that already works, and MATH 114's Spring 2027 syllabus for the new parts (four exams, A&P, homework rules). Items marked **[confirm]** are proposals that are not yet decided.
+Drafted 2026-12-21. These are blocks ready to paste into `index.qmd` (R01.1) and the tex syllabus (R01.2). Wording follows the Fall 2026 MATH 341 syllabus where that already works, and MATH 114's Spring 2027 syllabus for the new parts (four exams, A&P, homework rules). All items are decided (open points settled 2026-12-21: Fall calculator policy kept; formula sheets allowed on exams; final weights the four units roughly equally; MATH 114's late-homework policy adopted).
 
 ---
 
@@ -77,9 +77,9 @@ The in-class exams are meant to assess 1) students' understanding of the materia
 - **Exam 4** (Fri May 7): solving linear systems, the phase plane, nonlinear systems and linearization, numerical methods for systems, applications
 - **Final exam:** cumulative (see below)
 
-**Calculators.** **[confirm: Fall policy carried over]** You may use a non-programmable scientific calculator on exams. If you wish to use a calculator on an exam, you must bring your own, and calculators may not be shared. You may not use a cell phone, smartwatch, or any other electronic device during exams.
+**Calculators.** You may use a non-programmable scientific calculator on exams. If you wish to use a calculator on an exam, you must bring your own, and calculators may not be shared. You may not use a cell phone, smartwatch, or any other electronic device during exams.
 
-**Formula sheets.** **[confirm: allowed in the exam or study aid only?]** A formula sheet is posted for each exam.
+**Formula sheets.** Each exam comes with a formula sheet, attached to the exam. The same sheet is posted on the course page ahead of time so that you can study with it. No other notes or materials may be used during exams.
 
 **Missed exams.** If you must miss an in-class exam, you are required to notify the instructor via email at least 24 hours before the exam or as soon as possible in the case of an emergency. Acceptable reasons for absence include but are not necessarily limited to medical emergencies, serious illness, family emergencies, religious observances, and participation in university-sanctioned events. You must provide appropriate documentation to substantiate your reason for the absence. If your absence is excused, you will be allowed to take a make-up exam scheduled within one week of the original exam date. If you miss an exam without an excused reason, you will receive a score of zero on that exam; there is no make-up. Because your weakest exam score carries the least weight, a single zero has a limited effect on your grade, but it is not a good strategy.
 
@@ -91,7 +91,7 @@ The in-class exams are meant to assess 1) students' understanding of the materia
 
 ## Final exam (R03.4)
 
-**Final exam.** The final exam is cumulative and is given during final exam week (May 17-21; the date, time, and room will be announced). It covers all four units, **[confirm]** with roughly equal weight on each, and it draws on the same skills listed in *Important skills*. A student who misses the final exam, or has a conflict with it, should contact the instructor as soon as possible; make-up arrangements follow University policy, and an unexcused absence from the final receives a score of zero.
+**Final exam.** The final exam is cumulative and is given during final exam week (May 17-21; the date, time, and room will be announced). It covers all four units, with roughly equal weight on each, and it draws on the same skills listed in *Important skills*. A student who misses the final exam, or has a conflict with it, should contact the instructor as soon as possible; make-up arrangements follow University policy, and an unexcused absence from the final receives a score of zero.
 
 ---
 
@@ -103,7 +103,7 @@ Problems are written out in full on each assignment. Each assignment also has a 
 
 *(Keep the Fall paragraphs on collaboration, handwritten hard copies, and "Do not underestimate the value (and joy) ...". Each lab is handed in as described under Computing, as a PDF with outputs plus the notebook file.)*
 
-**Late homework.** **[confirm: MATH 114's policy proposed]** A student may request, in writing via email *before the due date*, to submit up to two homework assignments late by no more than two class days each. Once those two requests are used, homework submitted late is docked 10 percentage points (of that assignment's score) for each class day it is late. No homework is accepted after the last day of class.
+**Late homework.** A student may request, in writing via email *before the due date*, to submit up to two homework assignments late by no more than two class days each. Once those two requests are used, homework submitted late is docked 10 percentage points (of that assignment's score) for each class day it is late. No homework is accepted after the last day of class.
 
 ---
 

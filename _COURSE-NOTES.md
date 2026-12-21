@@ -16,7 +16,7 @@ This file is kept **identical in both repos** (`math_341_diffeq/_COURSE-NOTES.md
   - Exam 4: Notes 10-13, with numerics for systems (`notes_12_r01`).
 - **Out of the required sequence:** convolution (additional topic `topics_06_r01`); exact equations (additional topic `topics_02_r01`); the method of elimination; Logan 4.6, 5.2, 5.4, 5.5, 2.4.1 and 2.5-2.6; Lipschitz conditions (existence and uniqueness uses continuity of the partial derivative only); linear algebra beyond 2x2 and the matrix exponential. Never write required problems that need these.
 - **Grading:** exams 65% (best first: 20/20/15/10), final 20%, homework 10% (labs are part of homework), DE model project 5%. Homework and labs are graded for completion. Attendance and participation are the only extra credit (up to +3 points). There are no exam corrections, no bonus problems and no lab resubmission.
-- **Calculators (Fall 2026 policy, carried over unless changed):** a basic non-programmable, non-graphing scientific calculator is allowed on exams.
+- **Exam aids (Q37):** a non-programmable scientific calculator is allowed (Fall policy kept); a formula sheet is attached to each exam and posted in advance; no other notes. The final weights the four units roughly equally. Late homework follows MATH 114's policy.
 
 ## 2. Pedagogy (deliberate; do not undo)
 
@@ -86,5 +86,5 @@ This file is kept **identical in both repos** (`math_341_diffeq/_COURSE-NOTES.md
 
 - Final exam date, time and room not posted.
 - Course evaluations not yet released (F07, with exam item analysis and the AI-tools policy for labs and homework).
-- Exam-style label details (Q17), the R05 timing rule and Spring calculator policy to confirm.
+- Exam-style label details (Q17) and the R05 timing rule to confirm.
 - Scope freeze Fri Jan 22 (F08).

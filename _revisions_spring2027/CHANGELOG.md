@@ -20,3 +20,8 @@ One line per finished task: date | task ID | what changed | repo@commit.
 | 2026-12-21 | R02.2 | Fill calendar.yml segments from SEQUENCE.md with the decided exam dates; build; : calendar.yml filled from SEQUENCE.md; build has no warnings; exams on fixed dates | |
 | 2026-12-21 | R04.1 | Draft skills list: 6-8 course-level and 3-5 per-unit skills with IDs: SKILLS.md approved: C1-C8, 21 unit skills (S3.6 split out); outcomes table unchanged | |
 | 2026-12-21 | R03.1 | Exam coverage map (Q7 decided) and dates (Q2 decided: Feb 17, Mar 16, Apr 13, Ma: Exam coverage table in SEQUENCE.md | |
+| 2026-12-21 | R03.2 | Grading policy text: exams 65 (20/20/15/10), final 20, HW 10 incl. required labs: approved in SYLLABUS_TEXT.md (Q37) | |
+| 2026-12-21 | R03.3 | Draft exam-and-homework policy text: make-up, calculator, review days, mid-semes: approved in SYLLABUS_TEXT.md (Q37) | |
+| 2026-12-21 | R03.4 | Draft final-exam statement: cumulative coverage and weighting: approved in SYLLABUS_TEXT.md (Q37) | |
+| 2026-12-21 | R11.1 | Turn decided A&P scheme (+3 points, weekly scoring) into exact syllabus language: approved in SYLLABUS_TEXT.md (Q37) | |
+| 2026-12-21 | R11.2 | Draft A&P policy text, stating it is the only extra credit: approved in SYLLABUS_TEXT.md (Q37) | |
