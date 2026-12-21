@@ -29,6 +29,7 @@ Prompts worth answering for each unit:
 | 2026-12-19 | Homework | Keep the 'For your amusement' jokes and the history-of-applications essays; revise the essays to reduce repetition and to highlight additional applications or extensions | D02, Q24 |
 | 2026-12-21 | Pacing (all units) | Fall 2026 ended with about 6 extra days after all notes plus a couple of extra topics (compared with Fall 2016), suggesting some topics went too fast. Four exams use about 2 of those days (about 4 left). Target: about 2 extra days, with the reallocated time going to (a) more thorough numerics for first-order scalar IVPs, (b) more worked problems on Laplace transforms and (c) more on linear algebra, especially eigenvalues and eigenvectors | D01, R07, R06, R08, R12 |
 | 2026-12-21 | Laplace audit | R06.1 findings in AUDIT_LAPLACE.md | R06.2 |
+| 2026-12-21 | Convolution (Fall Notes 8) | Took about 1.5 class days in Fall; that time is available for Laplace worked problems once convolution becomes an additional topic | D01, R06.2 |
 
 ## B. Idea backlog (not yet promoted to a spec)
 

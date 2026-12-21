@@ -72,3 +72,37 @@ Written 2026-12-21. Read: `notes_06/07/08` (+ slides), `examples_05`, `examples_
 - **`topics_06_r01`:** convolution, as an additional topic.
 - **A one-page "inverse transform toolkit" handout** (form selection, shift decision, Heaviside recipe), reused on the exam formula sheet.
 - **Time:** the class time Fall spent on convolution can become a Laplace worked-problems day. That leaves the 2 reserve days (see BACKLOG A, 2026-12-21) for numerics and for eigenvalues/eigenvectors. To be decided in D01.
+
+## 8. Proposed structure (R06.2, for approval; 2026-12-21)
+
+Fall time: convolution took about 1.5 class days. Names: "shift property" and "switching property" everywhere; "first/second shifting theorem" mentioned once (Q35). Exam-style examples carry the R12 label; applications state units (R09).
+
+**Notes 6 — The Laplace Transform: Definition, Properties, and the Inverse** (3 days)
+1. Motivation (keep).
+2. Definition, with the existing examples plus 2-3 more computed from the definition (topics_details), e.g. a pulse, H(t-a), t e^{at}.
+3. Existence (keep, short); linearity and the table.
+4. Derivative formulas with proofs (moved in from Notes 7, Q21), and their use to find L[t^n] and L[cosh t] (Logan Ex. 3.12-3.13). No IVPs.
+5. Shift property (forward and inverse).
+6. Heaviside functions and piecewise functions: the general switch-off/switch-on rule f1 + (f2 - f1)H(t-a) + ..., with constant and non-constant pieces, the endpoint remark, the reverse direction (Heaviside form to cases and sketch), and 4-6 worked examples.
+7. Switching property: the inverse form and both forward forms (already in t-a; rewrite with f(t+a)).
+8. "Which property?" A side-by-side guide (e^{-as} factor means switching; s-a in place of s means shift), paired examples, and 2-3 inverses that use both.
+9. Inverse transform and partial fractions, in one place: a form-selection table (distinct linear; repeated linear; irreducible quadratic (Bs+C)/(s^2+ps+q); repeated quadratic via the table; products of these), completing the square for a single quadratic, coefficient methods (when cover-up works; equating coefficients; convenient values), "write the form only" exercises, and worked examples including linear times quadratic and two quadratics written in the general form.
+10. Table and summary. Table changes: drop the convolution row; add 1/(s^2+k^2)^2 <-> (sin kt - kt cos kt)/(2k^3) (checked with sympy) for resonance.
+
+**Notes 7 — Solving Initial Value Problems with Laplace Transforms** (3.5 days)
+1. The three-step method; derivative formulas restated as a tool, without proofs (Q21).
+2. IVPs organized by the denominator of X(s): distinct real, repeated, complex (complete the square), and linear times quadratic (the forced oscillator, new). Keep the "don't drop the initial conditions" callout.
+3. Discontinuous forcing: the RC example moved from Notes 6, Logan Ex. 3.18, 3.19, 3.21, and Remark 3.20.
+4. Worked-problems session: exam-style IVPs that combine partial fractions, both properties and piecewise forcing, with an interpretation in context and units (the extra day comes from the time convolution used).
+5. SymPy for checking work (keep, short); summary.
+
+**Notes 8 — Impulses and Transfer Functions** (1.5 days)
+1. Impulsive sources: momentum motivation, the rectangular impulse, the delta function and sifting, L[delta_a] = e^{-as}.
+2. IVPs with impulses: Logan Ex. 3.26, plus one with nonzero initial conditions (from `examples_06` Ex. 7).
+3. Transfer function: X = K F; impulse response H(t-t0)k(t-t0) obtained with the switching property (no convolution); Logan Ex. 3.27-3.28; one sentence pointing to `topics_06_r01` for the convolution form.
+
+**`topics_06_r01` — Convolution** (additional topic, not examined): Fall Notes 8 sec. 3.3, `examples_06` Ex. 4-6, `review_02` B.6, and the Fall HW07 problem 1 exercises as optional practice.
+
+**Supporting materials (R06.4-R06.6):** a one-page "inverse transform toolkit" handout in tex `Handouts/` (form selection, which property, the Heaviside rule), reused on the Exam 3 formula sheet; examples, review and solutions pages realigned to the names and structure above.
+
+**Day budget:** 3 + 3.5 + 1.5 = 8 days. This matches the 8 days assumed in `exam_dates_model.py`, and includes one dedicated worked-problems day paid for by the 1.5 days convolution used in Fall. If Fall's Notes 6-7 pace without convolution was already about 8 days, the worked-problems day comes out of the 2 reserve days instead; D01 checks this.

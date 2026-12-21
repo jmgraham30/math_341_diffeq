@@ -217,6 +217,11 @@ Status: **decided 2026-12-19** | Was blocking: F01 (archive part)
 Rec.: the `fall2026-final` tag is the archive; the live site (deployed from `main`'s `_site/`) stays the Fall site until release D11.1 (Jan 25), after which Fall can be rebuilt from the tag if ever needed. Optional: turn on Netlify branch deploys for `spring2027-revisions` to preview the Spring site before the merge (a Netlify setting only you can change).
 Decision: as recommended. The `fall2026-final` tag is the archive; the live site stays Fall until D11.1; Netlify branch deploys optional (your setting).
 
+### Q35. Names of the two Laplace translation properties
+Status: **decided 2026-12-21** | Affects: R06, R12, R14, D02, R05 formula sheets
+Materials used five names (shift property, first shift property, first shifting theorem; switching property, second shifting theorem).
+Decision: use Logan's names, **shift property** (e^{at}f(t) <-> F(s-a)) and **switching property** (H(t-a)f(t-a) <-> e^{-as}F(s)), in all notes, slides, examples, solutions, handouts, homework and exams. Mention 'first/second shifting theorem' once, in Notes 6, so students recognize the names in other sources.
+
 ## Homework revision map (summary; details in `math_341_diffeq_tex/topics_details.md`)
 
 | Fall set (Logan pages) | Fate in Spring | What must change |
@@ -238,6 +243,7 @@ Decision: as recommended. The `fall2026-final` tag is the archive; the live site
 
 | Date | Question | Decision | Affects |
 |---|---|---|---|
+| 2026-12-21 | Q35 property names | 'Shift property' and 'switching property' everywhere; 'first/second shifting theorem' mentioned once | R06, R12, R14, D02, R05 |
 | 2026-12-19 | Q12 amended | Lab resubmission removed | R10, R01 |
 | 2026-12-19 | Q24 (complete), Q12 amended | Homework and labs graded for completion; labs are part of their homework set, no separate lab score or correctness rubric | D02, R10, R01, D09 |
 | 2026-12-19 | Q29 repo visibility | Tex repo is private: exam tags (and answer keys) may be committed there; the web repo is public | R05.9, R10.10 |
