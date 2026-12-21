@@ -44,6 +44,8 @@ Built from the Fall 2026 note sequence plus R06-R08. Section boundaries will mov
 
 Content-day counts are my estimates (`exam_dates_model.py`); revise them with your Fall pacing.
 
+**Pacing target (instructor, 2026-12-21):** Fall 2026 had about 6 spare days; four exams use about 2. Plan for about 2 spare days and give the remaining time to numerics for first-order IVPs and to worked problems on Laplace transforms and on eigenvalues/eigenvectors (BACKLOG A).
+
 Decided: Laplace stays before linear systems, as in Fall. The `notes_14` split (Part A early, Part B with nonlinear systems) is also decided.
 
 ## 4. Phases and timeline

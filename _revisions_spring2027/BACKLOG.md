@@ -27,6 +27,8 @@ Prompts worth answering for each unit:
 | 2026-12-19 | Eigenproblem (Notes 10) | Students struggled to find eigenvalues and eigenvectors, especially in the complex case | R08, R13, R12 |
 | 2026-12-19 | Exam scores (aggregate, n = 25) | See RETRO_FALL2026.md. Exam 1 was the lowest exam for 13 of 25 students; Exam 2 scores include points added back through corrections, so they overstate first-attempt performance; no per-problem scores, so item analysis must come from the graded papers (F07) | R05, F07 |
 | 2026-12-19 | Homework | Keep the 'For your amusement' jokes and the history-of-applications essays; revise the essays to reduce repetition and to highlight additional applications or extensions | D02, Q24 |
+| 2026-12-21 | Pacing (all units) | Fall 2026 ended with about 6 extra days after all notes plus a couple of extra topics (compared with Fall 2016), suggesting some topics went too fast. Four exams use about 2 of those days (about 4 left). Target: about 2 extra days, with the reallocated time going to (a) more thorough numerics for first-order scalar IVPs, (b) more worked problems on Laplace transforms and (c) more on linear algebra, especially eigenvalues and eigenvectors | D01, R07, R06, R08, R12 |
+| 2026-12-21 | Laplace audit | R06.1 findings in AUDIT_LAPLACE.md | R06.2 |
 
 ## B. Idea backlog (not yet promoted to a spec)
 

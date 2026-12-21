@@ -17,6 +17,7 @@ The folder starts with `_`, so Quarto ignores it when rendering the website. It 
 | `BACKLOG.md` | Parking lot for new ideas, plus Fall 2026 observations to feed the redesign | Any time an idea or problem occurs to you, including during Fall |
 | `CHANGELOG.md` | What was actually changed, when, in which commit | After finishing each task |
 | `RETRO_FALL2026.md` | Fall 2026 retrospective (F03): changes by unit, exam score summary (class-level only) | When F07 adds evaluation and item-analysis results |
+| `AUDIT_LAPLACE.md` | Laplace materials audit (R06.1): defects by skill, convolution touch list, input for R06.2 | Before R06.2 and the Notes 6-8 rewrite |
 | `HANDOFF.md` | Full-context hand-off for starting a new chat (read first) | Update before moving to a new chat or machine |
 | `FILE_INVENTORY.md` | Generated list of files to modify, files to create, and files touched by several tasks (`status.py inventory`) | Regenerate after editing the tracker |
 | `status.py` | Reads `tracker.csv`: what is ready, blocked, due soon, or touches a given file | Start of every work session |

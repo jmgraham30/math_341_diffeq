@@ -130,6 +130,7 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `Syllabus/MATH341_AtAGlance_Spring2027.tex` | R01.3 |
 | `_COURSE-NOTES.md` | F02 |
 | `_calendar-body.md` | R02.2 |
+| `_revisions_spring2027/AUDIT_LAPLACE.md` | R06.1 |
 | `_revisions_spring2027/BLUEPRINT.md` | R05.1 |
 | `_revisions_spring2027/EXAM_STYLE.md` | R12.1 |
 | `_revisions_spring2027/SEQUENCE.md` | D01 |
