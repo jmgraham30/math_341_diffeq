@@ -28,7 +28,8 @@ PY_RULES = [
     (re.compile(r"""cmap\s*=\s*['"](jet|hsv|rainbow|gist_rainbow|Set1|Set2|tab10|tab20|Paired|Spectral)['"]"""), "colormap without monotone lightness: use cividis, viridis or Greys"),
 ]
 PLOT_CALL = re.compile(r"\.plot\(|plt\.plot\(")
-DISTINCT = re.compile(r"(linestyle|ls\s*=|marker|dashes|'--'|\"--\"|':'|\":\"|'-\.'|\"-\.\"|'o'|\"o\"|EXACT|APPROX|EQ_STYLE|FIELD)")
+FMT = r"""['"](?:[osd^v*+xpDh<>.]?(?:--|-\.|-|:)[osd^v*+xpDh<>]?|[osd^v*+xpDh<>](?:--|-\.|-|:)?|[bgrcmykw]?(?:--|-\.|:))[bgrcmykw]?['"]"""
+DISTINCT = re.compile(r"(linestyle|ls\s*=|marker|dashes|EXACT|APPROX|EQ_STYLE|FIELD|" + FMT + r")")
 
 
 def tex_findings(path):

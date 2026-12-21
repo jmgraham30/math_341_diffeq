@@ -16,7 +16,14 @@ execute:
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
-from styles.diffeq_plot import use_style, label_line, EXACT, APPROX
+try:
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX
+except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
+    import os, urllib.request
+    os.makedirs("styles", exist_ok=True)
+    for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX
 use_style()
 ```
 

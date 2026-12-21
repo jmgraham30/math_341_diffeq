@@ -1,0 +1,275 @@
+---
+title: "Notes 12.5"
+subtitle: "Numerical Methods for Systems"
+jupyter: diffeq_py
+license: "CC BY-NC-SA 4.0"
+bibliography: diffeq_bib.bib
+execute:
+  warning: false
+  error: false
+---
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+from IPython.display import display, Math
+try:
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX
+except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
+    import os, urllib.request
+    os.makedirs("styles", exist_ok=True)
+    for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX
+use_style()
+
+# Reference problem from Notes 2.5: x' = t - x, x(0) = 1, exact solution t - 1 + 2 e^{-t}
+f_ex = lambda t, x: t - x
+exact_ex = lambda t: t - 1 + 2 * np.exp(-t)
+```
+
+::: {.callout-note}
+**Estimated reading time:** 40--60 minutes. This material corresponds to **Section 6.3** of [@logan2015first]. The methods for a single equation (Euler, modified Euler, RK4, order and error) are in [Notes 2.5](notes_02_r01.qmd); here they are extended to systems, and we use `solve_ivp` to simulate the nonlinear systems of Notes 12.
+:::
+
+::: {.callout-warning}
+**Spring 2027 note.** This page was moved from the second half of Fall 2026's Notes 14. It will be refreshed before Unit 4 (task R07.6): stiffness demonstration, checks against the phase-plane analysis of Notes 12, units and figure style.
+:::
+
+## Goals
+
+In these notes, we will:
+
+1. Extend the Euler, modified Euler and RK4 methods to systems $x' = f(t,x,y)$, $y' = g(t,x,y)$.
+2. Use `scipy.integrate.solve_ivp` to simulate systems, choose a solver and set tolerances.
+3. Recognize **stiff** equations and choose a stiff solver for them.
+
+---
+
+::: {.callout-note}
+## Stiff Equations
+Some differential equations are **stiff**: they have components that change at vastly different time scales. Simple slope-following methods like Euler and even RK4 require extremely small step sizes to remain stable on stiff problems. **Stiff solvers** (e.g., backward Euler, implicit Runge–Kutta) are required; `scipy` provides these via the `method='Radau'` or `method='BDF'` options in `solve_ivp`.
+:::
+
+---
+
+## Section 6.3 — Numerical Methods for Systems
+
+The single-equation methods extend immediately to the two-dimensional system
+
+$$
+x' = f(t, x, y), \qquad y' = g(t, x, y),
+$$
+
+with initial conditions $x(t_0) = x_0$, $y(t_0) = y_0$. We write $X_n \approx x(t_n)$ and $Y_n \approx y(t_n)$.
+
+### Euler Method for Systems
+
+$$
+X_{n+1} = X_n + h\,f(t_n, X_n, Y_n),
+$$
+$$
+Y_{n+1} = Y_n + h\,g(t_n, X_n, Y_n).
+$$
+
+### Modified Euler Method for Systems
+
+**Predictors:**
+$$\widetilde{X}_{n+1} = X_n + h\,f(t_n, X_n, Y_n), \qquad \widetilde{Y}_{n+1} = Y_n + h\,g(t_n, X_n, Y_n).$$
+
+**Correctors:**
+$$X_{n+1} = X_n + \frac{h}{2}\bigl[f(t_n, X_n, Y_n) + f(t_{n+1}, \widetilde{X}_{n+1}, \widetilde{Y}_{n+1})\bigr],$$
+$$Y_{n+1} = Y_n + \frac{h}{2}\bigl[g(t_n, X_n, Y_n) + g(t_{n+1}, \widetilde{X}_{n+1}, \widetilde{Y}_{n+1})\bigr].$$
+
+### Runge–Kutta Method for Systems
+
+Compute eight slopes at each step:
+
+$$
+k_{11} = f(t_n, X_n, Y_n), \quad k_{21} = g(t_n, X_n, Y_n),
+$$
+$$
+k_{12} = f\!\left(t_n+\tfrac{h}{2},\; X_n+\tfrac{h}{2}k_{11},\; Y_n+\tfrac{h}{2}k_{21}\right), \quad
+k_{22} = g\!\left(t_n+\tfrac{h}{2},\; X_n+\tfrac{h}{2}k_{11},\; Y_n+\tfrac{h}{2}k_{21}\right),
+$$
+$$
+k_{13} = f\!\left(t_n+\tfrac{h}{2},\; X_n+\tfrac{h}{2}k_{12},\; Y_n+\tfrac{h}{2}k_{22}\right), \quad
+k_{23} = g\!\left(t_n+\tfrac{h}{2},\; X_n+\tfrac{h}{2}k_{12},\; Y_n+\tfrac{h}{2}k_{22}\right),
+$$
+$$
+k_{14} = f(t_n+h,\; X_n+hk_{13},\; Y_n+hk_{23}), \quad
+k_{24} = g(t_n+h,\; X_n+hk_{13},\; Y_n+hk_{23}).
+$$
+
+Then:
+
+$$
+X_{n+1} = X_n + \frac{h}{6}(k_{11} + 2k_{12} + 2k_{13} + k_{14}),
+$$
+$$
+Y_{n+1} = Y_n + \frac{h}{6}(k_{21} + 2k_{22} + 2k_{23} + k_{24}).
+$$
+
+The global errors remain order $h$, $h^2$, and $h^4$ for Euler, modified Euler, and RK4, respectively. The procedure extends in the same way to systems of any dimension.
+
+---
+
+## Using `scipy.integrate.solve_ivp`
+
+### Why Use `solve_ivp`?
+
+Rather than programming the methods above from scratch (which is valuable for understanding), in practice we use `scipy.integrate.solve_ivp`, which:
+
+- Implements high-quality, **adaptive step-size** methods that automatically tighten $h$ where the solution changes rapidly and relax it where it is smooth.
+- Provides multiple solvers: `'RK45'` (default, explicit 4th/5th-order), `'RK23'`, `'DOP853'`, `'Radau'` (stiff), `'BDF'` (stiff), `'LSODA'`.
+- Returns a rich result object with solution values, time points, success/failure status, and optionally a dense interpolant.
+
+### Basic Usage
+
+```{python}
+#| code-fold: false
+#| label: fig-scipy-basic
+#| fig-cap: "Solving $x'=t-x$, $x(0)=1$ with `solve_ivp` using default RK45 (green circles) and a fixed fine grid (`dense_output=True`). The result is essentially indistinguishable from the exact solution (blue)."
+
+from scipy.integrate import solve_ivp
+
+# Define the right-hand side: must accept (t, y) where y is a 1-D array
+def rhs(t, y):
+    return [t - y[0]]       # y[0] is x(t)
+
+# Solve
+sol = solve_ivp(
+    fun     = rhs,          # right-hand side f(t, y)
+    t_span  = (0, 2),       # integration interval [t0, T]
+    y0      = [1.0],        # initial condition (list or array)
+    method  = 'RK45',       # solver (default; adaptive 4th/5th-order RK)
+    dense_output = True,    # enable continuous interpolant sol.sol(t)
+    rtol    = 1e-6,         # relative tolerance
+    atol    = 1e-8,         # absolute tolerance
+)
+
+print(f"Success: {sol.success}")
+print(f"Solver steps taken: {len(sol.t)}")
+print(f"x(2) ≈ {sol.y[0, -1]:.8f}  (exact: {exact_ex(2):.8f})")
+
+# Plot using the dense interpolant
+t_plot = np.linspace(0, 2, 400)
+x_interp = sol.sol(t_plot)[0]   # shape (1, 400) → take row 0
+
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(t_plot, exact_ex(t_plot), 'steelblue', lw=2.5, label='Exact')
+ax.plot(t_plot, x_interp, 'seagreen', lw=2.0, ls='--', label='solve_ivp RK45')
+ax.plot(sol.t, sol.y[0], 'go', markersize=5,
+        label=f'Adaptive steps (N={len(sol.t)})')
+ax.set_xlabel('$t$'); ax.set_ylabel('$x(t)$')
+ax.set_title(r"$x'=t-x$, $x(0)=1$ via `solve_ivp`")
+ax.legend(fontsize=9)
+plt.tight_layout()
+plt.show()
+```
+
+### Solving Systems with `solve_ivp`
+
+For a system, simply stack the state variables into a vector and define the right-hand side accordingly:
+
+```{python}
+#| code-fold: false
+#| label: fig-scipy-system
+#| fig-cap: "Lotka–Volterra predator–prey system solved with `solve_ivp`. Left: time series of prey $x(t)$ (steelblue) and predator $y(t)$ (crimson) showing the classic antiphase oscillations. Right: phase portrait showing the closed orbit around the non-trivial equilibrium, confirming the periodic nature of the solution."
+
+# Lotka-Volterra: x' = ax - bxy,  y' = -cy + dxy
+a, b, c, d = 0.6, 0.5, 0.3, 0.4
+
+def lv_rhs(t, z):
+    x, y = z
+    return [a*x - b*x*y,
+            -c*y + d*x*y]
+
+sol_lv = solve_ivp(
+    fun          = lv_rhs,
+    t_span       = (0, 60),
+    y0           = [c/d + 0.4, a/b],   # perturbed from equilibrium
+    method       = 'RK45',
+    dense_output = True,
+    rtol         = 1e-9,
+    atol         = 1e-11,
+    max_step     = 0.05,
+)
+
+t_p = np.linspace(0, 60, 1500)
+z_p = sol_lv.sol(t_p)
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
+
+axes[0].plot(t_p, z_p[0], 'steelblue', lw=2.5, label='$x(t)$ prey')
+axes[0].plot(t_p, z_p[1], 'crimson',   lw=2.5, label='$y(t)$ predator')
+axes[0].axhline(c/d, color='steelblue', ls=':', lw=1, alpha=0.7)
+axes[0].axhline(a/b, color='crimson',   ls=':', lw=1, alpha=0.7)
+axes[0].set_xlabel('$t$'); axes[0].set_ylabel('Population')
+axes[0].set_title('Lotka–Volterra time series')
+axes[0].legend(fontsize=9)
+
+axes[1].plot(z_p[0], z_p[1], 'seagreen', lw=1.8)
+axes[1].plot(c/d, a/b, 'o', color='steelblue', markersize=9,
+             label=f'Equilibrium $({c/d:.2f},{a/b:.2f})$')
+axes[1].set_xlabel('$x$ (prey)'); axes[1].set_ylabel('$y$ (predator)')
+axes[1].set_title('Phase portrait')
+axes[1].legend(fontsize=9)
+
+plt.suptitle(f'Lotka–Volterra ($a={a}$, $b={b}$, $c={c}$, $d={d}$)', fontsize=11)
+plt.tight_layout()
+plt.show()
+```
+
+### Key `solve_ivp` Options
+
+| Option | Purpose | Typical value |
+|---|---|---|
+| `method` | Solver algorithm | `'RK45'` (default), `'Radau'` (stiff) |
+| `t_eval` | Times at which to store solution | `np.linspace(t0, T, 500)` |
+| `dense_output` | Enable `sol.sol(t)` interpolant | `True` |
+| `rtol` | Relative tolerance | `1e-6` (default `1e-3`) |
+| `atol` | Absolute tolerance | `1e-8` (default `1e-6`) |
+| `max_step` | Upper bound on step size | Useful for periodic problems |
+| `events` | Detect zero-crossings | Function returning scalar |
+
+::: {.callout-tip}
+## Choosing a Solver
+- **Non-stiff problems** (most problems in this course): `'RK45'` (default) is excellent.
+- **Stiff problems** (large Jacobian eigenvalue spread): use `'Radau'` or `'BDF'`.
+- **High accuracy needed**: `'DOP853'` (8th-order explicit).
+- **When in doubt**: try `'RK45'` first. If it is slow or fails to converge, switch to `'Radau'`.
+:::
+
+---
+
+---
+
+## Summary
+
+- Euler, modified Euler and RK4 extend to systems by applying the same formulas to each component, using the current values of all components; their orders (1, 2, 4) are unchanged.
+- `solve_ivp` (default `RK45`) chooses the step size automatically; use `Radau` or `BDF` for stiff problems.
+- Simulations are a check on qualitative analysis (equilibria, nullclines, linearization), not a replacement for it.
+
+These notes are also viewable as a slide deck presentation: [Open slides in full screen](https://math341diffeq.netlify.app/notes_12_r01_slides.html){target="_blank"}
+
+::: {.callout-note}
+**Next:** Notes 13, applications of nonlinear systems.
+:::
+
+---
+
+## References
+
+::: {#refs}
+:::
+
+## Reuse
+
+[![](http://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-nc-sa.png?raw=1){fig-align="left" width=15%}](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode)
+
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
