@@ -50,7 +50,8 @@ This file is kept **identical in both repos** (`math_341_diffeq/_COURSE-NOTES.md
 - `python_scripts/` holds code extracted from the pages by `extract_python.py`.
 - `_site/` is committed and deployed by Netlify; `_freeze/` is created by `freeze: auto`.
 - `_revisions_spring2027/` is the planning system (tracker, specs, decisions); Quarto ignores it.
-- Planned: `notebooks/` (labs, Q13), `calendar.qmd` and `schedule/` (R02, ported from MATH 114), `videos.qmd` (R15), key-examples pages (R14).
+- `calendar.qmd` (navbar "Calendar") includes `_calendar-body.md`, which `schedule/build_calendar.py` generates from `schedule/calendar.yml` together with `downloads/MATH341_Spring2027_Calendar.{ics,pdf}` and the tex copy `Calendar/Spring2027/` in the tex repo. Edit only `calendar.yml`, then run `python3 schedule/build_calendar.py --pdf` (needs PyYAML and xelatex) and re-render. Each day names its notes file (`notes:`) and the homework set that covers it (`hw:`); the build warns if a set includes a topic taught less than two days before it is due (Q36). Snow day: add the date under `cancelled` and rebuild.
+- Planned: `notebooks/` (labs, Q13), `videos.qmd` (R15), key-examples pages (R14).
 
 ## 4. LaTeX repo (`math_341_diffeq_tex`, private)
 

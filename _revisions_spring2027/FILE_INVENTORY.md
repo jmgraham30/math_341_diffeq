@@ -114,7 +114,7 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | File | Task |
 |---|---|
 | `(private location)` | R10.10 |
-| `Calendar/Spring_2027/MATH341_Calendar_Spring2027.tex` | R02.3 |
+| `Calendar/Spring2027/MATH341_Calendar_Spring2027.tex` | R02.3 |
 | `Exams/Spring2027/` | R05.2 |
 | `Exams/Spring2027/Exam01/` | R05.3 |
 | `Exams/Spring2027/Exam02/` | R05.4 |

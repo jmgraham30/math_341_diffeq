@@ -16,3 +16,5 @@ One line per finished task: date | task ID | what changed | repo@commit.
 | 2026-12-21 | R06.2 | Choose new Laplace structure and update unit map inputs: Structure approved (AUDIT_LAPLACE.md sec. 8); Q35 names | |
 | 2026-12-21 | D01 | Course sequence v2: section-by-section day-by-day map using the decided exam dat: SEQUENCE.md approved; Q7 amended (bifurcation to Exam 2); Q36 homework rule, 10 sets | |
 | 2026-12-21 | F02 | Write _COURSE-NOTES.md handoff for MATH 341 (scope, pedagogy, conventions, tooli: _COURSE-NOTES.md written, identical in both repos | |
+| 2026-12-21 | R02.1 | Port calendar tooling from MATH 114 (schedule/build_calendar.py, calendar.yml) a: schedule/build_calendar.py ported and adapted (notes keys, hw sets with Q36 check, grayscale PDF) | |
+| 2026-12-21 | R02.2 | Fill calendar.yml segments from SEQUENCE.md with the decided exam dates; build; : calendar.yml filled from SEQUENCE.md; build has no warnings; exams on fixed dates | |
