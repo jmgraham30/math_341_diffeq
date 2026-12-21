@@ -121,3 +121,13 @@ He answers decision questions quickly and often says "go with your recommendatio
 ### Suggested opening prompt
 
 > I'm continuing a project from another chat. Read `_revisions_spring2027/HANDOFF.md` first, then `README.md` and `PLAN.md` in the same folder (in the `math_341_diffeq` repo), and run `status.py summary` and `status.py ready`. Summarize where we are in a few lines, list the open decisions, and propose what to do next. Do not change any course materials until I say so.
+
+## 13. Status update, 2026-12-21 (second chat)
+
+Done in this chat (details in DECISIONS log, CHANGELOG, tracker):
+- **Decisions:** F01 (tags, web branch; tex stays on `main`, Q33/Q34), F03 retrospective (RETRO_FALL2026.md), F04 (Q9, Q22-Q24, Q29 tex repo private, Q35 Laplace names, Q36 homework rule and 10 sets, Q37 exam aids/late HW), F07/F08 added.
+- **Planning documents:** AUDIT_LAPLACE.md (R06.1-R06.2 approved), SEQUENCE.md (D01 approved, bifurcation moved to Exam 2), SKILLS.md (C1-C8, S1.1-S4.5 incl. S3.6), SYLLABUS_TEXT.md (R03, R10.11, R11 blocks), NUMERICS_SPLIT.md, UNITS_CONVENTIONS.md, EXAM_STYLE.md, LABS_ARCHITECTURE.md.
+- **Tooling:** calendar builder (`schedule/`, calendar page, .ics/PDF), F06 grayscale style (`styles/`, `tools/check_grayscale.py`, tex `Styles/diffeq341print.sty`), `_COURSE-NOTES.md` in both repos.
+- **Unit 1 course materials (first edits):** new notes_02_r01 (+slides, examples_02_r01), notes_12_r01 moved from notes_14 (refresh pending, R07.6), notes_14 stub; Notes 1-3 and slides revised (units, models, exam-style problems, sketching checklists, grayscale); Labs 1-2 + template (keys in tex `Labs/`); labs.qmd; HW1, HW2, phase-line practice set (+ keys) in tex `Homework/Spring2027/`.
+
+Still open for Unit 1: examples_01/02 conventions pass (R09.2), fresh-Colab lab test after the merge (R10.12), week labels (R02.4), Exam 1 kit (R05, due Feb 3), syllabus pages (R01.1-R01.2), quarto render check of every changed page (not possible in the sandbox).
