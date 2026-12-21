@@ -14,3 +14,4 @@ One line per finished task: date | task ID | what changed | repo@commit.
 | 2026-12-19 | F04 | Resolve remaining decisions in DECISIONS.md (only Q9 observations, Q17 marker de: All P1-blocking decisions settled (Q9, Q22, Q23, Q24, Q29, Q33, Q34); Q17 label detail non-blocking | |
 | 2026-12-21 | R06.1 | Audit Laplace materials against Fall observations; list concrete defects (needs : Audit in AUDIT_LAPLACE.md | |
 | 2026-12-21 | R06.2 | Choose new Laplace structure and update unit map inputs: Structure approved (AUDIT_LAPLACE.md sec. 8); Q35 names | |
+| 2026-12-21 | D01 | Course sequence v2: section-by-section day-by-day map using the decided exam dat: SEQUENCE.md approved; Q7 amended (bifurcation to Exam 2); Q36 homework rule, 10 sets | |

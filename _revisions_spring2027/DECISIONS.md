@@ -58,6 +58,7 @@ Decision: Option 2: keep `notes_NN.qmd` filenames, retitle notes descriptively (
 Status: **decided 2026-12-01 (Plan A), subject to the D01 day-by-day refinement**
 Decision: Exam 1: Notes 1-2, numerics Part A (`notes_02_r01`), Notes 3 (phase line, bifurcation). Exam 2: existence and uniqueness (`notes_03_r01`), second-order motivation (`notes_03_r02`), Notes 4-5. Exam 3: Notes 6-8 (Laplace, impulses, transfer function) and Notes 9 (systems motivation, self-contained 2x2 linear algebra). Exam 4: Notes 10-11 (eigenproblem, solving systems, phase plane), Notes 12 (nonlinear) with `notes_12_r01` (numerics Part B), Notes 13 (applications). Final: cumulative.
 
+Amended 2026-12-21 (D01, instructor accepted): bifurcation moves to the first class after Exam 1. Exam 1 = Notes 1-2, numerics A (`notes_02_r01`), Notes 3 phase lines and stability. Exam 2 = bifurcation (end of Notes 3), existence and uniqueness, second-order motivation, Notes 4-5. Exams 3 and 4 unchanged. Day-by-day map in SEQUENCE.md.
 ### Q8. Laplace before or after linear systems?
 Status: **decided 2026-11-30**
 Decision: Laplace stays before linear systems, as in Fall.
@@ -107,6 +108,7 @@ With Friday collection and the decided exam dates, three sets fall just after an
 Rec.: (b) for HW3 (move phase-line problems into a Feb 12 set or practice problems) and keep light sets where content is new (HW6).
 Decision: Recommendation accepted. HW3's phase-line and bifurcation problems fold into the set due Fri Feb 12 (or become practice problems), so nothing is collected on Fri Feb 19 after Exam 1. HW6 (Fri Mar 19) stays as a light set on the new Laplace material. HW9 (Fri Apr 16) stays: its content (eigenvalue problem, solving linear systems) is Unit 4 material, not on Exam 3. Consequence: 10 graded sets instead of 11; D02 settles the numbering and checks that the Feb 12 set (which also holds Lab 2) is not too long.
 
+Superseded in part 2026-12-21 by Q36: phase lines are taught Feb 12-15, so they become ungraded practice before Exam 1 rather than part of the Feb 12 set; the set numbering and due dates are now those in Q36.
 ### Q23. Which unassigned Logan material is in scope for Spring?
 Status: **decided 2026-12-19** | Was blocking: D02.3-D02.4, R05, R13
 Fall assigned no homework from: 4.6 nonhomogeneous systems (a Fall examples page `examples_09` covers it), 5.2 nonlinear mechanics, 5.4 advanced techniques (periodic orbits), 5.5 bifurcations, 2.4.1 Cauchy-Euler, 2.5-2.6 (starred). `topics_details.md` does not list them. Confirm they stay out of the required sequence (additional topic or not covered).
@@ -222,6 +224,11 @@ Status: **decided 2026-12-21** | Affects: R06, R12, R14, D02, R05 formula sheets
 Materials used five names (shift property, first shift property, first shifting theorem; switching property, second shifting theorem).
 Decision: use Logan's names, **shift property** (e^{at}f(t) <-> F(s-a)) and **switching property** (H(t-a)f(t-a) <-> e^{-as}F(s)), in all notes, slides, examples, solutions, handouts, homework and exams. Mention 'first/second shifting theorem' once, in Notes 6, so students recognize the names in other sources.
 
+### Q36. Homework coverage rule and due dates
+Status: **decided 2026-12-21** (D01) | Affects: D02, R02, R01, R10
+The draft due dates were set before the day map; against it most sets fell due on or before the day their material was taught.
+Decision: 10 sets; a Friday set covers material taught through the Wednesday before: HW1 Fri Feb 5 (Notes 1, slope fields, separable; Lab 1); HW2 Fri Feb 12 (linear first-order, numerics A; Lab 2); ungraded practice on phase lines before Exam 1; HW3 Fri Feb 26 (bifurcation, existence/uniqueness, second-order motivation); HW4 Fri Mar 12 (constant coefficients, undetermined coefficients, variation of parameters; resonance as practice); HW5 Fri Mar 19 (light: transforms from the definition); HW6 Fri Apr 2 (Laplace properties, Heaviside, inverse/partial fractions, IVPs, discontinuous forcing); HW7 Fri Apr 9 (impulses, transfer function, systems motivation, 2x2 algebra); HW8 Fri Apr 23 (2x2 eigenvalues/eigenvectors, Notes 10); HW9 Fri Apr 30 (Notes 11 phase plane, nonlinear equilibria and linearization; Lab 4); HW10 Wed May 5 (nonlinear phase portraits; Lab 5; numerics B and applications as practice). Nothing collected Fri Feb 19 or Fri Apr 16. HW10's date (Wed May 5, the Exam 4 review day, rather than Mon May 10 after the exam) is Claude's choice, consistent with Q22's aim of collecting nothing right after an exam; change it if you prefer.
+
 ## Homework revision map (summary; details in `math_341_diffeq_tex/topics_details.md`)
 
 | Fall set (Logan pages) | Fate in Spring | What must change |
@@ -243,6 +250,7 @@ Decision: use Logan's names, **shift property** (e^{at}f(t) <-> F(s-a)) and **sw
 
 | Date | Question | Decision | Affects |
 |---|---|---|---|
+| 2026-12-21 | D01 map; Q7 amended; Q36 | Day-by-day map approved (SEQUENCE.md); bifurcation moves to Exam 2; homework rule 'covers material through the Wednesday before', 10 sets (HW10 Wed May 5) | R02, R03.1, R04.1, D02, R05, PLAN 7 |
 | 2026-12-21 | Laplace structure (R06.2) | Approved as in AUDIT_LAPLACE.md sec. 8: Notes 6 definition/properties/inverse (3 days), Notes 7 IVPs incl. a worked-problems day (3.5), Notes 8 impulses and transfer functions without convolution (1.5), convolution in topics_06_r01, toolkit handout | R06.3-R06.7, D01 |
 | 2026-12-21 | Q35 property names | 'Shift property' and 'switching property' everywhere; 'first/second shifting theorem' mentioned once | R06, R12, R14, D02, R05 |
 | 2026-12-19 | Q12 amended | Lab resubmission removed | R10, R01 |

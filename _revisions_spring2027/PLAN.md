@@ -30,14 +30,14 @@ Twelve revisions (R01-R11 requested, R12 added from student feedback) plus the d
 - No class: Spring Break Feb 27-Mar 7; Easter Break Mar 25-29. Mid-semester grades due Mar 17. Last day to withdraw Apr 9.
 - **MATH 341 meets Mon/Tue/Wed/Fri 9:00-9:50 a.m. in LSC 329** (confirmed 2026-11-30), the same days as MATH 114 (8:00-8:50). So 114's exam dates and Tuesday review days carry over directly (MATH 341 has its own exam dates, DECISIONS Q2).
 
-## 3. Straw-man course map (to be validated, not decided)
+## 3. Course map (summary; the approved day-by-day map is SEQUENCE.md, 2026-12-21)
 
 Built from the Fall 2026 note sequence plus R06-R08. Section boundaries will move once class-day counts are known (D01 produces the real map).
 
 | Segment | Content (Notes numbers are Fall 2026 files) | Ends with |
 |---|---|---|
-| Unit 1 (11 content days) | Modeling, units, what a DE is (N1); slope fields, separable, linear first-order (N2); **numerical methods for first-order IVPs (new `notes_02_r01`, textbook 6.2)**; phase line, bifurcation (N3); Labs 1-2 | **Exam 1, Wed Feb 17** |
-| Unit 2 (8) | Existence and uniqueness (new `notes_03_r01`); second-order motivation (new `notes_03_r02`); second-order linear, undetermined coefficients, variation of parameters, resonance (N4-N5); Lab on oscillators or the oscillator tool | **Exam 2, Tue Mar 16** |
+| Unit 1 (11 content days) | Modeling, units, what a DE is (N1); slope fields, separable, linear first-order (N2); **numerical methods for first-order IVPs (new `notes_02_r01`, textbook 6.2)**; phase lines and stability (N3); Labs 1-2 | **Exam 1, Wed Feb 17** |
+| Unit 2 (9) | Bifurcation (end of N3); existence and uniqueness (new `notes_03_r01`); second-order motivation (new `notes_03_r02`); second-order linear, undetermined coefficients, variation of parameters, resonance (N4-N5); Lab on oscillators or the oscillator tool | **Exam 2, Tue Mar 16** |
 | Unit 3 (11) | Laplace transforms (N6-N8, revised; convolution moved to an additional topic); systems motivation and self-contained 2x2 linear algebra (rewritten N9) | **Exam 3, Tue Apr 13** |
 | Unit 4 (11) | Eigenproblem and solving linear systems (N10); phase plane (N11); nonlinear systems (N12); numerical methods for systems (new `notes_12_r01`); applications (N13); Labs 4-5 | **Exam 4, Fri May 7** |
 | Wrap-up | Final flex days (about 4 class days May 10-14), additional topics, review | Cumulative final (window May 17-21; date to be posted) |
@@ -118,9 +118,9 @@ Each unit has a **release checklist**: notes + slides, examples, practice items,
 | Release | Deadline | Contents |
 |---|---|---|
 | R-0 Syllabus | Jan 20 | Syllabus (qmd+tex), calendar (page, PDF, .ics), LMS ready |
-| R-1 Unit 1 | Jan 22 | Notes 1-3 and numerics (`notes_02_r01`), Labs 1-2, HW1-3, units/interpretation conventions applied |
+| R-1 Unit 1 | Jan 22 | Notes 1-3 and numerics (`notes_02_r01`), Labs 1-2, HW1-2 and the phase-line practice set, units/interpretation conventions applied |
 | Exam 1 kit | Feb 3 (2 weeks before Feb 17) | Exam, solutions, study guide, formula sheet, review page |
-| R-2 Unit 2 | Feb 12 | `notes_03_r01`, `notes_03_r02`, Notes 4-5, HW |
+| R-2 Unit 2 | Feb 12 | Bifurcation part of Notes 3, `notes_03_r01`, `notes_03_r02`, Notes 4-5, HW3-HW4 |
 | Exam 2 kit | Mar 2 (before and around Spring Break; exam Mar 16) | |
 | R-3 Unit 3 | Mar 12 (Laplace) and Mar 24 (rewritten Notes 9) | Revised Laplace, linear algebra, HW |
 | Exam 3 kit | Mar 30 (exam Apr 13) | |

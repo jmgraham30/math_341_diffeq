@@ -125,7 +125,7 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `Homework/Spring2027/` | D02.2, D02.3, D02.4, D02.5 |
 | `Homework/Spring2027/HW01Spring2027.tex` | D02.1 |
 | `Homework/Spring2027/HW02Spring2027.tex` | D02.1 |
-| `Homework/Spring2027/HW03Spring2027.tex` | D02.1 |
+| `Homework/Spring2027/PracticePhaseLines.tex` | D02.1 |
 | `Syllabus/MATH341Spring2027.tex` | R01.2 |
 | `Syllabus/MATH341_AtAGlance_Spring2027.tex` | R01.3 |
 | `_COURSE-NOTES.md` | F02 |

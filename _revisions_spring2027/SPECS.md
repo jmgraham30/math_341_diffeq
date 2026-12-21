@@ -215,7 +215,7 @@ Python/lab hooks named in the draft: slope fields (Lab 1), numerical methods Par
 | ID | Task | Notes |
 |---|---|---|
 | D01 | **Course sequence v2** (`SEQUENCE.md`): section-by-section unit map, exam coverage, skills mapping, forward-reference audit | Feeds R02-R08; the pivotal artifact |
-| D02 | Homework resequencing (problems written out in full, Q30; textbook exercises become a supplementary list): 11 sets, due Fridays Feb 5, 12, 19, 26, Mar 12, 19, Apr 2, 9, 16, 23, 30 (map in `topics_details.md` and DECISIONS); `Homework/Spring2027/HWnn`, each with units/interpretation part and lab pointers; problem lists for the calendar | Fall HW01-HW13 as starting material |
+| D02 | Homework resequencing (problems written out in full, Q30; textbook exercises become a supplementary list): 10 sets with due dates and coverage per Q36 (2026-12-21; supersedes the 11-set draft in `topics_details.md`); `Homework/Spring2027/HWnn`, each with units/interpretation part and lab pointers; problem lists for the calendar | Fall HW01-HW13 as starting material |
 | D03 | Solutions pages: `solutions_01-10`, `select_solutions`, `select_hw_solutions` re-synced with new numbering; keep selected answers only | |
 | D04 | Reviews: `review_01-03` become `review_01-04`; update `reviews.qmd` and its Colab table | Aligned with 4 exams |
 | D05 | Cheat sheet and glossary: `math341_cheatsheet.qmd`, `Handouts/math341_cheatsheet.tex`, `glossary.qmd` | Units, linear algebra, numerics terms |
