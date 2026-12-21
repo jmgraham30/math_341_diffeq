@@ -243,6 +243,7 @@ Decision: use Logan's names, **shift property** (e^{at}f(t) <-> F(s-a)) and **sw
 
 | Date | Question | Decision | Affects |
 |---|---|---|---|
+| 2026-12-21 | Laplace structure (R06.2) | Approved as in AUDIT_LAPLACE.md sec. 8: Notes 6 definition/properties/inverse (3 days), Notes 7 IVPs incl. a worked-problems day (3.5), Notes 8 impulses and transfer functions without convolution (1.5), convolution in topics_06_r01, toolkit handout | R06.3-R06.7, D01 |
 | 2026-12-21 | Q35 property names | 'Shift property' and 'switching property' everywhere; 'first/second shifting theorem' mentioned once | R06, R12, R14, D02, R05 |
 | 2026-12-19 | Q12 amended | Lab resubmission removed | R10, R01 |
 | 2026-12-19 | Q24 (complete), Q12 amended | Homework and labs graded for completion; labs are part of their homework set, no separate lab score or correctness rubric | D02, R10, R01, D09 |

@@ -73,7 +73,7 @@ Written 2026-12-21. Read: `notes_06/07/08` (+ slides), `examples_05`, `examples_
 - **A one-page "inverse transform toolkit" handout** (form selection, shift decision, Heaviside recipe), reused on the exam formula sheet.
 - **Time:** the class time Fall spent on convolution can become a Laplace worked-problems day. That leaves the 2 reserve days (see BACKLOG A, 2026-12-21) for numerics and for eigenvalues/eigenvectors. To be decided in D01.
 
-## 8. Proposed structure (R06.2, for approval; 2026-12-21)
+## 8. Structure (R06.2; approved 2026-12-21)
 
 Fall time: convolution took about 1.5 class days. Names: "shift property" and "switching property" everywhere; "first/second shifting theorem" mentioned once (Q35). Exam-style examples carry the R12 label; applications state units (R09).
 
