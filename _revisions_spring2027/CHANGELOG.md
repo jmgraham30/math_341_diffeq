@@ -30,3 +30,7 @@ One line per finished task: date | task ID | what changed | repo@commit.
 | 2026-12-21 | R12.1 | Define exam-style example standard and marker (length, time, units/interpretatio: EXAM_STYLE.md approved; CSS added; collapsed solutions | |
 | 2026-12-21 | R10.1 | Notebook architecture: notebooks/ folder, naming, Colab URL pattern (Q13); submi: LABS_ARCHITECTURE.md approved | |
 | 2026-12-21 | F06 | Grayscale-safe output (Q31): shared matplotlib style, LaTeX print settings, chec: styles/diffeq_gray.mplstyle + diffeq_plot.py; tools/check_grayscale.py (flags Fall Exam 1 colored links); tex Styles/diffeq341print.sty; slope-field test reads in grayscale | |
+| 2026-12-21 | R07.2 | Create notes_02_r01 from notes_14 Part A (6.2: Euler, improved Euler/RK2, RK4, e: notes_02_r01.qmd written; all numbers verified; code runs; grayscale clean; style fallback for Colab | |
+| 2026-12-21 | R07.3 | Slides for numerics Part A and trimmed Part B: notes_02_r01_slides.qmd; notes_12_r01_slides.qmd moved from notes_14_slides | |
+| 2026-12-21 | R07.4 | Split examples_11; reposition viz_numerical and apps/numerical.html in nav: examples_02_r01 created (Ex. 1, 3 moved + 3 new); examples_11 trimmed and renumbered; app links kept | |
+| 2026-12-21 | R07.8 | Sidebar, notes.qmd index, Colab table for the new numerics notes; replace notes_: sidebar, notes.qmd, examples.qmd, Colab tables; notes_14 stub | |
