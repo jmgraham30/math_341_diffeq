@@ -61,7 +61,7 @@ Paste this at the start of a session so nothing has to be re-explained:
 > Work only on that task, on the `spring2027-revisions` branch (web repo) or `main` (tex repo, pull first). Follow the conventions in `_COURSE-NOTES.md`.
 > When finished, check each acceptance item in the spec, run `scan_stale.sh`, and update the tracker and changelog.
 
-(`_COURSE-NOTES.md` for MATH 341 does not exist yet; creating it is task F02. The MATH 114 version is a good model.)
+(`_COURSE-NOTES.md` is in the root of both repos, kept identical; written 2026-12-21, F02.)
 
 ## Rules that keep the revision sound
 
