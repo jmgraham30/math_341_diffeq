@@ -46,6 +46,7 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `examples_11.qmd` | R07.4 |
 | `glossary.qmd` | D05 |
 | `index.qmd` | R01.1, R01.4, R01.5, R04.2, R14.7 |
+| `laplace_summary.qmd` | R06.5, R06.7 |
 | `math341_cheatsheet.qmd` | D05, R06.5, R06.7 |
 | `notes.qmd` | D07, R07.8, R13.8 |
 | `notes_01.qmd` | R09.2, R09.6, R12.2, R13.1, R15.7 |
@@ -83,7 +84,6 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `practice_bank_solutions.tex` | R05.8 |
 | `practice_finals.tex` | R05.8 |
 | `review_01.qmd` | D04.1 |
-| `review_02.qmd` | R06.5, R06.7 |
 | `reviews.qmd` | D04.1, D07 |
 | `scan_stale.sh` | R02.4, R14.8, R15.8 |
 | `schedule/build_calendar.py` | R02.4 |
@@ -192,6 +192,7 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `examples_02.qmd` | R09.2, R13.2 |
 | `examples_06.qmd` | R06.4, R06.7 |
 | `index.qmd` | R01.1, R01.4, R01.5, R04.2, R14.7 |
+| `laplace_summary.qmd` | R06.5, R06.7 |
 | `math341_cheatsheet.qmd` | D05, R06.5, R06.7 |
 | `notes.qmd` | D07, R07.8, R13.8 |
 | `notes_01.qmd` | R09.2, R09.6, R12.2, R13.1, R15.7 |
@@ -222,7 +223,6 @@ Fall-era files that no task lists are left unchanged (kept as the Fall 2026 reco
 | `notes_13_slides.qmd` | R09.5, R12.5 |
 | `notes_14.qmd` | R07.8, R09.5, R12.5, R13.8, R15.7 |
 | `notes_14_slides.qmd` | R07.3, R07.8, R09.5, R12.5, R13.8 |
-| `review_02.qmd` | R06.5, R06.7 |
 | `reviews.qmd` | D04.1, D07 |
 | `scan_stale.sh` | R02.4, R14.8, R15.8 |
 | `solutions_05.qmd` | D03, R06.4 |
