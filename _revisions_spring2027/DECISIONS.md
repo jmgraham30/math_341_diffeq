@@ -316,3 +316,4 @@ Decision: (1) The exam blueprint (private, tex `Exams/Spring2027/BLUEPRINT.md`) 
 | 2026-11-30 | Q8 Laplace position | Stays before linear systems | D01, R06 |
 | 2026-11-30 | Split of notes_14 | Part A (first-order IVP methods) moves after separable equations; Part B stays with systems | R07 |
 | 2026-12-22 | Skill wording (R04.2) | The syllabus (index.qmd = MATH341Spring2027.tex = SKILLS.md) is the single source; study guides copy it word for word. S3.3, S4.2-S4.5 reworded to match what is taught and examined; S1.4 uses "modified Euler". tools/check_syllabus.py checks qmd vs tex drift | R01, R04, R05 |
+| 2026-12-22 | Link policy | Links between website pages are relative (.qmd targets, checked by Quarto at render); PDFs, lab notebooks, README and anything sent out use absolute links. tools/ipynb_absolute_links.lua rewrites relative links to live-site addresses in the Colab (.ipynb) copies of pages | D07, D10 |
