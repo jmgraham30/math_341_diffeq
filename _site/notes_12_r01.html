@@ -575,20 +575,21 @@ window.Quarto = {
    
   <ul>
   <li><a href="#goals" id="toc-goals" class="nav-link active" data-scroll-target="#goals">Goals</a></li>
-  <li><a href="#section-6.3-numerical-methods-for-systems" id="toc-section-6.3-numerical-methods-for-systems" class="nav-link" data-scroll-target="#section-6.3-numerical-methods-for-systems">Section 6.3 — Numerical Methods for Systems</a>
+  <li><a href="#sec-vector" id="toc-sec-vector" class="nav-link" data-scroll-target="#sec-vector">Methods for Systems, in Vector Form</a>
   <ul class="collapse">
-  <li><a href="#euler-method-for-systems" id="toc-euler-method-for-systems" class="nav-link" data-scroll-target="#euler-method-for-systems">Euler Method for Systems</a></li>
-  <li><a href="#modified-euler-method-for-systems" id="toc-modified-euler-method-for-systems" class="nav-link" data-scroll-target="#modified-euler-method-for-systems">Modified Euler Method for Systems</a></li>
-  <li><a href="#rungekutta-method-for-systems" id="toc-rungekutta-method-for-systems" class="nav-link" data-scroll-target="#rungekutta-method-for-systems">Runge–Kutta Method for Systems</a></li>
+  <li><a href="#sec-ex1" id="toc-sec-ex1" class="nav-link" data-scroll-target="#sec-ex1">Example 1: checking the order on a damped spring</a></li>
   </ul></li>
-  <li><a href="#using-scipy.integrate.solve_ivp" id="toc-using-scipy.integrate.solve_ivp" class="nav-link" data-scroll-target="#using-scipy.integrate.solve_ivp">Using <code>scipy.integrate.solve_ivp</code></a>
+  <li><a href="#sec-solve-ivp" id="toc-sec-solve-ivp" class="nav-link" data-scroll-target="#sec-solve-ivp">Simulating with <code>solve_ivp</code></a>
   <ul class="collapse">
-  <li><a href="#why-use-solve_ivp" id="toc-why-use-solve_ivp" class="nav-link" data-scroll-target="#why-use-solve_ivp">Why Use <code>solve_ivp</code>?</a></li>
-  <li><a href="#basic-usage" id="toc-basic-usage" class="nav-link" data-scroll-target="#basic-usage">Basic Usage</a></li>
-  <li><a href="#solving-systems-with-solve_ivp" id="toc-solving-systems-with-solve_ivp" class="nav-link" data-scroll-target="#solving-systems-with-solve_ivp">Solving Systems with <code>solve_ivp</code></a></li>
-  <li><a href="#key-solve_ivp-options" id="toc-key-solve_ivp-options" class="nav-link" data-scroll-target="#key-solve_ivp-options">Key <code>solve_ivp</code> Options</a></li>
+  <li><a href="#sec-ex2" id="toc-sec-ex2" class="nav-link" data-scroll-target="#sec-ex2">Example 2: does the simulation agree with the phase plane?</a></li>
+  <li><a href="#sec-ex3" id="toc-sec-ex3" class="nav-link" data-scroll-target="#sec-ex3">Example 3: how accurate is the simulation?</a></li>
   </ul></li>
-  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary">Summary</a></li>
+  <li><a href="#sec-stiff" id="toc-sec-stiff" class="nav-link" data-scroll-target="#sec-stiff">Stiff Systems</a>
+  <ul class="collapse">
+  <li><a href="#sec-two-scales" id="toc-sec-two-scales" class="nav-link" data-scroll-target="#sec-two-scales">A system with two time scales</a></li>
+  </ul></li>
+  <li><a href="#sec-summary" id="toc-sec-summary" class="nav-link" data-scroll-target="#sec-summary">Summary</a></li>
+  <li><a href="#sec-exam-style" id="toc-sec-exam-style" class="nav-link" data-scroll-target="#sec-exam-style">Exam-Style Problems</a></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   <li><a href="#reuse" id="toc-reuse" class="nav-link" data-scroll-target="#reuse">Reuse</a></li>
   </ul>
@@ -601,7 +602,7 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Notes 12.5</h1>
-<p class="subtitle lead">Numerical Methods for Systems</p>
+<p class="subtitle lead">Numerical Methods for Systems: Computing with solve_ivp</p>
 </div>
 
 
@@ -624,26 +625,21 @@ window.Quarto = {
 </header>
 
 
-<div id="69035694" class="cell" data-execution_count="1">
+<div id="70fd2331" class="cell" data-execution_count="1">
 <details class="code-fold">
-<summary>Show the code</summary>
+<summary>Show the setup code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> display, Math</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> styles.diffeq_plot <span class="im">import</span> use_style, label_line, EXACT, APPROX</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">ImportError</span>:  <span class="co"># e.g. in Colab: fetch the course plotting style from the repo</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> os, urllib.request</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    os.makedirs(<span class="st">"styles"</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _f <span class="kw">in</span> [<span class="st">"diffeq_plot.py"</span>, <span class="st">"diffeq_gray.mplstyle"</span>]:</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        urllib.request.urlretrieve(<span class="st">"https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/"</span> <span class="op">+</span> _f, <span class="st">"styles/"</span> <span class="op">+</span> _f)</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> styles.diffeq_plot <span class="im">import</span> use_style, label_line, EXACT, APPROX</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>use_style()</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Reference problem from Notes 2.5: x' = t - x, x(0) = 1, exact solution t - 1 + 2 e^{-t}</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>f_ex <span class="op">=</span> <span class="kw">lambda</span> t, x: t <span class="op">-</span> x</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>exact_ex <span class="op">=</span> <span class="kw">lambda</span> t: t <span class="op">-</span> <span class="dv">1</span> <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> np.exp(<span class="op">-</span>t)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> styles.diffeq_plot <span class="im">import</span> use_style</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">ImportError</span>:  <span class="co"># e.g. in Colab: fetch the course plotting style from the repo</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> os, urllib.request</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    os.makedirs(<span class="st">"styles"</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _f <span class="kw">in</span> [<span class="st">"diffeq_plot.py"</span>, <span class="st">"diffeq_gray.mplstyle"</span>]:</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        urllib.request.urlretrieve(<span class="st">"https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/"</span> <span class="op">+</span> _f, <span class="st">"styles/"</span> <span class="op">+</span> _f)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> styles.diffeq_plot <span class="im">import</span> use_style</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>use_style()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -656,221 +652,21 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>Estimated reading time:</strong> 40–60 minutes. This material corresponds to <strong>Section 6.3</strong> of <span class="citation" data-cites="logan2015first">(<a href="#ref-logan2015first" role="doc-biblioref">Logan 2015</a>)</span>. The methods for a single equation (Euler, modified Euler, RK4, order and error) are in <a href="./notes_02_r01.html">Notes 2.5</a>; here they are extended to systems, and we use <code>solve_ivp</code> to simulate the nonlinear systems of Notes 12.</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Warning
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><strong>Spring 2027 note.</strong> This page was moved from the second half of Fall 2026’s Notes 14. It will be refreshed before Unit 4 (task R07.6): stiffness demonstration, checks against the phase-plane analysis of Notes 12, units and figure style.</p>
+<p><strong>Estimated reading time:</strong> 50–60 minutes (one class day, with Python). This material corresponds to <strong>Section 6.3</strong> of <span class="citation" data-cites="logan2015first">(<a href="#ref-logan2015first" role="doc-biblioref">Logan 2015</a>)</span>. The methods for a single equation (Euler, modified Euler, RK4, order and error) are in <a href="./notes_02_r01.html">Notes 2.5</a>; here they are extended to systems, and we look at the choices you make when you simulate one: the solver, the tolerances, and what to do when a problem is <strong>stiff</strong>. Worked examples: <a href="./examples_11.html">Examples 11</a>.</p>
 </div>
 </div>
 <section id="goals" class="level2">
 <h2 class="anchored" data-anchor-id="goals">Goals</h2>
-<p>In these notes, we will:</p>
 <ol type="1">
-<li>Extend the Euler, modified Euler and RK4 methods to systems <span class="math inline">\(x' = f(t,x,y)\)</span>, <span class="math inline">\(y' = g(t,x,y)\)</span>.</li>
-<li>Use <code>scipy.integrate.solve_ivp</code> to simulate systems, choose a solver and set tolerances.</li>
-<li>Recognize <strong>stiff</strong> equations and choose a stiff solver for them.</li>
+<li><p>Write the Euler and RK4 methods for a system in <strong>vector form</strong>, and check their order on a problem with a known solution.</p></li>
+<li><p>Simulate systems with <code>scipy.integrate.solve_ivp</code>, set <strong>tolerances</strong>, and <strong>check</strong> a simulation (against an exact solution, a conserved quantity, a tighter tolerance, or the phase-plane analysis of Notes 12).</p></li>
+<li><p>Recognize a <strong>stiff</strong> system from its eigenvalues, explain why explicit methods struggle with it, and choose a stiff solver (<code>Radau</code>, <code>BDF</code>, <code>LSODA</code>).</p></li>
 </ol>
 <hr>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Stiff Equations
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Some differential equations are <strong>stiff</strong>: they have components that change at vastly different time scales. Simple slope-following methods like Euler and even RK4 require extremely small step sizes to remain stable on stiff problems. <strong>Stiff solvers</strong> (e.g., backward Euler, implicit Runge–Kutta) are required; <code>scipy</code> provides these via the <code>method='Radau'</code> or <code>method='BDF'</code> options in <code>solve_ivp</code>.</p>
-</div>
-</div>
-<hr>
 </section>
-<section id="section-6.3-numerical-methods-for-systems" class="level2">
-<h2 class="anchored" data-anchor-id="section-6.3-numerical-methods-for-systems">Section 6.3 — Numerical Methods for Systems</h2>
-<p>The single-equation methods extend immediately to the two-dimensional system</p>
-<p><span class="math display">\[
-x' = f(t, x, y), \qquad y' = g(t, x, y),
-\]</span></p>
-<p>with initial conditions <span class="math inline">\(x(t_0) = x_0\)</span>, <span class="math inline">\(y(t_0) = y_0\)</span>. We write <span class="math inline">\(X_n \approx x(t_n)\)</span> and <span class="math inline">\(Y_n \approx y(t_n)\)</span>.</p>
-<section id="euler-method-for-systems" class="level3">
-<h3 class="anchored" data-anchor-id="euler-method-for-systems">Euler Method for Systems</h3>
-<p><span class="math display">\[
-X_{n+1} = X_n + h\,f(t_n, X_n, Y_n),
-\]</span> <span class="math display">\[
-Y_{n+1} = Y_n + h\,g(t_n, X_n, Y_n).
-\]</span></p>
-</section>
-<section id="modified-euler-method-for-systems" class="level3">
-<h3 class="anchored" data-anchor-id="modified-euler-method-for-systems">Modified Euler Method for Systems</h3>
-<p><strong>Predictors:</strong> <span class="math display">\[\widetilde{X}_{n+1} = X_n + h\,f(t_n, X_n, Y_n), \qquad \widetilde{Y}_{n+1} = Y_n + h\,g(t_n, X_n, Y_n).\]</span></p>
-<p><strong>Correctors:</strong> <span class="math display">\[X_{n+1} = X_n + \frac{h}{2}\bigl[f(t_n, X_n, Y_n) + f(t_{n+1}, \widetilde{X}_{n+1}, \widetilde{Y}_{n+1})\bigr],\]</span> <span class="math display">\[Y_{n+1} = Y_n + \frac{h}{2}\bigl[g(t_n, X_n, Y_n) + g(t_{n+1}, \widetilde{X}_{n+1}, \widetilde{Y}_{n+1})\bigr].\]</span></p>
-</section>
-<section id="rungekutta-method-for-systems" class="level3">
-<h3 class="anchored" data-anchor-id="rungekutta-method-for-systems">Runge–Kutta Method for Systems</h3>
-<p>Compute eight slopes at each step:</p>
-<p><span class="math display">\[
-k_{11} = f(t_n, X_n, Y_n), \quad k_{21} = g(t_n, X_n, Y_n),
-\]</span> <span class="math display">\[
-k_{12} = f\!\left(t_n+\tfrac{h}{2},\; X_n+\tfrac{h}{2}k_{11},\; Y_n+\tfrac{h}{2}k_{21}\right), \quad
-k_{22} = g\!\left(t_n+\tfrac{h}{2},\; X_n+\tfrac{h}{2}k_{11},\; Y_n+\tfrac{h}{2}k_{21}\right),
-\]</span> <span class="math display">\[
-k_{13} = f\!\left(t_n+\tfrac{h}{2},\; X_n+\tfrac{h}{2}k_{12},\; Y_n+\tfrac{h}{2}k_{22}\right), \quad
-k_{23} = g\!\left(t_n+\tfrac{h}{2},\; X_n+\tfrac{h}{2}k_{12},\; Y_n+\tfrac{h}{2}k_{22}\right),
-\]</span> <span class="math display">\[
-k_{14} = f(t_n+h,\; X_n+hk_{13},\; Y_n+hk_{23}), \quad
-k_{24} = g(t_n+h,\; X_n+hk_{13},\; Y_n+hk_{23}).
-\]</span></p>
-<p>Then:</p>
-<p><span class="math display">\[
-X_{n+1} = X_n + \frac{h}{6}(k_{11} + 2k_{12} + 2k_{13} + k_{14}),
-\]</span> <span class="math display">\[
-Y_{n+1} = Y_n + \frac{h}{6}(k_{21} + 2k_{22} + 2k_{23} + k_{24}).
-\]</span></p>
-<p>The global errors remain order <span class="math inline">\(h\)</span>, <span class="math inline">\(h^2\)</span>, and <span class="math inline">\(h^4\)</span> for Euler, modified Euler, and RK4, respectively. The procedure extends in the same way to systems of any dimension.</p>
-<hr>
-</section>
-</section>
-<section id="using-scipy.integrate.solve_ivp" class="level2">
-<h2 class="anchored" data-anchor-id="using-scipy.integrate.solve_ivp">Using <code>scipy.integrate.solve_ivp</code></h2>
-<section id="why-use-solve_ivp" class="level3">
-<h3 class="anchored" data-anchor-id="why-use-solve_ivp">Why Use <code>solve_ivp</code>?</h3>
-<p>Rather than programming the methods above from scratch (which is valuable for understanding), in practice we use <code>scipy.integrate.solve_ivp</code>, which:</p>
-<ul>
-<li>Implements high-quality, <strong>adaptive step-size</strong> methods that automatically tighten <span class="math inline">\(h\)</span> where the solution changes rapidly and relax it where it is smooth.</li>
-<li>Provides multiple solvers: <code>'RK45'</code> (default, explicit 4th/5th-order), <code>'RK23'</code>, <code>'DOP853'</code>, <code>'Radau'</code> (stiff), <code>'BDF'</code> (stiff), <code>'LSODA'</code>.</li>
-<li>Returns a rich result object with solution values, time points, success/failure status, and optionally a dense interpolant.</li>
-</ul>
-</section>
-<section id="basic-usage" class="level3">
-<h3 class="anchored" data-anchor-id="basic-usage">Basic Usage</h3>
-<div id="cell-fig-scipy-basic" class="cell" data-execution_count="2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Define the right-hand side: must accept (t, y) where y is a 1-D array</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rhs(t, y):</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [t <span class="op">-</span> y[<span class="dv">0</span>]]       <span class="co"># y[0] is x(t)</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Solve</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>sol <span class="op">=</span> solve_ivp(</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    fun     <span class="op">=</span> rhs,          <span class="co"># right-hand side f(t, y)</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    t_span  <span class="op">=</span> (<span class="dv">0</span>, <span class="dv">2</span>),       <span class="co"># integration interval [t0, T]</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    y0      <span class="op">=</span> [<span class="fl">1.0</span>],        <span class="co"># initial condition (list or array)</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    method  <span class="op">=</span> <span class="st">'RK45'</span>,       <span class="co"># solver (default; adaptive 4th/5th-order RK)</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    dense_output <span class="op">=</span> <span class="va">True</span>,    <span class="co"># enable continuous interpolant sol.sol(t)</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    rtol    <span class="op">=</span> <span class="fl">1e-6</span>,         <span class="co"># relative tolerance</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    atol    <span class="op">=</span> <span class="fl">1e-8</span>,         <span class="co"># absolute tolerance</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Success: </span><span class="sc">{</span>sol<span class="sc">.</span>success<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Solver steps taken: </span><span class="sc">{</span><span class="bu">len</span>(sol.t)<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"x(2) ≈ </span><span class="sc">{</span>sol<span class="sc">.</span>y[<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>]<span class="sc">:.8f}</span><span class="ss">  (exact: </span><span class="sc">{</span>exact_ex(<span class="dv">2</span>)<span class="sc">:.8f}</span><span class="ss">)"</span>)</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot using the dense interpolant</span></span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>t_plot <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">400</span>)</span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>x_interp <span class="op">=</span> sol.sol(t_plot)[<span class="dv">0</span>]   <span class="co"># shape (1, 400) → take row 0</span></span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>ax.plot(t_plot, exact_ex(t_plot), <span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="fl">2.5</span>, label<span class="op">=</span><span class="st">'Exact'</span>)</span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>ax.plot(t_plot, x_interp, <span class="st">'seagreen'</span>, lw<span class="op">=</span><span class="fl">2.0</span>, ls<span class="op">=</span><span class="st">'--'</span>, label<span class="op">=</span><span class="st">'solve_ivp RK45'</span>)</span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>ax.plot(sol.t, sol.y[<span class="dv">0</span>], <span class="st">'go'</span>, markersize<span class="op">=</span><span class="dv">5</span>,</span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="ss">f'Adaptive steps (N=</span><span class="sc">{</span><span class="bu">len</span>(sol.t)<span class="sc">}</span><span class="ss">)'</span>)</span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">'$t$'</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">'$x(t)$'</span>)</span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x'=t-x</span><span class="dv">$</span><span class="vs">, </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=1</span><span class="dv">$</span><span class="vs"> via `solve_ivp`"</span>)</span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">9</span>)</span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Success: True
-Solver steps taken: 11
-x(2) ≈ 1.27067069  (exact: 1.27067057)</code></pre>
-</div>
-<div class="cell-output cell-output-display">
-<div id="fig-scipy-basic" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-scipy-basic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="notes_12_r01_files/figure-html/fig-scipy-basic-output-2.png" width="1183" height="583" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-scipy-basic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: Solving <span class="math inline">\(x'=t-x\)</span>, <span class="math inline">\(x(0)=1\)</span> with <code>solve_ivp</code> using default RK45 (green circles) and a fixed fine grid (<code>dense_output=True</code>). The result is essentially indistinguishable from the exact solution (blue).
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-</section>
-<section id="solving-systems-with-solve_ivp" class="level3">
-<h3 class="anchored" data-anchor-id="solving-systems-with-solve_ivp">Solving Systems with <code>solve_ivp</code></h3>
-<p>For a system, simply stack the state variables into a vector and define the right-hand side accordingly:</p>
-<div id="cell-fig-scipy-system" class="cell" data-execution_count="3">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Lotka-Volterra: x' = ax - bxy,  y' = -cy + dxy</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>a, b, c, d <span class="op">=</span> <span class="fl">0.6</span>, <span class="fl">0.5</span>, <span class="fl">0.3</span>, <span class="fl">0.4</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> lv_rhs(t, z):</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    x, y <span class="op">=</span> z</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [a<span class="op">*</span>x <span class="op">-</span> b<span class="op">*</span>x<span class="op">*</span>y,</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>            <span class="op">-</span>c<span class="op">*</span>y <span class="op">+</span> d<span class="op">*</span>x<span class="op">*</span>y]</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>sol_lv <span class="op">=</span> solve_ivp(</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    fun          <span class="op">=</span> lv_rhs,</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    t_span       <span class="op">=</span> (<span class="dv">0</span>, <span class="dv">60</span>),</span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    y0           <span class="op">=</span> [c<span class="op">/</span>d <span class="op">+</span> <span class="fl">0.4</span>, a<span class="op">/</span>b],   <span class="co"># perturbed from equilibrium</span></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    method       <span class="op">=</span> <span class="st">'RK45'</span>,</span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    dense_output <span class="op">=</span> <span class="va">True</span>,</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    rtol         <span class="op">=</span> <span class="fl">1e-9</span>,</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    atol         <span class="op">=</span> <span class="fl">1e-11</span>,</span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    max_step     <span class="op">=</span> <span class="fl">0.05</span>,</span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>t_p <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">60</span>, <span class="dv">1500</span>)</span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>z_p <span class="op">=</span> sol_lv.sol(t_p)</span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">11</span>, <span class="fl">4.5</span>))</span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].plot(t_p, z_p[<span class="dv">0</span>], <span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="fl">2.5</span>, label<span class="op">=</span><span class="st">'$x(t)$ prey'</span>)</span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].plot(t_p, z_p[<span class="dv">1</span>], <span class="st">'crimson'</span>,   lw<span class="op">=</span><span class="fl">2.5</span>, label<span class="op">=</span><span class="st">'$y(t)$ predator'</span>)</span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].axhline(c<span class="op">/</span>d, color<span class="op">=</span><span class="st">'steelblue'</span>, ls<span class="op">=</span><span class="st">':'</span>, lw<span class="op">=</span><span class="dv">1</span>, alpha<span class="op">=</span><span class="fl">0.7</span>)</span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].axhline(a<span class="op">/</span>b, color<span class="op">=</span><span class="st">'crimson'</span>,   ls<span class="op">=</span><span class="st">':'</span>, lw<span class="op">=</span><span class="dv">1</span>, alpha<span class="op">=</span><span class="fl">0.7</span>)</span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_xlabel(<span class="st">'$t$'</span>)<span class="op">;</span> axes[<span class="dv">0</span>].set_ylabel(<span class="st">'Population'</span>)</span>
-<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_title(<span class="st">'Lotka–Volterra time series'</span>)</span>
-<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].legend(fontsize<span class="op">=</span><span class="dv">9</span>)</span>
-<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].plot(z_p[<span class="dv">0</span>], z_p[<span class="dv">1</span>], <span class="st">'seagreen'</span>, lw<span class="op">=</span><span class="fl">1.8</span>)</span>
-<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].plot(c<span class="op">/</span>d, a<span class="op">/</span>b, <span class="st">'o'</span>, color<span class="op">=</span><span class="st">'steelblue'</span>, markersize<span class="op">=</span><span class="dv">9</span>,</span>
-<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>             label<span class="op">=</span><span class="ss">f'Equilibrium $(</span><span class="sc">{</span>c<span class="op">/</span>d<span class="sc">:.2f}</span><span class="ss">,</span><span class="sc">{</span>a<span class="op">/</span>b<span class="sc">:.2f}</span><span class="ss">)$'</span>)</span>
-<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_xlabel(<span class="st">'$x$ (prey)'</span>)<span class="op">;</span> axes[<span class="dv">1</span>].set_ylabel(<span class="st">'$y$ (predator)'</span>)</span>
-<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_title(<span class="st">'Phase portrait'</span>)</span>
-<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].legend(fontsize<span class="op">=</span><span class="dv">9</span>)</span>
-<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>plt.suptitle(<span class="ss">f'Lotka–Volterra ($a=</span><span class="sc">{</span>a<span class="sc">}</span><span class="ss">$, $b=</span><span class="sc">{</span>b<span class="sc">}</span><span class="ss">$, $c=</span><span class="sc">{</span>c<span class="sc">}</span><span class="ss">$, $d=</span><span class="sc">{</span>d<span class="sc">}</span><span class="ss">$)'</span>, fontsize<span class="op">=</span><span class="dv">11</span>)</span>
-<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<div id="fig-scipy-system" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-scipy-system-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="notes_12_r01_files/figure-html/fig-scipy-system-output-1.png" width="1634" height="666" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-scipy-system-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: Lotka–Volterra predator–prey system solved with <code>solve_ivp</code>. Left: time series of prey <span class="math inline">\(x(t)\)</span> (steelblue) and predator <span class="math inline">\(y(t)\)</span> (crimson) showing the classic antiphase oscillations. Right: phase portrait showing the closed orbit around the non-trivial equilibrium, confirming the periodic nature of the solution.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-</section>
-<section id="key-solve_ivp-options" class="level3">
-<h3 class="anchored" data-anchor-id="key-solve_ivp-options">Key <code>solve_ivp</code> Options</h3>
+<section id="sec-vector" class="level2">
+<h2 class="anchored" data-anchor-id="sec-vector">Methods for Systems, in Vector Form</h2>
+<p>Collect the unknowns in a vector, <span class="math inline">\(\mathbf{z} = (x, y)\)</span>, and the right-hand sides in <span class="math inline">\(\mathbf{F}(t, \mathbf{z}) = \bigl(f(t, x, y),\ g(t, x, y)\bigr)\)</span>. Every method of Notes 2.5 then reads exactly as before, with vectors in place of numbers:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -879,77 +675,319 @@ Figure&nbsp;2: Lotka–Volterra predator–prey system solved with <code>solve_i
 </colgroup>
 <thead>
 <tr class="header">
-<th>Option</th>
-<th>Purpose</th>
-<th>Typical value</th>
+<th>Method</th>
+<th>One step from <span class="math inline">\((t_n, \mathbf{Z}_n)\)</span> with step <span class="math inline">\(h\)</span></th>
+<th>Global error</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>method</code></td>
-<td>Solver algorithm</td>
-<td><code>'RK45'</code> (default), <code>'Radau'</code> (stiff)</td>
+<td>Euler</td>
+<td><span class="math inline">\(\mathbf{Z}_{n+1} = \mathbf{Z}_n + h\,\mathbf{F}(t_n, \mathbf{Z}_n)\)</span></td>
+<td>order <span class="math inline">\(h\)</span></td>
 </tr>
 <tr class="even">
-<td><code>t_eval</code></td>
-<td>Times at which to store solution</td>
-<td><code>np.linspace(t0, T, 500)</code></td>
+<td>modified Euler</td>
+<td><span class="math inline">\(\mathbf{K}_1 = \mathbf{F}(t_n, \mathbf{Z}_n)\)</span>, <span class="math inline">\(\mathbf{K}_2 = \mathbf{F}(t_n + h, \mathbf{Z}_n + h\mathbf{K}_1)\)</span>, <span class="math inline">\(\;\mathbf{Z}_{n+1} = \mathbf{Z}_n + \tfrac{h}{2}(\mathbf{K}_1 + \mathbf{K}_2)\)</span></td>
+<td>order <span class="math inline">\(h^2\)</span></td>
 </tr>
 <tr class="odd">
-<td><code>dense_output</code></td>
-<td>Enable <code>sol.sol(t)</code> interpolant</td>
-<td><code>True</code></td>
-</tr>
-<tr class="even">
-<td><code>rtol</code></td>
-<td>Relative tolerance</td>
-<td><code>1e-6</code> (default <code>1e-3</code>)</td>
-</tr>
-<tr class="odd">
-<td><code>atol</code></td>
-<td>Absolute tolerance</td>
-<td><code>1e-8</code> (default <code>1e-6</code>)</td>
-</tr>
-<tr class="even">
-<td><code>max_step</code></td>
-<td>Upper bound on step size</td>
-<td>Useful for periodic problems</td>
-</tr>
-<tr class="odd">
-<td><code>events</code></td>
-<td>Detect zero-crossings</td>
-<td>Function returning scalar</td>
+<td>RK4</td>
+<td><span class="math inline">\(\mathbf{K}_1, \dots, \mathbf{K}_4\)</span> as in Notes 2.5, <span class="math inline">\(\;\mathbf{Z}_{n+1} = \mathbf{Z}_n + \tfrac{h}{6}(\mathbf{K}_1 + 2\mathbf{K}_2 + 2\mathbf{K}_3 + \mathbf{K}_4)\)</span></td>
+<td>order <span class="math inline">\(h^4\)</span></td>
 </tr>
 </tbody>
 </table>
+<p>The important point is that <strong>every component is updated from the old values of all components</strong>: in Euler’s method, <span class="math inline">\(X_{n+1} = X_n + h\,f(t_n, X_n, Y_n)\)</span> and <span class="math inline">\(Y_{n+1} = Y_n + h\,g(t_n, X_n, Y_n)\)</span> both use <span class="math inline">\((X_n, Y_n)\)</span>. In NumPy the vector form is also the shortest code:</p>
+<div id="3f4f63f4" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> euler(F, t0, z0, h, N):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""N Euler steps for z' = F(t, z); returns the array of states (N+1 rows)."""</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    Z <span class="op">=</span> np.zeros((N <span class="op">+</span> <span class="dv">1</span>, <span class="bu">len</span>(z0)))<span class="op">;</span> Z[<span class="dv">0</span>] <span class="op">=</span> z0</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(N):</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        Z[n <span class="op">+</span> <span class="dv">1</span>] <span class="op">=</span> Z[n] <span class="op">+</span> h<span class="op">*</span>np.asarray(F(t0 <span class="op">+</span> n<span class="op">*</span>h, Z[n]))</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Z</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rk4(F, t0, z0, h, N):</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    Z <span class="op">=</span> np.zeros((N <span class="op">+</span> <span class="dv">1</span>, <span class="bu">len</span>(z0)))<span class="op">;</span> Z[<span class="dv">0</span>] <span class="op">=</span> z0</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(N):</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        t, z <span class="op">=</span> t0 <span class="op">+</span> n<span class="op">*</span>h, Z[n]</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>        k1 <span class="op">=</span> np.asarray(F(t, z))<span class="op">;</span> k2 <span class="op">=</span> np.asarray(F(t <span class="op">+</span> h<span class="op">/</span><span class="dv">2</span>, z <span class="op">+</span> h<span class="op">/</span><span class="dv">2</span><span class="op">*</span>k1))</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>        k3 <span class="op">=</span> np.asarray(F(t <span class="op">+</span> h<span class="op">/</span><span class="dv">2</span>, z <span class="op">+</span> h<span class="op">/</span><span class="dv">2</span><span class="op">*</span>k2))<span class="op">;</span> k4 <span class="op">=</span> np.asarray(F(t <span class="op">+</span> h, z <span class="op">+</span> h<span class="op">*</span>k3))</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>        Z[n <span class="op">+</span> <span class="dv">1</span>] <span class="op">=</span> z <span class="op">+</span> h<span class="op">/</span><span class="dv">6</span><span class="op">*</span>(k1 <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>k2 <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>k3 <span class="op">+</span> k4)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Z</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="sec-ex1" class="level3">
+<h3 class="anchored" data-anchor-id="sec-ex1">Example 1: checking the order on a damped spring</h3>
+<p>The spring <span class="math inline">\(x'' + 2x' + 5x = 0\)</span>, <span class="math inline">\(x(0) = 1\)</span>, <span class="math inline">\(x'(0) = 0\)</span> (<span class="math inline">\(x\)</span> in m, <span class="math inline">\(t\)</span> in s) is the system <span class="math inline">\(x' = y\)</span>, <span class="math inline">\(y' = -5x - 2y\)</span>, with exact solution <span class="math inline">\(x(t) = e^{-t}\left(\cos 2t + \tfrac12\sin 2t\right)\)</span> (Notes 10, Example 6). We compare the position at <span class="math inline">\(t = 2\)</span> s.</p>
+<div id="cell-fig-order" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="kw">lambda</span> t, z: [z[<span class="dv">1</span>], <span class="op">-</span><span class="dv">5</span><span class="op">*</span>z[<span class="dv">0</span>] <span class="op">-</span> <span class="dv">2</span><span class="op">*</span>z[<span class="dv">1</span>]]</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>x_exact <span class="op">=</span> <span class="kw">lambda</span> t: np.exp(<span class="op">-</span>t)<span class="op">*</span>(np.cos(<span class="dv">2</span><span class="op">*</span>t) <span class="op">+</span> <span class="fl">0.5</span><span class="op">*</span>np.sin(<span class="dv">2</span><span class="op">*</span>t))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>hs <span class="op">=</span> [<span class="fl">0.2</span>, <span class="fl">0.1</span>, <span class="fl">0.05</span>, <span class="fl">0.025</span>]</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>err_e <span class="op">=</span> [<span class="bu">abs</span>(euler(F, <span class="dv">0</span>, [<span class="dv">1</span>, <span class="dv">0</span>], h, <span class="bu">round</span>(<span class="dv">2</span><span class="op">/</span>h))[<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>] <span class="op">-</span> x_exact(<span class="dv">2</span>)) <span class="cf">for</span> h <span class="kw">in</span> hs]</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>err_r <span class="op">=</span> [<span class="bu">abs</span>(rk4(F, <span class="dv">0</span>, [<span class="dv">1</span>, <span class="dv">0</span>], h, <span class="bu">round</span>(<span class="dv">2</span><span class="op">/</span>h))[<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>] <span class="op">-</span> x_exact(<span class="dv">2</span>)) <span class="cf">for</span> h <span class="kw">in</span> hs]</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">" h (s)    Euler error (m)   ratio   RK4 error (m)   ratio"</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, h <span class="kw">in</span> <span class="bu">enumerate</span>(hs):</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    r1 <span class="op">=</span> err_e[i<span class="op">-</span><span class="dv">1</span>]<span class="op">/</span>err_e[i] <span class="cf">if</span> i <span class="cf">else</span> <span class="bu">float</span>(<span class="st">"nan"</span>)<span class="op">;</span> r4 <span class="op">=</span> err_r[i<span class="op">-</span><span class="dv">1</span>]<span class="op">/</span>err_r[i] <span class="cf">if</span> i <span class="cf">else</span> <span class="bu">float</span>(<span class="st">"nan"</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>h<span class="sc">:6.3f}</span><span class="ss">   </span><span class="sc">{</span>err_e[i]<span class="sc">:.2e}</span><span class="ss">        </span><span class="sc">{</span>r1<span class="sc">:5.2f}</span><span class="ss">    </span><span class="sc">{</span>err_r[i]<span class="sc">:.2e}</span><span class="ss">       </span><span class="sc">{</span>r4<span class="sc">:5.1f}</span><span class="ss">"</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>ax.loglog(hs, err_e, marker<span class="op">=</span><span class="st">"o"</span>, color<span class="op">=</span><span class="st">"black"</span>, linestyle<span class="op">=</span><span class="st">"-"</span>, label<span class="op">=</span><span class="st">"Euler"</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>ax.loglog(hs, err_r, marker<span class="op">=</span><span class="st">"s"</span>, color<span class="op">=</span><span class="st">"0.4"</span>, linestyle<span class="op">=</span><span class="st">"--"</span>, label<span class="op">=</span><span class="st">"RK4"</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Step size $h$ (s)"</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">"Error in $x(2)$ (m)"</span>)<span class="op">;</span> ax.legend()</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code> h (s)    Euler error (m)   ratio   RK4 error (m)   ratio
+ 0.200   4.85e-02          nan    1.84e-04         nan
+ 0.100   1.86e-02         2.61    8.59e-06        21.4
+ 0.050   9.17e-03         2.03    4.50e-07        19.1
+ 0.025   4.61e-03         1.99    2.55e-08        17.7</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div id="fig-order" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Log-log plot of error against step size: a line of slope about 1 for Euler (circles) above a steeper line of slope about 4 for RK4 (squares).">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-order-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="notes_12_r01_files/figure-html/fig-order-output-2.png" alt="Log-log plot of error against step size: a line of slope about 1 for Euler (circles) above a steeper line of slope about 4 for RK4 (squares)." width="879" height="577" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-order-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Example 1: error in the position <span class="math inline">\(x(2)\)</span> (m) against the step size <span class="math inline">\(h\)</span> (s), on log-log axes. Euler’s error halves when <span class="math inline">\(h\)</span> halves (slope 1); RK4’s error drops by a factor of about 16 (slope 4).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The ratios approach <span class="math inline">\(2\)</span> for Euler and <span class="math inline">\(16\)</span> for RK4 when <span class="math inline">\(h\)</span> is halved: the orders <span class="math inline">\(1\)</span> and <span class="math inline">\(4\)</span> carry over to systems unchanged.</p>
+<hr>
+</section>
+</section>
+<section id="sec-solve-ivp" class="level2">
+<h2 class="anchored" data-anchor-id="sec-solve-ivp">Simulating with <code>solve_ivp</code></h2>
+<p>In practice we use <code>scipy.integrate.solve_ivp</code>, which chooses its own step sizes: it estimates the error of each step (by comparing two methods of different order) and shrinks or grows <span class="math inline">\(h\)</span> to keep the estimate below the <strong>tolerances</strong> <code>rtol</code> (relative) and <code>atol</code> (absolute). The pattern for a system:</p>
+<div id="f0e15f2a" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rhs(t, z):                      <span class="co"># z = [x, y]; return [x', y']</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    x, y <span class="op">=</span> z</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [x<span class="op">*</span>(<span class="dv">3</span> <span class="op">-</span> x <span class="op">-</span> <span class="dv">2</span><span class="op">*</span>y), y<span class="op">*</span>(<span class="dv">2</span> <span class="op">-</span> x <span class="op">-</span> y)]</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>sol <span class="op">=</span> solve_ivp(rhs, (<span class="dv">0</span>, <span class="dv">30</span>), [<span class="fl">1.0</span>, <span class="fl">0.9</span>],       <span class="co"># right side, time interval, initial state</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>                rtol<span class="op">=</span><span class="fl">1e-8</span>, atol<span class="op">=</span><span class="fl">1e-10</span>,          <span class="co"># tolerances (defaults 1e-3 and 1e-6)</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>                dense_output<span class="op">=</span><span class="va">True</span>)              <span class="co"># sol.sol(t) evaluates the solution anywhere</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sol.success, <span class="st">"steps:"</span>, <span class="bu">len</span>(sol.t) <span class="op">-</span> <span class="dv">1</span>, <span class="st">" state at t = 30:"</span>, sol.y[:, <span class="op">-</span><span class="dv">1</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>True steps: 141  state at t = 30: [3.00000000e+00 6.35775322e-11]</code></pre>
+</div>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Result</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>sol.t</code>, <code>sol.y</code></td>
+<td>the times the solver chose and the states there (<code>sol.y[0]</code> is <span class="math inline">\(x\)</span>, <code>sol.y[1]</code> is <span class="math inline">\(y\)</span>)</td>
+</tr>
+<tr class="even">
+<td><code>sol.sol(t)</code></td>
+<td>the solution at any times (with <code>dense_output=True</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>sol.success</code>, <code>sol.message</code></td>
+<td>whether the solver finished, and why not</td>
+</tr>
+<tr class="even">
+<td><code>sol.nfev</code></td>
+<td>how many times the right-hand side was evaluated (the cost)</td>
+</tr>
+</tbody>
+</table>
+<p>Other useful options: <code>t_eval</code> (times at which to report the solution), <code>method</code> (below), <code>max_step</code> (an upper bound on <span class="math inline">\(h\)</span>, for example to resolve a periodic forcing), and <code>events</code> (stop or record when a function of the state crosses zero, for example “the predators reach a maximum”).</p>
+<section id="sec-ex2" class="level3">
+<h3 class="anchored" data-anchor-id="sec-ex2">Example 2: does the simulation agree with the phase plane?</h3>
+<p>For the rabbits and sheep of Notes 12, Example 5.4 (<span class="math inline">\(x' = x(3 - x - 2y)\)</span>, <span class="math inline">\(y' = y(2 - x - y)\)</span>, thousands of animals, years), the analysis predicted that the separatrix through the saddle <span class="math inline">\((1, 1)\)</span> divides the starting populations into those where the rabbits win, <span class="math inline">\((3, 0)\)</span>, and those where the sheep win, <span class="math inline">\((0, 2)\)</span>. Two simulations starting just below and just above <span class="math inline">\((1, 1)\)</span> confirm it:</p>
+<div id="cell-fig-basins" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>tt <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">30</span>, <span class="dv">600</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">3.8</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, z0 <span class="kw">in</span> <span class="bu">zip</span>(axes, [(<span class="fl">1.0</span>, <span class="fl">0.9</span>), (<span class="fl">1.0</span>, <span class="fl">1.1</span>)]):</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> solve_ivp(rhs, (<span class="dv">0</span>, <span class="dv">30</span>), z0, t_eval<span class="op">=</span>tt, rtol<span class="op">=</span><span class="fl">1e-8</span>, atol<span class="op">=</span><span class="fl">1e-10</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    ax.plot(tt, s.y[<span class="dv">0</span>], color<span class="op">=</span><span class="st">"black"</span>, linestyle<span class="op">=</span><span class="st">"-"</span>, label<span class="op">=</span><span class="st">"rabbits $x$"</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    ax.plot(tt, s.y[<span class="dv">1</span>], color<span class="op">=</span><span class="st">"0.4"</span>, linestyle<span class="op">=</span><span class="st">"--"</span>, label<span class="op">=</span><span class="st">"sheep $y$"</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    ax.set_title(<span class="ss">f"start $(x, y) = </span><span class="sc">{</span>z0<span class="sc">}</span><span class="ss">$"</span>)<span class="op">;</span> ax.set_xlabel(<span class="st">"Time $t$ (years)"</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">"Population (thousands)"</span>)<span class="op">;</span> axes[<span class="dv">0</span>].legend()</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-basins" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two panels of population against time; in the left panel the solid rabbit curve rises to 3 and the dashed sheep curve falls to 0; in the right panel the reverse, with sheep rising to 2.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-basins-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="notes_12_r01_files/figure-html/fig-basins-output-1.png" alt="Two panels of population against time; in the left panel the solid rabbit curve rises to 3 and the dashed sheep curve falls to 0; in the right panel the reverse, with sheep rising to 2." width="1484" height="551" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-basins-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Example 2: two simulations of the competing-species model starting on either side of the saddle <span class="math inline">\((1, 1)\)</span>. From <span class="math inline">\((1, 0.9)\)</span> the rabbits win (left); from <span class="math inline">\((1, 1.1)\)</span> the sheep win (right). Both stay near <span class="math inline">\((1, 1)\)</span> for several years before the outcome is decided: orbits near a saddle move slowly.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>A simulation is one orbit; the analysis explains all of them
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A simulation answers “what happens from <em>this</em> starting point, with <em>these</em> parameters?” The phase-plane analysis says what can happen at all and why. Use each to check the other: if a simulation disagrees with the analysis, one of them is wrong.</p>
+</div>
+</div>
+</section>
+<section id="sec-ex3" class="level3">
+<h3 class="anchored" data-anchor-id="sec-ex3">Example 3: how accurate is the simulation?</h3>
+<p>How do we know a simulation is accurate when there is no exact solution? Three checks:</p>
+<ol type="1">
+<li><strong>Tighten the tolerance</strong> (say by a factor of 1000) and see which digits stay the same.</li>
+<li><strong>Monitor a quantity that should be conserved</strong>, if there is one.</li>
+<li><strong>Compare with the analysis</strong>: equilibria, their stability, periods from the linearization.</li>
+</ol>
+<p>For the Lotka-Volterra system <span class="math inline">\(x' = 0.6x - 0.5xy\)</span>, <span class="math inline">\(y' = -0.3y + 0.4xy\)</span>, the quantity <span class="math inline">\(V = 0.4x - 0.3\ln x + 0.5y - 0.6\ln y\)</span> is exactly constant along every solution (Notes 13 and HW10), so its numerical drift measures the error.</p>
+<div id="cell-fig-drift" class="cell" data-execution_count="6">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>a, b, c, d <span class="op">=</span> <span class="fl">0.6</span>, <span class="fl">0.5</span>, <span class="fl">0.3</span>, <span class="fl">0.4</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>lv <span class="op">=</span> <span class="kw">lambda</span> t, z: [a<span class="op">*</span>z[<span class="dv">0</span>] <span class="op">-</span> b<span class="op">*</span>z[<span class="dv">0</span>]<span class="op">*</span>z[<span class="dv">1</span>], <span class="op">-</span>c<span class="op">*</span>z[<span class="dv">1</span>] <span class="op">+</span> d<span class="op">*</span>z[<span class="dv">0</span>]<span class="op">*</span>z[<span class="dv">1</span>]]</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>Vf <span class="op">=</span> <span class="kw">lambda</span> x, y: d<span class="op">*</span>x <span class="op">-</span> c<span class="op">*</span>np.log(x) <span class="op">+</span> b<span class="op">*</span>y <span class="op">-</span> a<span class="op">*</span>np.log(y)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>z0 <span class="op">=</span> [c<span class="op">/</span>d <span class="op">+</span> <span class="fl">0.4</span>, a<span class="op">/</span>b]<span class="op">;</span> tt <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">200</span>, <span class="dv">4001</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">7.5</span>, <span class="fl">3.8</span>))</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> rt, sty <span class="kw">in</span> ((<span class="fl">1e-3</span>, <span class="st">"-"</span>), (<span class="fl">1e-6</span>, <span class="st">"--"</span>), (<span class="fl">1e-9</span>, <span class="st">":"</span>)):</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> solve_ivp(lv, (<span class="dv">0</span>, <span class="dv">200</span>), z0, rtol<span class="op">=</span>rt, atol<span class="op">=</span>rt<span class="op">*</span><span class="fl">1e-2</span>, dense_output<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    zz <span class="op">=</span> s.sol(tt)<span class="op">;</span> dV <span class="op">=</span> Vf(zz[<span class="dv">0</span>], zz[<span class="dv">1</span>]) <span class="op">-</span> Vf(<span class="op">*</span>z0)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    ax.plot(tt, dV, color<span class="op">=</span><span class="st">"black"</span>, linestyle<span class="op">=</span>sty, label<span class="op">=</span><span class="ss">f"rtol = </span><span class="sc">{</span>rt<span class="sc">:g}</span><span class="ss"> (</span><span class="sc">{</span><span class="bu">len</span>(s.t) <span class="op">-</span> <span class="dv">1</span><span class="sc">}</span><span class="ss"> steps)"</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"rtol = </span><span class="sc">{</span>rt<span class="sc">:g}</span><span class="ss">: steps = </span><span class="sc">{</span><span class="bu">len</span>(s.t) <span class="op">-</span> <span class="dv">1</span><span class="sc">}</span><span class="ss">, max |V - V(0)| = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">abs</span>(dV)<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.1e}</span><span class="ss">, x(200) = </span><span class="sc">{</span>s<span class="sc">.</span>y[<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>]<span class="sc">:.6f}</span><span class="ss">"</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>ax.set_yscale(<span class="st">"symlog"</span>, linthresh<span class="op">=</span><span class="fl">1e-9</span>)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Time $t$"</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">"$V(t) - V(0)$"</span>)<span class="op">;</span> ax.legend(fontsize<span class="op">=</span><span class="dv">9</span>)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>rtol = 0.001: steps = 73, max |V - V(0)| = 3.2e-03, x(200) = 0.511089
+rtol = 1e-06: steps = 272, max |V - V(0)| = 2.9e-06, x(200) = 0.532901
+rtol = 1e-09: steps = 1079, max |V - V(0)| = 3.1e-09, x(200) = 0.532902</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div id="fig-drift" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Three curves of V minus its initial value against time on a symmetric log scale, the default-tolerance curve wandering at the 0.001 level and the tighter ones far smaller.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-drift-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="notes_12_r01_files/figure-html/fig-drift-output-2.png" alt="Three curves of V minus its initial value against time on a symmetric log scale, the default-tolerance curve wandering at the 0.001 level and the tighter ones far smaller." width="1107" height="552" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-drift-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Example 3: change in the conserved quantity <span class="math inline">\(V\)</span> along simulations of the Lotka-Volterra system over 200 time units, for three tolerances. With the default <code>rtol=1e-3</code> the drift is about <span class="math inline">\(3\times10^{-3}\)</span>; each factor of 1000 in the tolerance reduces it by about 1000.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The printed values of <span class="math inline">\(x(200)\)</span> show the same thing: the default <code>rtol=1e-3</code> gives <span class="math inline">\(0.511\)</span>, only the first digit of the accurate <span class="math inline">\(0.5329\)</span>, while <code>1e-6</code> and <code>1e-9</code> agree to about six digits: tightening the tolerance shows which digits to trust. The cost grows slowly (about four times as many steps for each factor of 1000), because the method behind <code>RK45</code> is fifth order.</p>
+<hr>
+</section>
+</section>
+<section id="sec-stiff" class="level2">
+<h2 class="anchored" data-anchor-id="sec-stiff">Stiff Systems</h2>
+<section id="sec-two-scales" class="level3">
+<h3 class="anchored" data-anchor-id="sec-two-scales">A system with two time scales</h3>
+<p>Consider <span class="math display">\[
+\mathbf{z}' = \begin{pmatrix} -500.5 &amp; 499.5 \\ 499.5 &amp; -500.5 \end{pmatrix}\mathbf{z}, \qquad \mathbf{z}(0) = \begin{pmatrix} 2 \\ 0 \end{pmatrix},
+\]</span> with <span class="math inline">\(t\)</span> in seconds. The eigenvalues are <span class="math inline">\(-1\)</span>, with eigenvector <span class="math inline">\((1, 1)\)</span>, and <span class="math inline">\(-1000\)</span>, with eigenvector <span class="math inline">\((1, -1)\)</span>, so (Notes 10) <span class="math display">\[
+\mathbf{z}(t) = e^{-t}\begin{pmatrix} 1 \\ 1 \end{pmatrix} + e^{-1000t}\begin{pmatrix} 1 \\ -1 \end{pmatrix}.
+\]</span> The second term is over in a few milliseconds (time constant <span class="math inline">\(1/1000\)</span> s); after that the solution is the smooth, slow <span class="math inline">\(e^{-t}(1, 1)\)</span>. Yet an explicit method must keep using tiny steps.</p>
+<p><strong>Why.</strong> Euler’s method applied to the fast part <span class="math inline">\(u' = -1000u\)</span> gives <span class="math inline">\(U_{n+1} = (1 - 1000h)U_n\)</span>. This decays only if <span class="math inline">\(|1 - 1000h| &lt; 1\)</span>, that is, <span class="math inline">\(h &lt; 2/1000 = 0.002\)</span> s. With a larger step the fast part, which should be zero, is multiplied by more than 1 in size at every step and explodes, <strong>no matter how smooth the true solution is</strong>. Explicit Runge-Kutta methods have similar step limits.</p>
+<div id="cell-fig-stiff" class="cell" data-execution_count="7">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="op">-</span><span class="fl">500.5</span>, <span class="fl">499.5</span>], [<span class="fl">499.5</span>, <span class="op">-</span><span class="fl">500.5</span>]])<span class="op">;</span> Fs <span class="op">=</span> <span class="kw">lambda</span> t, z: A <span class="op">@</span> z</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">11</span>, <span class="dv">4</span>))</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> h, sty <span class="kw">in</span> ((<span class="fl">0.0019</span>, <span class="st">"-"</span>), (<span class="fl">0.0021</span>, <span class="st">"--"</span>)):</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    Z <span class="op">=</span> euler(Fs, <span class="dv">0</span>, [<span class="dv">2</span>, <span class="dv">0</span>], h, <span class="bu">round</span>(<span class="dv">1</span><span class="op">/</span>h))<span class="op">;</span> tg <span class="op">=</span> h<span class="op">*</span>np.arange(<span class="bu">len</span>(Z))</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">0</span>].semilogy(tg, np.<span class="bu">abs</span>(Z[:, <span class="dv">0</span>]) <span class="op">+</span> <span class="fl">1e-300</span>, color<span class="op">=</span><span class="st">"black"</span>, linestyle<span class="op">=</span>sty, label<span class="op">=</span><span class="ss">f"Euler, h = </span><span class="sc">{</span>h<span class="sc">}</span><span class="ss"> s"</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_xlabel(<span class="st">"Time $t$ (s)"</span>)<span class="op">;</span> axes[<span class="dv">0</span>].set_ylabel(<span class="st">"$|x|$"</span>)<span class="op">;</span> axes[<span class="dv">0</span>].legend()</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">" method   steps   f-evaluations   x(10)          exact x(10) ="</span>, <span class="ss">f"</span><span class="sc">{</span>np<span class="sc">.</span>exp(<span class="op">-</span><span class="dv">10</span>)<span class="sc">:.6e}</span><span class="ss">"</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> m, sty <span class="kw">in</span> ((<span class="st">"RK45"</span>, <span class="st">"-"</span>), (<span class="st">"Radau"</span>, <span class="st">"--"</span>), (<span class="st">"BDF"</span>, <span class="va">None</span>), (<span class="st">"LSODA"</span>, <span class="va">None</span>)):</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> solve_ivp(Fs, (<span class="dv">0</span>, <span class="dv">10</span>), [<span class="dv">2</span>, <span class="dv">0</span>], method<span class="op">=</span>m, rtol<span class="op">=</span><span class="fl">1e-6</span>, atol<span class="op">=</span><span class="fl">1e-9</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f" </span><span class="sc">{</span>m<span class="sc">:6s}</span><span class="ss"> </span><span class="sc">{</span><span class="bu">len</span>(s.t) <span class="op">-</span> <span class="dv">1</span><span class="sc">:7d}</span><span class="ss"> </span><span class="sc">{</span>s<span class="sc">.</span>nfev<span class="sc">:12d}</span><span class="ss">      </span><span class="sc">{</span>s<span class="sc">.</span>y[<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>]<span class="sc">:.6e}</span><span class="ss">"</span>)</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> sty:</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>        axes[<span class="dv">1</span>].semilogy(s.t[<span class="dv">1</span>:], np.diff(s.t), color<span class="op">=</span><span class="st">"black"</span>, linestyle<span class="op">=</span>sty, label<span class="op">=</span>m)</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_xlabel(<span class="st">"Time $t$ (s)"</span>)<span class="op">;</span> axes[<span class="dv">1</span>].set_ylabel(<span class="st">"Step size $h$ (s)"</span>)<span class="op">;</span> axes[<span class="dv">1</span>].legend()</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code> method   steps   f-evaluations   x(10)          exact x(10) = 4.539993e-05
+ RK45      3045        21278      4.540013e-05
+ Radau      140          994      4.539993e-05
+ BDF        194          407      4.540205e-05
+ LSODA      219          400      4.540110e-05</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div id="fig-stiff" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Left: two curves on a log scale, one decaying slowly and one growing enormously. Right: step size against time, one curve flat near 0.003 and the other rising to above 0.1.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-stiff-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="notes_12_r01_files/figure-html/fig-stiff-output-2.png" alt="Left: two curves on a log scale, one decaying slowly and one growing enormously. Right: step size against time, one curve flat near 0.003 and the other rising to above 0.1." width="1632" height="583" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-stiff-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Stiffness. Left: Euler’s method with <span class="math inline">\(h = 0.0019\)</span> s (stable, solid) and <span class="math inline">\(h = 0.0021\)</span> s (just above the limit <span class="math inline">\(2/1000\)</span>, dashed) on <span class="math inline">\(0 \le t \le 1\)</span> s; the plotted quantity is <span class="math inline">\(|x|\)</span> on a log scale, and the unstable run grows to about <span class="math inline">\(10^{19}\)</span>. Right: the step sizes chosen by <code>RK45</code> (solid) and by the stiff solver <code>Radau</code> (dashed) on <span class="math inline">\(0 \le t \le 10\)</span> s; after the transient, Radau’s steps grow with the slow solution while RK45’s stay pinned near the stability limit.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Stiffness
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A system is <strong>stiff</strong> when its Jacobian has eigenvalues with very different (negative) real parts, so that it has a very fast time scale that dies out and a slow one that we care about. Explicit methods (Euler, RK4, <code>RK45</code>) must use steps smaller than about <span class="math inline">\(2/|\lambda_{\text{fast}}|\)</span> for stability, even after the fast part has died out. <strong>Implicit</strong> methods (<code>Radau</code>, <code>BDF</code>) evaluate the slope at the end of the step, are stable for any step on such problems, and take steps sized to the slow solution. <code>LSODA</code> switches between the two kinds automatically.</p>
+</div>
+</div>
+<p>Stiffness is common in practice: chemical reactions with fast and slow steps, circuits with very different time constants, drug models with fast distribution and slow elimination, and the spatially discretized heat equation.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Choosing a Solver
+<span class="screen-reader-only">Tip</span>Choosing a solver
 </div>
 </div>
 <div class="callout-body-container callout-body">
 <ul>
-<li><strong>Non-stiff problems</strong> (most problems in this course): <code>'RK45'</code> (default) is excellent.</li>
-<li><strong>Stiff problems</strong> (large Jacobian eigenvalue spread): use <code>'Radau'</code> or <code>'BDF'</code>.</li>
-<li><strong>High accuracy needed</strong>: <code>'DOP853'</code> (8th-order explicit).</li>
-<li><strong>When in doubt</strong>: try <code>'RK45'</code> first. If it is slow or fails to converge, switch to <code>'Radau'</code>.</li>
+<li>Start with the default <code>RK45</code>. It is right for most problems in this course.</li>
+<li>If it is slow, takes a huge number of steps, or the step sizes stay tiny where the solution is smooth, the problem is probably <strong>stiff</strong>: switch to <code>Radau</code>, <code>BDF</code> or <code>LSODA</code>.</li>
+<li>For very high accuracy on a non-stiff problem, <code>DOP853</code>.</li>
+<li>Always check the result: tighten the tolerance, monitor a conserved quantity, compare with the analysis.</li>
 </ul>
 </div>
 </div>
 <hr>
-<hr>
 </section>
 </section>
-<section id="summary" class="level2">
-<h2 class="anchored" data-anchor-id="summary">Summary</h2>
+<section id="sec-summary" class="level2">
+<h2 class="anchored" data-anchor-id="sec-summary">Summary</h2>
 <ul>
-<li>Euler, modified Euler and RK4 extend to systems by applying the same formulas to each component, using the current values of all components; their orders (1, 2, 4) are unchanged.</li>
-<li><code>solve_ivp</code> (default <code>RK45</code>) chooses the step size automatically; use <code>Radau</code> or <code>BDF</code> for stiff problems.</li>
-<li>Simulations are a check on qualitative analysis (equilibria, nullclines, linearization), not a replacement for it.</li>
+<li>Euler, modified Euler and RK4 work for systems in vector form, <span class="math inline">\(\mathbf{Z}_{n+1} = \mathbf{Z}_n + h\,(\dots)\)</span>, updating every component from the old values of all of them; their orders (1, 2, 4) are unchanged.</li>
+<li><code>solve_ivp(rhs, (t0, T), z0, rtol=..., atol=...)</code> chooses its own steps to meet the tolerances. Check a simulation by tightening the tolerance, by a conserved quantity, or against the phase-plane analysis.</li>
+<li>A system is <strong>stiff</strong> when the eigenvalues of its Jacobian differ greatly in size; explicit methods need <span class="math inline">\(h \lesssim 2/|\lambda_{\text{fast}}|\)</span>, implicit ones (<code>Radau</code>, <code>BDF</code>) do not.</li>
 </ul>
 <p>These notes are also viewable as a slide deck presentation: <a href="https://math341diffeq.netlify.app/notes_12_r01_slides.html" target="_blank">Open slides in full screen</a></p>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -962,7 +1000,90 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>Next:</strong> Notes 13, applications of nonlinear systems.</p>
+<p><strong>Next:</strong> <a href="./notes_13.html">Notes 13</a>, applications of nonlinear systems.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="sec-exam-style" class="level2">
+<h2 class="anchored" data-anchor-id="sec-exam-style">Exam-Style Problems</h2>
+<div class="exam-style">
+<p><strong>Exam-style</strong> · S4.5 · about 6 min</p>
+<p>For the undamped spring <span class="math inline">\(x' = y\)</span>, <span class="math inline">\(y' = -4x\)</span> with <span class="math inline">\(x(0) = 1\)</span>, <span class="math inline">\(y(0) = 0\)</span>:</p>
+<ol type="a">
+<li><p>Take two Euler steps with <span class="math inline">\(h = 0.1\)</span> by hand, and compare with the exact solution <span class="math inline">\(x = \cos 2t\)</span>, <span class="math inline">\(y = -2\sin 2t\)</span> at <span class="math inline">\(t = 0.2\)</span>.</p></li>
+<li><p>Show that one Euler step multiplies the energy <span class="math inline">\(E = x^2 + y^2/4\)</span> by <span class="math inline">\(1 + 4h^2\)</span>. What does Euler’s method do to the closed orbits of this center, and what does that mean for a long simulation?</p></li>
+</ol>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Show the solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="math inline">\(X_1 = 1 + 0.1(0) = 1\)</span>, <span class="math inline">\(Y_1 = 0 + 0.1(-4) = -0.4\)</span>; <span class="math inline">\(X_2 = 1 + 0.1(-0.4) = 0.96\)</span>, <span class="math inline">\(Y_2 = -0.4 + 0.1(-4) = -0.8\)</span>. Exact: <span class="math inline">\(x(0.2) = \cos 0.4 \approx 0.921\)</span>, <span class="math inline">\(y(0.2) = -2\sin 0.4 \approx -0.779\)</span>.</p>
+<p><strong>(b)</strong> <span class="math inline">\(X_{n+1}^2 + \tfrac14 Y_{n+1}^2 = (X + hY)^2 + \tfrac14(Y - 4hX)^2 = X^2 + h^2Y^2 + \tfrac14 Y^2 + 4h^2X^2 = (1 + 4h^2)\left(X^2 + \tfrac14 Y^2\right)\)</span>. The energy grows by a fixed factor every step, so the numerical orbit <strong>spirals outward</strong> instead of closing; over a long simulation the spring appears to gain energy from nowhere. A smaller <span class="math inline">\(h\)</span> slows this down but does not remove it; a higher-order method with a tight tolerance (or a method designed to conserve energy) does much better.</p>
+</div>
+</div>
+</div>
+<div class="exam-style">
+<p><strong>Exam-style</strong> · S4.5 · about 6 min</p>
+<p>A model of a chemical reaction has Jacobian eigenvalues about <span class="math inline">\(-0.5\)</span> and <span class="math inline">\(-2000\)</span> (per second). Running <code>solve_ivp</code> on <span class="math inline">\(0 \le t \le 20\)</span> s printed</p>
+<pre><code>method   steps   f-evaluations
+RK45      7400        44400
+Radau      130         1100</code></pre>
+<ol type="a">
+<li><p>Is the system stiff? Explain using the eigenvalues.</p></li>
+<li><p>About how large a step can an explicit method such as Euler take, and how long does the fast part of the solution last?</p></li>
+<li><p>Which solver would you use, and why does RK45 take so many steps even though the solution changes slowly after the first moments?</p></li>
+</ol>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Show the solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> Yes: the eigenvalues differ by a factor of 4000, a fast time scale (<span class="math inline">\(1/2000\)</span> s) and a slow one (<span class="math inline">\(1/0.5 = 2\)</span> s).</p>
+<p><strong>(b)</strong> Stability limits Euler to <span class="math inline">\(h &lt; 2/2000 = 0.001\)</span> s. The fast part decays like <span class="math inline">\(e^{-2000t}\)</span>, so it is gone after a few thousandths of a second.</p>
+<p><strong>(c)</strong> Radau (or BDF, LSODA): about 60 times fewer steps for the same tolerance. RK45 is explicit, so its step size is held below the stability limit set by the fast eigenvalue for the whole 20 s, even though the fast part died out almost at once; the implicit Radau can take steps sized to the slow solution.</p>
+</div>
+</div>
+</div>
+<div class="exam-style">
+<p><strong>Exam-style</strong> · S4.5 · about 4 min</p>
+<p>A simulation of a predator-prey model printed the predator population at <span class="math inline">\(t = 50\)</span> years (in hundreds) for three tolerances:</p>
+<pre><code>rtol = 1e-3:  y(50) = 1.4731
+rtol = 1e-6:  y(50) = 1.4826
+rtol = 1e-9:  y(50) = 1.4826</code></pre>
+<p>How many digits of <span class="math inline">\(y(50)\)</span> do you trust from each run? What should you report, with units?</p>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Show the solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The two tight runs agree to all printed digits, so <span class="math inline">\(y(50) \approx 1.4826\)</span> hundred (about 148 predators) is reliable; the default run is right only to about two digits (1.47 vs 1.48). Report <span class="math inline">\(y(50) \approx 148\)</span> predators, computed with <code>rtol</code> <span class="math inline">\(= 10^{-6}\)</span> and confirmed with <span class="math inline">\(10^{-9}\)</span>.</p>
+</div>
 </div>
 </div>
 <hr>
