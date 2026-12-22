@@ -103,3 +103,18 @@ Decided 2026-12-22: statement + answer + link; PDFs through the tex repo with Lu
 2. PDFs built through the tex repo with LuaLaTeX (recommended, same as the study guides), or with Quarto's PDF output
    from the web repo?
 3. Key examples in the Resources menu with Videos (recommended), or in the top navbar as MATH 114 does?
+
+## As built (R14.2, 2026-12-22)
+
+- `build_key_examples.py` (web repo root) reads `key_examples.yml` and writes `key_examples.qmd` and
+  `key_examples_0N.qmd`, plus `Handouts/KeyExamples/MATH341_KeyExamples_Unit0N.tex` in the tex repo; `--pdf`
+  builds the PDFs with LuaLaTeX and copies them to `downloads/`; `--check` writes nothing; `--strict` also fails on
+  missing skills.
+- A unit page is written with `draft: true` until every skill of the unit has an entry, so Quarto leaves it out of
+  the site; the index is a draft until the first unit is complete. Units with no entries get no page.
+- Checks: skill ids from SKILLS.md and in the right unit; level A/B; every link has an explicit `{#id}` anchor in an
+  existing file; no links to reviews, homework solutions, labs, downloads or other sites; each answer matches a
+  `\boxed{...}` in the linked section (normalized), or `check_answer: false`. Tested with planted errors (broken
+  anchor, stale answer, unknown skill, bad level, missing file, forbidden link): all reported, exit status 1.
+- Boxes: `.rule-box` (solid frame on gray) and `.key-example` (thin left rule) in styles.css, grayscale-safe.
+- Seed data: the S1.3 entry from this design; R14.3-R14.6 fill in the units.
