@@ -21,9 +21,16 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
 from IPython.display import Math, display
-mpl.rcParams['figure.dpi'] = 150
-mpl.rcParams['axes.spines.top'] = False
-mpl.rcParams['axes.spines.right'] = False
+try:
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX, EQ_STYLE
+except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
+    import os, urllib.request
+    os.makedirs("styles", exist_ok=True)
+    for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX, EQ_STYLE
+use_style()
+lam = sym.Symbol('lambda')
 ```
 
 ::: {.callout-note}
@@ -47,7 +54,7 @@ In this section, we will:
 6. Analyze the **van der Pol oscillator** from nonlinear circuit theory, identifying the unstable origin and the attracting **limit cycle** that represents sustained oscillations.
 
 ::: {.callout-note}
-This material corresponds to **Section 5.3** of [@logan2015first].
+This material corresponds to **Section 5.3** of [@logan2015first]. It applies the tools of [Notes 12](notes_12.qmd) (equilibria, nullclines, linearization) and the simulations of [Numerical Methods, Part B](notes_12_r01.qmd). The population models were introduced in Notes 12; the van der Pol oscillator at the end is extra material.
 :::
 
 ---
@@ -77,6 +84,10 @@ y' = -cy + dxy, \tag{5.15}
 $$
 
 where all parameters $a, b, c, d > 0$. The term $ax$ represents the prey birth rate (exponential growth in the absence of predators); $-bxy$ represents predation (encounters reduce prey); $-cy$ represents the predator death rate in the absence of prey; and $dxy$ represents predator population growth fueled by prey consumption.
+
+::: {.check-box}
+**Units check.** With $x, y$ in numbers of animals (or hundreds) and $t$ in years, $a$ and $c$ are per-capita rates (1/year), while $b$ and $d$ are in 1/(animal $\cdot$ year): $bxy$ is a number of prey eaten per year, and $dxy$ a number of predators born per year.
+:::
 
 ### Critical Points
 
@@ -137,7 +148,7 @@ The periodic orbits of the Lotka–Volterra model describe the classic boom–bu
 #| code-fold: true
 #| code-summary: "Show the code"
 #| label: fig-lotka-volterra
-#| fig-cap: "Lotka–Volterra predator–prey model with $a=0.6$, $b=0.5$, $c=0.3$, $d=0.4$. Left: phase portrait showing closed orbits encircling the non-trivial equilibrium $(c/d, a/b) = (0.75, 1.2)$ (blue dot). The origin is an unstable saddle. Right: time series for a representative orbit showing the characteristic out-of-phase oscillations between prey $x(t)$ (steelblue) and predator $y(t)$ (crimson)."
+#| fig-cap: "Lotka–Volterra predator–prey model with $a=0.6$, $b=0.5$, $c=0.3$, $d=0.4$. Left: phase portrait showing closed orbits encircling the non-trivial equilibrium $(c/d, a/b) = (0.75, 1.2)$ (dot). The origin is an unstable saddle. Right: time series for a representative orbit showing the characteristic out-of-phase oscillations between prey $x(t)$ (gray dashed) and predator $y(t)$ (black)."
 
 a, b, c, d = 0.6, 0.5, 0.3, 0.4
 xe, ye = c/d, a/b   # non-trivial equilibrium
@@ -157,15 +168,15 @@ axes[0].quiver(x_g, y_g, dx/nrm, dy/nrm, alpha=0.25, color='gray', scale=28)
 
 # Nullclines
 x_nc = np.linspace(0.01, lim_x, 300)
-axes[0].axvline(xe, color='crimson', ls='--', lw=1.8,
+axes[0].axvline(xe, color='black', ls='--', lw=1.8,
                 label=rf"$y$-nullcline: $x={xe:.2f}$")
-axes[0].axhline(ye, color='steelblue', ls='--', lw=1.8,
+axes[0].axhline(ye, color='0.45', ls='--', lw=1.8,
                 label=rf"$x$-nullcline: $y={ye:.2f}$")
 axes[0].axhline(0,  color='gray', ls='--', lw=0.8)
 axes[0].axvline(0,  color='gray', ls='--', lw=0.8)
 
 # Closed orbits
-colors_orb = plt.cm.viridis(np.linspace(0.15, 0.85, 5))
+colors_orb = [str(g) for g in np.linspace(0.0, 0.6, 5)]
 for r_frac, color in zip([0.15, 0.35, 0.55, 0.75, 0.95], colors_orb):
     x0 = xe + r_frac * xe
     sol = solve_ivp(lambda t, z: [f_lv(z[0], z[1]), g_lv(z[0], z[1])],
@@ -175,9 +186,9 @@ for r_frac, color in zip([0.15, 0.35, 0.55, 0.75, 0.95], colors_orb):
     mask = (xy[0] > 0) & (xy[1] > 0) & (xy[0] < lim_x) & (xy[1] < lim_y)
     axes[0].plot(xy[0, mask], xy[1, mask], color=color, lw=1.5)
 
-axes[0].plot(xe, ye, 'o', color='steelblue', markersize=9, zorder=6,
+axes[0].plot(xe, ye, 'o', color='0.45', markersize=9, zorder=6,
              label=f'Equil. $({xe:.2f},{ye:.2f})$ — center')
-axes[0].plot(0, 0, 's', color='crimson', markersize=8, zorder=6,
+axes[0].plot(0, 0, 's', color='black', markersize=8, zorder=6,
              label='Origin — saddle')
 axes[0].set_xlim(0, lim_x); axes[0].set_ylim(0, lim_y)
 axes[0].set_xlabel('$x$ (prey)'); axes[0].set_ylabel('$y$ (predator)')
@@ -190,12 +201,12 @@ sol_ts = solve_ivp(lambda t, z: [f_lv(z[0], z[1]), g_lv(z[0], z[1])],
                    (0, 40), [x0_ts, y0_ts], dense_output=True,
                    max_step=0.05, rtol=1e-8, atol=1e-10)
 t_plot = np.linspace(0, 40, 800)
-axes[1].plot(t_plot, sol_ts.sol(t_plot)[0], color='steelblue', lw=2.5,
+axes[1].plot(t_plot, sol_ts.sol(t_plot)[0], color='0.45', ls='--', lw=2.5,
              label='$x(t)$ prey')
-axes[1].plot(t_plot, sol_ts.sol(t_plot)[1], color='crimson', lw=2.5,
+axes[1].plot(t_plot, sol_ts.sol(t_plot)[1], color='black', ls='-', lw=2.5,
              label='$y(t)$ predator')
-axes[1].axhline(xe, color='steelblue', ls=':', lw=1, alpha=0.7)
-axes[1].axhline(ye, color='crimson',   ls=':', lw=1, alpha=0.7)
+axes[1].axhline(xe, color='0.45', ls=':', lw=1, alpha=0.7)
+axes[1].axhline(ye, color='black',   ls=':', lw=1, alpha=0.7)
 axes[1].set_xlabel('$t$'); axes[1].set_ylabel('Population')
 axes[1].set_title('Time series')
 axes[1].legend(fontsize=9)
@@ -224,7 +235,7 @@ where $a_i, b_i, c_i > 0$. Each species follows logistic growth ($a_i - b_i N_i$
 
 ### Critical Points
 
-The equilibria are found by solving $x' = g = 0$:
+The equilibria are found by solving $x' = 0$ and $y' = 0$:
 
 - **$(0,0)$** — both extinct.
 - **$(a_1/b_1, 0)$** — species $x$ alone at its carrying capacity.
@@ -237,16 +248,17 @@ $$
 J(x,y) = \begin{pmatrix} a_1 - 2b_1 x - c_1 y & -c_1 x \\ -c_2 y & a_2 - 2b_2 y - c_2 x \end{pmatrix}.
 $$
 
-The key ecological outcomes depend on whether $c_1/b_1$ and $c_2/b_2$ are large or small relative to $a_1/b_1$ and $a_2/b_2$:
+The outcome depends on how strongly each species limits the other compared with how strongly it limits itself:
 
-- **One species wins** — the interior equilibrium is a saddle; one of the axis equilibria is stable.
-- **Coexistence** — the interior equilibrium is a stable node or spiral; both species survive.
+- **Coexistence** (weak competition): the interior equilibrium exists and is a stable node; both axis equilibria are saddles; both species survive.
+- **Competitive exclusion, depending on the start** (strong competition): the interior equilibrium is a saddle and both axis equilibria are stable nodes; the separatrix through the saddle decides which species wins (Notes 12, Example 5.4).
+- **One species always wins**: there is no interior equilibrium with both populations positive, and only one axis equilibrium is stable.
 
 ```{python}
 #| code-fold: true
 #| code-summary: "Show the code"
 #| label: fig-competing
-#| fig-cap: "Competing species phase portraits with $a_1=a_2=1$, $b_1=b_2=1$. Left: weak competition ($c_1=0.3$, $c_2=0.5$) — coexistence; the interior equilibrium is a stable node and both species survive. Right: strong competition ($c_1=1.4$, $c_2=1.2$) — competitive exclusion; the interior equilibrium is a saddle, and the outcome depends on initial conditions (species $x$ wins above the separatrix, species $y$ wins below)."
+#| fig-cap: "Competing species phase portraits with $a_1=a_2=1$, $b_1=b_2=1$. Left: weak competition ($c_1=0.3$, $c_2=0.5$) — coexistence; the interior equilibrium is a stable node and both species survive. Right: strong competition ($c_1=1.4$, $c_2=1.2$) — competitive exclusion; the interior equilibrium is a saddle, and the outcome depends on initial conditions (species $y$ wins above the separatrix, species $x$ below)."
 
 fig, axes = plt.subplots(1, 2, figsize=(11, 5))
 
@@ -274,9 +286,9 @@ for ax, case in zip(axes, cases):
 
     # Nullclines
     x_nc = np.linspace(0, lim, 300)
-    ax.plot(x_nc, (a1 - b1*x_nc)/c1, 'steelblue', ls='--', lw=1.8,
+    ax.plot(x_nc, (a1 - b1*x_nc)/c1, '0.45', ls='--', lw=1.8,
             label=r"$x'=0$")
-    ax.plot(x_nc, (a2 - c2*x_nc)/b2, 'crimson', ls='--', lw=1.8,
+    ax.plot(x_nc, (a2 - c2*x_nc)/b2, 'black', ls='--', lw=1.8,
             label=r"$y'=0$")
 
     # Orbits
@@ -291,8 +303,8 @@ for ax, case in zip(axes, cases):
         ax.plot(xy[0,mask], xy[1,mask], 'k-', lw=0.9, alpha=0.5)
 
     ax.plot(0, 0, 'ks', markersize=7, zorder=5)
-    ax.plot(a1/b1, 0, 'o', color='steelblue', markersize=8, zorder=5)
-    ax.plot(0, a2/b2, 'o', color='crimson', markersize=8, zorder=5)
+    ax.plot(a1/b1, 0, 'o', color='0.45', markersize=8, zorder=5)
+    ax.plot(0, a2/b2, 'o', color='black', markersize=8, zorder=5)
 
     # Interior equilibrium
     denom = b1*b2 - c1*c2
@@ -300,7 +312,7 @@ for ax, case in zip(axes, cases):
         xs = (a1*b2 - c1*a2)/denom
         ys = (a2*b1 - c2*a1)/denom
         if xs > 0 and ys > 0:
-            color_int = 'seagreen' if c1*c2 < b1*b2 else 'darkorange'
+            color_int = '0.3' if c1*c2 < b1*b2 else '0.6'
             ax.plot(xs, ys, '*', color=color_int, markersize=12, zorder=6,
                     label=f'Interior $({xs:.2f},{ys:.2f})$')
 
@@ -362,6 +374,10 @@ is the **basic reproduction number** — the average number of secondary infecti
 - $R_0 < 1$: infection dies out.
 :::
 
+::: {.interpret-box}
+**What does this mean?** $1/\gamma$ is the average time a person stays infectious, and $\beta N$ is the rate at which one infectious person infects others when everyone is susceptible, so $R_0 = \beta N \cdot (1/\gamma)$ counts the infections one case causes. $R_0$ has no units. Vaccinating a fraction $p$ of the population replaces $N$ by $(1 - p)N$; the outbreak cannot grow once $(1 - p)R_0 < 1$, that is, $p > 1 - 1/R_0$ (**herd immunity**). For $R_0 = 3$ that is two thirds of the population.
+:::
+
 ### Critical Points and Linearization
 
 The critical points of (5.18)–(5.19) satisfy $\beta SI = 0$ and $I(\beta S - \gamma) = 0$. This gives the line of equilibria $I = 0$ (any $S \ge 0$) — the **disease-free states**. The biologically relevant analysis concerns the stability of the disease-free equilibrium $(S^*, 0)$ for $S^* > 0$.
@@ -404,10 +420,10 @@ nrm = np.sqrt(dS**2 + dI**2 + 1e-10)
 axes[0].quiver(S_g, I_g, dS/nrm, dI/nrm, alpha=0.25, color='gray', scale=28)
 
 S_thresh = gamma_sir / beta
-axes[0].axvline(S_thresh, color='crimson', ls='--', lw=2.0,
+axes[0].axvline(S_thresh, color='black', ls='--', lw=2.0,
                 label=rf"$S^*=\gamma/\beta={S_thresh:.2f}$")
 
-colors_ic = plt.cm.viridis(np.linspace(0.1, 0.9, 6))
+colors_ic = [str(g) for g in np.linspace(0.0, 0.65, 6)]
 for I0, color in zip([0.01, 0.03, 0.06, 0.10, 0.15, 0.20], colors_ic):
     S0 = N - I0
     sol = solve_ivp(lambda t, z: [f_sir(z[0],z[1]), g_sir(z[0],z[1])],
@@ -429,9 +445,9 @@ sol_ts = solve_ivp(
     (0, 120), [S0_ts, I0_ts, R0_ts], dense_output=True, max_step=0.1)
 t_plot = np.linspace(0, 120, 600)
 vals = sol_ts.sol(t_plot)
-axes[1].plot(t_plot, vals[0], color='steelblue', lw=2.5, label='$S(t)$')
-axes[1].plot(t_plot, vals[1], color='crimson',   lw=2.5, label='$I(t)$')
-axes[1].plot(t_plot, vals[2], color='seagreen',  lw=2.5, label='$R(t)$')
+axes[1].plot(t_plot, vals[0], color='0.45', ls='--', lw=2.5, label='$S(t)$')
+axes[1].plot(t_plot, vals[1], color='black', ls='-',   lw=2.5, label='$I(t)$')
+axes[1].plot(t_plot, vals[2], color='0.3', ls=':',  lw=2.5, label='$R(t)$')
 axes[1].axhline(0, color='k', lw=0.5)
 axes[1].set_xlabel('$t$ (days)'); axes[1].set_ylabel('Fraction of population')
 axes[1].set_title(f'Time series ($I_0={I0_ts}$, $R_0={R0:.1f}$)')
@@ -497,7 +513,7 @@ dx = f_ck(x_g, y_g); dy = g_ck(x_g, y_g)
 nrm = np.sqrt(dx**2 + dy**2 + 1e-10)
 axes[0].quiver(x_g, y_g, dx/nrm, dy/nrm, alpha=0.25, color='gray', scale=28)
 
-colors_ck = plt.cm.plasma(np.linspace(0.1, 0.85, 6))
+colors_ck = [str(g) for g in np.linspace(0.0, 0.65, 6)]
 for x0, y0, color in zip([1.0, 0.8, 0.6, 0.4, 0.2, 0.0],
                           [0.0, 0.2, 0.2, 0.3, 0.4, 0.8], colors_ck):
     sol = solve_ivp(lambda t, z: [f_ck(z[0],z[1]), g_ck(z[0],z[1])],
@@ -506,7 +522,7 @@ for x0, y0, color in zip([1.0, 0.8, 0.6, 0.4, 0.2, 0.0],
     mask = (xy[0]>=0) & (xy[1]>=0) & (xy[0]<=lim) & (xy[1]<=lim)
     axes[0].plot(xy[0,mask], xy[1,mask], color=color, lw=1.8)
 
-axes[0].plot(0, 0, 'o', color='steelblue', markersize=9, zorder=5,
+axes[0].plot(0, 0, 'o', color='0.45', markersize=9, zorder=5,
              label='Stable node $(0,0)$')
 axes[0].set_xlim(0, lim); axes[0].set_ylim(0, lim)
 axes[0].set_xlabel('$x=[A]$'); axes[0].set_ylabel('$y=[B]$')
@@ -518,9 +534,9 @@ t_plot = np.linspace(0, 20, 400)
 x_t = np.exp(-k1 * t_plot)
 y_t = (k1/(k2-k1)) * (np.exp(-k1*t_plot) - np.exp(-k2*t_plot))
 z_t = 1 - x_t - y_t
-axes[1].plot(t_plot, x_t, color='steelblue', lw=2.5, label='$[A](t)$')
-axes[1].plot(t_plot, y_t, color='crimson',   lw=2.5, label='$[B](t)$')
-axes[1].plot(t_plot, z_t, color='seagreen',  lw=2.5, ls='--', label='$[C](t)=1-x-y$')
+axes[1].plot(t_plot, x_t, color='0.45', ls='--', lw=2.5, label='$[A](t)$')
+axes[1].plot(t_plot, y_t, color='black', ls='-',   lw=2.5, label='$[B](t)$')
+axes[1].plot(t_plot, z_t, color='0.3',  lw=2.5, ls='--', label='$[C](t)=1-x-y$')
 axes[1].axhline(0, color='k', lw=0.5)
 axes[1].set_xlabel('$t$'); axes[1].set_ylabel('Concentration')
 axes[1].set_title(f'Time series ($k_1={k1}$, $k_2={k2}$)')
@@ -593,7 +609,7 @@ Orbits lie on level curves of $H$:
 #| code-fold: true
 #| code-summary: "Show the code"
 #| label: fig-pendulum
-#| fig-cap: "Nonlinear pendulum phase portrait ($\\omega_0=1$). Centers at $x=0,\\pm 2\\pi,\\ldots$ (steelblue, stable oscillation) and saddle points at $x=\\pm\\pi,\\ldots$ (crimson, unstable inverted position). The thick black curves are the separatrices connecting the saddle points, bounding oscillatory (closed) orbits from rotational (open) orbits."
+#| fig-cap: "Nonlinear pendulum phase portrait ($\\omega_0=1$). Centers at $x=0,\\pm 2\\pi,\\ldots$ (dots, stable oscillation) and saddle points at $x=\\pm\\pi,\\ldots$ (squares, unstable inverted position). The thick black curves are the separatrices connecting the saddle points, bounding oscillatory (closed) orbits from rotational (open) orbits."
 
 omega0 = 1.0
 
@@ -609,15 +625,15 @@ X, Y = np.meshgrid(x_g, y_g)
 H_vals = H_pend(X, Y)
 
 # Filled contours for energy level
-contour_f = ax.contourf(X, Y, H_vals, levels=40, cmap='RdYlBu_r', alpha=0.35)
+contour_f = ax.contourf(X, Y, H_vals, levels=40, cmap='Greys', alpha=0.35)
 
 # Level curves
 levels_osc = np.linspace(-omega0**2 + 0.02, omega0**2 - 0.05, 6)
 levels_rot = [omega0**2 + 0.4, omega0**2 + 1.2, omega0**2 + 2.5]
 ax.contour(X, Y, H_vals, levels=levels_osc,
-           colors='steelblue', linewidths=1.5, alpha=0.85)
+           colors='0.45', linewidths=1.5, alpha=0.85)
 ax.contour(X, Y, H_vals, levels=levels_rot,
-           colors='seagreen', linewidths=1.5, alpha=0.85)
+           colors='0.3', linewidths=1.5, alpha=0.85)
 
 # Separatrix
 ax.contour(X, Y, H_vals, levels=[omega0**2],
@@ -626,20 +642,20 @@ ax.contour(X, Y, H_vals, levels=[omega0**2],
 # Critical points
 for n in range(-3, 4):
     xe_p = 2*n*np.pi
-    ax.plot(xe_p, 0, 'o', color='steelblue', markersize=9, zorder=6)
+    ax.plot(xe_p, 0, 'o', color='0.45', markersize=9, zorder=6)
 for n in range(-2, 3):
     xe_p = (2*n+1)*np.pi
-    ax.plot(xe_p, 0, 's', color='crimson', markersize=9, zorder=6)
+    ax.plot(xe_p, 0, 's', color='black', markersize=9, zorder=6)
 
 # Legend proxies
-ax.plot([], [], 'o', color='steelblue', markersize=9,
+ax.plot([], [], 'o', color='0.45', markersize=9,
         label='Center (pendulum down — oscillation)')
-ax.plot([], [], 's', color='crimson', markersize=9,
+ax.plot([], [], 's', color='black', markersize=9,
         label='Saddle (pendulum up — unstable)')
 ax.plot([], [], 'k-', lw=2.5, label='Separatrix ($H=\\omega_0^2$)')
-ax.plot([], [], color='steelblue', lw=1.5,
+ax.plot([], [], color='0.45', ls='--', lw=1.5,
         label='Oscillating orbits ($H<\\omega_0^2$)')
-ax.plot([], [], color='seagreen', lw=1.5,
+ax.plot([], [], color='0.3', ls=':', lw=1.5,
         label='Rotating orbits ($H>\\omega_0^2$)')
 
 ax.set_xlim(-3.5*np.pi, 3.5*np.pi)
@@ -696,7 +712,7 @@ The van der Pol oscillator is a canonical example of a system with a **stable li
 #| code-fold: true
 #| code-summary: "Show the code"
 #| label: fig-vanderpol
-#| fig-cap: "Van der Pol oscillator with $\\varepsilon=1$. Left: phase portrait — orbits starting near the unstable origin spiral outward (crimson) and orbits starting far from the origin spiral inward (steelblue), both converging to the same attracting limit cycle (thick black). Right: time series showing the characteristic relaxation oscillation waveform that develops from a small initial condition."
+#| fig-cap: "Van der Pol oscillator with $\\varepsilon=1$. Left: phase portrait — orbits starting near the unstable origin spiral outward (black) and orbits starting far from the origin spiral inward (gray dashed), both converging to the same attracting limit cycle (thick black). Right: time series showing the characteristic relaxation oscillation waveform that develops from a small initial condition."
 
 eps = 1.0
 
@@ -716,14 +732,14 @@ for r in [0.2, 0.5, 0.9]:
     sol = solve_ivp(lambda t, z: [f_vdp(z[0],z[1]), g_vdp(z[0],z[1])],
                     (0, 30), [r, 0.0], dense_output=True, max_step=0.05)
     xy = sol.y; mask = np.all(np.abs(xy) < lim+0.5, axis=0)
-    axes[0].plot(xy[0,mask], xy[1,mask], color='crimson', lw=1.3, alpha=0.7)
+    axes[0].plot(xy[0,mask], xy[1,mask], color='black', ls='-', lw=1.3, alpha=0.7)
 
 # Orbits spiraling in from outside
 for r in [3.0, 2.5]:
     sol = solve_ivp(lambda t, z: [f_vdp(z[0],z[1]), g_vdp(z[0],z[1])],
                     (0, 20), [r, 0.0], dense_output=True, max_step=0.05)
     xy = sol.y; mask = np.all(np.abs(xy) < lim+0.5, axis=0)
-    axes[0].plot(xy[0,mask], xy[1,mask], color='steelblue', lw=1.3, alpha=0.7)
+    axes[0].plot(xy[0,mask], xy[1,mask], color='0.45', ls='--', lw=1.3, alpha=0.7)
 
 # Limit cycle (long-time behavior)
 sol_lc = solve_ivp(lambda t, z: [f_vdp(z[0],z[1]), g_vdp(z[0],z[1])],
@@ -734,10 +750,10 @@ mask_lc = sol_lc.t > 80
 axes[0].plot(xy_lc[0, mask_lc], xy_lc[1, mask_lc], 'k-', lw=2.8,
              label='Limit cycle', zorder=5)
 
-axes[0].plot(0, 0, 's', color='darkorange', markersize=9, zorder=6,
+axes[0].plot(0, 0, 's', color='0.6', markersize=9, zorder=6,
              label='Unstable origin ($\\varepsilon>0$)')
-axes[0].plot([], [], color='crimson', lw=1.5, label='Outward spiral (from inside)')
-axes[0].plot([], [], color='steelblue', lw=1.5, label='Inward spiral (from outside)')
+axes[0].plot([], [], color='black', ls='-', lw=1.5, label='Outward spiral (from inside)')
+axes[0].plot([], [], color='0.45', ls='--', lw=1.5, label='Inward spiral (from outside)')
 axes[0].set_xlim(-lim, lim); axes[0].set_ylim(-lim, lim)
 axes[0].set_xlabel('$x$'); axes[0].set_ylabel('$y$')
 axes[0].set_title(f'Phase portrait ($\\varepsilon={eps}$)')
@@ -748,8 +764,8 @@ axes[0].axhline(0, color='k', lw=0.4); axes[0].axvline(0, color='k', lw=0.4)
 t_ts = np.linspace(0, 30, 600)
 sol_ts = solve_ivp(lambda t, z: [f_vdp(z[0],z[1]), g_vdp(z[0],z[1])],
                    (0, 30), [0.1, 0.0], dense_output=True, max_step=0.05)
-axes[1].plot(t_ts, sol_ts.sol(t_ts)[0], color='steelblue', lw=2.5, label='$x(t)$')
-axes[1].plot(t_ts, sol_ts.sol(t_ts)[1], color='crimson', lw=2.0, ls='--',
+axes[1].plot(t_ts, sol_ts.sol(t_ts)[0], color='black', ls='-', lw=2.5, label='$x(t)$')
+axes[1].plot(t_ts, sol_ts.sol(t_ts)[1], color='0.45', lw=2.0, ls='--',
              label="$y(t) = x'(t)$", alpha=0.8)
 axes[1].axhline(0, color='k', lw=0.5)
 axes[1].set_xlabel('$t$'); axes[1].set_ylabel('$x,\\ y$')
@@ -786,8 +802,87 @@ The van der Pol oscillator is an example of a system with a **limit cycle** — 
 These notes are also viewable as a slide deck presentation: [Open slides in full screen](https://math341diffeq.netlify.app/notes_13_slides.html){target="_blank"}
 
 ::: {.callout-note}
-**Next:** Numerical methods — Logan §6.2.
+**Next:** this is the last set of notes. Review for Exam 4 on the [Reviews](reviews.qmd) page.
 :::
+
+---
+
+## Exam-Style Problems {#sec-exam-style}
+
+::: {.exam-style}
+**Exam-style** · S4.4 · about 8 min
+
+Fish $x$ (prey) and sharks $y$ (predators), in hundreds, with $t$ in years, satisfy $x' = x(1 - 0.5y)$, $y' = y(-0.75 + 0.25x)$.
+
+(a) Find the coexistence equilibrium and classify it with the Jacobian. What do you conclude about the type, and why?
+
+(b) Fishing removes both species at the per-capita rate $0.2$ per year: $x' = x(0.8 - 0.5y)$, $y' = y(-0.95 + 0.25x)$. Find the new coexistence equilibrium.
+
+(c) What does this mean? How does fishing change the long-run average numbers of fish and sharks?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+**(a)** $1 - 0.5y = 0$ and $-0.75 + 0.25x = 0$ give $(3, 2)$. $J = \begin{pmatrix} 1 - 0.5y & -0.5x \\ 0.25y & -0.75 + 0.25x \end{pmatrix} = \begin{pmatrix} 0 & -1.5 \\ 0.5 & 0 \end{pmatrix}$ at $(3, 2)$: $\operatorname{tr}J = 0$, $\det J = 0.75$, a **center** of the linearization. Linearization cannot decide a center; the conserved quantity of the Lotka-Volterra model (this section) shows the orbits really are closed: the populations cycle forever.
+
+**(b)** $0.8 - 0.5y = 0$ and $-0.95 + 0.25x = 0$: $(3.8, 1.6)$.
+
+**(c)** The cycles average to the equilibrium values. Fishing **raises** the average number of fish (300 to 380) and **lowers** the average number of sharks (200 to 160). Less fishing favors the predators (Volterra's explanation of D'Ancona's observation).
+:::
+
+::: {.exam-style}
+**Exam-style** · S4.4 · about 7 min
+
+In a town of 1500 people, $S' = -0.0004\,SI$, $I' = 0.0004\,SI - 0.2\,I$ ($t$ in days).
+
+(a) Find $R_0$ and the threshold number of susceptibles. What does $1/0.2$ mean?
+
+(b) Before an outbreak, how many people must be vaccinated so that an outbreak cannot grow?
+
+(c) What does this mean? Explain why vaccinating fewer people still lowers the peak of an epidemic.
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+**(a)** $R_0 = \beta N/\gamma = 0.0004 \cdot 1500/0.2 = 3$. $I$ grows only while $S > \gamma/\beta = 500$ people. $1/0.2 = 5$ days is the average time a person is infectious.
+
+**(b)** $S(0)$ must be at most 500, so at least 1000 people (two thirds, $1 - 1/R_0$) must be vaccinated.
+
+**(c)** $I$ grows only while $S > 500$, and the peak occurs when $S$ falls to 500. Starting with fewer susceptibles leaves less room above the threshold, so the epidemic grows for a shorter time and peaks lower; by the formula $I = -S + 500\ln S + C$ of the $(S, I)$ orbits, a smaller $S(0)$ gives a smaller maximum.
+:::
+
+::: {.exam-style}
+**Exam-style** · S4.4 · about 6 min
+
+The van der Pol oscillator $x' = y$, $y' = 0.5(1 - x^2)y - x$ models a circuit with a component that pumps energy in at small amplitudes and removes it at large ones.
+
+(a) Classify the equilibrium $(0, 0)$.
+
+(b) A simulation from $(0.1, 0)$ and one from $(4, 0)$ both settle into the same oscillation, with $x$ swinging between about $-2$ and $2$. What is this orbit called, and what does it mean for the circuit?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+**(a)** $J = \begin{pmatrix} 0 & 1 \\ -1 - xy & 0.5(1 - x^2) \end{pmatrix} = \begin{pmatrix} 0 & 1 \\ -1 & 0.5 \end{pmatrix}$ at the origin: $\operatorname{tr}J = 0.5$, $\det J = 1$, $\Delta = 0.25 - 4 < 0$: an **unstable spiral**.
+
+**(b)** An attracting **limit cycle**: an isolated closed orbit that nearby orbits approach from inside and outside. The circuit oscillates by itself with an amplitude (about 2) and period fixed by the circuit, not by how it was started; small disturbances die out back onto the cycle. Oscillators in electronics and many biological rhythms behave this way.
+:::
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+
+x, y = sym.symbols("x y")
+for name, f, g in (("fish/sharks", x*(1 - y/2), y*(-sym.Rational(3, 4) + x/4)), ("with fishing", x*(sym.Rational(4, 5) - y/2), y*(-sym.Rational(19, 20) + x/4))):
+    J = sym.Matrix([f, g]).jacobian([x, y])
+    for e in sym.solve([f, g], [x, y], dict=True):
+        if e[x] != 0:
+            Je = J.subs(e); print(name, (e[x], e[y]), "tr =", Je.trace(), " det =", Je.det())
+print("R0 =", 0.0004*1500/0.2, "  threshold S =", 0.2/0.0004)
+Jv = sym.Matrix([y, sym.Rational(1, 2)*(1 - x**2)*y - x]).jacobian([x, y]).subs({x: 0, y: 0})
+print("van der Pol origin: tr =", Jv.trace(), " det =", Jv.det())
+vdp = lambda t, z: [z[1], 0.5*(1 - z[0]**2)*z[1] - z[0]]
+for z0 in ([0.1, 0], [4, 0]):
+    sl = solve_ivp(vdp, (0, 60), z0, rtol=1e-9, dense_output=True)
+    xs = sl.sol(np.linspace(40, 60, 4001))[0]; print("van der Pol from", z0, ": late max |x| =", round(float(np.abs(xs).max()), 3))
+```
 
 ---
 

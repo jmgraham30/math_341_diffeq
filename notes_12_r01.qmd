@@ -1,6 +1,6 @@
 ---
 title: "Notes 12.5"
-subtitle: "Numerical Methods for Systems"
+subtitle: "Numerical Methods for Systems: Computing with solve_ivp"
 date: 2027-05-03
 date-format: "[Week of] MMM D"
 language: {title-block-published: "Taught"}
@@ -14,254 +14,318 @@ execute:
 
 ```{python}
 #| code-fold: true
-#| code-summary: "Show the code"
+#| code-summary: "Show the setup code"
 
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
-from IPython.display import display, Math
 try:
-    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX
+    from styles.diffeq_plot import use_style
 except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
     import os, urllib.request
     os.makedirs("styles", exist_ok=True)
     for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
         urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
-    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX
+    from styles.diffeq_plot import use_style
 use_style()
-
-# Reference problem from Notes 2.5: x' = t - x, x(0) = 1, exact solution t - 1 + 2 e^{-t}
-f_ex = lambda t, x: t - x
-exact_ex = lambda t: t - 1 + 2 * np.exp(-t)
 ```
 
 ::: {.callout-note}
-**Estimated reading time:** 40--60 minutes. This material corresponds to **Section 6.3** of [@logan2015first]. The methods for a single equation (Euler, modified Euler, RK4, order and error) are in [Notes 2.5](notes_02_r01.qmd); here they are extended to systems, and we use `solve_ivp` to simulate the nonlinear systems of Notes 12.
-:::
-
-::: {.callout-warning}
-**Spring 2027 note.** This page was moved from the second half of Fall 2026's Notes 14. It will be refreshed before Unit 4 (task R07.6): stiffness demonstration, checks against the phase-plane analysis of Notes 12, units and figure style.
+**Estimated reading time:** 50–60 minutes (one class day, with Python). This material corresponds to **Section 6.3** of [@logan2015first]. The methods for a single equation (Euler, modified Euler, RK4, order and error) are in [Notes 2.5](notes_02_r01.qmd); here they are extended to systems, and we look at the choices you make when you simulate one: the solver, the tolerances, and what to do when a problem is **stiff**. Worked examples: [Examples 11](examples_11.qmd).
 :::
 
 ## Goals
 
-In these notes, we will:
+1. Write the Euler and RK4 methods for a system in **vector form**, and check their order on a problem with a known solution.
 
-1. Extend the Euler, modified Euler and RK4 methods to systems $x' = f(t,x,y)$, $y' = g(t,x,y)$.
-2. Use `scipy.integrate.solve_ivp` to simulate systems, choose a solver and set tolerances.
-3. Recognize **stiff** equations and choose a stiff solver for them.
+2. Simulate systems with `scipy.integrate.solve_ivp`, set **tolerances**, and **check** a simulation (against an exact solution, a conserved quantity, a tighter tolerance, or the phase-plane analysis of Notes 12).
+
+3. Recognize a **stiff** system from its eigenvalues, explain why explicit methods struggle with it, and choose a stiff solver (`Radau`, `BDF`, `LSODA`).
 
 ---
 
-::: {.callout-note}
-## Stiff Equations
-Some differential equations are **stiff**: they have components that change at vastly different time scales. Simple slope-following methods like Euler and even RK4 require extremely small step sizes to remain stable on stiff problems. **Stiff solvers** (e.g., backward Euler, implicit Runge–Kutta) are required; `scipy` provides these via the `method='Radau'` or `method='BDF'` options in `solve_ivp`.
+## Methods for Systems, in Vector Form {#sec-vector}
+
+Collect the unknowns in a vector, $\mathbf{z} = (x, y)$, and the right-hand sides in $\mathbf{F}(t, \mathbf{z}) = \bigl(f(t, x, y),\ g(t, x, y)\bigr)$. Every method of Notes 2.5 then reads exactly as before, with vectors in place of numbers:
+
+| Method | One step from $(t_n, \mathbf{Z}_n)$ with step $h$ | Global error |
+|---|---|---|
+| Euler | $\mathbf{Z}_{n+1} = \mathbf{Z}_n + h\,\mathbf{F}(t_n, \mathbf{Z}_n)$ | order $h$ |
+| modified Euler | $\mathbf{K}_1 = \mathbf{F}(t_n, \mathbf{Z}_n)$, $\mathbf{K}_2 = \mathbf{F}(t_n + h, \mathbf{Z}_n + h\mathbf{K}_1)$, $\;\mathbf{Z}_{n+1} = \mathbf{Z}_n + \tfrac{h}{2}(\mathbf{K}_1 + \mathbf{K}_2)$ | order $h^2$ |
+| RK4 | $\mathbf{K}_1, \dots, \mathbf{K}_4$ as in Notes 2.5, $\;\mathbf{Z}_{n+1} = \mathbf{Z}_n + \tfrac{h}{6}(\mathbf{K}_1 + 2\mathbf{K}_2 + 2\mathbf{K}_3 + \mathbf{K}_4)$ | order $h^4$ |
+
+The important point is that **every component is updated from the old values of all components**: in Euler's method, $X_{n+1} = X_n + h\,f(t_n, X_n, Y_n)$ and $Y_{n+1} = Y_n + h\,g(t_n, X_n, Y_n)$ both use $(X_n, Y_n)$. In NumPy the vector form is also the shortest code:
+
+```{python}
+#| code-fold: false
+
+def euler(F, t0, z0, h, N):
+    """N Euler steps for z' = F(t, z); returns the array of states (N+1 rows)."""
+    Z = np.zeros((N + 1, len(z0))); Z[0] = z0
+    for n in range(N):
+        Z[n + 1] = Z[n] + h*np.asarray(F(t0 + n*h, Z[n]))
+    return Z
+
+def rk4(F, t0, z0, h, N):
+    Z = np.zeros((N + 1, len(z0))); Z[0] = z0
+    for n in range(N):
+        t, z = t0 + n*h, Z[n]
+        k1 = np.asarray(F(t, z)); k2 = np.asarray(F(t + h/2, z + h/2*k1))
+        k3 = np.asarray(F(t + h/2, z + h/2*k2)); k4 = np.asarray(F(t + h, z + h*k3))
+        Z[n + 1] = z + h/6*(k1 + 2*k2 + 2*k3 + k4)
+    return Z
+```
+
+### Example 1: checking the order on a damped spring {#sec-ex1}
+
+The spring $x'' + 2x' + 5x = 0$, $x(0) = 1$, $x'(0) = 0$ ($x$ in m, $t$ in s) is the system $x' = y$, $y' = -5x - 2y$, with exact solution $x(t) = e^{-t}\left(\cos 2t + \tfrac12\sin 2t\right)$ (Notes 10, Example 6). We compare the position at $t = 2$ s.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-order
+#| fig-cap: "Example 1: error in the position $x(2)$ (m) against the step size $h$ (s), on log-log axes. Euler's error halves when $h$ halves (slope 1); RK4's error drops by a factor of about 16 (slope 4)."
+#| fig-alt: "Log-log plot of error against step size: a line of slope about 1 for Euler (circles) above a steeper line of slope about 4 for RK4 (squares)."
+
+F = lambda t, z: [z[1], -5*z[0] - 2*z[1]]
+x_exact = lambda t: np.exp(-t)*(np.cos(2*t) + 0.5*np.sin(2*t))
+hs = [0.2, 0.1, 0.05, 0.025]
+err_e = [abs(euler(F, 0, [1, 0], h, round(2/h))[-1, 0] - x_exact(2)) for h in hs]
+err_r = [abs(rk4(F, 0, [1, 0], h, round(2/h))[-1, 0] - x_exact(2)) for h in hs]
+print(" h (s)    Euler error (m)   ratio   RK4 error (m)   ratio")
+for i, h in enumerate(hs):
+    r1 = err_e[i-1]/err_e[i] if i else float("nan"); r4 = err_r[i-1]/err_r[i] if i else float("nan")
+    print(f"{h:6.3f}   {err_e[i]:.2e}        {r1:5.2f}    {err_r[i]:.2e}       {r4:5.1f}")
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.loglog(hs, err_e, marker="o", color="black", linestyle="-", label="Euler")
+ax.loglog(hs, err_r, marker="s", color="0.4", linestyle="--", label="RK4")
+ax.set_xlabel("Step size $h$ (s)"); ax.set_ylabel("Error in $x(2)$ (m)"); ax.legend()
+plt.tight_layout(); plt.show()
+```
+
+The ratios approach $2$ for Euler and $16$ for RK4 when $h$ is halved: the orders $1$ and $4$ carry over to systems unchanged.
+
+---
+
+## Simulating with `solve_ivp` {#sec-solve-ivp}
+
+In practice we use `scipy.integrate.solve_ivp`, which chooses its own step sizes: it estimates the error of each step (by comparing two methods of different order) and shrinks or grows $h$ to keep the estimate below the **tolerances** `rtol` (relative) and `atol` (absolute). The pattern for a system:
+
+```{python}
+#| code-fold: false
+
+def rhs(t, z):                      # z = [x, y]; return [x', y']
+    x, y = z
+    return [x*(3 - x - 2*y), y*(2 - x - y)]
+
+sol = solve_ivp(rhs, (0, 30), [1.0, 0.9],       # right side, time interval, initial state
+                rtol=1e-8, atol=1e-10,          # tolerances (defaults 1e-3 and 1e-6)
+                dense_output=True)              # sol.sol(t) evaluates the solution anywhere
+print(sol.success, "steps:", len(sol.t) - 1, " state at t = 30:", sol.y[:, -1])
+```
+
+| Result | Meaning |
+|---|---|
+| `sol.t`, `sol.y` | the times the solver chose and the states there (`sol.y[0]` is $x$, `sol.y[1]` is $y$) |
+| `sol.sol(t)` | the solution at any times (with `dense_output=True`) |
+| `sol.success`, `sol.message` | whether the solver finished, and why not |
+| `sol.nfev` | how many times the right-hand side was evaluated (the cost) |
+
+Other useful options: `t_eval` (times at which to report the solution), `method` (below), `max_step` (an upper bound on $h$, for example to resolve a periodic forcing), and `events` (stop or record when a function of the state crosses zero, for example "the predators reach a maximum").
+
+### Example 2: does the simulation agree with the phase plane? {#sec-ex2}
+
+For the rabbits and sheep of Notes 12, Example 5.4 ($x' = x(3 - x - 2y)$, $y' = y(2 - x - y)$, thousands of animals, years), the analysis predicted that the separatrix through the saddle $(1, 1)$ divides the starting populations into those where the rabbits win, $(3, 0)$, and those where the sheep win, $(0, 2)$. Two simulations starting just below and just above $(1, 1)$ confirm it:
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-basins
+#| fig-cap: "Example 2: two simulations of the competing-species model starting on either side of the saddle $(1, 1)$. From $(1, 0.9)$ the rabbits win (left); from $(1, 1.1)$ the sheep win (right). Both stay near $(1, 1)$ for several years before the outcome is decided: orbits near a saddle move slowly."
+#| fig-alt: "Two panels of population against time; in the left panel the solid rabbit curve rises to 3 and the dashed sheep curve falls to 0; in the right panel the reverse, with sheep rising to 2."
+
+tt = np.linspace(0, 30, 600)
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True)
+for ax, z0 in zip(axes, [(1.0, 0.9), (1.0, 1.1)]):
+    s = solve_ivp(rhs, (0, 30), z0, t_eval=tt, rtol=1e-8, atol=1e-10)
+    ax.plot(tt, s.y[0], color="black", linestyle="-", label="rabbits $x$")
+    ax.plot(tt, s.y[1], color="0.4", linestyle="--", label="sheep $y$")
+    ax.set_title(f"start $(x, y) = {z0}$"); ax.set_xlabel("Time $t$ (years)")
+axes[0].set_ylabel("Population (thousands)"); axes[0].legend()
+plt.tight_layout(); plt.show()
+```
+
+::: {.callout-important}
+## A simulation is one orbit; the analysis explains all of them
+A simulation answers "what happens from *this* starting point, with *these* parameters?" The phase-plane analysis says what can happen at all and why. Use each to check the other: if a simulation disagrees with the analysis, one of them is wrong.
 :::
 
----
+### Example 3: how accurate is the simulation? {#sec-ex3}
 
-## Section 6.3 — Numerical Methods for Systems
+How do we know a simulation is accurate when there is no exact solution? Three checks:
 
-The single-equation methods extend immediately to the two-dimensional system
+1. **Tighten the tolerance** (say by a factor of 1000) and see which digits stay the same.
+2. **Monitor a quantity that should be conserved**, if there is one.
+3. **Compare with the analysis**: equilibria, their stability, periods from the linearization.
 
-$$
-x' = f(t, x, y), \qquad y' = g(t, x, y),
-$$
-
-with initial conditions $x(t_0) = x_0$, $y(t_0) = y_0$. We write $X_n \approx x(t_n)$ and $Y_n \approx y(t_n)$.
-
-### Euler Method for Systems
-
-$$
-X_{n+1} = X_n + h\,f(t_n, X_n, Y_n),
-$$
-$$
-Y_{n+1} = Y_n + h\,g(t_n, X_n, Y_n).
-$$
-
-### Modified Euler Method for Systems
-
-**Predictors:**
-$$\widetilde{X}_{n+1} = X_n + h\,f(t_n, X_n, Y_n), \qquad \widetilde{Y}_{n+1} = Y_n + h\,g(t_n, X_n, Y_n).$$
-
-**Correctors:**
-$$X_{n+1} = X_n + \frac{h}{2}\bigl[f(t_n, X_n, Y_n) + f(t_{n+1}, \widetilde{X}_{n+1}, \widetilde{Y}_{n+1})\bigr],$$
-$$Y_{n+1} = Y_n + \frac{h}{2}\bigl[g(t_n, X_n, Y_n) + g(t_{n+1}, \widetilde{X}_{n+1}, \widetilde{Y}_{n+1})\bigr].$$
-
-### Runge–Kutta Method for Systems
-
-Compute eight slopes at each step:
-
-$$
-k_{11} = f(t_n, X_n, Y_n), \quad k_{21} = g(t_n, X_n, Y_n),
-$$
-$$
-k_{12} = f\!\left(t_n+\tfrac{h}{2},\; X_n+\tfrac{h}{2}k_{11},\; Y_n+\tfrac{h}{2}k_{21}\right), \quad
-k_{22} = g\!\left(t_n+\tfrac{h}{2},\; X_n+\tfrac{h}{2}k_{11},\; Y_n+\tfrac{h}{2}k_{21}\right),
-$$
-$$
-k_{13} = f\!\left(t_n+\tfrac{h}{2},\; X_n+\tfrac{h}{2}k_{12},\; Y_n+\tfrac{h}{2}k_{22}\right), \quad
-k_{23} = g\!\left(t_n+\tfrac{h}{2},\; X_n+\tfrac{h}{2}k_{12},\; Y_n+\tfrac{h}{2}k_{22}\right),
-$$
-$$
-k_{14} = f(t_n+h,\; X_n+hk_{13},\; Y_n+hk_{23}), \quad
-k_{24} = g(t_n+h,\; X_n+hk_{13},\; Y_n+hk_{23}).
-$$
-
-Then:
-
-$$
-X_{n+1} = X_n + \frac{h}{6}(k_{11} + 2k_{12} + 2k_{13} + k_{14}),
-$$
-$$
-Y_{n+1} = Y_n + \frac{h}{6}(k_{21} + 2k_{22} + 2k_{23} + k_{24}).
-$$
-
-The global errors remain order $h$, $h^2$, and $h^4$ for Euler, modified Euler, and RK4, respectively. The procedure extends in the same way to systems of any dimension.
-
----
-
-## Using `scipy.integrate.solve_ivp`
-
-### Why Use `solve_ivp`?
-
-Rather than programming the methods above from scratch (which is valuable for understanding), in practice we use `scipy.integrate.solve_ivp`, which:
-
-- Implements high-quality, **adaptive step-size** methods that automatically tighten $h$ where the solution changes rapidly and relax it where it is smooth.
-- Provides multiple solvers: `'RK45'` (default, explicit 4th/5th-order), `'RK23'`, `'DOP853'`, `'Radau'` (stiff), `'BDF'` (stiff), `'LSODA'`.
-- Returns a rich result object with solution values, time points, success/failure status, and optionally a dense interpolant.
-
-### Basic Usage
+For the Lotka-Volterra system $x' = 0.6x - 0.5xy$, $y' = -0.3y + 0.4xy$, the quantity $V = 0.4x - 0.3\ln x + 0.5y - 0.6\ln y$ is exactly constant along every solution (Notes 13 and HW10), so its numerical drift measures the error.
 
 ```{python}
-#| code-fold: false
-#| label: fig-scipy-basic
-#| fig-cap: "Solving $x'=t-x$, $x(0)=1$ with `solve_ivp` using default RK45 (green circles) and a fixed fine grid (`dense_output=True`). The result is essentially indistinguishable from the exact solution (blue)."
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-drift
+#| fig-cap: "Example 3: change in the conserved quantity $V$ along simulations of the Lotka-Volterra system over 200 time units, for three tolerances. With the default `rtol=1e-3` the drift is about $3\\times10^{-3}$; each factor of 1000 in the tolerance reduces it by about 1000."
+#| fig-alt: "Three curves of V minus its initial value against time on a symmetric log scale, the default-tolerance curve wandering at the 0.001 level and the tighter ones far smaller."
 
-from scipy.integrate import solve_ivp
-
-# Define the right-hand side: must accept (t, y) where y is a 1-D array
-def rhs(t, y):
-    return [t - y[0]]       # y[0] is x(t)
-
-# Solve
-sol = solve_ivp(
-    fun     = rhs,          # right-hand side f(t, y)
-    t_span  = (0, 2),       # integration interval [t0, T]
-    y0      = [1.0],        # initial condition (list or array)
-    method  = 'RK45',       # solver (default; adaptive 4th/5th-order RK)
-    dense_output = True,    # enable continuous interpolant sol.sol(t)
-    rtol    = 1e-6,         # relative tolerance
-    atol    = 1e-8,         # absolute tolerance
-)
-
-print(f"Success: {sol.success}")
-print(f"Solver steps taken: {len(sol.t)}")
-print(f"x(2) ≈ {sol.y[0, -1]:.8f}  (exact: {exact_ex(2):.8f})")
-
-# Plot using the dense interpolant
-t_plot = np.linspace(0, 2, 400)
-x_interp = sol.sol(t_plot)[0]   # shape (1, 400) → take row 0
-
-fig, ax = plt.subplots(figsize=(8, 4))
-ax.plot(t_plot, exact_ex(t_plot), 'steelblue', lw=2.5, label='Exact')
-ax.plot(t_plot, x_interp, 'seagreen', lw=2.0, ls='--', label='solve_ivp RK45')
-ax.plot(sol.t, sol.y[0], 'go', markersize=5,
-        label=f'Adaptive steps (N={len(sol.t)})')
-ax.set_xlabel('$t$'); ax.set_ylabel('$x(t)$')
-ax.set_title(r"$x'=t-x$, $x(0)=1$ via `solve_ivp`")
-ax.legend(fontsize=9)
-plt.tight_layout()
-plt.show()
-```
-
-### Solving Systems with `solve_ivp`
-
-For a system, simply stack the state variables into a vector and define the right-hand side accordingly:
-
-```{python}
-#| code-fold: false
-#| label: fig-scipy-system
-#| fig-cap: "Lotka–Volterra predator–prey system solved with `solve_ivp`. Left: time series of prey $x(t)$ (steelblue) and predator $y(t)$ (crimson) showing the classic antiphase oscillations. Right: phase portrait showing the closed orbit around the non-trivial equilibrium, confirming the periodic nature of the solution."
-
-# Lotka-Volterra: x' = ax - bxy,  y' = -cy + dxy
 a, b, c, d = 0.6, 0.5, 0.3, 0.4
-
-def lv_rhs(t, z):
-    x, y = z
-    return [a*x - b*x*y,
-            -c*y + d*x*y]
-
-sol_lv = solve_ivp(
-    fun          = lv_rhs,
-    t_span       = (0, 60),
-    y0           = [c/d + 0.4, a/b],   # perturbed from equilibrium
-    method       = 'RK45',
-    dense_output = True,
-    rtol         = 1e-9,
-    atol         = 1e-11,
-    max_step     = 0.05,
-)
-
-t_p = np.linspace(0, 60, 1500)
-z_p = sol_lv.sol(t_p)
-
-fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
-
-axes[0].plot(t_p, z_p[0], 'steelblue', lw=2.5, label='$x(t)$ prey')
-axes[0].plot(t_p, z_p[1], 'crimson',   lw=2.5, label='$y(t)$ predator')
-axes[0].axhline(c/d, color='steelblue', ls=':', lw=1, alpha=0.7)
-axes[0].axhline(a/b, color='crimson',   ls=':', lw=1, alpha=0.7)
-axes[0].set_xlabel('$t$'); axes[0].set_ylabel('Population')
-axes[0].set_title('Lotka–Volterra time series')
-axes[0].legend(fontsize=9)
-
-axes[1].plot(z_p[0], z_p[1], 'seagreen', lw=1.8)
-axes[1].plot(c/d, a/b, 'o', color='steelblue', markersize=9,
-             label=f'Equilibrium $({c/d:.2f},{a/b:.2f})$')
-axes[1].set_xlabel('$x$ (prey)'); axes[1].set_ylabel('$y$ (predator)')
-axes[1].set_title('Phase portrait')
-axes[1].legend(fontsize=9)
-
-plt.suptitle(f'Lotka–Volterra ($a={a}$, $b={b}$, $c={c}$, $d={d}$)', fontsize=11)
-plt.tight_layout()
-plt.show()
+lv = lambda t, z: [a*z[0] - b*z[0]*z[1], -c*z[1] + d*z[0]*z[1]]
+Vf = lambda x, y: d*x - c*np.log(x) + b*y - a*np.log(y)
+z0 = [c/d + 0.4, a/b]; tt = np.linspace(0, 200, 4001)
+fig, ax = plt.subplots(figsize=(7.5, 3.8))
+for rt, sty in ((1e-3, "-"), (1e-6, "--"), (1e-9, ":")):
+    s = solve_ivp(lv, (0, 200), z0, rtol=rt, atol=rt*1e-2, dense_output=True)
+    zz = s.sol(tt); dV = Vf(zz[0], zz[1]) - Vf(*z0)
+    ax.plot(tt, dV, color="black", linestyle=sty, label=f"rtol = {rt:g} ({len(s.t) - 1} steps)")
+    print(f"rtol = {rt:g}: steps = {len(s.t) - 1}, max |V - V(0)| = {np.abs(dV).max():.1e}, x(200) = {s.y[0, -1]:.6f}")
+ax.set_yscale("symlog", linthresh=1e-9)
+ax.set_xlabel("Time $t$"); ax.set_ylabel("$V(t) - V(0)$"); ax.legend(fontsize=9)
+plt.tight_layout(); plt.show()
 ```
 
-### Key `solve_ivp` Options
+The printed values of $x(200)$ show the same thing: the default `rtol=1e-3` gives $0.511$, only the first digit of the accurate $0.5329$, while `1e-6` and `1e-9` agree to about six digits: tightening the tolerance shows which digits to trust. The cost grows slowly (about four times as many steps for each factor of 1000), because the method behind `RK45` is fifth order.
 
-| Option | Purpose | Typical value |
-|---|---|---|
-| `method` | Solver algorithm | `'RK45'` (default), `'Radau'` (stiff) |
-| `t_eval` | Times at which to store solution | `np.linspace(t0, T, 500)` |
-| `dense_output` | Enable `sol.sol(t)` interpolant | `True` |
-| `rtol` | Relative tolerance | `1e-6` (default `1e-3`) |
-| `atol` | Absolute tolerance | `1e-8` (default `1e-6`) |
-| `max_step` | Upper bound on step size | Useful for periodic problems |
-| `events` | Detect zero-crossings | Function returning scalar |
+---
+
+## Stiff Systems {#sec-stiff}
+
+### A system with two time scales {#sec-two-scales}
+
+Consider
+$$
+\mathbf{z}' = \begin{pmatrix} -500.5 & 499.5 \\ 499.5 & -500.5 \end{pmatrix}\mathbf{z}, \qquad \mathbf{z}(0) = \begin{pmatrix} 2 \\ 0 \end{pmatrix},
+$$
+with $t$ in seconds. The eigenvalues are $-1$, with eigenvector $(1, 1)$, and $-1000$, with eigenvector $(1, -1)$, so (Notes 10)
+$$
+\mathbf{z}(t) = e^{-t}\begin{pmatrix} 1 \\ 1 \end{pmatrix} + e^{-1000t}\begin{pmatrix} 1 \\ -1 \end{pmatrix}.
+$$
+The second term is over in a few milliseconds (time constant $1/1000$ s); after that the solution is the smooth, slow $e^{-t}(1, 1)$. Yet an explicit method must keep using tiny steps.
+
+**Why.** Euler's method applied to the fast part $u' = -1000u$ gives $U_{n+1} = (1 - 1000h)U_n$. This decays only if $|1 - 1000h| < 1$, that is, $h < 2/1000 = 0.002$ s. With a larger step the fast part, which should be zero, is multiplied by more than 1 in size at every step and explodes, **no matter how smooth the true solution is**. Explicit Runge-Kutta methods have similar step limits.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-stiff
+#| fig-cap: "Stiffness. Left: Euler's method with $h = 0.0019$ s (stable, solid) and $h = 0.0021$ s (just above the limit $2/1000$, dashed) on $0 \\le t \\le 1$ s; the plotted quantity is $|x|$ on a log scale, and the unstable run grows to about $10^{19}$. Right: the step sizes chosen by `RK45` (solid) and by the stiff solver `Radau` (dashed) on $0 \\le t \\le 10$ s; after the transient, Radau's steps grow with the slow solution while RK45's stay pinned near the stability limit."
+#| fig-alt: "Left: two curves on a log scale, one decaying slowly and one growing enormously. Right: step size against time, one curve flat near 0.003 and the other rising to above 0.1."
+
+A = np.array([[-500.5, 499.5], [499.5, -500.5]]); Fs = lambda t, z: A @ z
+fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+for h, sty in ((0.0019, "-"), (0.0021, "--")):
+    Z = euler(Fs, 0, [2, 0], h, round(1/h)); tg = h*np.arange(len(Z))
+    axes[0].semilogy(tg, np.abs(Z[:, 0]) + 1e-300, color="black", linestyle=sty, label=f"Euler, h = {h} s")
+axes[0].set_xlabel("Time $t$ (s)"); axes[0].set_ylabel("$|x|$"); axes[0].legend()
+print(" method   steps   f-evaluations   x(10)          exact x(10) =", f"{np.exp(-10):.6e}")
+for m, sty in (("RK45", "-"), ("Radau", "--"), ("BDF", None), ("LSODA", None)):
+    s = solve_ivp(Fs, (0, 10), [2, 0], method=m, rtol=1e-6, atol=1e-9)
+    print(f" {m:6s} {len(s.t) - 1:7d} {s.nfev:12d}      {s.y[0, -1]:.6e}")
+    if sty:
+        axes[1].semilogy(s.t[1:], np.diff(s.t), color="black", linestyle=sty, label=m)
+axes[1].set_xlabel("Time $t$ (s)"); axes[1].set_ylabel("Step size $h$ (s)"); axes[1].legend()
+plt.tight_layout(); plt.show()
+```
+
+::: {.callout-important}
+## Stiffness
+A system is **stiff** when its Jacobian has eigenvalues with very different (negative) real parts, so that it has a very fast time scale that dies out and a slow one that we care about. Explicit methods (Euler, RK4, `RK45`) must use steps smaller than about $2/|\lambda_{\text{fast}}|$ for stability, even after the fast part has died out. **Implicit** methods (`Radau`, `BDF`) evaluate the slope at the end of the step, are stable for any step on such problems, and take steps sized to the slow solution. `LSODA` switches between the two kinds automatically.
+:::
+
+Stiffness is common in practice: chemical reactions with fast and slow steps, circuits with very different time constants, drug models with fast distribution and slow elimination, and the spatially discretized heat equation.
 
 ::: {.callout-tip}
-## Choosing a Solver
-- **Non-stiff problems** (most problems in this course): `'RK45'` (default) is excellent.
-- **Stiff problems** (large Jacobian eigenvalue spread): use `'Radau'` or `'BDF'`.
-- **High accuracy needed**: `'DOP853'` (8th-order explicit).
-- **When in doubt**: try `'RK45'` first. If it is slow or fails to converge, switch to `'Radau'`.
+## Choosing a solver
+- Start with the default `RK45`. It is right for most problems in this course.
+- If it is slow, takes a huge number of steps, or the step sizes stay tiny where the solution is smooth, the problem is probably **stiff**: switch to `Radau`, `BDF` or `LSODA`.
+- For very high accuracy on a non-stiff problem, `DOP853`.
+- Always check the result: tighten the tolerance, monitor a conserved quantity, compare with the analysis.
 :::
 
 ---
 
----
+## Summary {#sec-summary}
 
-## Summary
-
-- Euler, modified Euler and RK4 extend to systems by applying the same formulas to each component, using the current values of all components; their orders (1, 2, 4) are unchanged.
-- `solve_ivp` (default `RK45`) chooses the step size automatically; use `Radau` or `BDF` for stiff problems.
-- Simulations are a check on qualitative analysis (equilibria, nullclines, linearization), not a replacement for it.
+- Euler, modified Euler and RK4 work for systems in vector form, $\mathbf{Z}_{n+1} = \mathbf{Z}_n + h\,(\dots)$, updating every component from the old values of all of them; their orders (1, 2, 4) are unchanged.
+- `solve_ivp(rhs, (t0, T), z0, rtol=..., atol=...)` chooses its own steps to meet the tolerances. Check a simulation by tightening the tolerance, by a conserved quantity, or against the phase-plane analysis.
+- A system is **stiff** when the eigenvalues of its Jacobian differ greatly in size; explicit methods need $h \lesssim 2/|\lambda_{\text{fast}}|$, implicit ones (`Radau`, `BDF`) do not.
 
 These notes are also viewable as a slide deck presentation: [Open slides in full screen](https://math341diffeq.netlify.app/notes_12_r01_slides.html){target="_blank"}
 
 ::: {.callout-note}
-**Next:** Notes 13, applications of nonlinear systems.
+**Next:** [Notes 13](notes_13.qmd), applications of nonlinear systems.
+:::
+
+---
+
+## Exam-Style Problems {#sec-exam-style}
+
+::: {.exam-style}
+**Exam-style** · S4.5 · about 6 min
+
+For the undamped spring $x' = y$, $y' = -4x$ with $x(0) = 1$, $y(0) = 0$:
+
+(a) Take two Euler steps with $h = 0.1$ by hand, and compare with the exact solution $x = \cos 2t$, $y = -2\sin 2t$ at $t = 0.2$.
+
+(b) Show that one Euler step multiplies the energy $E = x^2 + y^2/4$ by $1 + 4h^2$. What does Euler's method do to the closed orbits of this center, and what does that mean for a long simulation?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+**(a)** $X_1 = 1 + 0.1(0) = 1$, $Y_1 = 0 + 0.1(-4) = -0.4$; $X_2 = 1 + 0.1(-0.4) = 0.96$, $Y_2 = -0.4 + 0.1(-4) = -0.8$. Exact: $x(0.2) = \cos 0.4 \approx 0.921$, $y(0.2) = -2\sin 0.4 \approx -0.779$.
+
+**(b)** $X_{n+1}^2 + \tfrac14 Y_{n+1}^2 = (X + hY)^2 + \tfrac14(Y - 4hX)^2 = X^2 + h^2Y^2 + \tfrac14 Y^2 + 4h^2X^2 = (1 + 4h^2)\left(X^2 + \tfrac14 Y^2\right)$. The energy grows by a fixed factor every step, so the numerical orbit **spirals outward** instead of closing; over a long simulation the spring appears to gain energy from nowhere. A smaller $h$ slows this down but does not remove it; a higher-order method with a tight tolerance (or a method designed to conserve energy) does much better.
+:::
+
+::: {.exam-style}
+**Exam-style** · S4.5 · about 6 min
+
+A model of a chemical reaction has Jacobian eigenvalues about $-0.5$ and $-2000$ (per second). Running `solve_ivp` on $0 \le t \le 20$ s printed
+
+```
+method   steps   f-evaluations
+RK45      7400        44400
+Radau      130         1100
+```
+
+(a) Is the system stiff? Explain using the eigenvalues.
+
+(b) About how large a step can an explicit method such as Euler take, and how long does the fast part of the solution last?
+
+(c) Which solver would you use, and why does RK45 take so many steps even though the solution changes slowly after the first moments?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+**(a)** Yes: the eigenvalues differ by a factor of 4000, a fast time scale ($1/2000$ s) and a slow one ($1/0.5 = 2$ s).
+
+**(b)** Stability limits Euler to $h < 2/2000 = 0.001$ s. The fast part decays like $e^{-2000t}$, so it is gone after a few thousandths of a second.
+
+**(c)** Radau (or BDF, LSODA): about 60 times fewer steps for the same tolerance. RK45 is explicit, so its step size is held below the stability limit set by the fast eigenvalue for the whole 20 s, even though the fast part died out almost at once; the implicit Radau can take steps sized to the slow solution.
+:::
+
+::: {.exam-style}
+**Exam-style** · S4.5 · about 4 min
+
+A simulation of a predator-prey model printed the predator population at $t = 50$ years (in hundreds) for three tolerances:
+
+```
+rtol = 1e-3:  y(50) = 1.4731
+rtol = 1e-6:  y(50) = 1.4826
+rtol = 1e-9:  y(50) = 1.4826
+```
+
+How many digits of $y(50)$ do you trust from each run? What should you report, with units?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+The two tight runs agree to all printed digits, so $y(50) \approx 1.4826$ hundred (about 148 predators) is reliable; the default run is right only to about two digits (1.47 vs 1.48). Report $y(50) \approx 148$ predators, computed with `rtol` $= 10^{-6}$ and confirmed with $10^{-9}$.
 :::
 
 ---
