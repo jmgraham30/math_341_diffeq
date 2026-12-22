@@ -70,3 +70,5 @@ One line per finished task: date | task ID | what changed | repo@commit.
 | 2026-12-21 | D02.2 | Homework HW3-HW4 (due Feb 26, Mar 12; Q36): bifurcation, reduced Fall HW11 (exis: HW03/HW04Spring2027.tex + private answer keys in tex Homework/Spring2027; all answers checked by verify_hw03_04.py; HW4 essay attributes Tacoma to aeroelastic flutter | tex 7b3ff5e |
 | 2026-12-21 | R05.3 | Exam 1 kit: exam, solutions (verified), study guide, formula sheet, review page: Exam 1 kit approved by instructor 2026-12-21 | |
 | 2026-12-21 | R05.4 | Exam 2 kit: Exam 2 kit: exam + key, formula sheet, study guide (tex); review_02.qmd rebuilt as Exam 2 review; Laplace summary kept as laplace_summary.qmd; all answers in verify_exams.py | |
+| 2026-12-22 | D04.1 | review_01 and reviews.qmd for four-exam structure: Covered by the Exam 1 and Exam 2 review pages and the reviews.qmd exam table (R05.3, R05.4) | |
+| 2026-12-22 | R08.1 | Linear algebra scope: DECIDED 2x2 only, inside the Notes 9 rewrite (matrix produ: Decision recorded (2x2 only); carried out in the Notes 9 rewrite (R08) | |
