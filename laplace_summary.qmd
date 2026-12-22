@@ -24,8 +24,12 @@ mpl.rcParams['axes.spines.top'] = False
 mpl.rcParams['axes.spines.right'] = False
 ```
 
-This document reviews the Laplace transform methods covered in **Chapter 3** of
-[@logan2015first].
+This document summarizes the Laplace transform methods of [Notes 6](notes_06.qmd), [Notes 7](notes_07.qmd) and [Notes 8](notes_08.qmd) (**Chapter 3** of
+[@logan2015first]). Use it to review after studying the notes; for exam-style practice, see the Exam 3 review on the [Reviews](reviews.qmd) page.
+
+::: {.callout-note}
+Sections marked **additional topic** (convolution, B.6 and Exercise 3.3.1) are not on the exams this semester; see the [Convolution](topics_06_r01.qmd) page. The names follow the notes: **shift property** for $e^{at}f(t)$ and **switching property** for $H(t-a)f(t-a)$.
+:::
 Each section states the key idea, works through a
 representative example by hand, and then demonstrates the same calculation
 using Python — primarily **SymPy** for symbolic transforms and **SciPy/Matplotlib**
@@ -235,13 +239,13 @@ def f_piece(t):
     return (3*(t >= 0) + 1*(t >= 2) - 2*(t >= 3) - 2*(t >= 6)).astype(float)
 
 fig, ax = plt.subplots(figsize=(7, 3))
-ax.step(t_vals, f_piece(t_vals), where='post', color='steelblue', lw=2)
+ax.step(t_vals, f_piece(t_vals), where='post', color='black', lw=2)
 ax.set_xlabel(r'$t$', fontsize=12)
 ax.set_ylabel(r'$f(t)$', fontsize=12)
 ax.set_title('Piecewise function expressed via Heaviside switches', fontsize=12)
 ax.set_ylim(-0.5, 5.5)
 for x_loc in [2, 3, 6]:
-    ax.axvline(x_loc, color='tomato', ls='--', lw=1, alpha=0.7)
+    ax.axvline(x_loc, color='0.4', ls='--', lw=1, alpha=0.7)
 plt.tight_layout()
 plt.show()
 ```
@@ -439,8 +443,8 @@ def x_ex3(t):
     return p1 + p2
 
 fig, ax = plt.subplots(figsize=(8, 3.5))
-ax.plot(t_vals, x_ex3(t_vals), color='steelblue', lw=1.8)
-ax.axvline(np.pi, color='tomato', ls='--', lw=1.2, label=r'$t=\pi$ (forcing off)')
+ax.plot(t_vals, x_ex3(t_vals), color='black', lw=1.8)
+ax.axvline(np.pi, color='0.4', ls='--', lw=1.2, label=r'$t=\pi$ (forcing off)')
 ax.axhline(0, color='gray', lw=0.6)
 ax.set_xlabel(r'$t$', fontsize=12)
 ax.set_ylabel(r'$x(t)$', fontsize=12)
@@ -516,8 +520,8 @@ def q_rc(t):
     return p1 - p2
 
 fig, ax = plt.subplots(figsize=(7, 3.5))
-ax.plot(t_vals, q_rc(t_vals), color='steelblue', lw=2)
-ax.axvspan(1, 2, alpha=0.12, color='tomato', label='Switch closed')
+ax.plot(t_vals, q_rc(t_vals), color='black', lw=2)
+ax.axvspan(1, 2, alpha=0.12, color='0.4', label='Switch closed')
 ax.axhline(0, color='gray', lw=0.6)
 ax.set_xlabel(r'$t$', fontsize=12)
 ax.set_ylabel(r'$q(t)$', fontsize=12)
@@ -535,7 +539,7 @@ turn off at $t=b$ by subtracting $g(t)H(t-b)$.
 
 ---
 
-## B.6 — The Convolution Property {#convolution}
+## B.6 — The Convolution Property (additional topic) {#convolution}
 
 The **convolution** of $x(t)$ and $y(t)$ is
 $$
@@ -703,8 +707,8 @@ x_resp = np.where(
 )
 
 fig, ax = plt.subplots(figsize=(7, 3.5))
-ax.plot(t_vals, x_resp, color='steelblue', lw=2)
-ax.axvline(t0_val, color='tomato', ls='--', lw=1.2,
+ax.plot(t_vals, x_resp, color='black', lw=2)
+ax.axvline(t0_val, color='0.4', ls='--', lw=1.2,
            label=r'$t_0 = 2$ (impulse)')
 ax.axhline(0, color='gray', lw=0.6)
 ax.set_xlabel(r'$t$', fontsize=12)
@@ -738,8 +742,7 @@ where
 $$
 K(s) = \frac{1}{as^2 + bs + c}
 $$
-is the **transfer function**.  In the time domain, the forced response is the
-convolution $x(t) = k(t) * f(t)$, where $k(t) = \mathcal{L}^{-1}[K(s)]$.
+is the **transfer function**, and $k(t) = \mathcal{L}^{-1}[K(s)]$ is the **impulse response**: for a unit impulse at $t_0$, $X = e^{-t_0s}K(s)$, so $x(t) = H(t-t_0)\,k(t-t_0)$ by the switching property. (In the time domain the forced response for a general input is the convolution $k * f$, an additional topic.)
 
 The transfer function fully characterizes the system's response to any input,
 without needing to solve the DE from scratch each time.
@@ -785,7 +788,7 @@ inputs = {
     r'Sinusoid $\sin 2t$':
         lambda t: np.sin(2*t),
 }
-colors = ['steelblue', 'tomato', 'seagreen']
+colors = ['black', '0.35', '0.2']
 
 fig, axes = plt.subplots(1, 3, figsize=(12, 3.5), sharey=False)
 
@@ -936,9 +939,9 @@ def rhs_g(t, y):
     return [y[1], f - 0.4*y[1] - 2*y[0]]
 
 problems = [
-    (rhs_c, [2, -1],  r"(c) $x''-x'-6x=0$",          'steelblue'),
-    (rhs_d, [0,  1],  r"(d) $x''-2x'+2x=0$",          'tomato'),
-    (rhs_g, [0,  0],  r"(g) $x''+0.4x'+2x=1-H(t-5)$", 'seagreen'),
+    (rhs_c, [2, -1],  r"(c) $x''-x'-6x=0$",          'black'),
+    (rhs_d, [0,  1],  r"(d) $x''-2x'+2x=0$",          '0.35'),
+    (rhs_g, [0,  0],  r"(g) $x''+0.4x'+2x=1-H(t-5)$", '0.2'),
 ]
 
 fig, axes = plt.subplots(1, 3, figsize=(12, 3.5))
@@ -953,7 +956,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-### Exercise 3.3.1 — Convolution Integrals {#ex-3-3-1}
+### Exercise 3.3.1 — Convolution Integrals (additional topic) {#ex-3-3-1}
 
 **Problem.** Compute the convolutions: (a) $\sin t * \cos t$, (b) $e^{-2t}*e^{-3t}$,
 (c) $t * t^2$, (d) $t * e^t$.
@@ -1024,9 +1027,9 @@ sol_num = solve_ivp(rhs_double, (0, 14), [0, 0],
                     t_eval=t_vals, max_step=0.005, rtol=1e-9)
 
 fig, ax = plt.subplots(figsize=(8, 3.5))
-ax.plot(t_vals, x_analytic(t_vals), color='steelblue', lw=2,
+ax.plot(t_vals, x_analytic(t_vals), color='black', lw=2,
         label='Analytic')
-ax.plot(sol_num.t, sol_num.y[0], color='tomato', lw=1.5,
+ax.plot(sol_num.t, sol_num.y[0], color='0.4', lw=1.5,
         ls='--', label='Numerical (rect. pulse)')
 ax.axvline(2, color='gray', ls=':', lw=1)
 ax.axvline(5, color='gray', ls=':', lw=1)
@@ -1081,7 +1084,7 @@ for label, f in entries:
    $s^2X - sx(0) - x'(0)$; use linearity.
 2. **Solve** the resulting algebraic equation for $X(s)$.
 3. **Invert** $X(s)$ using the table, partial fractions, completing the square,
-   the switching property ($e^{-as}$ signals a time delay), and convolution.
+   the shift property ($s - a$ in place of $s$) and the switching property ($e^{-as}$ signals a time delay).
 :::
 
 ---
