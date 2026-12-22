@@ -487,18 +487,23 @@ window.Quarto = {
 <div id="setup" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># This is a code cell that imports the necessary libraries for our session.</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sympy <span class="im">as</span> sym                       <span class="co"># SymPy for symbolic mathematics</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np                        <span class="co"># NumPy for numerical computations</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib <span class="im">as</span> mpl                  <span class="co"># Matplotlib for plotting</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt           <span class="co"># Matplotlib pyplot interface</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> Math, display</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>mpl.rcParams[<span class="st">'figure.dpi'</span>] <span class="op">=</span> <span class="dv">150</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>mpl.rcParams[<span class="st">'axes.spines.top'</span>] <span class="op">=</span> <span class="va">False</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>mpl.rcParams[<span class="st">'axes.spines.right'</span>] <span class="op">=</span> <span class="va">False</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Declare the symbolic variables used throughout</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>t, s, a, k <span class="op">=</span> sym.symbols(<span class="st">'t s a k'</span>, real<span class="op">=</span><span class="va">True</span>, positive<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sympy <span class="im">as</span> sym</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib <span class="im">as</span> mpl</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> Math, display</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> styles.diffeq_plot <span class="im">import</span> use_style</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">ImportError</span>:  <span class="co"># e.g. in Colab: fetch the course plotting style from the repo</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> os, urllib.request</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    os.makedirs(<span class="st">"styles"</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _f <span class="kw">in</span> [<span class="st">"diffeq_plot.py"</span>, <span class="st">"diffeq_gray.mplstyle"</span>]:</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        urllib.request.urlretrieve(<span class="st">"https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/"</span> <span class="op">+</span> _f, <span class="st">"styles/"</span> <span class="op">+</span> _f)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> styles.diffeq_plot <span class="im">import</span> use_style</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>use_style()</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Declare the symbolic variables used throughout</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>t, s, a, k <span class="op">=</span> sym.symbols(<span class="st">'t s a k'</span>, real<span class="op">=</span><span class="va">True</span>, positive<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p>In this document we work through fully solved examples for the topics covered in Section 3.1 of the text: the <strong>definition</strong> of the Laplace transform, the basic <strong>operational properties</strong> (linearity, the shift property, the switching property), and techniques for finding <strong>inverse transforms</strong> (table look-up, partial fractions, and completing the square).</p>
@@ -584,10 +589,10 @@ F(s) = \mathcal{L}[f(t)] = \int_0^{\infty} e^{-st} f(t)\,dt,
 <p><strong>Linearity.</strong> <span class="math display">\[
 \mathcal{L}[\alpha f(t) + \beta g(t)] = \alpha F(s) + \beta G(s).
 \]</span></p>
-<p><strong>First Shift (Exponential Shift) Property.</strong> If <span class="math inline">\(\mathcal{L}[f(t)] = F(s)\)</span>, then <span class="math display">\[
+<p><strong>Shift Property.</strong> If <span class="math inline">\(\mathcal{L}[f(t)] = F(s)\)</span>, then <span class="math display">\[
 \mathcal{L}[e^{at}f(t)] = F(s - a).
 \]</span></p>
-<p><strong>Second Shift (Switching) Property.</strong> If <span class="math inline">\(\mathcal{L}[f(t)] = F(s)\)</span>, then <span class="math display">\[
+<p><strong>Switching Property.</strong> If <span class="math inline">\(\mathcal{L}[f(t)] = F(s)\)</span>, then <span class="math display">\[
 \mathcal{L}[H(t-a)\,f(t-a)] = e^{-as}F(s),
 \]</span> or equivalently in inverse form, <span class="math display">\[
 \mathcal{L}^{-1}[e^{-as}F(s)] = H(t-a)\,f(t-a).
@@ -750,7 +755,7 @@ Note
 </blockquote>
 <section id="ex5-by-hand" class="level4">
 <h4 class="anchored" data-anchor-id="ex5-by-hand">By Hand</h4>
-<p>We use the <strong>first shift property</strong>: <span class="math inline">\(\mathcal{L}[e^{at}f(t)] = F(s-a)\)</span>, where <span class="math inline">\(F(s) = \mathcal{L}[f(t)]\)</span>.</p>
+<p>We use the <strong>shift property</strong>: <span class="math inline">\(\mathcal{L}[e^{at}f(t)] = F(s-a)\)</span>, where <span class="math inline">\(F(s) = \mathcal{L}[f(t)]\)</span>.</p>
 <p>Here <span class="math inline">\(a = -1\)</span> and <span class="math inline">\(f(t) = 3\cosh t\)</span>.</p>
 <p>From the table, <span class="math inline">\(\mathcal{L}[\cosh(kt)] = \dfrac{s}{s^2 - k^2}\)</span>. With <span class="math inline">\(k = 1\)</span>: <span class="math display">\[
 \mathcal{L}[\cosh t] = \frac{s}{s^2-1},
@@ -1217,9 +1222,9 @@ Note
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>f_undelayed <span class="op">=</span> <span class="dv">3</span><span class="op">*</span>t_vals</span>
 <span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">4</span>))</span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, f_delayed,   color<span class="op">=</span><span class="st">'tomato'</span>,    lw<span class="op">=</span><span class="fl">2.2</span>,</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, f_delayed,   color<span class="op">=</span><span class="st">'black'</span>,    lw<span class="op">=</span><span class="fl">2.2</span>,</span>
 <span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="vs">3</span><span class="kw">(</span><span class="vs">t-2</span><span class="kw">)</span><span class="vs">H</span><span class="kw">(</span><span class="vs">t-2</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, f_undelayed, color<span class="op">=</span><span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="fl">1.4</span>, ls<span class="op">=</span><span class="st">'--'</span>,</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, f_undelayed, color<span class="op">=</span><span class="st">'0.4'</span>, lw<span class="op">=</span><span class="fl">1.4</span>, ls<span class="op">=</span><span class="st">'--'</span>,</span>
 <span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="vs">3t</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="vs">undelayed</span><span class="kw">)</span><span class="vs">'</span>)</span>
 <span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">2</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">':'</span>)</span>
 <span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>ax.annotate(<span class="vs">r'</span><span class="dv">$</span><span class="vs">t=2</span><span class="dv">$</span><span class="vs">'</span>, xy<span class="op">=</span>(<span class="dv">2</span>, <span class="fl">0.2</span>), xytext<span class="op">=</span>(<span class="fl">2.1</span>, <span class="fl">0.5</span>), fontsize<span class="op">=</span><span class="dv">10</span>, color<span class="op">=</span><span class="st">'gray'</span>)</span>

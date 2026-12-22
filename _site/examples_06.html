@@ -544,23 +544,17 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#solving-ivps-with-laplace-transforms" id="toc-solving-ivps-with-laplace-transforms" class="nav-link active" data-scroll-target="#solving-ivps-with-laplace-transforms">§3.2 Solving IVPs with Laplace Transforms</a>
+  <li><a href="#solving-ivps-with-laplace-transforms-notes-7" id="toc-solving-ivps-with-laplace-transforms-notes-7" class="nav-link active" data-scroll-target="#solving-ivps-with-laplace-transforms-notes-7">Solving IVPs with Laplace Transforms (Notes 7)</a>
   <ul class="collapse">
   <li><a href="#example-1" id="toc-example-1" class="nav-link" data-scroll-target="#example-1">Example 1 — Partial Fractions and a Repeated Factor</a></li>
   <li><a href="#example-2" id="toc-example-2" class="nav-link" data-scroll-target="#example-2">Example 2 — Piecewise (Heaviside) Forcing</a></li>
-  <li><a href="#example-3" id="toc-example-3" class="nav-link" data-scroll-target="#example-3">Example 3 — Complex Roots and the First Shifting Theorem</a></li>
+  <li><a href="#example-3" id="toc-example-3" class="nav-link" data-scroll-target="#example-3">Example 3 — Complex Roots and the Shift Property</a></li>
   </ul></li>
-  <li><a href="#the-convolution-property" id="toc-the-convolution-property" class="nav-link" data-scroll-target="#the-convolution-property">§3.3 The Convolution Property</a>
+  <li><a href="#impulses-and-transfer-functions-notes-8" id="toc-impulses-and-transfer-functions-notes-8" class="nav-link" data-scroll-target="#impulses-and-transfer-functions-notes-8">Impulses and Transfer Functions (Notes 8)</a>
   <ul class="collapse">
-  <li><a href="#example-4" id="toc-example-4" class="nav-link" data-scroll-target="#example-4">Example 4 — Inverting a Product via Convolution</a></li>
-  <li><a href="#example-5" id="toc-example-5" class="nav-link" data-scroll-target="#example-5">Example 5 — Solution Formula for an Arbitrary Input</a></li>
-  <li><a href="#example-6" id="toc-example-6" class="nav-link" data-scroll-target="#example-6">Example 6 — Computing a Convolution Directly</a></li>
-  </ul></li>
-  <li><a href="#impulsive-sources" id="toc-impulsive-sources" class="nav-link" data-scroll-target="#impulsive-sources">§3.4 Impulsive Sources</a>
-  <ul class="collapse">
-  <li><a href="#example-7" id="toc-example-7" class="nav-link" data-scroll-target="#example-7">Example 7 — A Single Impulse with Nonzero Initial Conditions</a></li>
-  <li><a href="#example-8" id="toc-example-8" class="nav-link" data-scroll-target="#example-8">Example 8 — Repeated Impulses and Resonance</a></li>
-  <li><a href="#example-9" id="toc-example-9" class="nav-link" data-scroll-target="#example-9">Example 9 — Transfer Function and Impulse Response</a></li>
+  <li><a href="#example-4" id="toc-example-4" class="nav-link" data-scroll-target="#example-4">Example 4 — A Single Impulse with Nonzero Initial Conditions</a></li>
+  <li><a href="#example-5" id="toc-example-5" class="nav-link" data-scroll-target="#example-5">Example 5 — Repeated Impulses and Resonance</a></li>
+  <li><a href="#example-6" id="toc-example-6" class="nav-link" data-scroll-target="#example-6">Example 6 — Transfer Function and Impulse Response</a></li>
   </ul></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   <li><a href="#reuse" id="toc-reuse" class="nav-link" data-scroll-target="#reuse">Reuse</a></li>
@@ -593,32 +587,49 @@ window.Quarto = {
 <div id="setup" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># This is a code cell that imports the necessary libraries for our session.</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np                        <span class="co"># NumPy for numerical computations</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sympy <span class="im">as</span> sym                       <span class="co"># SymPy for symbolic mathematics</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib <span class="im">as</span> mpl                  <span class="co"># Matplotlib for plotting</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt           <span class="co"># Matplotlib pyplot interface</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> Math, display</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>mpl.rcParams[<span class="st">'figure.dpi'</span>] <span class="op">=</span> <span class="dv">150</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>mpl.rcParams[<span class="st">'axes.spines.top'</span>] <span class="op">=</span> <span class="va">False</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>mpl.rcParams[<span class="st">'axes.spines.right'</span>] <span class="op">=</span> <span class="va">False</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sympy <span class="im">as</span> sym</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib <span class="im">as</span> mpl</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> Math, display</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> styles.diffeq_plot <span class="im">import</span> use_style</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">ImportError</span>:  <span class="co"># e.g. in Colab: fetch the course plotting style from the repo</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> os, urllib.request</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    os.makedirs(<span class="st">"styles"</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _f <span class="kw">in</span> [<span class="st">"diffeq_plot.py"</span>, <span class="st">"diffeq_gray.mplstyle"</span>]:</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        urllib.request.urlretrieve(<span class="st">"https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/"</span> <span class="op">+</span> _f, <span class="st">"styles/"</span> <span class="op">+</span> _f)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> styles.diffeq_plot <span class="im">import</span> use_style</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>use_style()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>In this document we work through fully solved examples for the topics covered in Sections 3.2–3.4 of the text <span class="citation" data-cites="logan2015first">(<a href="#ref-logan2015first" role="doc-biblioref">Logan 2015</a>)</span>:</p>
+<p>These fully solved examples go with <a href="./notes_07.html">Notes 7</a> (solving initial value problems with Laplace transforms) and <a href="./notes_08.html">Notes 8</a> (impulses and transfer functions), Sections 3.2 and 3.4 of <span class="citation" data-cites="logan2015first">(<a href="#ref-logan2015first" role="doc-biblioref">Logan 2015</a>)</span>:</p>
 <ul>
-<li><strong>§3.2</strong> — Using <strong>Laplace transforms</strong> to solve initial value problems, including problems with piecewise (Heaviside) forcing functions and partial-fraction inversion.</li>
-<li><strong>§3.3</strong> — The <strong>convolution property</strong> of the Laplace transform and its use in inverting products of transforms and expressing solutions with arbitrary forcing.</li>
-<li><strong>§3.4</strong> — <strong>Impulsive (delta-function) forcing</strong> — modeling instantaneous kicks, solving IVPs containing <span class="math inline">\(\delta_a(t)\)</span>, and interpreting the impulse response.</li>
+<li><strong>Solving initial value problems</strong> with partial fractions, piecewise (Heaviside) forcing, and the shift and switching properties.</li>
+<li><strong>Impulsive forcing</strong> with the delta function, transfer functions and impulse responses.</li>
 </ul>
-<p>Each example is worked “by hand” first and then verified using <a href="https://www.sympy.org/">SymPy</a>.</p>
+<p>Each example is worked by hand first and then checked with <a href="https://www.sympy.org/">SymPy</a>. Convolution examples are on the additional-topic page <a href="./topics_06_r01.html">Convolution</a>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Names used here
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The <strong>shift property</strong> is <span class="math inline">\(\mathcal{L}[e^{at}f(t)] = F(s-a)\)</span> and the <strong>switching property</strong> is <span class="math inline">\(\mathcal{L}[H(t-a)f(t-a)] = e^{-as}F(s)\)</span>, as in Notes 6. (Some books call them the first and switching propertys.)</p>
+</div>
+</div>
 <hr>
-<section id="solving-ivps-with-laplace-transforms" class="level2">
-<h2 class="anchored" data-anchor-id="solving-ivps-with-laplace-transforms">§3.2 Solving IVPs with Laplace Transforms</h2>
+<section id="solving-ivps-with-laplace-transforms-notes-7" class="level2">
+<h2 class="anchored" data-anchor-id="solving-ivps-with-laplace-transforms-notes-7">Solving IVPs with Laplace Transforms (Notes 7)</h2>
 <p>The central strategy is:</p>
 <ol type="1">
 <li>Take the Laplace transform of both sides of the ODE, using the derivative rule <span class="math inline">\(\mathcal{L}[x''] = s^2 X - sx(0) - x'(0)\)</span> to incorporate initial conditions algebraically.</li>
 <li>Solve the resulting algebraic equation for <span class="math inline">\(X(s)\)</span>.</li>
-<li>Invert <span class="math inline">\(X(s)\)</span> — using partial fractions, the shift theorems, or convolution — to recover <span class="math inline">\(x(t)\)</span>.</li>
+<li>Invert <span class="math inline">\(X(s)\)</span>, using partial fractions and the shift and switching properties, to recover <span class="math inline">\(x(t)\)</span>.</li>
 </ol>
 <hr>
 <section id="example-1" class="level3">
@@ -718,8 +729,8 @@ Tip
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>x_hom <span class="op">=</span> (<span class="dv">1</span><span class="op">/</span><span class="dv">9</span>)<span class="op">*</span>np.exp(<span class="op">-</span><span class="dv">2</span><span class="op">*</span>t_vals) <span class="op">-</span> (<span class="dv">2</span><span class="op">/</span><span class="dv">3</span>)<span class="op">*</span>t_vals<span class="op">*</span>np.exp(<span class="op">-</span><span class="dv">2</span><span class="op">*</span>t_vals)</span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">4</span>))</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, x_sol, color<span class="op">=</span><span class="st">'tomato'</span>,    lw<span class="op">=</span><span class="fl">2.2</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="vs">full solution</span><span class="kw">)</span><span class="vs">'</span>)</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, x_hom, color<span class="op">=</span><span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="fl">1.4</span>, ls<span class="op">=</span><span class="st">'--'</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, x_sol, color<span class="op">=</span><span class="st">'black'</span>, lw<span class="op">=</span><span class="fl">2.2</span>, ls<span class="op">=</span><span class="st">'-'</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="vs">full solution</span><span class="kw">)</span><span class="vs">'</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, x_hom, color<span class="op">=</span><span class="st">'0.4'</span>, lw<span class="op">=</span><span class="fl">1.4</span>, ls<span class="op">=</span><span class="st">'--'</span>,</span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'Homogeneous part </span><span class="dv">$</span><span class="ch">\f</span><span class="vs">rac</span><span class="op">{1}{9}</span><span class="vs">e</span><span class="dv">^</span><span class="vs">{-2t}-</span><span class="ch">\f</span><span class="vs">rac</span><span class="op">{2}{3}</span><span class="vs">te</span><span class="dv">^</span><span class="vs">{-2t}</span><span class="dv">$</span><span class="vs">'</span>)</span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="dv">0</span>, <span class="dv">1</span>, <span class="st">'ko'</span>, ms<span class="op">=</span><span class="dv">6</span>, zorder<span class="op">=</span><span class="dv">5</span>)</span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
@@ -754,7 +765,7 @@ Figure&nbsp;1: Solution of <span class="math inline">\(x'' + 4x' + 4x = 8e^t\)</
 <section id="ex2-by-hand" class="level4">
 <h4 class="anchored" data-anchor-id="ex2-by-hand">By Hand</h4>
 <p><strong>Step 1 — Laplace transform of <span class="math inline">\(f(t)\)</span>.</strong></p>
-<p>By the second shifting theorem, <span class="math inline">\(\mathcal{L}[H(t-a)] = e^{-as}/s\)</span>, so <span class="math display">\[
+<p>By the switching property, <span class="math inline">\(\mathcal{L}[H(t-a)] = e^{-as}/s\)</span>, so <span class="math display">\[
 F(s) = \frac{e^{-s} - e^{-4s}}{s}.
 \]</span></p>
 <p><strong>Step 2 — Transform the ODE.</strong></p>
@@ -776,7 +787,7 @@ G(s) = \frac{1/9}{s} - \frac{s/9}{s^2+9},
 \qquad
 g(t) = \mathcal{L}^{-1}[G(s)] = \frac{1}{9}(1 - \cos 3t).
 \]</span></p>
-<p><strong>Step 4 — Apply the second shifting theorem.</strong></p>
+<p><strong>Step 4 — Apply the switching property.</strong></p>
 <p>Since <span class="math inline">\(X(s) = e^{-s}G(s) - e^{-4s}G(s)\)</span>, we get <span class="math display">\[
 x(t) = g(t-1)\,H(t-1) - g(t-4)\,H(t-4).
 \]</span></p>
@@ -823,11 +834,11 @@ Note
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>         <span class="op">-</span> g(t_vals <span class="op">-</span> <span class="dv">4</span>)<span class="op">*</span>(t_vals <span class="op">&gt;=</span> <span class="dv">4</span>).astype(<span class="bu">float</span>))</span>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, x_sol, color<span class="op">=</span><span class="st">'tomato'</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>ax.axvspan(<span class="dv">1</span>, <span class="dv">4</span>, alpha<span class="op">=</span><span class="fl">0.12</span>, color<span class="op">=</span><span class="st">'steelblue'</span>, label<span class="op">=</span><span class="st">'Forcing active'</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, x_sol, color<span class="op">=</span><span class="st">'black'</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>ax.axvspan(<span class="dv">1</span>, <span class="dv">4</span>, alpha<span class="op">=</span><span class="fl">0.12</span>, color<span class="op">=</span><span class="st">'0.4'</span>, label<span class="op">=</span><span class="st">'Forcing active'</span>)</span>
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">1</span>, color<span class="op">=</span><span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">4</span>, color<span class="op">=</span><span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">1</span>, color<span class="op">=</span><span class="st">'0.4'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">4</span>, color<span class="op">=</span><span class="st">'0.4'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
 <span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
 <span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
 <span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x'' </span><span class="op">+</span><span class="vs"> 9x = H</span><span class="kw">(</span><span class="vs">t-1</span><span class="kw">)</span><span class="vs"> - H</span><span class="kw">(</span><span class="vs">t-4</span><span class="kw">)</span><span class="dv">$</span><span class="vs">, </span><span class="dv">$</span><span class="ch">\;</span><span class="vs">x</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=x'</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=0</span><span class="dv">$</span><span class="vs">"</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
@@ -852,7 +863,7 @@ Figure&nbsp;2: Response of <span class="math inline">\(x''+9x=0\)</span> to a re
 </section>
 </section>
 <section id="example-3" class="level3">
-<h3 class="anchored" data-anchor-id="example-3">Example 3 — Complex Roots and the First Shifting Theorem</h3>
+<h3 class="anchored" data-anchor-id="example-3">Example 3 — Complex Roots and the Shift Property</h3>
 <blockquote class="blockquote">
 <p>Solve the initial value problem <span class="math display">\[x'' - 2x' + 5x = 0, \qquad x(0) = 0,\quad x'(0) = 4.\]</span></p>
 </blockquote>
@@ -873,7 +884,7 @@ s^2 - 2s + 5 = (s-1)^2 + 4.
 <p>So <span class="math display">\[
 X(s) = \frac{4}{(s-1)^2 + 4} = 2 \cdot \frac{2}{(s-1)^2 + 2^2}.
 \]</span></p>
-<p><strong>Step 3 — Apply the first shifting theorem.</strong></p>
+<p><strong>Step 3 — Apply the shift property.</strong></p>
 <p>Recall <span class="math inline">\(\mathcal{L}[e^{at}\sin(\omega t)] = \dfrac{\omega}{(s-a)^2 + \omega^2}\)</span>. With <span class="math inline">\(a = 1\)</span> and <span class="math inline">\(\omega = 2\)</span>:</p>
 <p><span class="math display">\[
 \boxed{x(t) = 2\,e^{t}\sin(2t).}
@@ -911,9 +922,9 @@ Tip
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>env    <span class="op">=</span> <span class="dv">2</span><span class="op">*</span>np.exp(t_vals)</span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">4</span>))</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals,  env, color<span class="op">=</span><span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="er">\</span><span class="vs">pm 2e</span><span class="dv">^</span><span class="vs">t</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="vs">envelope</span><span class="kw">)</span><span class="vs">'</span>)</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, <span class="op">-</span>env, color<span class="op">=</span><span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, x_sol, color<span class="op">=</span><span class="st">'tomato'</span>, lw<span class="op">=</span><span class="dv">2</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs">=2e</span><span class="dv">^</span><span class="vs">t</span><span class="dv">\s</span><span class="vs">in 2t</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals,  env, color<span class="op">=</span><span class="st">'0.4'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="er">\</span><span class="vs">pm 2e</span><span class="dv">^</span><span class="vs">t</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="vs">envelope</span><span class="kw">)</span><span class="vs">'</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, <span class="op">-</span>env, color<span class="op">=</span><span class="st">'0.4'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, x_sol, color<span class="op">=</span><span class="st">'black'</span>, lw<span class="op">=</span><span class="dv">2</span>, ls<span class="op">=</span><span class="st">'-'</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs">=2e</span><span class="dv">^</span><span class="vs">t</span><span class="dv">\s</span><span class="vs">in 2t</span><span class="dv">$</span><span class="vs">'</span>)</span>
 <span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
 <span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="dv">0</span>, <span class="dv">0</span>, <span class="st">'ko'</span>, ms<span class="op">=</span><span class="dv">6</span>, zorder<span class="op">=</span><span class="dv">5</span>)</span>
 <span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
@@ -940,304 +951,8 @@ Figure&nbsp;3: Solution of <span class="math inline">\(x''-2x'+5x=0\)</span> wit
 </section>
 </section>
 </section>
-<section id="the-convolution-property" class="level2">
-<h2 class="anchored" data-anchor-id="the-convolution-property">§3.3 The Convolution Property</h2>
-<p>If <span class="math inline">\(\mathcal{L}[f] = F(s)\)</span> and <span class="math inline">\(\mathcal{L}[g] = G(s)\)</span>, then <span class="math display">\[
-\mathcal{L}^{-1}[F(s)\,G(s)] = (f * g)(t) = \int_0^t f(\tau)\,g(t-\tau)\,d\tau.
-\]</span> This is particularly useful when inverting a product <span class="math inline">\(X(s) = H(s)\,F(s)\)</span>, where <span class="math inline">\(H(s)\)</span> is a system’s <strong>transfer function</strong> and <span class="math inline">\(F(s)\)</span> is the transform of the input.</p>
-<hr>
-<section id="example-4" class="level3">
-<h3 class="anchored" data-anchor-id="example-4">Example 4 — Inverting a Product via Convolution</h3>
-<blockquote class="blockquote">
-<p>Use the convolution theorem to compute <span class="math display">\[\mathcal{L}^{-1}\!\left[\frac{s}{(s^2+4)^2}\right].\]</span></p>
-</blockquote>
-<section id="ex4-by-hand" class="level4">
-<h4 class="anchored" data-anchor-id="ex4-by-hand">By Hand</h4>
-<p><strong>Step 1 — Factor the transform.</strong></p>
-<p>Write <span class="math display">\[
-\frac{s}{(s^2+4)^2} = \frac{s}{s^2+4} \cdot \frac{1}{s^2+4}
-= F(s)\,G(s),
-\]</span> where <span class="math display">\[
-F(s) = \frac{s}{s^2+4}, \qquad G(s) = \frac{1}{s^2+4}.
-\]</span></p>
-<p><strong>Step 2 — Identify the inverse transforms.</strong></p>
-<p>From standard tables, with <span class="math inline">\(\omega = 2\)</span>: <span class="math display">\[
-f(t) = \cos 2t, \qquad g(t) = \frac{1}{2}\sin 2t.
-\]</span></p>
-<p><strong>Step 3 — Evaluate the convolution integral.</strong></p>
-<p><span class="math display">\[
-(f * g)(t) = \int_0^t \cos(2\tau)\cdot \frac{1}{2}\sin 2(t-\tau)\,d\tau.
-\]</span></p>
-<p>Use the product-to-sum identity <span class="math inline">\(\cos A \sin B = \tfrac{1}{2}[\sin(A+B) - \sin(A-B)]\)</span> with <span class="math inline">\(A = 2\tau\)</span>, <span class="math inline">\(B = 2(t-\tau)\)</span>: <span class="math display">\[
-\cos(2\tau)\sin(2t-2\tau) = \frac{1}{2}\bigl[\sin(2t) - \sin(4\tau - 2t)\bigr].
-\]</span></p>
-<p>So <span class="math display">\[
-(f*g)(t)
-= \frac{1}{2}\int_0^t \frac{1}{2}\bigl[\sin(2t) - \sin(4\tau-2t)\bigr]d\tau
-= \frac{1}{4}\left[t\sin(2t) + \frac{1}{4}\cos(4\tau-2t)\Big|_0^t\right].
-\]</span></p>
-<p>Evaluating the boundary terms: <span class="math display">\[
-\cos(4t-2t) - \cos(-2t) = \cos(2t) - \cos(2t) = 0.
-\]</span></p>
-<p>Therefore <span class="math display">\[
-\boxed{\mathcal{L}^{-1}\!\left[\frac{s}{(s^2+4)^2}\right] = \frac{t}{4}\sin(2t).}
-\]</span></p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><strong>Alternative derivation.</strong> This result also follows from the transform formula <span class="math inline">\(\mathcal{L}[t\sin(\omega t)] = \dfrac{2\omega s}{(s^2+\omega^2)^2}\)</span> with <span class="math inline">\(\omega = 2\)</span>: <span class="math display">\[
-\mathcal{L}\!\left[\frac{t}{4}\sin 2t\right] = \frac{1}{4}\cdot\frac{4s}{(s^2+4)^2}
-= \frac{s}{(s^2+4)^2}. \checkmark
-\]</span></p>
-</div>
-</div>
-</section>
-<section id="ex4-sympy" class="level4">
-<h4 class="anchored" data-anchor-id="ex4-sympy">Using SymPy</h4>
-<div id="ex4-sympy" class="cell" data-execution_count="8">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify via inverse Laplace transform</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>expr4 <span class="op">=</span> s <span class="op">/</span> (s<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> <span class="dv">4</span>)<span class="op">**</span><span class="dv">2</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>inv4  <span class="op">=</span> sym.inverse_laplace_transform(expr4, s, t)</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'</span><span class="dv">\m</span><span class="vs">athcal{L}</span><span class="dv">^</span><span class="vs">{-1}</span><span class="ch">\!</span><span class="er">\</span><span class="vs">left</span><span class="pp">[</span><span class="ch">\f</span><span class="pp">rac{s}{(s^2+4)^2}</span><span class="ch">\r</span><span class="pp">ight]</span><span class="vs"> = '</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>            <span class="op">+</span> sym.latex(sym.simplify(inv4))))</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify via convolution</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>f4 <span class="op">=</span> sym.cos(<span class="dv">2</span><span class="op">*</span>t)</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>g4 <span class="op">=</span> sym.sin(<span class="dv">2</span><span class="op">*</span>t) <span class="op">/</span> <span class="dv">2</span></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>conv4 <span class="op">=</span> sym.integrate(f4.subs(t, sym.Symbol(<span class="st">'tau'</span>))</span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>                      <span class="op">*</span> g4.subs(t, t <span class="op">-</span> sym.Symbol(<span class="st">'tau'</span>)),</span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>                      (sym.Symbol(<span class="st">'tau'</span>), <span class="dv">0</span>, t))</span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'</span><span class="kw">(</span><span class="vs">f </span><span class="op">*</span><span class="vs"> g</span><span class="kw">)(</span><span class="vs">t</span><span class="kw">)</span><span class="vs"> = '</span> <span class="op">+</span> sym.latex(sym.simplify(conv4))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="ex4-sympy-1" class="cell-output cell-output-display cell-output-markdown">
-<p><span class="math inline">\(\displaystyle \mathcal{L}^{-1}\!\left[\frac{s}{(s^2+4)^2}\right] = \frac{t \sin{\left(2 t \right)} \theta\left(t\right)}{4}\)</span></p>
-</div>
-<div id="ex4-sympy-2" class="cell-output cell-output-display cell-output-markdown">
-<p><span class="math inline">\(\displaystyle (f * g)(t) = \frac{t \sin{\left(2 t \right)}}{4}\)</span></p>
-</div>
-</div>
-<div id="cell-fig-ex4" class="cell" data-execution_count="9">
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>t_vals <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">5</span><span class="op">*</span>np.pi, <span class="dv">800</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>x_sol  <span class="op">=</span> (t_vals<span class="op">/</span><span class="dv">4</span>)<span class="op">*</span>np.sin(<span class="dv">2</span><span class="op">*</span>t_vals)</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>env    <span class="op">=</span> t_vals<span class="op">/</span><span class="dv">4</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals,  env, color<span class="op">=</span><span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="er">\</span><span class="vs">pm t/4</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="vs">envelope</span><span class="kw">)</span><span class="vs">'</span>)</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, <span class="op">-</span>env, color<span class="op">=</span><span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, x_sol, color<span class="op">=</span><span class="st">'tomato'</span>, lw<span class="op">=</span><span class="dv">2</span>,</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="ch">\f</span><span class="vs">rac{t}</span><span class="op">{4}</span><span class="dv">\s</span><span class="vs">in 2t</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="vs">r''</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r"</span><span class="dv">$\m</span><span class="vs">athcal{L}</span><span class="dv">^</span><span class="vs">{-1}</span><span class="ch">\!</span><span class="er">\</span><span class="vs">left</span><span class="pp">[s/(s^2+4)^2</span><span class="ch">\r</span><span class="pp">ight]</span><span class="vs"> = </span><span class="kw">(</span><span class="vs">t/4</span><span class="kw">)</span><span class="dv">\s</span><span class="vs">in 2t</span><span class="dv">$</span><span class="vs">"</span>,</span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>             fontsize<span class="op">=</span><span class="dv">13</span>)</span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">10</span>)</span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-display">
-<div id="fig-ex4" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-ex4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="examples_06_files/figure-html/fig-ex4-output-1.png" width="1184" height="582" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ex4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: The inverse transform <span class="math inline">\(x(t)=\tfrac{t}{4}\sin(2t)\)</span>. Like the resonance case, the amplitude envelope (dashed) grows linearly — this is the signature of a repeated pole on the imaginary axis.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<hr>
-</section>
-</section>
-<section id="example-5" class="level3">
-<h3 class="anchored" data-anchor-id="example-5">Example 5 — Solution Formula for an Arbitrary Input</h3>
-<blockquote class="blockquote">
-<p>Use the Laplace transform and the convolution property to express the solution of <span class="math display">\[x'' + 6x' + 10x = f(t), \qquad x(0) = 0,\quad x'(0) = 0,\]</span> as a convolution integral for any input <span class="math inline">\(f\)</span>. Then evaluate the solution for the specific case <span class="math inline">\(f(t) = e^{-3t}\)</span>.</p>
-</blockquote>
-<section id="ex5-by-hand" class="level4">
-<h4 class="anchored" data-anchor-id="ex5-by-hand">By Hand</h4>
-<p><strong>Step 1 — Transform and solve for <span class="math inline">\(X(s)\)</span>.</strong></p>
-<p>With zero initial conditions: <span class="math display">\[
-(s^2 + 6s + 10)\,X(s) = F(s),
-\qquad
-X(s) = \underbrace{\frac{1}{s^2+6s+10}}_{H(s)}\,F(s).
-\]</span></p>
-<p><span class="math inline">\(H(s)\)</span> is the <strong>transfer function</strong> of the system.</p>
-<p><strong>Step 2 — Invert the transfer function.</strong></p>
-<p>Complete the square: <span class="math inline">\(s^2+6s+10 = (s+3)^2 + 1\)</span>. By the first shifting theorem,</p>
-<p><span class="math display">\[
-h(t) = \mathcal{L}^{-1}\!\left[\frac{1}{(s+3)^2+1}\right] = e^{-3t}\sin t.
-\]</span></p>
-<p>This is the <strong>impulse response</strong> of the system.</p>
-<p><strong>Step 3 — Write the convolution formula.</strong></p>
-<p>By the convolution theorem, <span class="math display">\[
-\boxed{x(t) = (h * f)(t) = \int_0^t e^{-3\tau}\sin\tau\cdot f(t-\tau)\,d\tau.}
-\]</span></p>
-<p><strong>Step 4 — Specific case <span class="math inline">\(f(t) = e^{-3t}\)</span>.</strong></p>
-<p><span class="math display">\[
-x(t) = \int_0^t e^{-3\tau}\sin\tau\cdot e^{-3(t-\tau)}\,d\tau
-       = e^{-3t}\int_0^t \sin\tau\,d\tau
-       = e^{-3t}\bigl[-\cos\tau\bigr]_0^t
-       = e^{-3t}(1 - \cos t).
-\]</span></p>
-<p><span class="math display">\[
-\boxed{x(t) = e^{-3t}(1-\cos t).}
-\]</span></p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Tip
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><strong>Verification.</strong> At <span class="math inline">\(t=0\)</span>: <span class="math inline">\(x(0) = e^0(1-1) = 0\)</span> ✓. Differentiating and evaluating at <span class="math inline">\(t=0\)</span> gives <span class="math inline">\(x'(0) = 0\)</span> ✓.</p>
-</div>
-</div>
-</section>
-<section id="ex5-sympy" class="level4">
-<h4 class="anchored" data-anchor-id="ex5-sympy">Using SymPy</h4>
-<div id="ex5-sympy" class="cell" data-execution_count="10">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># General case: impulse response</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>H_expr <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> (s<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> <span class="dv">6</span><span class="op">*</span>s <span class="op">+</span> <span class="dv">10</span>)</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>h_t <span class="op">=</span> sym.inverse_laplace_transform(H_expr, s, t)</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'h</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs"> = </span><span class="dv">\m</span><span class="vs">athcal{L}</span><span class="dv">^</span><span class="vs">{-1}</span><span class="pp">[H(s)]</span><span class="vs"> = '</span> <span class="op">+</span> sym.latex(sym.simplify(h_t))))</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Specific case f(t) = e^{-3t}</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>f5 <span class="op">=</span> sym.exp(<span class="op">-</span><span class="dv">3</span><span class="op">*</span>t)</span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>ode5 <span class="op">=</span> sym.Eq(x(t).diff(t, <span class="dv">2</span>) <span class="op">+</span> <span class="dv">6</span><span class="op">*</span>x(t).diff(t) <span class="op">+</span> <span class="dv">10</span><span class="op">*</span>x(t), f5)</span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>part5 <span class="op">=</span> sym.dsolve(ode5, x(t), ics<span class="op">=</span>{x(<span class="dv">0</span>): <span class="dv">0</span>, x(t).diff(t).subs(t, <span class="dv">0</span>): <span class="dv">0</span>})</span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'</span><span class="ch">\t</span><span class="vs">ext{Solution for }f</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs">=e</span><span class="dv">^</span><span class="vs">{-3t}:</span><span class="er">\</span><span class="vs">quad'</span> <span class="op">+</span> sym.latex(part5)))</span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify via convolution integral</span></span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>tau <span class="op">=</span> sym.Symbol(<span class="st">'tau'</span>, positive<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>conv5 <span class="op">=</span> sym.integrate(</span>
-<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    sym.exp(<span class="op">-</span><span class="dv">3</span><span class="op">*</span>tau)<span class="op">*</span>sym.sin(tau)<span class="op">*</span>sym.exp(<span class="op">-</span><span class="dv">3</span><span class="op">*</span>(t <span class="op">-</span> tau)),</span>
-<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    (tau, <span class="dv">0</span>, t)</span>
-<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'</span><span class="ch">\t</span><span class="vs">ext{Via convolution: }x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs"> = '</span> <span class="op">+</span> sym.latex(sym.simplify(conv5))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="ex5-sympy-1" class="cell-output cell-output-display cell-output-markdown">
-<p><span class="math inline">\(\displaystyle h(t) = \mathcal{L}^{-1}[H(s)] = e^{- 3 t} \sin{\left(t \right)} \theta\left(t\right)\)</span></p>
-</div>
-<div id="ex5-sympy-2" class="cell-output cell-output-display cell-output-markdown">
-<p><span class="math inline">\(\displaystyle \text{Solution for }f(t)=e^{-3t}:\quadx{\left(t \right)} = \left(1 - \cos{\left(t \right)}\right) e^{- 3 t}\)</span></p>
-</div>
-<div id="ex5-sympy-3" class="cell-output cell-output-display cell-output-markdown">
-<p><span class="math inline">\(\displaystyle \text{Via convolution: }x(t) = \left(1 - \cos{\left(t \right)}\right) e^{- 3 t}\)</span></p>
-</div>
-</div>
-<div id="cell-fig-ex5" class="cell" data-execution_count="11">
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>t_vals <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">5</span>, <span class="dv">600</span>)</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>x_sol  <span class="op">=</span> np.exp(<span class="op">-</span><span class="dv">3</span><span class="op">*</span>t_vals)<span class="op">*</span>(<span class="dv">1</span> <span class="op">-</span> np.cos(t_vals))</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>h_vals <span class="op">=</span> np.exp(<span class="op">-</span><span class="dv">3</span><span class="op">*</span>t_vals)<span class="op">*</span>np.sin(t_vals)</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">4</span>))</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, h_vals, color<span class="op">=</span><span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="fl">1.4</span>, ls<span class="op">=</span><span class="st">'--'</span>,</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'Impulse response </span><span class="dv">$</span><span class="vs">h</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs"> = e</span><span class="dv">^</span><span class="vs">{-3t}</span><span class="dv">\s</span><span class="vs">in t</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, x_sol, color<span class="op">=</span><span class="st">'tomato'</span>, lw<span class="op">=</span><span class="dv">2</span>,</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs"> = e</span><span class="dv">^</span><span class="vs">{-3t}</span><span class="kw">(</span><span class="vs">1-</span><span class="er">\</span><span class="vs">cos t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="dv">0</span>, <span class="dv">0</span>, <span class="st">'ko'</span>, ms<span class="op">=</span><span class="dv">6</span>, zorder<span class="op">=</span><span class="dv">5</span>)</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x'' </span><span class="op">+</span><span class="vs"> 6x' </span><span class="op">+</span><span class="vs"> 10x = e</span><span class="dv">^</span><span class="vs">{-3t}</span><span class="dv">$</span><span class="vs">, </span><span class="dv">$</span><span class="ch">\;</span><span class="vs">x</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=x'</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=0</span><span class="dv">$</span><span class="vs">"</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">10</span>)</span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-display">
-<div id="fig-ex5" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-ex5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="examples_06_files/figure-html/fig-ex5-output-1.png" width="1034" height="582" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ex5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5: Solution of <span class="math inline">\(x''+6x'+10x = e^{-3t}\)</span> with zero initial conditions. The system is stable (characteristic roots <span class="math inline">\(-3\pm i\)</span> have negative real part), so the response decays to zero.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<hr>
-</section>
-</section>
-<section id="example-6" class="level3">
-<h3 class="anchored" data-anchor-id="example-6">Example 6 — Computing a Convolution Directly</h3>
-<blockquote class="blockquote">
-<p>Compute the convolution <span class="math inline">\(f * g\)</span> where <span class="math inline">\(f(t) = t\)</span> and <span class="math inline">\(g(t) = e^{2t}\)</span>.</p>
-</blockquote>
-<section id="ex6-by-hand" class="level4">
-<h4 class="anchored" data-anchor-id="ex6-by-hand">By Hand</h4>
-<p>By definition, <span class="math display">\[
-(f * g)(t) = \int_0^t \tau\, e^{2(t-\tau)}\,d\tau = e^{2t}\int_0^t \tau e^{-2\tau}\,d\tau.
-\]</span></p>
-<p>Integrate by parts with <span class="math inline">\(u = \tau\)</span>, <span class="math inline">\(dv = e^{-2\tau}d\tau\)</span>: <span class="math display">\[
-\int_0^t \tau e^{-2\tau}\,d\tau
-= \left[-\frac{\tau}{2}e^{-2\tau}\right]_0^t + \frac{1}{2}\int_0^t e^{-2\tau}\,d\tau
-= -\frac{t}{2}e^{-2t} + \frac{1}{2}\left[-\frac{1}{2}e^{-2\tau}\right]_0^t.
-\]</span> <span class="math display">\[
-= -\frac{t}{2}e^{-2t} - \frac{1}{4}e^{-2t} + \frac{1}{4}.
-\]</span></p>
-<p>Multiplying by <span class="math inline">\(e^{2t}\)</span>: <span class="math display">\[
-\boxed{(t * e^{2t})(t) = -\frac{t}{2} - \frac{1}{4} + \frac{1}{4}e^{2t}
-= \frac{e^{2t} - 2t - 1}{4}.}
-\]</span></p>
-<p><strong>Verification via transforms.</strong></p>
-<p><span class="math inline">\(\mathcal{L}[t] = \dfrac{1}{s^2}\)</span> and <span class="math inline">\(\mathcal{L}[e^{2t}] = \dfrac{1}{s-2}\)</span>, so <span class="math display">\[
-\mathcal{L}[f*g] = \frac{1}{s^2(s-2)}.
-\]</span></p>
-<p>Partial fractions: <span class="math inline">\(\dfrac{1}{s^2(s-2)} = \dfrac{-1/2}{s} + \dfrac{-1/4}{s^2} + \dfrac{1/4}{s-2}\)</span>, giving inverse transform <span class="math inline">\(-\tfrac{1}{2} - \tfrac{t}{4} + \tfrac{1}{4}e^{2t}\)</span>… wait, let’s redo carefully.</p>
-<p><span class="math display">\[
-\frac{1}{s^2(s-2)} = \frac{A}{s} + \frac{B}{s^2} + \frac{C}{s-2}.
-\]</span> Multiply: <span class="math inline">\(1 = As(s-2) + B(s-2) + Cs^2\)</span>. - <span class="math inline">\(s=0\)</span>: <span class="math inline">\(1 = -2B \Rightarrow B = -\tfrac{1}{2}\)</span>. - <span class="math inline">\(s=2\)</span>: <span class="math inline">\(1 = 4C \Rightarrow C = \tfrac{1}{4}\)</span>. - <span class="math inline">\(s^2\)</span>-coefficient: <span class="math inline">\(0 = A + C \Rightarrow A = -\tfrac{1}{4}\)</span>.</p>
-<p><span class="math display">\[
-\mathcal{L}^{-1}\!\left[\frac{1}{s^2(s-2)}\right]
-= -\frac{1}{4} - \frac{t}{2} + \frac{1}{4}e^{2t}
-= \frac{e^{2t} - 2t - 1}{4}. \checkmark
-\]</span></p>
-</section>
-<section id="ex6-sympy" class="level4">
-<h4 class="anchored" data-anchor-id="ex6-sympy">Using SymPy</h4>
-<div id="ex6-sympy" class="cell" data-execution_count="12">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>tau <span class="op">=</span> sym.Symbol(<span class="st">'tau'</span>, positive<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>f6  <span class="op">=</span> tau</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>g6  <span class="op">=</span> sym.exp(<span class="dv">2</span><span class="op">*</span>(t <span class="op">-</span> tau))</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>conv6 <span class="op">=</span> sym.integrate(f6 <span class="op">*</span> g6, (tau, <span class="dv">0</span>, t))</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>conv6 <span class="op">=</span> sym.simplify(conv6)</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'</span><span class="kw">(</span><span class="vs">t </span><span class="op">*</span><span class="vs"> e</span><span class="dv">^</span><span class="vs">{2t}</span><span class="kw">)(</span><span class="vs">t</span><span class="kw">)</span><span class="vs"> = '</span> <span class="op">+</span> sym.latex(conv6)))</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Cross-check via Laplace</span></span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>lap_check <span class="op">=</span> sym.laplace_transform(conv6, t, s, noconds<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'</span><span class="dv">\m</span><span class="vs">athcal{L}</span><span class="pp">[(f*g)(t)]</span><span class="vs"> = '</span> <span class="op">+</span> sym.latex(sym.simplify(lap_check))</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>            <span class="op">+</span> <span class="vs">r' </span><span class="er">\</span><span class="vs">quad </span><span class="ch">\t</span><span class="vs">ext{</span><span class="kw">(</span><span class="vs">should equal } 1/</span><span class="kw">(</span><span class="vs">s</span><span class="dv">^</span><span class="vs">2</span><span class="kw">(</span><span class="vs">s-2</span><span class="kw">))</span><span class="ch">\t</span><span class="vs">ext{</span><span class="kw">)</span><span class="vs">}'</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="ex6-sympy-1" class="cell-output cell-output-display cell-output-markdown">
-<p><span class="math inline">\(\displaystyle (t * e^{2t})(t) = - \frac{t}{2} + \frac{e^{2 t}}{4} - \frac{1}{4}\)</span></p>
-</div>
-<div id="ex6-sympy-2" class="cell-output cell-output-display cell-output-markdown">
-<p><span class="math inline">\(\displaystyle \mathcal{L}[(f*g)(t)] = \frac{1}{s^{2} \left(s - 2\right)} \quad \text{(should equal } 1/(s^2(s-2))\text{)}\)</span></p>
-</div>
-</div>
-<hr>
-</section>
-</section>
-</section>
-<section id="impulsive-sources" class="level2">
-<h2 class="anchored" data-anchor-id="impulsive-sources">§3.4 Impulsive Sources</h2>
+<section id="impulses-and-transfer-functions-notes-8" class="level2">
+<h2 class="anchored" data-anchor-id="impulses-and-transfer-functions-notes-8">Impulses and Transfer Functions (Notes 8)</h2>
 <p>The <strong>Dirac delta</strong> <span class="math inline">\(\delta_a(t)\)</span> models a unit impulse applied at time <span class="math inline">\(t = a\)</span>. Its key properties are:</p>
 <p><span class="math display">\[
 \int_{-\infty}^{\infty} \delta_a(t)\,dt = 1,
@@ -1248,13 +963,13 @@ Figure&nbsp;5: Solution of <span class="math inline">\(x''+6x'+10x = e^{-3t}\)</
 \]</span></p>
 <p>When <span class="math inline">\(a = 0\)</span> we write <span class="math inline">\(\delta(t)\)</span> for short.</p>
 <hr>
-<section id="example-7" class="level3">
-<h3 class="anchored" data-anchor-id="example-7">Example 7 — A Single Impulse with Nonzero Initial Conditions</h3>
+<section id="example-4" class="level3">
+<h3 class="anchored" data-anchor-id="example-4">Example 4 — A Single Impulse with Nonzero Initial Conditions</h3>
 <blockquote class="blockquote">
 <p>Solve the initial value problem <span class="math display">\[x'' + 4x' + 5x = \delta_3(t), \qquad x(0) = 1,\quad x'(0) = -2.\]</span></p>
 </blockquote>
-<section id="ex7-by-hand" class="level4">
-<h4 class="anchored" data-anchor-id="ex7-by-hand">By Hand</h4>
+<section id="ex4-by-hand" class="level4">
+<h4 class="anchored" data-anchor-id="ex4-by-hand">By Hand</h4>
 <p><strong>Step 1 — Transform the ODE.</strong></p>
 <p><span class="math display">\[
 \bigl[s^2 X - s - (-2)\bigr] + 4\bigl[sX - 1\bigr] + 5X = e^{-3s}.
@@ -1273,7 +988,7 @@ s^2 + 4s + 5 = (s+2)^2 + 1.
 <p>For the homogeneous part: <span class="math display">\[
 \frac{s+2}{(s+2)^2+1} \xrightarrow{\mathcal{L}^{-1}} e^{-2t}\cos t.
 \]</span></p>
-<p>For the impulse part, using the second shifting theorem: <span class="math display">\[
+<p>For the impulse part, using the switching property: <span class="math display">\[
 \frac{e^{-3s}}{(s+2)^2+1} \xrightarrow{\mathcal{L}^{-1}}
 e^{-2(t-3)}\sin(t-3)\cdot H(t-3).
 \]</span></p>
@@ -1295,55 +1010,55 @@ Note
 </div>
 </div>
 </section>
-<section id="ex7-sympy" class="level4">
-<h4 class="anchored" data-anchor-id="ex7-sympy">Using SymPy</h4>
-<div id="cell-ex7-sympy" class="cell" data-execution_count="13">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>f7 <span class="op">=</span> sym.DiracDelta(t <span class="op">-</span> <span class="dv">3</span>)</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>ode7 <span class="op">=</span> sym.Eq(x(t).diff(t, <span class="dv">2</span>) <span class="op">+</span> <span class="dv">4</span><span class="op">*</span>x(t).diff(t) <span class="op">+</span> <span class="dv">5</span><span class="op">*</span>x(t), f7)</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>part7 <span class="op">=</span> sym.dsolve(ode7, x(t), ics<span class="op">=</span>{x(<span class="dv">0</span>): <span class="dv">1</span>, x(t).diff(t).subs(t, <span class="dv">0</span>): <span class="op">-</span><span class="dv">2</span>})</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'</span><span class="ch">\t</span><span class="vs">ext{Particular solution: }</span><span class="er">\</span><span class="vs">quad'</span> <span class="op">+</span> sym.latex(part7)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="ex7-sympy" class="cell-output cell-output-display cell-output-markdown">
+<section id="ex4-sympy" class="level4">
+<h4 class="anchored" data-anchor-id="ex4-sympy">Using SymPy</h4>
+<div id="cell-ex4-sympy" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>f7 <span class="op">=</span> sym.DiracDelta(t <span class="op">-</span> <span class="dv">3</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>ode7 <span class="op">=</span> sym.Eq(x(t).diff(t, <span class="dv">2</span>) <span class="op">+</span> <span class="dv">4</span><span class="op">*</span>x(t).diff(t) <span class="op">+</span> <span class="dv">5</span><span class="op">*</span>x(t), f7)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>part7 <span class="op">=</span> sym.dsolve(ode7, x(t), ics<span class="op">=</span>{x(<span class="dv">0</span>): <span class="dv">1</span>, x(t).diff(t).subs(t, <span class="dv">0</span>): <span class="op">-</span><span class="dv">2</span>})</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'</span><span class="ch">\t</span><span class="vs">ext{Particular solution: }</span><span class="er">\</span><span class="vs">quad'</span> <span class="op">+</span> sym.latex(part7)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="ex4-sympy" class="cell-output cell-output-display cell-output-markdown">
 <p><span class="math inline">\(\displaystyle \text{Particular solution: }\quadx{\left(t \right)} = \left(e^{6} \sin{\left(t - 3 \right)} \theta\left(t - 3\right) + \cos{\left(t \right)}\right) e^{- 2 t}\)</span></p>
 </div>
 </div>
-<div id="cell-fig-ex7" class="cell" data-execution_count="14">
+<div id="cell-fig-ex4" class="cell" data-execution_count="9">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>t_vals <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">1000</span>)</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>free_resp   <span class="op">=</span> np.exp(<span class="op">-</span><span class="dv">2</span><span class="op">*</span>t_vals)<span class="op">*</span>np.cos(t_vals)</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>impulse_resp <span class="op">=</span> (np.exp(<span class="op">-</span><span class="dv">2</span><span class="op">*</span>(t_vals <span class="op">-</span> <span class="dv">3</span>))<span class="op">*</span>np.sin(t_vals <span class="op">-</span> <span class="dv">3</span>)</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>                <span class="op">*</span> (t_vals <span class="op">&gt;=</span> <span class="dv">3</span>).astype(<span class="bu">float</span>))</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>x_full <span class="op">=</span> free_resp <span class="op">+</span> impulse_resp</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, free_resp,    color<span class="op">=</span><span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="fl">1.4</span>, ls<span class="op">=</span><span class="st">'--'</span>,</span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'Free response </span><span class="dv">$</span><span class="vs">e</span><span class="dv">^</span><span class="vs">{-2t}</span><span class="er">\</span><span class="vs">cos t</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, impulse_resp, color<span class="op">=</span><span class="st">'seagreen'</span>,  lw<span class="op">=</span><span class="fl">1.4</span>, ls<span class="op">=</span><span class="st">':'</span>,</span>
-<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'Impulse response </span><span class="dv">$</span><span class="vs">e</span><span class="dv">^</span><span class="vs">{-2</span><span class="kw">(</span><span class="vs">t-3</span><span class="kw">)</span><span class="vs">}</span><span class="dv">\s</span><span class="vs">in</span><span class="kw">(</span><span class="vs">t-3</span><span class="kw">)</span><span class="ch">\,</span><span class="vs">H</span><span class="kw">(</span><span class="vs">t-3</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, x_full,       color<span class="op">=</span><span class="st">'tomato'</span>,    lw<span class="op">=</span><span class="dv">2</span>,</span>
-<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'Full solution </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">3</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>, alpha<span class="op">=</span><span class="fl">0.6</span>)</span>
-<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>ax.annotate(<span class="vs">r'Impulse at </span><span class="dv">$</span><span class="vs">t=3</span><span class="dv">$</span><span class="vs">'</span>, xy<span class="op">=</span>(<span class="dv">3</span>, <span class="fl">0.08</span>), xytext<span class="op">=</span>(<span class="dv">4</span>, <span class="fl">0.35</span>),</span>
-<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>            fontsize<span class="op">=</span><span class="dv">10</span>, arrowprops<span class="op">=</span><span class="bu">dict</span>(arrowstyle<span class="op">=</span><span class="st">'-&gt;'</span>, color<span class="op">=</span><span class="st">'gray'</span>))</span>
-<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
-<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
-<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
-<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x'' </span><span class="op">+</span><span class="vs"> 4x' </span><span class="op">+</span><span class="vs"> 5x = </span><span class="dv">\d</span><span class="vs">elta_3</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">, </span><span class="dv">$</span><span class="ch">\;</span><span class="vs">x</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=1</span><span class="dv">$</span><span class="vs">, </span><span class="dv">$</span><span class="ch">\;</span><span class="vs">x'</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=-2</span><span class="dv">$</span><span class="vs">"</span>,</span>
-<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>             fontsize<span class="op">=</span><span class="dv">13</span>)</span>
-<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">9</span>, loc<span class="op">=</span><span class="st">'upper right'</span>)</span>
-<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>t_vals <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">1000</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>free_resp   <span class="op">=</span> np.exp(<span class="op">-</span><span class="dv">2</span><span class="op">*</span>t_vals)<span class="op">*</span>np.cos(t_vals)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>impulse_resp <span class="op">=</span> (np.exp(<span class="op">-</span><span class="dv">2</span><span class="op">*</span>(t_vals <span class="op">-</span> <span class="dv">3</span>))<span class="op">*</span>np.sin(t_vals <span class="op">-</span> <span class="dv">3</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>                <span class="op">*</span> (t_vals <span class="op">&gt;=</span> <span class="dv">3</span>).astype(<span class="bu">float</span>))</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>x_full <span class="op">=</span> free_resp <span class="op">+</span> impulse_resp</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, free_resp,    color<span class="op">=</span><span class="st">'0.4'</span>, lw<span class="op">=</span><span class="fl">1.4</span>, ls<span class="op">=</span><span class="st">'--'</span>,</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'Free response </span><span class="dv">$</span><span class="vs">e</span><span class="dv">^</span><span class="vs">{-2t}</span><span class="er">\</span><span class="vs">cos t</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, impulse_resp, color<span class="op">=</span><span class="st">'0.3'</span>,  lw<span class="op">=</span><span class="fl">1.4</span>, ls<span class="op">=</span><span class="st">':'</span>,</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'Impulse response </span><span class="dv">$</span><span class="vs">e</span><span class="dv">^</span><span class="vs">{-2</span><span class="kw">(</span><span class="vs">t-3</span><span class="kw">)</span><span class="vs">}</span><span class="dv">\s</span><span class="vs">in</span><span class="kw">(</span><span class="vs">t-3</span><span class="kw">)</span><span class="ch">\,</span><span class="vs">H</span><span class="kw">(</span><span class="vs">t-3</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, x_full,       color<span class="op">=</span><span class="st">'black'</span>,    lw<span class="op">=</span><span class="dv">2</span>,</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'Full solution </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">3</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>, alpha<span class="op">=</span><span class="fl">0.6</span>)</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>ax.annotate(<span class="vs">r'Impulse at </span><span class="dv">$</span><span class="vs">t=3</span><span class="dv">$</span><span class="vs">'</span>, xy<span class="op">=</span>(<span class="dv">3</span>, <span class="fl">0.08</span>), xytext<span class="op">=</span>(<span class="dv">4</span>, <span class="fl">0.35</span>),</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>            fontsize<span class="op">=</span><span class="dv">10</span>, arrowprops<span class="op">=</span><span class="bu">dict</span>(arrowstyle<span class="op">=</span><span class="st">'-&gt;'</span>, color<span class="op">=</span><span class="st">'gray'</span>))</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x'' </span><span class="op">+</span><span class="vs"> 4x' </span><span class="op">+</span><span class="vs"> 5x = </span><span class="dv">\d</span><span class="vs">elta_3</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">, </span><span class="dv">$</span><span class="ch">\;</span><span class="vs">x</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=1</span><span class="dv">$</span><span class="vs">, </span><span class="dv">$</span><span class="ch">\;</span><span class="vs">x'</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=-2</span><span class="dv">$</span><span class="vs">"</span>,</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>             fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">9</span>, loc<span class="op">=</span><span class="st">'upper right'</span>)</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
-<div id="fig-ex7" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-ex4" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-ex7-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="examples_06_files/figure-html/fig-ex7-output-1.png" width="1185" height="584" class="figure-img">
+<div aria-describedby="fig-ex4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="examples_06_files/figure-html/fig-ex4-output-1.png" width="1185" height="584" class="figure-img">
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ex7-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6: Solution of <span class="math inline">\(x''+4x'+5x=\delta_3(t)\)</span> with <span class="math inline">\(x(0)=1\)</span>, <span class="math inline">\(x'(0)=-2\)</span>. The free response (dashed) decays until the impulse at <span class="math inline">\(t=3\)</span> kicks the system, adding a new damped oscillation (dotted). The full solution (solid red) is their sum.
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ex4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Solution of <span class="math inline">\(x''+4x'+5x=\delta_3(t)\)</span> with <span class="math inline">\(x(0)=1\)</span>, <span class="math inline">\(x'(0)=-2\)</span>. The free response (dashed) decays until the impulse at <span class="math inline">\(t=3\)</span> kicks the system, adding a new damped oscillation (dotted). The full solution (solid red) is their sum.
 </figcaption>
 </figure>
 </div>
@@ -1352,13 +1067,13 @@ Figure&nbsp;6: Solution of <span class="math inline">\(x''+4x'+5x=\delta_3(t)\)<
 <hr>
 </section>
 </section>
-<section id="example-8" class="level3">
-<h3 class="anchored" data-anchor-id="example-8">Example 8 — Repeated Impulses and Resonance</h3>
+<section id="example-5" class="level3">
+<h3 class="anchored" data-anchor-id="example-5">Example 5 — Repeated Impulses and Resonance</h3>
 <blockquote class="blockquote">
 <p>Solve the initial value problem <span class="math display">\[x'' + \pi^2 x = \delta_1(t) + \delta_2(t), \qquad x(0) = 0,\quad x'(0) = 0,\]</span> plot the response, and describe what happens physically.</p>
 </blockquote>
-<section id="ex8-by-hand" class="level4">
-<h4 class="anchored" data-anchor-id="ex8-by-hand">By Hand</h4>
+<section id="ex5-by-hand" class="level4">
+<h4 class="anchored" data-anchor-id="ex5-by-hand">By Hand</h4>
 <p><strong>Step 1 — Transform.</strong></p>
 <p>With zero initial conditions: <span class="math display">\[
 (s^2 + \pi^2)X(s) = e^{-s} + e^{-2s}.
@@ -1367,7 +1082,7 @@ X(s) = \frac{e^{-s} + e^{-2s}}{s^2 + \pi^2}.
 \]</span></p>
 <p><strong>Step 2 — Identify the impulse response.</strong></p>
 <p>The inverse transform of <span class="math inline">\(\dfrac{1}{s^2+\pi^2} = \dfrac{1}{\pi}\cdot\dfrac{\pi}{s^2+\pi^2}\)</span> is <span class="math inline">\(h(t) = \dfrac{1}{\pi}\sin(\pi t)\)</span>.</p>
-<p><strong>Step 3 — Apply the second shifting theorem.</strong></p>
+<p><strong>Step 3 — Apply the switching property.</strong></p>
 <p><span class="math display">\[
 x(t) = \frac{1}{\pi}\sin\pi(t-1)\,H(t-1) + \frac{1}{\pi}\sin\pi(t-2)\,H(t-2).
 \]</span></p>
@@ -1402,57 +1117,57 @@ Tip
 </div>
 </div>
 </section>
-<section id="ex8-sympy" class="level4">
-<h4 class="anchored" data-anchor-id="ex8-sympy">Using SymPy</h4>
-<div id="cell-ex8-sympy" class="cell" data-execution_count="15">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sympy <span class="im">as</span> sym</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> sym.Symbol(<span class="st">'t'</span>, positive<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> sym.Function(<span class="st">'x'</span>)</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>f8 <span class="op">=</span> sym.DiracDelta(t <span class="op">-</span> <span class="dv">1</span>) <span class="op">+</span> sym.DiracDelta(t <span class="op">-</span> <span class="dv">2</span>)</span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>ode8 <span class="op">=</span> sym.Eq(x(t).diff(t, <span class="dv">2</span>) <span class="op">+</span> sym.pi<span class="op">**</span><span class="dv">2</span> <span class="op">*</span> x(t), f8)</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>part8 <span class="op">=</span> sym.dsolve(ode8, x(t), ics<span class="op">=</span>{x(<span class="dv">0</span>): <span class="dv">0</span>, x(t).diff(t).subs(t, <span class="dv">0</span>): <span class="dv">0</span>})</span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'</span><span class="ch">\t</span><span class="vs">ext{Particular solution: }</span><span class="er">\</span><span class="vs">quad'</span> <span class="op">+</span> sym.latex(part8)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="ex8-sympy" class="cell-output cell-output-display cell-output-markdown">
+<section id="ex5-sympy" class="level4">
+<h4 class="anchored" data-anchor-id="ex5-sympy">Using SymPy</h4>
+<div id="cell-ex5-sympy" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sympy <span class="im">as</span> sym</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> sym.Symbol(<span class="st">'t'</span>, positive<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> sym.Function(<span class="st">'x'</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>f8 <span class="op">=</span> sym.DiracDelta(t <span class="op">-</span> <span class="dv">1</span>) <span class="op">+</span> sym.DiracDelta(t <span class="op">-</span> <span class="dv">2</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>ode8 <span class="op">=</span> sym.Eq(x(t).diff(t, <span class="dv">2</span>) <span class="op">+</span> sym.pi<span class="op">**</span><span class="dv">2</span> <span class="op">*</span> x(t), f8)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>part8 <span class="op">=</span> sym.dsolve(ode8, x(t), ics<span class="op">=</span>{x(<span class="dv">0</span>): <span class="dv">0</span>, x(t).diff(t).subs(t, <span class="dv">0</span>): <span class="dv">0</span>})</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'</span><span class="ch">\t</span><span class="vs">ext{Particular solution: }</span><span class="er">\</span><span class="vs">quad'</span> <span class="op">+</span> sym.latex(part8)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="ex5-sympy" class="cell-output cell-output-display cell-output-markdown">
 <p><span class="math inline">\(\displaystyle \text{Particular solution: }\quadx{\left(t \right)} = \left(\frac{\theta\left(t - 2\right)}{\pi} - \frac{\theta\left(t - 1\right)}{\pi}\right) \sin{\left(\pi t \right)}\)</span></p>
 </div>
 </div>
-<div id="cell-fig-ex8" class="cell" data-execution_count="16">
+<div id="cell-fig-ex5" class="cell" data-execution_count="11">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>t_vals <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">5</span>, <span class="dv">1000</span>)</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>pi <span class="op">=</span> np.pi</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>x_sol <span class="op">=</span> (</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">1</span><span class="op">/</span>pi)<span class="op">*</span>np.sin(pi<span class="op">*</span>(t_vals <span class="op">-</span> <span class="dv">1</span>)) <span class="op">*</span> (t_vals <span class="op">&gt;=</span> <span class="dv">1</span>).astype(<span class="bu">float</span>)</span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">+</span> (<span class="dv">1</span><span class="op">/</span>pi)<span class="op">*</span>np.sin(pi<span class="op">*</span>(t_vals <span class="op">-</span> <span class="dv">2</span>)) <span class="op">*</span> (t_vals <span class="op">&gt;=</span> <span class="dv">2</span>).astype(<span class="bu">float</span>)</span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, x_sol, color<span class="op">=</span><span class="st">'tomato'</span>, lw<span class="op">=</span><span class="dv">2</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">1</span>, color<span class="op">=</span><span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="fl">1.5</span>, ls<span class="op">=</span><span class="st">'--'</span>, alpha<span class="op">=</span><span class="fl">0.7</span>,</span>
-<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>           label<span class="op">=</span><span class="vs">r'Impulse at </span><span class="dv">$</span><span class="vs">t=1</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">2</span>, color<span class="op">=</span><span class="st">'seagreen'</span>,  lw<span class="op">=</span><span class="fl">1.5</span>, ls<span class="op">=</span><span class="st">'--'</span>, alpha<span class="op">=</span><span class="fl">0.7</span>,</span>
-<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>           label<span class="op">=</span><span class="vs">r'Impulse at </span><span class="dv">$</span><span class="vs">t=2</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
-<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
-<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
-<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x'' </span><span class="op">+</span><span class="vs"> </span><span class="er">\</span><span class="vs">pi</span><span class="dv">^</span><span class="vs">2 x = </span><span class="dv">\d</span><span class="vs">elta_1</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="op">+</span><span class="dv">\d</span><span class="vs">elta_2</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">, </span><span class="dv">$</span><span class="ch">\;</span><span class="vs">x</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=x'</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=0</span><span class="dv">$</span><span class="vs">"</span>,</span>
-<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>             fontsize<span class="op">=</span><span class="dv">13</span>)</span>
-<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">10</span>)</span>
-<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>t_vals <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">5</span>, <span class="dv">1000</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>pi <span class="op">=</span> np.pi</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>x_sol <span class="op">=</span> (</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">1</span><span class="op">/</span>pi)<span class="op">*</span>np.sin(pi<span class="op">*</span>(t_vals <span class="op">-</span> <span class="dv">1</span>)) <span class="op">*</span> (t_vals <span class="op">&gt;=</span> <span class="dv">1</span>).astype(<span class="bu">float</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">+</span> (<span class="dv">1</span><span class="op">/</span>pi)<span class="op">*</span>np.sin(pi<span class="op">*</span>(t_vals <span class="op">-</span> <span class="dv">2</span>)) <span class="op">*</span> (t_vals <span class="op">&gt;=</span> <span class="dv">2</span>).astype(<span class="bu">float</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, x_sol, color<span class="op">=</span><span class="st">'black'</span>, lw<span class="op">=</span><span class="dv">2</span>, ls<span class="op">=</span><span class="st">'-'</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">1</span>, color<span class="op">=</span><span class="st">'0.4'</span>, lw<span class="op">=</span><span class="fl">1.5</span>, ls<span class="op">=</span><span class="st">'--'</span>, alpha<span class="op">=</span><span class="fl">0.7</span>,</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>           label<span class="op">=</span><span class="vs">r'Impulse at </span><span class="dv">$</span><span class="vs">t=1</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">2</span>, color<span class="op">=</span><span class="st">'0.3'</span>,  lw<span class="op">=</span><span class="fl">1.5</span>, ls<span class="op">=</span><span class="st">'--'</span>, alpha<span class="op">=</span><span class="fl">0.7</span>,</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>           label<span class="op">=</span><span class="vs">r'Impulse at </span><span class="dv">$</span><span class="vs">t=2</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x'' </span><span class="op">+</span><span class="vs"> </span><span class="er">\</span><span class="vs">pi</span><span class="dv">^</span><span class="vs">2 x = </span><span class="dv">\d</span><span class="vs">elta_1</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="op">+</span><span class="dv">\d</span><span class="vs">elta_2</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">, </span><span class="dv">$</span><span class="ch">\;</span><span class="vs">x</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=x'</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=0</span><span class="dv">$</span><span class="vs">"</span>,</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>             fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
-<div id="fig-ex8" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-ex5" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-ex8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="examples_06_files/figure-html/fig-ex8-output-1.png" width="1185" height="583" class="figure-img">
+<div aria-describedby="fig-ex5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="examples_06_files/figure-html/fig-ex5-output-1.png" width="1185" height="583" class="figure-img">
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ex8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7: Response to two impulses at <span class="math inline">\(t=1\)</span> and <span class="math inline">\(t=2\)</span>. The first impulse excites oscillation at the natural frequency <span class="math inline">\(\omega_0 = \pi\)</span>. The second impulse, arriving exactly one period later, cancels the motion completely for <span class="math inline">\(t &gt; 2\)</span>.
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ex5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Response to two impulses at <span class="math inline">\(t=1\)</span> and <span class="math inline">\(t=2\)</span>. The first impulse excites oscillation at the natural frequency <span class="math inline">\(\omega_0 = \pi\)</span>. The second impulse, arriving exactly one period later, cancels the motion completely for <span class="math inline">\(t &gt; 2\)</span>.
 </figcaption>
 </figure>
 </div>
@@ -1461,35 +1176,30 @@ Figure&nbsp;7: Response to two impulses at <span class="math inline">\(t=1\)</sp
 <hr>
 </section>
 </section>
-<section id="example-9" class="level3">
-<h3 class="anchored" data-anchor-id="example-9">Example 9 — Transfer Function and Impulse Response</h3>
+<section id="example-6" class="level3">
+<h3 class="anchored" data-anchor-id="example-6">Example 6 — Transfer Function and Impulse Response</h3>
 <blockquote class="blockquote">
-<p>For the system <span class="math display">\[x'' + 2x' + 2x = f(t), \qquad x(0) = x'(0) = 0,\]</span> <strong>(a)</strong> find the transfer function <span class="math inline">\(H(s)\)</span>, <strong>(b)</strong> find the impulse response <span class="math inline">\(h(t)\)</span>, and <strong>(c)</strong> use convolution to find the response to the input <span class="math inline">\(f(t) = H(t-2)\)</span> (a unit step switched on at <span class="math inline">\(t=2\)</span>).</p>
+<p>For the system <span class="math display">\[x'' + 2x' + 2x = f(t), \qquad x(0) = x'(0) = 0,\]</span> <strong>(a)</strong> find the transfer function <span class="math inline">\(K(s)\)</span>, <strong>(b)</strong> find the impulse response <span class="math inline">\(k(t)\)</span>, and <strong>(c)</strong> find the response to the input <span class="math inline">\(f(t) = H(t-2)\)</span> (a unit step switched on at <span class="math inline">\(t=2\)</span>).</p>
 </blockquote>
-<section id="ex9-by-hand" class="level4">
-<h4 class="anchored" data-anchor-id="ex9-by-hand">By Hand</h4>
+<section id="ex6-by-hand" class="level4">
+<h4 class="anchored" data-anchor-id="ex6-by-hand">By Hand</h4>
 <p><strong>Part (a) — Transfer function.</strong></p>
 <p>Taking the Laplace transform with zero ICs: <span class="math display">\[
 (s^2 + 2s + 2)\,X(s) = F(s)
 \;\Longrightarrow\;
-H(s) = \frac{X(s)}{F(s)} = \frac{1}{s^2+2s+2}.
+K(s) = \frac{X(s)}{F(s)} = \frac{1}{s^2+2s+2}.
 \]</span></p>
 <p><strong>Part (b) — Impulse response.</strong></p>
-<p>Complete the square: <span class="math inline">\(s^2+2s+2 = (s+1)^2+1\)</span>. By the first shifting theorem, <span class="math display">\[
-h(t) = \mathcal{L}^{-1}\!\left[\frac{1}{(s+1)^2+1}\right] = e^{-t}\sin t.
+<p>Complete the square: <span class="math inline">\(s^2+2s+2 = (s+1)^2+1\)</span>. By the shift property, <span class="math display">\[
+k(t) = \mathcal{L}^{-1}\!\left[\frac{1}{(s+1)^2+1}\right] = e^{-t}\sin t.
 \]</span></p>
 <p><strong>Part (c) — Step response (delayed step input).</strong></p>
-<p>For input <span class="math inline">\(f(t) = H(t-2)\)</span> we use the convolution formula <span class="math inline">\(x(t) = (h*f)(t)\)</span>.</p>
-<p>For <span class="math inline">\(t &lt; 2\)</span>: the Heaviside factor ensures <span class="math inline">\(f(t-\tau) = H(t-\tau-2) = 0\)</span> when <span class="math inline">\(\tau &gt; t-2\)</span>, and since <span class="math inline">\(t &lt; 2\)</span> this is zero for all <span class="math inline">\(\tau \ge 0\)</span>, so <span class="math inline">\(x(t) = 0\)</span>.</p>
-<p>For <span class="math inline">\(t \ge 2\)</span>: <span class="math display">\[
-x(t) = \int_0^{t-2} e^{-\tau}\sin\tau\,d\tau.
-\]</span></p>
-<p>Using the standard result <span class="math inline">\(\displaystyle\int e^{-\tau}\sin\tau\,d\tau =
--\tfrac{1}{2}e^{-\tau}(\sin\tau + \cos\tau) + C\)</span>:</p>
-<p><span class="math display">\[
-x(t) = \left[-\frac{1}{2}e^{-\tau}(\sin\tau+\cos\tau)\right]_0^{t-2}
-= \frac{1}{2} - \frac{1}{2}e^{-(t-2)}\bigl[\sin(t-2)+\cos(t-2)\bigr].
-\]</span></p>
+<p>With <span class="math inline">\(F(s) = \mathcal{L}[H(t-2)] = e^{-2s}/s\)</span>, the output is <span class="math display">\[
+X(s) = K(s)F(s) = e^{-2s}\,\frac{1}{s\bigl((s+1)^2+1\bigr)}.
+\]</span> Partial fractions, with the form <span class="math inline">\(\dfrac{A}{s} + \dfrac{Bs + C}{s^2+2s+2}\)</span>: cover-up gives <span class="math inline">\(A = \tfrac12\)</span>, and equating coefficients gives <span class="math inline">\(B = -\tfrac12\)</span>, <span class="math inline">\(C = -1\)</span>, so <span class="math display">\[
+\frac{1}{s(s^2+2s+2)} = \frac{1/2}{s} - \frac12\cdot\frac{(s+1) + 1}{(s+1)^2+1}
+\;\longrightarrow\; \frac12 - \frac12 e^{-t}(\cos t + \sin t).
+\]</span> The factor <span class="math inline">\(e^{-2s}\)</span> delays this by 2 (switching property).</p>
 <p>Combining with the Heaviside factor: <span class="math display">\[
 \boxed{x(t) = H(t-2)\left\{\frac{1}{2} - \frac{1}{2}e^{-(t-2)}\bigl[\sin(t-2)+\cos(t-2)\bigr]\right\}.}
 \]</span></p>
@@ -1503,68 +1213,68 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>As <span class="math inline">\(t\to\infty\)</span> the exponential terms vanish and <span class="math inline">\(x(t)\to\tfrac{1}{2}\)</span>. This is the <strong>steady-state response</strong> to a unit step, equal to <span class="math inline">\(H(0) = \tfrac{1}{s^2+2s+2}\big|_{s=0} = \tfrac{1}{2}\)</span> — which is exactly the <strong>DC gain</strong> of the transfer function.</p>
+<p>As <span class="math inline">\(t\to\infty\)</span> the exponential terms vanish and <span class="math inline">\(x(t)\to\tfrac{1}{2}\)</span>. This is the <strong>steady-state response</strong> to a unit step, equal to <span class="math inline">\(K(0) = \tfrac{1}{s^2+2s+2}\big|_{s=0} = \tfrac{1}{2}\)</span> — which is exactly the <strong>DC gain</strong> of the transfer function.</p>
 </div>
 </div>
 </section>
-<section id="ex9-sympy" class="level4">
-<h4 class="anchored" data-anchor-id="ex9-sympy">Using SymPy</h4>
-<div id="ex9-sympy" class="cell" data-execution_count="17">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> sym.Symbol(<span class="st">'t'</span>, nonnegative<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> sym.Function(<span class="st">'x'</span>)</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Part (b): impulse response</span></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>H_expr9 <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> (s<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>s <span class="op">+</span> <span class="dv">2</span>)</span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>h9 <span class="op">=</span> sym.inverse_laplace_transform(H_expr9, s, t)</span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'h</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs"> = '</span> <span class="op">+</span> sym.latex(sym.simplify(h9))))</span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Part (c): delayed step response</span></span>
-<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>f9 <span class="op">=</span> sym.Heaviside(t <span class="op">-</span> <span class="dv">2</span>)</span>
-<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>ode9 <span class="op">=</span> sym.Eq(x(t).diff(t, <span class="dv">2</span>) <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>x(t).diff(t) <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>x(t), f9)</span>
-<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>part9 <span class="op">=</span> sym.dsolve(ode9, x(t), ics<span class="op">=</span>{x(<span class="dv">0</span>): <span class="dv">0</span>, x(t).diff(t).subs(t, <span class="dv">0</span>): <span class="dv">0</span>})</span>
-<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs"> = '</span> <span class="op">+</span> sym.latex(sym.simplify(part9.rhs))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="ex9-sympy-1" class="cell-output cell-output-display cell-output-markdown">
-<p><span class="math inline">\(\displaystyle h(t) = e^{- t} \sin{\left(t \right)} \theta\left(t\right)\)</span></p>
+<section id="ex6-sympy" class="level4">
+<h4 class="anchored" data-anchor-id="ex6-sympy">Using SymPy</h4>
+<div id="ex6-sympy" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> sym.Symbol(<span class="st">'t'</span>, nonnegative<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> sym.Function(<span class="st">'x'</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Part (b): impulse response</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>H_expr9 <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> (s<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>s <span class="op">+</span> <span class="dv">2</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>h9 <span class="op">=</span> sym.inverse_laplace_transform(H_expr9, s, t)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'k</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs"> = '</span> <span class="op">+</span> sym.latex(sym.simplify(h9))))</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Part (c): delayed step response</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>f9 <span class="op">=</span> sym.Heaviside(t <span class="op">-</span> <span class="dv">2</span>)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>ode9 <span class="op">=</span> sym.Eq(x(t).diff(t, <span class="dv">2</span>) <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>x(t).diff(t) <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>x(t), f9)</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>part9 <span class="op">=</span> sym.dsolve(ode9, x(t), ics<span class="op">=</span>{x(<span class="dv">0</span>): <span class="dv">0</span>, x(t).diff(t).subs(t, <span class="dv">0</span>): <span class="dv">0</span>})</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs"> = '</span> <span class="op">+</span> sym.latex(sym.simplify(part9.rhs))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="ex6-sympy-1" class="cell-output cell-output-display cell-output-markdown">
+<p><span class="math inline">\(\displaystyle k(t) = e^{- t} \sin{\left(t \right)} \theta\left(t\right)\)</span></p>
 </div>
-<div id="ex9-sympy-2" class="cell-output cell-output-display cell-output-markdown">
+<div id="ex6-sympy-2" class="cell-output cell-output-display cell-output-markdown">
 <p><span class="math inline">\(\displaystyle x(t) = \frac{\left(e^{t} - \sqrt{2} e^{2} \sin{\left(t - 2 + \frac{\pi}{4} \right)}\right) e^{- t} \theta\left(t - 2\right)}{2}\)</span></p>
 </div>
 </div>
-<div id="cell-fig-ex9" class="cell" data-execution_count="18">
+<div id="cell-fig-ex6" class="cell" data-execution_count="13">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>t_vals <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">800</span>)</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>x_sol <span class="op">=</span> np.where(</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    t_vals <span class="op">&lt;</span> <span class="dv">2</span>,</span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.0</span>,</span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.5</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">*</span>np.exp(<span class="op">-</span>(t_vals<span class="op">-</span><span class="dv">2</span>))<span class="op">*</span>(np.sin(t_vals<span class="op">-</span><span class="dv">2</span>) <span class="op">+</span> np.cos(t_vals<span class="op">-</span><span class="dv">2</span>))</span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>f_vals <span class="op">=</span> (t_vals <span class="op">&gt;=</span> <span class="dv">2</span>).astype(<span class="bu">float</span>)</span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
-<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, f_vals, color<span class="op">=</span><span class="st">'steelblue'</span>, lw<span class="op">=</span><span class="fl">1.4</span>, ls<span class="op">=</span><span class="st">'--'</span>,</span>
-<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'Input </span><span class="dv">$</span><span class="vs">f</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs">=H</span><span class="kw">(</span><span class="vs">t-2</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, x_sol,  color<span class="op">=</span><span class="st">'tomato'</span>,    lw<span class="op">=</span><span class="dv">2</span>,</span>
-<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'Response </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="fl">0.5</span>, color<span class="op">=</span><span class="st">'seagreen'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">':'</span>, label<span class="op">=</span><span class="vs">r'DC gain </span><span class="dv">$</span><span class="vs">= 1/2</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">2</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>, alpha<span class="op">=</span><span class="fl">0.5</span>)</span>
-<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
-<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
-<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
-<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x'' </span><span class="op">+</span><span class="vs"> 2x' </span><span class="op">+</span><span class="vs"> 2x = H</span><span class="kw">(</span><span class="vs">t-2</span><span class="kw">)</span><span class="dv">$</span><span class="vs">, </span><span class="dv">$</span><span class="ch">\;</span><span class="vs">x</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=x'</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=0</span><span class="dv">$</span><span class="vs">"</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
-<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">10</span>)</span>
-<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>t_vals <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">800</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>x_sol <span class="op">=</span> np.where(</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    t_vals <span class="op">&lt;</span> <span class="dv">2</span>,</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.0</span>,</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.5</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">*</span>np.exp(<span class="op">-</span>(t_vals<span class="op">-</span><span class="dv">2</span>))<span class="op">*</span>(np.sin(t_vals<span class="op">-</span><span class="dv">2</span>) <span class="op">+</span> np.cos(t_vals<span class="op">-</span><span class="dv">2</span>))</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>f_vals <span class="op">=</span> (t_vals <span class="op">&gt;=</span> <span class="dv">2</span>).astype(<span class="bu">float</span>)</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, f_vals, color<span class="op">=</span><span class="st">'0.4'</span>, lw<span class="op">=</span><span class="fl">1.4</span>, ls<span class="op">=</span><span class="st">'--'</span>,</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'Input </span><span class="dv">$</span><span class="vs">f</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs">=H</span><span class="kw">(</span><span class="vs">t-2</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, x_sol,  color<span class="op">=</span><span class="st">'black'</span>,    lw<span class="op">=</span><span class="dv">2</span>,</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'Response </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="fl">0.5</span>, color<span class="op">=</span><span class="st">'0.3'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">':'</span>, label<span class="op">=</span><span class="vs">r'DC gain </span><span class="dv">$</span><span class="vs">= 1/2</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">2</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>, alpha<span class="op">=</span><span class="fl">0.5</span>)</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x'' </span><span class="op">+</span><span class="vs"> 2x' </span><span class="op">+</span><span class="vs"> 2x = H</span><span class="kw">(</span><span class="vs">t-2</span><span class="kw">)</span><span class="dv">$</span><span class="vs">, </span><span class="dv">$</span><span class="ch">\;</span><span class="vs">x</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=x'</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=0</span><span class="dv">$</span><span class="vs">"</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
-<div id="fig-ex9" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-ex6" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-ex9-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="examples_06_files/figure-html/fig-ex9-output-1.png" width="1185" height="583" class="figure-img">
+<div aria-describedby="fig-ex6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="examples_06_files/figure-html/fig-ex6-output-1.png" width="1185" height="583" class="figure-img">
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ex9-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8: Response of <span class="math inline">\(x''+2x'+2x = H(t-2)\)</span> (zero ICs). The delayed step input (dashed) switches on at <span class="math inline">\(t=2\)</span>. The response rises and settles toward the DC gain of <span class="math inline">\(1/2\)</span> (dotted).
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ex6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Response of <span class="math inline">\(x''+2x'+2x = H(t-2)\)</span> (zero ICs). The delayed step input (dashed) switches on at <span class="math inline">\(t=2\)</span>. The response rises and settles toward the DC gain of <span class="math inline">\(1/2\)</span> (dotted).
 </figcaption>
 </figure>
 </div>
@@ -1582,7 +1292,7 @@ Logan, J David. 2015. <em>A First Course in Differential Equations, Third Editio
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1591,14 +1301,14 @@ Logan, J David. 2015. <em>A First Course in Differential Equations, Third Editio
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="session-info" class="cell" data-execution_count="19">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Python version:"</span>, sys.version)</span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'</span><span class="ch">\n</span><span class="st">'</span>.join(<span class="ss">f'</span><span class="sc">{</span>m<span class="sc">.</span><span class="va">__name__</span><span class="sc">}</span><span class="ss">==</span><span class="sc">{</span>m<span class="sc">.</span>__version__<span class="sc">}</span><span class="ss">'</span></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>                <span class="cf">for</span> m <span class="kw">in</span> <span class="bu">globals</span>().values()</span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> <span class="bu">getattr</span>(m, <span class="st">'__version__'</span>, <span class="va">None</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="session-info" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Python version:"</span>, sys.version)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'</span><span class="ch">\n</span><span class="st">'</span>.join(<span class="ss">f'</span><span class="sc">{</span>m<span class="sc">.</span><span class="va">__name__</span><span class="sc">}</span><span class="ss">==</span><span class="sc">{</span>m<span class="sc">.</span>__version__<span class="sc">}</span><span class="ss">'</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>                <span class="cf">for</span> m <span class="kw">in</span> <span class="bu">globals</span>().values()</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> <span class="bu">getattr</span>(m, <span class="st">'__version__'</span>, <span class="va">None</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Python version: 3.14.4 | packaged by conda-forge | (main, Apr  8 2026, 02:33:53) [Clang 20.1.8 ]
 numpy==2.4.3
