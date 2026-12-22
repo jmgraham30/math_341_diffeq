@@ -72,3 +72,5 @@ One line per finished task: date | task ID | what changed | repo@commit.
 | 2026-12-21 | R05.4 | Exam 2 kit: Exam 2 kit: exam + key, formula sheet, study guide (tex); review_02.qmd rebuilt as Exam 2 review; Laplace summary kept as laplace_summary.qmd; all answers in verify_exams.py | |
 | 2026-12-22 | D04.1 | review_01 and reviews.qmd for four-exam structure: Covered by the Exam 1 and Exam 2 review pages and the reviews.qmd exam table (R05.3, R05.4) | |
 | 2026-12-22 | R08.1 | Linear algebra scope: DECIDED 2x2 only, inside the Notes 9 rewrite (matrix produ: Decision recorded (2x2 only); carried out in the Notes 9 rewrite (R08) | |
+| 2026-12-22 | R15.1 | Inventory existing videos from the 14 notes files and design the videos page (se: Inventory (videos_inventory.csv) and design (VIDEOS_DESIGN.md); decisions recorded 2026-12-22 | |
+| 2026-12-22 | R14.1 | Key examples design: entry template, data schema (key_examples.yml), PDF approac: Design and schema (KEY_EXAMPLES_DESIGN.md); decisions recorded 2026-12-22 | |

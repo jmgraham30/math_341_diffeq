@@ -75,6 +75,9 @@ notes page with a one-line pointer ("Another explanation: see Videos, Unit 2, S2
 
 ## Decisions for the instructor
 
+Decided 2026-12-22: (1) keep the Notes 1 embed, also at the top of the page; (2) Resources menu; (3) still open (see below).
+
+
 1. Keep the 3Blue1Brown video embedded in Notes 1 (Q28 candidate)? Recommended: yes, and also embed it at the top
    of the videos page.
 2. Videos under Resources (recommended) or as a top-level navbar entry?

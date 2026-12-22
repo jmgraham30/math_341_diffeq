@@ -96,6 +96,9 @@ soon as the generator exists, since their examples and exam kits are done.
 
 ## Decisions for the instructor
 
+Decided 2026-12-22: statement + answer + link; PDFs through the tex repo with LuaLaTeX; Resources menu.
+
+
 1. Show each example's statement and final answer on the page (recommended), or links only, as Q27 first described?
 2. PDFs built through the tex repo with LuaLaTeX (recommended, same as the study guides), or with Quarto's PDF output
    from the web repo?
