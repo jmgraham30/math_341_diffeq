@@ -268,10 +268,9 @@ Read it as a running sum: the input during a short time $d\tau$ around $\tau$ is
 
 ---
 
-### Worked examples and practice
+### Practice
 
-- The [Examples for Notes 6-8](examples_06.qmd) page works three more problems: inverting a product by convolution ([Example 4](examples_06.qmd#example-4)), a solution formula for an arbitrary input ([Example 5](examples_06.qmd#example-5)), and a convolution computed directly ([Example 6](examples_06.qmd#example-6)).
-- Optional practice: Logan, Section 3.3, Exercises 1-5 and 14-17.
+Optional practice: Logan, Section 3.3, Exercises 1-5 and 14-17.
 
 ```{python}
 #| code-fold: true
@@ -286,6 +285,318 @@ xk = sym.integrate(sym.cos(tau)*sym.sin(k*(t - tau)), (tau, 0, t))/k   # Example
 print("Example 3 with f = cos t, x0 = x1 = 0, k = 2:", sym.simplify(xk.subs(k, 2)), "| residual:",
       sym.simplify(sym.diff(xk.subs(k, 2), t, 2) + 4*xk.subs(k, 2) - sym.cos(t)))
 ```
+
+---
+
+## Worked examples {#sec-worked}
+
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+t, s = sym.symbols('t s', real=True)
+x = sym.Function('x')
+```
+
+If $\mathcal{L}[f] = F(s)$ and $\mathcal{L}[g] = G(s)$, then
+$$
+\mathcal{L}^{-1}[F(s)\,G(s)] = (f * g)(t) = \int_0^t f(\tau)\,g(t-\tau)\,d\tau.
+$$
+This is particularly useful when inverting a product $X(s) = K(s)\,F(s)$, where
+$K(s)$ is a system's **transfer function** and $F(s)$ is the transform of the input.
+
+---
+
+### Example 4 — Inverting a Product via Convolution {#example-4}
+
+> Use the convolution theorem to compute
+> $$\mathcal{L}^{-1}\!\left[\frac{s}{(s^2+4)^2}\right].$$
+
+#### By Hand {#ex4-by-hand}
+
+**Step 1 — Factor the transform.**
+
+Write
+$$
+\frac{s}{(s^2+4)^2} = \frac{s}{s^2+4} \cdot \frac{1}{s^2+4}
+= F(s)\,G(s),
+$$
+where
+$$
+F(s) = \frac{s}{s^2+4}, \qquad G(s) = \frac{1}{s^2+4}.
+$$
+
+**Step 2 — Identify the inverse transforms.**
+
+From standard tables, with $\omega = 2$:
+$$
+f(t) = \cos 2t, \qquad g(t) = \frac{1}{2}\sin 2t.
+$$
+
+**Step 3 — Evaluate the convolution integral.**
+
+$$
+(f * g)(t) = \int_0^t \cos(2\tau)\cdot \frac{1}{2}\sin 2(t-\tau)\,d\tau.
+$$
+
+Use the product-to-sum identity
+$\cos A \sin B = \tfrac{1}{2}[\sin(A+B) - \sin(A-B)]$
+with $A = 2\tau$, $B = 2(t-\tau)$:
+$$
+\cos(2\tau)\sin(2t-2\tau) = \frac{1}{2}\bigl[\sin(2t) - \sin(4\tau - 2t)\bigr].
+$$
+
+So
+$$
+(f*g)(t)
+= \frac{1}{2}\int_0^t \frac{1}{2}\bigl[\sin(2t) - \sin(4\tau-2t)\bigr]d\tau
+= \frac{1}{4}\left[t\sin(2t) + \frac{1}{4}\cos(4\tau-2t)\Big|_0^t\right].
+$$
+
+Evaluating the boundary terms:
+$$
+\cos(4t-2t) - \cos(-2t) = \cos(2t) - \cos(2t) = 0.
+$$
+
+Therefore
+$$
+\boxed{\mathcal{L}^{-1}\!\left[\frac{s}{(s^2+4)^2}\right] = \frac{t}{4}\sin(2t).}
+$$
+
+::: {.callout-note}
+**Alternative derivation.**  This result also follows from the transform formula
+$\mathcal{L}[t\sin(\omega t)] = \dfrac{2\omega s}{(s^2+\omega^2)^2}$ with $\omega = 2$:
+$$
+\mathcal{L}\!\left[\frac{t}{4}\sin 2t\right] = \frac{1}{4}\cdot\frac{4s}{(s^2+4)^2}
+= \frac{s}{(s^2+4)^2}. \checkmark
+$$
+:::
+
+#### Using SymPy {#ex4-sympy}
+
+```{python}
+#| label: conv-ex4-sympy
+
+# Verify via inverse Laplace transform
+expr4 = s / (s**2 + 4)**2
+inv4  = sym.inverse_laplace_transform(expr4, s, t)
+display(Math(r'\mathcal{L}^{-1}\!\left[\frac{s}{(s^2+4)^2}\right] = '
+            + sym.latex(sym.simplify(inv4))))
+
+# Verify via convolution
+f4 = sym.cos(2*t)
+g4 = sym.sin(2*t) / 2
+conv4 = sym.integrate(f4.subs(t, sym.Symbol('tau'))
+                      * g4.subs(t, t - sym.Symbol('tau')),
+                      (sym.Symbol('tau'), 0, t))
+display(Math(r'(f * g)(t) = ' + sym.latex(sym.simplify(conv4))))
+```
+
+```{python}
+#| label: fig-conv-ex4
+#| fig-cap: "The inverse transform $x(t)=\\tfrac{t}{4}\\sin(2t)$.  Like the resonance case, the amplitude envelope (dashed) grows linearly — this is the signature of a repeated pole on the imaginary axis."
+#| code-fold: true
+#| code-summary: "Show the code"
+
+t_vals = np.linspace(0, 5*np.pi, 800)
+x_sol  = (t_vals/4)*np.sin(2*t_vals)
+env    = t_vals/4
+
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(t_vals,  env, color='0.4', lw=1, ls='--', label=r'$\pm t/4$ (envelope)')
+ax.plot(t_vals, -env, color='0.4', lw=1, ls='--')
+ax.plot(t_vals, x_sol, color='black', lw=2,
+        label=r'$\frac{t}{4}\sin 2t$')
+ax.axhline(0, color='gray', lw=0.8)
+ax.set_xlabel(r'$t$', fontsize=13)
+ax.set_ylabel(r'', fontsize=13)
+ax.set_title(r"$\mathcal{L}^{-1}\!\left[s/(s^2+4)^2\right] = (t/4)\sin 2t$",
+             fontsize=13)
+ax.legend(fontsize=10)
+plt.tight_layout()
+plt.show()
+```
+
+---
+
+### Example 5 — Solution Formula for an Arbitrary Input {#example-5}
+
+> Use the Laplace transform and the convolution property to express the solution of
+> $$x'' + 6x' + 10x = f(t), \qquad x(0) = 0,\quad x'(0) = 0,$$
+> as a convolution integral for any input $f$.  Then evaluate the solution for the
+> specific case $f(t) = e^{-3t}$.
+
+#### By Hand {#ex5-by-hand}
+
+**Step 1 — Transform and solve for $X(s)$.**
+
+With zero initial conditions:
+$$
+(s^2 + 6s + 10)\,X(s) = F(s),
+\qquad
+X(s) = \underbrace{\frac{1}{s^2+6s+10}}_{H(s)}\,F(s).
+$$
+
+$H(s)$ is the **transfer function** of the system.
+
+**Step 2 — Invert the transfer function.**
+
+Complete the square: $s^2+6s+10 = (s+3)^2 + 1$.  By the shift property,
+
+$$
+h(t) = \mathcal{L}^{-1}\!\left[\frac{1}{(s+3)^2+1}\right] = e^{-3t}\sin t.
+$$
+
+This is the **impulse response** of the system.
+
+**Step 3 — Write the convolution formula.**
+
+By the convolution theorem,
+$$
+\boxed{x(t) = (h * f)(t) = \int_0^t e^{-3\tau}\sin\tau\cdot f(t-\tau)\,d\tau.}
+$$
+
+**Step 4 — Specific case $f(t) = e^{-3t}$.**
+
+$$
+x(t) = \int_0^t e^{-3\tau}\sin\tau\cdot e^{-3(t-\tau)}\,d\tau
+       = e^{-3t}\int_0^t \sin\tau\,d\tau
+       = e^{-3t}\bigl[-\cos\tau\bigr]_0^t
+       = e^{-3t}(1 - \cos t).
+$$
+
+$$
+\boxed{x(t) = e^{-3t}(1-\cos t).}
+$$
+
+::: {.callout-tip}
+**Verification.**  At $t=0$: $x(0) = e^0(1-1) = 0$ ✓.  Differentiating and
+evaluating at $t=0$ gives $x'(0) = 0$ ✓.
+:::
+
+#### Using SymPy {#ex5-sympy}
+
+```{python}
+#| label: conv-ex5-sympy
+
+# General case: impulse response
+H_expr = 1 / (s**2 + 6*s + 10)
+h_t = sym.inverse_laplace_transform(H_expr, s, t)
+display(Math(r'h(t) = \mathcal{L}^{-1}[H(s)] = ' + sym.latex(sym.simplify(h_t))))
+
+# Specific case f(t) = e^{-3t}
+f5 = sym.exp(-3*t)
+ode5 = sym.Eq(x(t).diff(t, 2) + 6*x(t).diff(t) + 10*x(t), f5)
+part5 = sym.dsolve(ode5, x(t), ics={x(0): 0, x(t).diff(t).subs(t, 0): 0})
+display(Math(r'\text{Solution for }f(t)=e^{-3t}:\quad' + sym.latex(part5)))
+
+# Verify via convolution integral
+tau = sym.Symbol('tau', positive=True)
+conv5 = sym.integrate(
+    sym.exp(-3*tau)*sym.sin(tau)*sym.exp(-3*(t - tau)),
+    (tau, 0, t)
+)
+display(Math(r'\text{Via convolution: }x(t) = ' + sym.latex(sym.simplify(conv5))))
+```
+
+```{python}
+#| label: fig-conv-ex5
+#| fig-cap: "Solution of $x''+6x'+10x = e^{-3t}$ with zero initial conditions.  The system is stable (characteristic roots $-3\\pm i$ have negative real part), so the response decays to zero."
+#| code-fold: true
+#| code-summary: "Show the code"
+
+t_vals = np.linspace(0, 5, 600)
+x_sol  = np.exp(-3*t_vals)*(1 - np.cos(t_vals))
+h_vals = np.exp(-3*t_vals)*np.sin(t_vals)
+
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.plot(t_vals, h_vals, color='0.4', lw=1.4, ls='--',
+        label=r'Impulse response $h(t) = e^{-3t}\sin t$')
+ax.plot(t_vals, x_sol, color='black', lw=2,
+        label=r'$x(t) = e^{-3t}(1-\cos t)$')
+ax.axhline(0, color='gray', lw=0.8)
+ax.plot(0, 0, 'ko', ms=6, zorder=5)
+ax.set_xlabel(r'$t$', fontsize=13)
+ax.set_ylabel(r'$x$', fontsize=13)
+ax.set_title(r"$x'' + 6x' + 10x = e^{-3t}$, $\;x(0)=x'(0)=0$", fontsize=13)
+ax.legend(fontsize=10)
+plt.tight_layout()
+plt.show()
+```
+
+---
+
+### Example 6 — Computing a Convolution Directly {#example-6}
+
+> Compute the convolution $f * g$ where $f(t) = t$ and $g(t) = e^{2t}$.
+
+#### By Hand {#ex6-by-hand}
+
+By definition,
+$$
+(f * g)(t) = \int_0^t \tau\, e^{2(t-\tau)}\,d\tau = e^{2t}\int_0^t \tau e^{-2\tau}\,d\tau.
+$$
+
+Integrate by parts with $u = \tau$, $dv = e^{-2\tau}d\tau$:
+$$
+\int_0^t \tau e^{-2\tau}\,d\tau
+= \left[-\frac{\tau}{2}e^{-2\tau}\right]_0^t + \frac{1}{2}\int_0^t e^{-2\tau}\,d\tau
+= -\frac{t}{2}e^{-2t} + \frac{1}{2}\left[-\frac{1}{2}e^{-2\tau}\right]_0^t.
+$$
+$$
+= -\frac{t}{2}e^{-2t} - \frac{1}{4}e^{-2t} + \frac{1}{4}.
+$$
+
+Multiplying by $e^{2t}$:
+$$
+\boxed{(t * e^{2t})(t) = -\frac{t}{2} - \frac{1}{4} + \frac{1}{4}e^{2t}
+= \frac{e^{2t} - 2t - 1}{4}.}
+$$
+
+**Verification via transforms.**
+
+$\mathcal{L}[t] = \dfrac{1}{s^2}$ and $\mathcal{L}[e^{2t}] = \dfrac{1}{s-2}$, so
+$$
+\mathcal{L}[f*g] = \frac{1}{s^2(s-2)}.
+$$
+
+Partial fractions: $\dfrac{1}{s^2(s-2)} = \dfrac{-1/2}{s} + \dfrac{-1/4}{s^2} + \dfrac{1/4}{s-2}$,
+giving inverse transform $-\tfrac{1}{2} - \tfrac{t}{4} + \tfrac{1}{4}e^{2t}$... wait, let's redo carefully.
+
+$$
+\frac{1}{s^2(s-2)} = \frac{A}{s} + \frac{B}{s^2} + \frac{C}{s-2}.
+$$
+Multiply: $1 = As(s-2) + B(s-2) + Cs^2$.
+- $s=0$: $1 = -2B \Rightarrow B = -\tfrac{1}{2}$.
+- $s=2$: $1 = 4C \Rightarrow C = \tfrac{1}{4}$.
+- $s^2$-coefficient: $0 = A + C \Rightarrow A = -\tfrac{1}{4}$.
+
+$$
+\mathcal{L}^{-1}\!\left[\frac{1}{s^2(s-2)}\right]
+= -\frac{1}{4} - \frac{t}{2} + \frac{1}{4}e^{2t}
+= \frac{e^{2t} - 2t - 1}{4}. \checkmark
+$$
+
+#### Using SymPy {#ex6-sympy}
+
+```{python}
+#| label: conv-ex6-sympy
+
+tau = sym.Symbol('tau', positive=True)
+f6  = tau
+g6  = sym.exp(2*(t - tau))
+
+conv6 = sym.integrate(f6 * g6, (tau, 0, t))
+conv6 = sym.simplify(conv6)
+display(Math(r'(t * e^{2t})(t) = ' + sym.latex(conv6)))
+
+# Cross-check via Laplace
+lap_check = sym.laplace_transform(conv6, t, s, noconds=True)
+display(Math(r'\mathcal{L}[(f*g)(t)] = ' + sym.latex(sym.simplify(lap_check))
+            + r' \quad \text{(should equal } 1/(s^2(s-2))\text{)}'))
+```
+
+---
 
 ---
 
