@@ -575,7 +575,8 @@ window.Quarto = {
    
   <ul>
   <li><a href="#goals" id="toc-goals" class="nav-link active" data-scroll-target="#goals">Goals</a></li>
-  <li><a href="#motivation-from-scalar-to-planar" id="toc-motivation-from-scalar-to-planar" class="nav-link" data-scroll-target="#motivation-from-scalar-to-planar">Motivation: From Scalar to Planar</a>
+  <li><a href="#sec-populations" id="toc-sec-populations" class="nav-link" data-scroll-target="#sec-populations">Motivation: Two Interacting Populations</a></li>
+  <li><a href="#sec-linearization" id="toc-sec-linearization" class="nav-link" data-scroll-target="#sec-linearization">Linearization: From One Equation to Two</a>
   <ul class="collapse">
   <li><a href="#linearization-for-a-single-equation-review" id="toc-linearization-for-a-single-equation-review" class="nav-link" data-scroll-target="#linearization-for-a-single-equation-review">Linearization for a Single Equation (Review)</a></li>
   </ul></li>
@@ -595,11 +596,13 @@ window.Quarto = {
   <li><a href="#step-3-nullclines-and-direction-field" id="toc-step-3-nullclines-and-direction-field" class="nav-link" data-scroll-target="#step-3-nullclines-and-direction-field">Step 3 — Nullclines and Direction Field</a></li>
   </ul></li>
   <li><a href="#example-5.2-three-critical-points" id="toc-example-5.2-three-critical-points" class="nav-link" data-scroll-target="#example-5.2-three-critical-points">Example 5.2 — Three Critical Points</a></li>
+  <li><a href="#sec-competition" id="toc-sec-competition" class="nav-link" data-scroll-target="#sec-competition">Example 5.4 — Two Competing Species</a></li>
   <li><a href="#example-5.3-when-linearization-fails" id="toc-example-5.3-when-linearization-fails" class="nav-link" data-scroll-target="#example-5.3-when-linearization-fails">Example 5.3 — When Linearization Fails</a>
   <ul class="collapse">
   <li><a href="#alternative-divide-and-integrate" id="toc-alternative-divide-and-integrate" class="nav-link" data-scroll-target="#alternative-divide-and-integrate">Alternative: Divide and Integrate</a></li>
   </ul></li>
   <li><a href="#summary-the-complete-analysis-workflow" id="toc-summary-the-complete-analysis-workflow" class="nav-link" data-scroll-target="#summary-the-complete-analysis-workflow">Summary: The Complete Analysis Workflow</a></li>
+  <li><a href="#sec-exam-style" id="toc-sec-exam-style" class="nav-link" data-scroll-target="#sec-exam-style">Exam-Style Problems</a></li>
   <li><a href="#relevant-videos" id="toc-relevant-videos" class="nav-link" data-scroll-target="#relevant-videos">Relevant Videos</a>
   <ul class="collapse">
   <li><a href="#linearization-and-the-jacobian-matrix" id="toc-linearization-and-the-jacobian-matrix" class="nav-link" data-scroll-target="#linearization-and-the-jacobian-matrix">Linearization and the Jacobian Matrix:</a></li>
@@ -641,7 +644,7 @@ window.Quarto = {
 </header>
 
 
-<div id="02609cd8" class="cell" data-execution_count="1">
+<div id="2f7dbbbc" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -650,9 +653,16 @@ window.Quarto = {
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> Math, display</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>mpl.rcParams[<span class="st">'figure.dpi'</span>] <span class="op">=</span> <span class="dv">150</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>mpl.rcParams[<span class="st">'axes.spines.top'</span>] <span class="op">=</span> <span class="va">False</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>mpl.rcParams[<span class="st">'axes.spines.right'</span>] <span class="op">=</span> <span class="va">False</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> styles.diffeq_plot <span class="im">import</span> use_style, label_line, EXACT, APPROX, EQ_STYLE</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">ImportError</span>:  <span class="co"># e.g. in Colab: fetch the course plotting style from the repo</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> os, urllib.request</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    os.makedirs(<span class="st">"styles"</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _f <span class="kw">in</span> [<span class="st">"diffeq_plot.py"</span>, <span class="st">"diffeq_gray.mplstyle"</span>]:</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        urllib.request.urlretrieve(<span class="st">"https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/"</span> <span class="op">+</span> _f, <span class="st">"styles/"</span> <span class="op">+</span> _f)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> styles.diffeq_plot <span class="im">import</span> use_style, label_line, EXACT, APPROX, EQ_STYLE</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>use_style()</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>lam <span class="op">=</span> sym.Symbol(<span class="st">'lambda'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -665,20 +675,16 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>Estimated reading time:</strong> 50–65 minutes</p>
+<p><strong>Estimated reading time:</strong> 70–90 minutes (three class days)</p>
 </div>
 </div>
 <section id="goals" class="level2">
 <h2 class="anchored" data-anchor-id="goals">Goals</h2>
-<p>In this section, we will:</p>
 <ol type="1">
-<li><p>Revisit linearization for scalar autonomous equations <span class="math inline">\(x' = f(x)\)</span> and extend the idea to two-dimensional nonlinear systems <span class="math inline">\(x' = f(x,y)\)</span>, <span class="math inline">\(y' = g(x,y)\)</span>.</p></li>
-<li><p>Define <strong>critical points</strong> (equilibria) of a nonlinear system and locate them by solving <span class="math inline">\(f(x_e, y_e) = 0\)</span>, <span class="math inline">\(g(x_e, y_e) = 0\)</span> simultaneously.</p></li>
-<li><p>Derive the <strong>Jacobian matrix</strong> <span class="math inline">\(J(x_e, y_e)\)</span> via Taylor expansion and identify it as the coefficient matrix of the <strong>linearized perturbation equations</strong> at the critical point.</p></li>
-<li><p>State the key result on <strong>behavior near a critical point</strong>: the nonlinear system inherits the qualitative behavior of its linearization, with the important exception of centers (purely imaginary eigenvalues).</p></li>
-<li><p>Apply the asymptotic stability criterion <span class="math inline">\(\text{tr}\,J &lt; 0\)</span> and <span class="math inline">\(\det J &gt; 0\)</span> to nonlinear systems.</p></li>
-<li><p>Use <strong>nullclines</strong>, the direction field, and the Jacobian analysis together to construct complete <strong>phase diagrams</strong> for nonlinear systems.</p></li>
-<li><p>Recognize when linearization fails (<span class="math inline">\(\det J = 0\)</span>) and apply alternative techniques such as dividing and separating variables.</p></li>
+<li><p>Build <strong>population models</strong> for two interacting species (competition, predator and prey, mutualism) from per-capita growth rates, with units.</p></li>
+<li><p>Find the <strong>equilibria</strong> (critical points) and <strong>nullclines</strong> of a nonlinear system <span class="math inline">\(x' = f(x, y)\)</span>, <span class="math inline">\(y' = g(x, y)\)</span>.</p></li>
+<li><p><strong>Linearize</strong> at each equilibrium with the <strong>Jacobian matrix</strong> and classify it with the trace and determinant of Notes 11, knowing when linearization decides the answer and when it does not (centers, <span class="math inline">\(\det J = 0\)</span>).</p></li>
+<li><p>Combine equilibria, nullclines and the Jacobian into a <strong>phase diagram</strong>, and say what the long-term behavior means for the system.</p></li>
 </ol>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -690,13 +696,68 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>This material corresponds to <strong>Section 5.1</strong> of <span class="citation" data-cites="logan2015first">(<a href="#ref-logan2015first" role="doc-biblioref">Logan 2015</a>)</span>.</p>
+<p>This material corresponds to <strong>Section 5.1</strong> of <span class="citation" data-cites="logan2015first">(<a href="#ref-logan2015first" role="doc-biblioref">Logan 2015</a>)</span>, with the population models of Section 5.3.2. Numerical solution of systems is <a href="./notes_12_r01.html">Numerical Methods, Part B</a>; full analyses of predator-prey, competing species, epidemic and pendulum models are in <a href="./notes_13.html">Notes 13</a>.</p>
 </div>
 </div>
 <hr>
 </section>
-<section id="motivation-from-scalar-to-planar" class="level2">
-<h2 class="anchored" data-anchor-id="motivation-from-scalar-to-planar">Motivation: From Scalar to Planar</h2>
+<section id="sec-populations" class="level2">
+<h2 class="anchored" data-anchor-id="sec-populations">Motivation: Two Interacting Populations</h2>
+<p>In Notes 9 we met interacting populations <span class="math inline">\(x' = f(x, y)\)</span>, <span class="math inline">\(y' = g(x, y)\)</span> and studied the linear case. Real population models are <strong>nonlinear</strong>, and they are built from per-capita rates.</p>
+<p><strong>Per-capita form.</strong> Write each equation as the population times its <strong>per-capita growth rate</strong> (in 1/time): <span class="math display">\[
+x' = x\,F(x, y), \qquad y' = y\,G(x, y).
+\]</span> Writing it this way guarantees that a species that is absent stays absent (<span class="math inline">\(x = 0\)</span> gives <span class="math inline">\(x' = 0\)</span>).</p>
+<p><strong>Building blocks.</strong></p>
+<ul>
+<li><strong>Logistic growth</strong> (Notes 1): alone, <span class="math inline">\(x' = rx\left(1 - \dfrac{x}{K}\right)\)</span>, with intrinsic growth rate <span class="math inline">\(r\)</span> (1/time) and carrying capacity <span class="math inline">\(K\)</span> (same units as <span class="math inline">\(x\)</span>).</li>
+<li><strong>Encounters</strong> (the law of mass action): the rate at which members of the two species meet is proportional to <span class="math inline">\(xy\)</span>. An interaction term <span class="math inline">\(bxy\)</span> needs <span class="math inline">\(b\)</span> in units of 1/(population <span class="math inline">\(\times\)</span> time), so that <span class="math inline">\(bxy\)</span> has units of population per time.</li>
+</ul>
+<p><strong>Three kinds of interaction</strong>, by how each species affects the other’s per-capita rate:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Interaction</th>
+<th>Effect of <span class="math inline">\(y\)</span> on <span class="math inline">\(x\)</span> (<span class="math inline">\(\partial F/\partial y\)</span>)</th>
+<th>Effect of <span class="math inline">\(x\)</span> on <span class="math inline">\(y\)</span> (<span class="math inline">\(\partial G/\partial x\)</span>)</th>
+<th>Example model</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>competition</td>
+<td><span class="math inline">\(-\)</span></td>
+<td><span class="math inline">\(-\)</span></td>
+<td><span class="math inline">\(x' = x(r_1 - a_1x - b_1y)\)</span>, <span class="math inline">\(\;y' = y(r_2 - a_2y - b_2x)\)</span></td>
+</tr>
+<tr class="even">
+<td>predator (<span class="math inline">\(y\)</span>) and prey (<span class="math inline">\(x\)</span>)</td>
+<td><span class="math inline">\(-\)</span></td>
+<td><span class="math inline">\(+\)</span></td>
+<td><span class="math inline">\(x' = ax - bxy\)</span>, <span class="math inline">\(\;y' = -cy + dxy\)</span> (Lotka-Volterra)</td>
+</tr>
+<tr class="odd">
+<td>mutualism</td>
+<td><span class="math inline">\(+\)</span></td>
+<td><span class="math inline">\(+\)</span></td>
+<td><span class="math inline">\(x' = x(r_1 - a_1x + b_1y)\)</span>, <span class="math inline">\(\;y' = y(r_2 - a_2y + b_2x)\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>In the Lotka-Volterra model, prey grow at rate <span class="math inline">\(a\)</span> without predators, predators die out at rate <span class="math inline">\(c\)</span> without prey, and encounters remove prey (rate <span class="math inline">\(bxy\)</span>) and feed predators (rate <span class="math inline">\(dxy\)</span>). These signs show up directly in the <strong>Jacobian matrix</strong> below: its off-diagonal entries are the effects of one species on the other.</p>
+<div class="check-box">
+<p><strong>Units check.</strong> In <span class="math inline">\(x' = x(3 - x - 2y)\)</span> with <span class="math inline">\(x, y\)</span> in thousands of animals and <span class="math inline">\(t\)</span> in years, the <span class="math inline">\(3\)</span> is a per-capita growth rate (1/year) and the coefficients of <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span> are in 1/(thousand animals <span class="math inline">\(\cdot\)</span> year), so every term of the per-capita rate is in 1/year.</p>
+</div>
+<p>The questions are the ones from Notes 3 for a single equation, now in the plane: <strong>Which steady states (equilibria) are there? Which are stable? Where does a given starting population end up?</strong> For a single equation <span class="math inline">\(x' = f(x)\)</span> we answered them with the phase line and the sign of <span class="math inline">\(f'(x_e)\)</span>. For systems we use the phase plane and the Jacobian.</p>
+<hr>
+</section>
+<section id="sec-linearization" class="level2">
+<h2 class="anchored" data-anchor-id="sec-linearization">Linearization: From One Equation to Two</h2>
 <section id="linearization-for-a-single-equation-review" class="level3">
 <h3 class="anchored" data-anchor-id="linearization-for-a-single-equation-review">Linearization for a Single Equation (Review)</h3>
 <p>Recall from Chapter 1 the scalar autonomous equation <span class="math inline">\(x' = f(x)\)</span>. An equilibrium <span class="math inline">\(x_e\)</span> satisfies <span class="math inline">\(f(x_e) = 0\)</span>. To analyze stability we set <span class="math inline">\(x(t) = x_e + u(t)\)</span> where <span class="math inline">\(u\)</span> is a small perturbation, and expand by Taylor’s theorem:</p>
@@ -941,10 +1002,10 @@ J\!\left(\tfrac{1}{2},1\right) = \begin{pmatrix} 0 &amp; \tfrac{1}{2} \\ 8 &amp;
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>ax.quiver(x_g, y_g, dx<span class="op">/</span>nrm, dy<span class="op">/</span>nrm, alpha<span class="op">=</span><span class="fl">0.3</span>, color<span class="op">=</span><span class="st">'gray'</span>, scale<span class="op">=</span><span class="dv">28</span>)</span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Nullclines</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">0</span>,  color<span class="op">=</span><span class="st">'steelblue'</span>, ls<span class="op">=</span><span class="st">'--'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, label<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="vs">x</span><span class="dv">$</span><span class="vs">-nullcline: </span><span class="dv">$</span><span class="vs">x=0</span><span class="dv">$</span><span class="vs">"</span>)</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">1</span>,  color<span class="op">=</span><span class="st">'steelblue'</span>, ls<span class="op">=</span><span class="st">'--'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, label<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="vs">x</span><span class="dv">$</span><span class="vs">-nullcline: </span><span class="dv">$</span><span class="vs">y=1</span><span class="dv">$</span><span class="vs">"</span>)</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>,  color<span class="op">=</span><span class="st">'crimson'</span>,   ls<span class="op">=</span><span class="st">'--'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, label<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="vs">y</span><span class="dv">$</span><span class="vs">-nullcline: </span><span class="dv">$</span><span class="vs">y=0</span><span class="dv">$</span><span class="vs">"</span>)</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="fl">0.5</span>,color<span class="op">=</span><span class="st">'crimson'</span>,   ls<span class="op">=</span><span class="st">'--'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, label<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="vs">y</span><span class="dv">$</span><span class="vs">-nullcline: </span><span class="dv">$</span><span class="vs">x=1/2</span><span class="dv">$</span><span class="vs">"</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">0</span>,  color<span class="op">=</span><span class="st">'0.45'</span>, ls<span class="op">=</span><span class="st">'--'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, label<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="vs">x</span><span class="dv">$</span><span class="vs">-nullcline: </span><span class="dv">$</span><span class="vs">x=0</span><span class="dv">$</span><span class="vs">"</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">1</span>,  color<span class="op">=</span><span class="st">'0.45'</span>, ls<span class="op">=</span><span class="st">'--'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, label<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="vs">x</span><span class="dv">$</span><span class="vs">-nullcline: </span><span class="dv">$</span><span class="vs">y=1</span><span class="dv">$</span><span class="vs">"</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>,  color<span class="op">=</span><span class="st">'black'</span>,   ls<span class="op">=</span><span class="st">'-.'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, label<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="vs">y</span><span class="dv">$</span><span class="vs">-nullcline: </span><span class="dv">$</span><span class="vs">y=0</span><span class="dv">$</span><span class="vs">"</span>)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="fl">0.5</span>,color<span class="op">=</span><span class="st">'black'</span>,   ls<span class="op">=</span><span class="st">'-.'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, label<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="vs">y</span><span class="dv">$</span><span class="vs">-nullcline: </span><span class="dv">$</span><span class="vs">x=1/2</span><span class="dv">$</span><span class="vs">"</span>)</span>
 <span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Orbits</span></span>
 <span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>np.random.seed(<span class="dv">7</span>)</span>
@@ -959,8 +1020,8 @@ J\!\left(\tfrac{1}{2},1\right) = \begin{pmatrix} 0 &amp; \tfrac{1}{2} \\ 8 &amp;
 <span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    ax.plot(xy[<span class="dv">0</span>, mask], xy[<span class="dv">1</span>, mask], <span class="st">'k-'</span>, lw<span class="op">=</span><span class="fl">1.0</span>, alpha<span class="op">=</span><span class="fl">0.55</span>)</span>
 <span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="co"># Critical points</span></span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="dv">0</span>, <span class="dv">0</span>, <span class="st">'o'</span>, color<span class="op">=</span><span class="st">'steelblue'</span>, markersize<span class="op">=</span><span class="dv">9</span>, zorder<span class="op">=</span><span class="dv">5</span>, label<span class="op">=</span><span class="st">'Stable node $(0,0)$'</span>)</span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="fl">0.5</span>, <span class="dv">1</span>, <span class="st">'s'</span>, color<span class="op">=</span><span class="st">'crimson'</span>, markersize<span class="op">=</span><span class="dv">9</span>, zorder<span class="op">=</span><span class="dv">5</span>, label<span class="op">=</span><span class="st">'Saddle $(1/2,1)$'</span>)</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="dv">0</span>, <span class="dv">0</span>, <span class="st">'o'</span>, color<span class="op">=</span><span class="st">'0.45'</span>, markersize<span class="op">=</span><span class="dv">9</span>, zorder<span class="op">=</span><span class="dv">5</span>, label<span class="op">=</span><span class="st">'Stable node $(0,0)$'</span>)</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="fl">0.5</span>, <span class="dv">1</span>, <span class="st">'s'</span>, color<span class="op">=</span><span class="st">'black'</span>, markersize<span class="op">=</span><span class="dv">9</span>, zorder<span class="op">=</span><span class="dv">5</span>, label<span class="op">=</span><span class="st">'Saddle $(1/2,1)$'</span>)</span>
 <span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>ax.set_xlim(<span class="op">-</span>lim, lim)<span class="op">;</span> ax.set_ylim(<span class="op">-</span>lim, lim)</span>
 <span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">'$x$'</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">'$y$'</span>)</span>
@@ -976,7 +1037,7 @@ J\!\left(\tfrac{1}{2},1\right) = \begin{pmatrix} 0 &amp; \tfrac{1}{2} \\ 8 &amp;
 <img src="notes_12_files/figure-html/fig-ex51-output-1.png" width="1184" height="1033" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ex51-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: Phase diagram for Example 5.1: <span class="math inline">\(x'=-x+xy\)</span>, <span class="math inline">\(y'=-4y+8xy\)</span>. The <span class="math inline">\(x\)</span>-nullclines (steelblue dashed: <span class="math inline">\(x=0\)</span> and <span class="math inline">\(y=1\)</span>) and <span class="math inline">\(y\)</span>-nullclines (crimson dashed: <span class="math inline">\(y=0\)</span> and <span class="math inline">\(x=1/2\)</span>) divide the plane into eight regions. The origin is an asymptotically stable node (<span class="math inline">\(\lambda=-1,-4\)</span>); the point <span class="math inline">\((1/2,1)\)</span> is a saddle (<span class="math inline">\(\lambda=\pm 2\)</span>). Orbits were computed using <code>solve_ivp</code>.
+Figure&nbsp;1: Phase diagram for Example 5.1: <span class="math inline">\(x'=-x+xy\)</span>, <span class="math inline">\(y'=-4y+8xy\)</span>. The <span class="math inline">\(x\)</span>-nullclines (gray dashed: <span class="math inline">\(x=0\)</span> and <span class="math inline">\(y=1\)</span>) and <span class="math inline">\(y\)</span>-nullclines (black dash-dot: <span class="math inline">\(y=0\)</span> and <span class="math inline">\(x=1/2\)</span>) divide the plane into eight regions. The origin is an asymptotically stable node (<span class="math inline">\(\lambda=-1,-4\)</span>); the point <span class="math inline">\((1/2,1)\)</span> is a saddle (<span class="math inline">\(\lambda=\pm 2\)</span>). Orbits were computed using <code>solve_ivp</code>.
 </figcaption>
 </figure>
 </div>
@@ -1017,8 +1078,8 @@ J(x,y) = \begin{pmatrix} 1 - 3x^2 &amp; 0 \\ 0 &amp; 2 \end{pmatrix}.
 <span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Nullclines</span></span>
 <span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> xv <span class="kw">in</span> [<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>]:</span>
 <span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    lbl <span class="op">=</span> <span class="vs">r"</span><span class="dv">$</span><span class="vs">x</span><span class="dv">$</span><span class="vs">-nullcline"</span> <span class="cf">if</span> xv <span class="op">==</span> <span class="op">-</span><span class="dv">1</span> <span class="cf">else</span> <span class="va">None</span></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    ax.axvline(xv, color<span class="op">=</span><span class="st">'steelblue'</span>, ls<span class="op">=</span><span class="st">'--'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, label<span class="op">=</span>lbl)</span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'crimson'</span>, ls<span class="op">=</span><span class="st">'--'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, label<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="vs">y</span><span class="dv">$</span><span class="vs">-nullcline: </span><span class="dv">$</span><span class="vs">y=0</span><span class="dv">$</span><span class="vs">"</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    ax.axvline(xv, color<span class="op">=</span><span class="st">'0.45'</span>, ls<span class="op">=</span><span class="st">'--'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, label<span class="op">=</span>lbl)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'black'</span>, ls<span class="op">=</span><span class="st">'--'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, label<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="vs">y</span><span class="dv">$</span><span class="vs">-nullcline: </span><span class="dv">$</span><span class="vs">y=0</span><span class="dv">$</span><span class="vs">"</span>)</span>
 <span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Orbits</span></span>
 <span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>ics52 <span class="op">=</span> [(<span class="fl">1.5</span>, <span class="fl">0.1</span>), (<span class="fl">1.5</span>, <span class="op">-</span><span class="fl">0.1</span>), (<span class="op">-</span><span class="fl">1.5</span>, <span class="fl">0.1</span>), (<span class="op">-</span><span class="fl">1.5</span>, <span class="op">-</span><span class="fl">0.1</span>),</span>
@@ -1032,9 +1093,9 @@ J(x,y) = \begin{pmatrix} 1 - 3x^2 &amp; 0 \\ 0 &amp; 2 \end{pmatrix}.
 <span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    ax.plot(xy[<span class="dv">0</span>, mask], xy[<span class="dv">1</span>, mask], <span class="st">'k-'</span>, lw<span class="op">=</span><span class="fl">1.0</span>, alpha<span class="op">=</span><span class="fl">0.55</span>)</span>
 <span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Critical points</span></span>
-<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="dv">0</span>,  <span class="dv">0</span>, <span class="st">'o'</span>, color<span class="op">=</span><span class="st">'darkorange'</span>, markersize<span class="op">=</span><span class="dv">9</span>, zorder<span class="op">=</span><span class="dv">5</span>, label<span class="op">=</span><span class="st">'Unstable node $(0,0)$'</span>)</span>
-<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="dv">1</span>,  <span class="dv">0</span>, <span class="st">'s'</span>, color<span class="op">=</span><span class="st">'crimson'</span>,    markersize<span class="op">=</span><span class="dv">9</span>, zorder<span class="op">=</span><span class="dv">5</span>, label<span class="op">=</span><span class="st">'Saddle $(</span><span class="ch">\\</span><span class="st">pm 1,0)$'</span>)</span>
-<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="st">'s'</span>, color<span class="op">=</span><span class="st">'crimson'</span>,    markersize<span class="op">=</span><span class="dv">9</span>, zorder<span class="op">=</span><span class="dv">5</span>)</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="dv">0</span>,  <span class="dv">0</span>, <span class="st">'o'</span>, color<span class="op">=</span><span class="st">'0.6'</span>, markersize<span class="op">=</span><span class="dv">9</span>, zorder<span class="op">=</span><span class="dv">5</span>, label<span class="op">=</span><span class="st">'Unstable node $(0,0)$'</span>)</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="dv">1</span>,  <span class="dv">0</span>, <span class="st">'s'</span>, color<span class="op">=</span><span class="st">'black'</span>,    markersize<span class="op">=</span><span class="dv">9</span>, zorder<span class="op">=</span><span class="dv">5</span>, label<span class="op">=</span><span class="st">'Saddle $(</span><span class="ch">\\</span><span class="st">pm 1,0)$'</span>)</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="st">'s'</span>, color<span class="op">=</span><span class="st">'black'</span>,    markersize<span class="op">=</span><span class="dv">9</span>, zorder<span class="op">=</span><span class="dv">5</span>)</span>
 <span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>ax.set_xlim(<span class="op">-</span>lim, lim)<span class="op">;</span> ax.set_ylim(<span class="op">-</span>lim, lim)</span>
 <span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">'$x$'</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">'$y$'</span>)</span>
@@ -1050,10 +1111,126 @@ J(x,y) = \begin{pmatrix} 1 - 3x^2 &amp; 0 \\ 0 &amp; 2 \end{pmatrix}.
 <img src="notes_12_files/figure-html/fig-ex52-output-1.png" width="1184" height="1033" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ex52-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: Phase diagram for Example 5.2: <span class="math inline">\(x'=x-x^3\)</span>, <span class="math inline">\(y'=2y\)</span>. Vertical nullclines at <span class="math inline">\(x=0,\pm 1\)</span> (steelblue dashed) and horizontal nullcline <span class="math inline">\(y=0\)</span> (crimson dashed). The origin is an unstable node; <span class="math inline">\((\pm 1, 0)\)</span> are saddle points. In the upper half-plane orbits move upward; in the lower half-plane downward.
+Figure&nbsp;2: Phase diagram for Example 5.2: <span class="math inline">\(x'=x-x^3\)</span>, <span class="math inline">\(y'=2y\)</span>. Vertical nullclines at <span class="math inline">\(x=0,\pm 1\)</span> (gray dashed) and horizontal nullcline <span class="math inline">\(y=0\)</span> (black). The origin is an unstable node; <span class="math inline">\((\pm 1, 0)\)</span> are saddle points. In the upper half-plane orbits move upward; in the lower half-plane downward.
 </figcaption>
 </figure>
 </div>
+</div>
+</div>
+<hr>
+</section>
+<section id="sec-competition" class="level2">
+<h2 class="anchored" data-anchor-id="sec-competition">Example 5.4 — Two Competing Species</h2>
+<p>Two species (say rabbits <span class="math inline">\(x\)</span> and sheep <span class="math inline">\(y\)</span>, in thousands, <span class="math inline">\(t\)</span> in years) compete for the same grass: <span class="math display">\[
+x' = x(3 - x - 2y), \qquad y' = y(2 - x - y).
+\]</span> Alone, rabbits grow logistically to <span class="math inline">\(x = 3\)</span> and sheep to <span class="math inline">\(y = 2\)</span>. Sheep hurt rabbits more (<span class="math inline">\(2y\)</span>) than rabbits hurt sheep (<span class="math inline">\(x\)</span>).</p>
+<p><strong>Equilibria.</strong> <span class="math inline">\(x' = 0\)</span> when <span class="math inline">\(x = 0\)</span> or <span class="math inline">\(x + 2y = 3\)</span>; <span class="math inline">\(y' = 0\)</span> when <span class="math inline">\(y = 0\)</span> or <span class="math inline">\(x + y = 2\)</span>. Intersecting one of each: <span class="math display">\[
+(0, 0), \qquad (3, 0), \qquad (0, 2), \qquad (1, 1) \ \ (\text{from } x + 2y = 3,\ x + y = 2).
+\]</span></p>
+<p><strong>Jacobian.</strong> <span class="math display">\[
+J(x, y) = \begin{pmatrix} 3 - 2x - 2y &amp; -2x \\ -y &amp; 2 - x - 2y \end{pmatrix}.
+\]</span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Equilibrium</th>
+<th><span class="math inline">\(J\)</span></th>
+<th><span class="math inline">\(\operatorname{tr}J\)</span>, <span class="math inline">\(\det J\)</span></th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\((0, 0)\)</span></td>
+<td><span class="math inline">\(\begin{pmatrix} 3 &amp; 0 \\ 0 &amp; 2 \end{pmatrix}\)</span></td>
+<td><span class="math inline">\(5\)</span>, <span class="math inline">\(6\)</span> (<span class="math inline">\(\Delta = 1\)</span>)</td>
+<td>unstable node</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\((3, 0)\)</span></td>
+<td><span class="math inline">\(\begin{pmatrix} -3 &amp; -6 \\ 0 &amp; -1 \end{pmatrix}\)</span></td>
+<td><span class="math inline">\(-4\)</span>, <span class="math inline">\(3\)</span> (<span class="math inline">\(\Delta = 4\)</span>)</td>
+<td>stable node</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\((0, 2)\)</span></td>
+<td><span class="math inline">\(\begin{pmatrix} -1 &amp; 0 \\ -2 &amp; -2 \end{pmatrix}\)</span></td>
+<td><span class="math inline">\(-3\)</span>, <span class="math inline">\(2\)</span> (<span class="math inline">\(\Delta = 1\)</span>)</td>
+<td>stable node</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\((1, 1)\)</span></td>
+<td><span class="math inline">\(\begin{pmatrix} -1 &amp; -2 \\ -1 &amp; -1 \end{pmatrix}\)</span></td>
+<td><span class="math inline">\(-2\)</span>, <span class="math inline">\(-1\)</span></td>
+<td>saddle</td>
+</tr>
+</tbody>
+</table>
+<p>At the saddle the eigenvalues are <span class="math inline">\(-1 \pm \sqrt2\)</span>; the stable direction (eigenvalue <span class="math inline">\(-1 - \sqrt2\)</span>) is <span class="math inline">\((\sqrt2, 1)\)</span>.</p>
+<div class="interpret-box">
+<p><strong>What does this mean?</strong> Coexistence at <span class="math inline">\((1, 1)\)</span> is possible but <strong>unstable</strong>: any small disturbance tips the system toward one of the two stable nodes, where one species has died out (<strong>competitive exclusion</strong>). Which species survives depends on where the populations start. The curve through the saddle along its stable direction (the <strong>separatrix</strong>, thick in <a href="#fig-competition" class="quarto-xref">Figure&nbsp;3</a>) divides the first quadrant into the two <strong>basins of attraction</strong>: starting above it, the sheep win, <span class="math inline">\((x, y) \to (0, 2)\)</span>; below it, the rabbits win, <span class="math inline">\((x, y) \to (3, 0)\)</span>.</p>
+</div>
+<div id="cell-fig-competition" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fc <span class="op">=</span> <span class="kw">lambda</span> t, z: [z[<span class="dv">0</span>]<span class="op">*</span>(<span class="dv">3</span> <span class="op">-</span> z[<span class="dv">0</span>] <span class="op">-</span> <span class="dv">2</span><span class="op">*</span>z[<span class="dv">1</span>]), z[<span class="dv">1</span>]<span class="op">*</span>(<span class="dv">2</span> <span class="op">-</span> z[<span class="dv">0</span>] <span class="op">-</span> z[<span class="dv">1</span>])]</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">6.4</span>, <span class="dv">5</span>))</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>xx, yy <span class="op">=</span> np.meshgrid(np.linspace(<span class="dv">0</span>, <span class="fl">3.5</span>, <span class="dv">16</span>), np.linspace(<span class="dv">0</span>, <span class="fl">2.5</span>, <span class="dv">13</span>))</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>u, v <span class="op">=</span> xx<span class="op">*</span>(<span class="dv">3</span> <span class="op">-</span> xx <span class="op">-</span> <span class="dv">2</span><span class="op">*</span>yy), yy<span class="op">*</span>(<span class="dv">2</span> <span class="op">-</span> xx <span class="op">-</span> yy)<span class="op">;</span> nn <span class="op">=</span> np.hypot(u, v) <span class="op">+</span> <span class="fl">1e-12</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>ax.quiver(xx, yy, u<span class="op">/</span>nn, v<span class="op">/</span>nn, color<span class="op">=</span><span class="st">"0.75"</span>, angles<span class="op">=</span><span class="st">"xy"</span>, width<span class="op">=</span><span class="fl">0.003</span>, scale<span class="op">=</span><span class="dv">32</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> x0 <span class="kw">in</span> [(<span class="fl">0.2</span>, <span class="fl">0.05</span>), (<span class="fl">0.05</span>, <span class="fl">0.2</span>), (<span class="fl">3.4</span>, <span class="fl">2.4</span>), (<span class="fl">2.0</span>, <span class="fl">2.4</span>), (<span class="fl">3.4</span>, <span class="fl">1.4</span>), (<span class="fl">0.6</span>, <span class="fl">2.4</span>), (<span class="fl">3.4</span>, <span class="fl">0.4</span>), (<span class="fl">0.15</span>, <span class="fl">0.6</span>), (<span class="fl">0.6</span>, <span class="fl">0.15</span>), (<span class="fl">1.6</span>, <span class="fl">2.4</span>), (<span class="fl">2.6</span>, <span class="fl">2.4</span>)]:</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    sl <span class="op">=</span> solve_ivp(fc, (<span class="dv">0</span>, <span class="dv">20</span>), x0, max_step<span class="op">=</span><span class="fl">0.02</span>, rtol<span class="op">=</span><span class="fl">1e-8</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    ax.plot(sl.y[<span class="dv">0</span>], sl.y[<span class="dv">1</span>], color<span class="op">=</span><span class="st">"black"</span>, linestyle<span class="op">=</span><span class="st">"-"</span>, lw<span class="op">=</span><span class="fl">0.9</span>)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> np.array([np.sqrt(<span class="dv">2</span>), <span class="fl">1.0</span>])<span class="op">;</span> w <span class="op">/=</span> np.linalg.norm(w)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> sgn <span class="kw">in</span> (<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>):</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    sl <span class="op">=</span> solve_ivp(fc, (<span class="dv">0</span>, <span class="op">-</span><span class="dv">8</span>), [<span class="dv">1</span> <span class="op">+</span> sgn<span class="op">*</span><span class="fl">1e-4</span><span class="op">*</span>w[<span class="dv">0</span>], <span class="dv">1</span> <span class="op">+</span> sgn<span class="op">*</span><span class="fl">1e-4</span><span class="op">*</span>w[<span class="dv">1</span>]], max_step<span class="op">=</span><span class="fl">0.01</span>, rtol<span class="op">=</span><span class="fl">1e-10</span>,</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>                   events<span class="op">=</span><span class="kw">lambda</span> t, z: <span class="bu">min</span>(z[<span class="dv">0</span>], z[<span class="dv">1</span>], <span class="fl">3.5</span> <span class="op">-</span> z[<span class="dv">0</span>], <span class="fl">2.5</span> <span class="op">-</span> z[<span class="dv">1</span>]))</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    ax.plot(sl.y[<span class="dv">0</span>], sl.y[<span class="dv">1</span>], color<span class="op">=</span><span class="st">"black"</span>, linestyle<span class="op">=</span><span class="st">"-"</span>, lw<span class="op">=</span><span class="fl">2.6</span>)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>s_ <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="fl">3.5</span>, <span class="dv">2</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>ax.plot(s_, (<span class="dv">3</span> <span class="op">-</span> s_)<span class="op">/</span><span class="dv">2</span>, color<span class="op">=</span><span class="st">"0.35"</span>, linestyle<span class="op">=</span><span class="st">"--"</span>, lw<span class="op">=</span><span class="fl">1.5</span>)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>ax.plot(s_, <span class="dv">2</span> <span class="op">-</span> s_, color<span class="op">=</span><span class="st">"0.35"</span>, linestyle<span class="op">=</span><span class="st">"-."</span>, lw<span class="op">=</span><span class="fl">1.5</span>)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> p <span class="kw">in</span> [(<span class="dv">3</span>, <span class="dv">0</span>), (<span class="dv">0</span>, <span class="dv">2</span>)]:</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    ax.plot(<span class="op">*</span>p, <span class="st">"o"</span>, color<span class="op">=</span><span class="st">"black"</span>, markersize<span class="op">=</span><span class="dv">8</span>, zorder<span class="op">=</span><span class="dv">5</span>)</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> p <span class="kw">in</span> [(<span class="dv">0</span>, <span class="dv">0</span>), (<span class="dv">1</span>, <span class="dv">1</span>)]:</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    ax.plot(<span class="op">*</span>p, <span class="st">"o"</span>, markerfacecolor<span class="op">=</span><span class="st">"white"</span>, markeredgecolor<span class="op">=</span><span class="st">"black"</span>, markersize<span class="op">=</span><span class="dv">8</span>, zorder<span class="op">=</span><span class="dv">5</span>)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>ax.set_xlim(<span class="dv">0</span>, <span class="fl">3.5</span>)<span class="op">;</span> ax.set_ylim(<span class="dv">0</span>, <span class="fl">2.5</span>)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Rabbits $x$ (thousands)"</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">"Sheep $y$ (thousands)"</span>)</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-competition" class="quarto-float quarto-figure quarto-figure-center anchored" alt="First-quadrant phase portrait with two straight nullclines crossing at (1, 1), a thick curve through (1, 1) from the origin region outward, and thin orbits flowing to (3, 0) below it or to (0, 2) above it.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-competition-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="notes_12_files/figure-html/fig-competition-output-1.png" alt="First-quadrant phase portrait with two straight nullclines crossing at (1, 1), a thick curve through (1, 1) from the origin region outward, and thin orbits flowing to (3, 0) below it or to (0, 2) above it." width="942" height="733" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-competition-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Competing species, <span class="math inline">\(x' = x(3 - x - 2y)\)</span>, <span class="math inline">\(y' = y(2 - x - y)\)</span>. The <span class="math inline">\(x\)</span>-nullcline <span class="math inline">\(x + 2y = 3\)</span> is dashed and the <span class="math inline">\(y\)</span>-nullcline <span class="math inline">\(x + y = 2\)</span> is dash-dot (the axes are nullclines too). Orbits (thin) go to one of the two stable nodes, <span class="math inline">\((3, 0)\)</span> or <span class="math inline">\((0, 2)\)</span> (filled dots); the separatrix through the saddle <span class="math inline">\((1, 1)\)</span> (thick) divides their basins. Open dots: the unstable equilibria.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div id="708ce7fa" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Check by computation</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>x, y <span class="op">=</span> sym.symbols(<span class="st">"x y"</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>f, g <span class="op">=</span> x<span class="op">*</span>(<span class="dv">3</span> <span class="op">-</span> x <span class="op">-</span> <span class="dv">2</span><span class="op">*</span>y), y<span class="op">*</span>(<span class="dv">2</span> <span class="op">-</span> x <span class="op">-</span> y)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>J <span class="op">=</span> sym.Matrix([f, g]).jacobian([x, y])</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> e <span class="kw">in</span> sym.solve([f, g], [x, y], <span class="bu">dict</span><span class="op">=</span><span class="va">True</span>):</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    Je <span class="op">=</span> J.subs(e)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>((e[x], e[y]), <span class="st">"J ="</span>, Je.tolist(), <span class="st">" tr ="</span>, Je.trace(), <span class="st">" det ="</span>, Je.det(), <span class="st">" eigenvalues:"</span>, <span class="bu">list</span>(Je.eigenvals()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>(0, 0) J = [[3, 0], [0, 2]]  tr = 5  det = 6  eigenvalues: [3, 2]
+(0, 2) J = [[-1, 0], [-2, -2]]  tr = -3  det = 2  eigenvalues: [-1, -2]
+(1, 1) J = [[-1, -2], [-1, -1]]  tr = -2  det = -1  eigenvalues: [-sqrt(2) - 1, -1 + sqrt(2)]
+(3, 0) J = [[-3, -6], [0, -1]]  tr = -4  det = 3  eigenvalues: [-1, -3]</code></pre>
 </div>
 </div>
 <hr>
@@ -1086,45 +1263,45 @@ y^2\,dy = -\tfrac{2}{3}x\,dx \implies 3y^2\,dy = -2x\,dx.
 y^3 = -x^2 + C, \quad\text{i.e.,}\quad y = (C - x^2)^{1/3}.
 \]</span></p>
 <p>These are the orbits as curves in the phase plane (with the time direction requiring a separate check). Since <span class="math inline">\(x' = y^2 \ge 0\)</span>, <strong>all orbits move to the right</strong> as time increases. This example illustrates that the behavior of a nonlinear system near a degenerate critical point can differ substantially from anything in the linear classification.</p>
-<div id="cell-fig-ex53" class="cell" data-execution_count="4">
+<div id="cell-fig-ex53" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">6.5</span>))</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Analytical orbit family</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>x_plot <span class="op">=</span> np.linspace(<span class="op">-</span><span class="fl">1.0</span>, <span class="fl">1.0</span>, <span class="dv">400</span>)</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>colors_c <span class="op">=</span> plt.cm.viridis(np.linspace(<span class="fl">0.1</span>, <span class="fl">0.9</span>, <span class="dv">9</span>))</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> C, color <span class="kw">in</span> <span class="bu">zip</span>(np.linspace(<span class="op">-</span><span class="fl">0.8</span>, <span class="fl">0.8</span>, <span class="dv">9</span>), colors_c):</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    arg <span class="op">=</span> C <span class="op">-</span> x_plot<span class="op">**</span><span class="dv">2</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    valid <span class="op">=</span> arg <span class="op">&gt;</span> <span class="op">-</span><span class="fl">1e-8</span>   <span class="co"># cube root is real for all real arg, but avoid domain issues</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    y_curve <span class="op">=</span> np.cbrt(C <span class="op">-</span> x_plot<span class="op">**</span><span class="dv">2</span>)</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    ax.plot(x_plot[valid], y_curve[valid], color<span class="op">=</span>color, lw<span class="op">=</span><span class="fl">1.8</span>, alpha<span class="op">=</span><span class="fl">0.75</span>)</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Numerical orbits to confirm and show direction</span></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>ics53 <span class="op">=</span> [(<span class="fl">0.0</span>, <span class="fl">0.7</span>), (<span class="fl">0.0</span>, <span class="op">-</span><span class="fl">0.7</span>), (<span class="fl">0.0</span>, <span class="fl">0.4</span>), (<span class="fl">0.0</span>, <span class="op">-</span><span class="fl">0.4</span>),</span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>         (<span class="op">-</span><span class="fl">0.8</span>, <span class="fl">0.0</span>), (<span class="op">-</span><span class="fl">0.8</span>, <span class="fl">0.3</span>), (<span class="op">-</span><span class="fl">0.8</span>, <span class="op">-</span><span class="fl">0.3</span>), (<span class="fl">0.5</span>, <span class="fl">0.6</span>)]</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> x0, y0 <span class="kw">in</span> ics53:</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    sol <span class="op">=</span> solve_ivp(<span class="kw">lambda</span> t, z: [z[<span class="dv">1</span>]<span class="op">**</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">2</span><span class="op">/</span><span class="dv">3</span><span class="op">*</span>z[<span class="dv">0</span>]],</span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>                    (<span class="dv">0</span>, <span class="dv">3</span>), [x0, y0], dense_output<span class="op">=</span><span class="va">True</span>, max_step<span class="op">=</span><span class="fl">0.02</span>)</span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    xy <span class="op">=</span> sol.y<span class="op">;</span> mask <span class="op">=</span> np.<span class="bu">all</span>(np.<span class="bu">abs</span>(xy) <span class="op">&lt;</span> <span class="fl">1.1</span>, axis<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    ax.plot(xy[<span class="dv">0</span>, mask], xy[<span class="dv">1</span>, mask], <span class="st">'k-'</span>, lw<span class="op">=</span><span class="fl">1.1</span>, alpha<span class="op">=</span><span class="fl">0.55</span>)</span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> mask.<span class="bu">sum</span>() <span class="op">&gt;</span> <span class="dv">5</span>:</span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>        mid <span class="op">=</span> mask.<span class="bu">sum</span>() <span class="op">//</span> <span class="dv">2</span></span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>        ax.annotate(<span class="st">''</span>, xy<span class="op">=</span>(xy[<span class="dv">0</span>, mask][mid<span class="op">+</span><span class="dv">2</span>], xy[<span class="dv">1</span>, mask][mid<span class="op">+</span><span class="dv">2</span>]),</span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>                    xytext<span class="op">=</span>(xy[<span class="dv">0</span>, mask][mid], xy[<span class="dv">1</span>, mask][mid]),</span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>                    arrowprops<span class="op">=</span><span class="bu">dict</span>(arrowstyle<span class="op">=</span><span class="st">'-&gt;'</span>, color<span class="op">=</span><span class="st">'k'</span>, lw<span class="op">=</span><span class="fl">1.2</span>))</span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a><span class="co"># Nullclines: x-nullcline is y=0 (x'=y^2=0), y-nullcline is x=0</span></span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'steelblue'</span>, ls<span class="op">=</span><span class="st">'--'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, label<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="vs">x</span><span class="dv">$</span><span class="vs">-nullcline: </span><span class="dv">$</span><span class="vs">y=0</span><span class="dv">$</span><span class="vs">"</span>)</span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'crimson'</span>,   ls<span class="op">=</span><span class="st">'--'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, label<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="vs">y</span><span class="dv">$</span><span class="vs">-nullcline: </span><span class="dv">$</span><span class="vs">x=0</span><span class="dv">$</span><span class="vs">"</span>)</span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="dv">0</span>, <span class="dv">0</span>, <span class="st">'ko'</span>, markersize<span class="op">=</span><span class="dv">9</span>, zorder<span class="op">=</span><span class="dv">5</span>, label<span class="op">=</span><span class="vs">r'Critical point </span><span class="dv">$</span><span class="kw">(</span><span class="vs">0,0</span><span class="kw">)</span><span class="dv">$</span><span class="vs">, </span><span class="dv">$\d</span><span class="vs">et J=0</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>ax.set_xlim(<span class="op">-</span><span class="fl">1.0</span>, <span class="fl">1.0</span>)<span class="op">;</span> ax.set_ylim(<span class="op">-</span><span class="fl">1.0</span>, <span class="fl">1.0</span>)</span>
-<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">'$x$'</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">'$y$'</span>)</span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r"Example 5</span><span class="dv">.</span><span class="vs">3: </span><span class="dv">$</span><span class="vs">x'=y</span><span class="dv">^</span><span class="vs">2</span><span class="dv">$</span><span class="vs">, </span><span class="dv">$</span><span class="vs">y'=-</span><span class="ch">\f</span><span class="vs">rac</span><span class="op">{2}{3}</span><span class="vs">x</span><span class="dv">$</span><span class="vs"> — degenerate critical point"</span>, fontsize<span class="op">=</span><span class="dv">11</span>)</span>
-<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">8</span>, loc<span class="op">=</span><span class="st">'upper right'</span>)</span>
-<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">6.5</span>))</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Analytical orbit family</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>x_plot <span class="op">=</span> np.linspace(<span class="op">-</span><span class="fl">1.0</span>, <span class="fl">1.0</span>, <span class="dv">400</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>colors_c <span class="op">=</span> [<span class="bu">str</span>(g) <span class="cf">for</span> g <span class="kw">in</span> np.linspace(<span class="fl">0.25</span>, <span class="fl">0.7</span>, <span class="dv">9</span>)]</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> C, color <span class="kw">in</span> <span class="bu">zip</span>(np.linspace(<span class="op">-</span><span class="fl">0.8</span>, <span class="fl">0.8</span>, <span class="dv">9</span>), colors_c):</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    arg <span class="op">=</span> C <span class="op">-</span> x_plot<span class="op">**</span><span class="dv">2</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    valid <span class="op">=</span> arg <span class="op">&gt;</span> <span class="op">-</span><span class="fl">1e-8</span>   <span class="co"># cube root is real for all real arg, but avoid domain issues</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    y_curve <span class="op">=</span> np.cbrt(C <span class="op">-</span> x_plot<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    ax.plot(x_plot[valid], y_curve[valid], color<span class="op">=</span>color, ls<span class="op">=</span><span class="st">'-'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, alpha<span class="op">=</span><span class="fl">0.75</span>)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Numerical orbits to confirm and show direction</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>ics53 <span class="op">=</span> [(<span class="fl">0.0</span>, <span class="fl">0.7</span>), (<span class="fl">0.0</span>, <span class="op">-</span><span class="fl">0.7</span>), (<span class="fl">0.0</span>, <span class="fl">0.4</span>), (<span class="fl">0.0</span>, <span class="op">-</span><span class="fl">0.4</span>),</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>         (<span class="op">-</span><span class="fl">0.8</span>, <span class="fl">0.0</span>), (<span class="op">-</span><span class="fl">0.8</span>, <span class="fl">0.3</span>), (<span class="op">-</span><span class="fl">0.8</span>, <span class="op">-</span><span class="fl">0.3</span>), (<span class="fl">0.5</span>, <span class="fl">0.6</span>)]</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> x0, y0 <span class="kw">in</span> ics53:</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    sol <span class="op">=</span> solve_ivp(<span class="kw">lambda</span> t, z: [z[<span class="dv">1</span>]<span class="op">**</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">2</span><span class="op">/</span><span class="dv">3</span><span class="op">*</span>z[<span class="dv">0</span>]],</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>                    (<span class="dv">0</span>, <span class="dv">3</span>), [x0, y0], dense_output<span class="op">=</span><span class="va">True</span>, max_step<span class="op">=</span><span class="fl">0.02</span>)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    xy <span class="op">=</span> sol.y<span class="op">;</span> mask <span class="op">=</span> np.<span class="bu">all</span>(np.<span class="bu">abs</span>(xy) <span class="op">&lt;</span> <span class="fl">1.1</span>, axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    ax.plot(xy[<span class="dv">0</span>, mask], xy[<span class="dv">1</span>, mask], <span class="st">'k-'</span>, lw<span class="op">=</span><span class="fl">1.1</span>, alpha<span class="op">=</span><span class="fl">0.55</span>)</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> mask.<span class="bu">sum</span>() <span class="op">&gt;</span> <span class="dv">5</span>:</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>        mid <span class="op">=</span> mask.<span class="bu">sum</span>() <span class="op">//</span> <span class="dv">2</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>        ax.annotate(<span class="st">''</span>, xy<span class="op">=</span>(xy[<span class="dv">0</span>, mask][mid<span class="op">+</span><span class="dv">2</span>], xy[<span class="dv">1</span>, mask][mid<span class="op">+</span><span class="dv">2</span>]),</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>                    xytext<span class="op">=</span>(xy[<span class="dv">0</span>, mask][mid], xy[<span class="dv">1</span>, mask][mid]),</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>                    arrowprops<span class="op">=</span><span class="bu">dict</span>(arrowstyle<span class="op">=</span><span class="st">'-&gt;'</span>, color<span class="op">=</span><span class="st">'k'</span>, lw<span class="op">=</span><span class="fl">1.2</span>))</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a><span class="co"># Nullclines: x-nullcline is y=0 (x'=y^2=0), y-nullcline is x=0</span></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'0.45'</span>, ls<span class="op">=</span><span class="st">'--'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, label<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="vs">x</span><span class="dv">$</span><span class="vs">-nullcline: </span><span class="dv">$</span><span class="vs">y=0</span><span class="dv">$</span><span class="vs">"</span>)</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'black'</span>,   ls<span class="op">=</span><span class="st">'--'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, label<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="vs">y</span><span class="dv">$</span><span class="vs">-nullcline: </span><span class="dv">$</span><span class="vs">x=0</span><span class="dv">$</span><span class="vs">"</span>)</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="dv">0</span>, <span class="dv">0</span>, <span class="st">'ko'</span>, markersize<span class="op">=</span><span class="dv">9</span>, zorder<span class="op">=</span><span class="dv">5</span>, label<span class="op">=</span><span class="vs">r'Critical point </span><span class="dv">$</span><span class="kw">(</span><span class="vs">0,0</span><span class="kw">)</span><span class="dv">$</span><span class="vs">, </span><span class="dv">$\d</span><span class="vs">et J=0</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>ax.set_xlim(<span class="op">-</span><span class="fl">1.0</span>, <span class="fl">1.0</span>)<span class="op">;</span> ax.set_ylim(<span class="op">-</span><span class="fl">1.0</span>, <span class="fl">1.0</span>)</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">'$x$'</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">'$y$'</span>)</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r"Example 5</span><span class="dv">.</span><span class="vs">3: </span><span class="dv">$</span><span class="vs">x'=y</span><span class="dv">^</span><span class="vs">2</span><span class="dv">$</span><span class="vs">, </span><span class="dv">$</span><span class="vs">y'=-</span><span class="ch">\f</span><span class="vs">rac</span><span class="op">{2}{3}</span><span class="vs">x</span><span class="dv">$</span><span class="vs"> — degenerate critical point"</span>, fontsize<span class="op">=</span><span class="dv">11</span>)</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">8</span>, loc<span class="op">=</span><span class="st">'upper right'</span>)</span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-ex53" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -1133,7 +1310,7 @@ y^3 = -x^2 + C, \quad\text{i.e.,}\quad y = (C - x^2)^{1/3}.
 <img src="notes_12_files/figure-html/fig-ex53-output-1.png" width="1184" height="958" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ex53-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: Phase diagram for Example 5.3: <span class="math inline">\(x'=y^2\)</span>, <span class="math inline">\(y'=-\frac{2}{3}x\)</span>. Orbits are the curves <span class="math inline">\(y=(C-x^2)^{1/3}\)</span> for various values of <span class="math inline">\(C\)</span> (colored curves). The critical point at the origin has <span class="math inline">\(\det J=0\)</span>, so linearization fails. Since <span class="math inline">\(x'=y^2\geq 0\)</span>, all orbits move to the right (arrows shown). Numerical <code>solve_ivp</code> orbits (black) confirm the analytical family.
+Figure&nbsp;4: Phase diagram for Example 5.3: <span class="math inline">\(x'=y^2\)</span>, <span class="math inline">\(y'=-\frac{2}{3}x\)</span>. Orbits are the curves <span class="math inline">\(y=(C-x^2)^{1/3}\)</span> for various values of <span class="math inline">\(C\)</span> (gray curves). The critical point at the origin has <span class="math inline">\(\det J=0\)</span>, so linearization fails. Since <span class="math inline">\(x'=y^2\geq 0\)</span>, all orbits move to the right (arrows shown). Numerical <code>solve_ivp</code> orbits (black) confirm the analytical family.
 </figcaption>
 </figure>
 </div>
@@ -1207,6 +1384,11 @@ Figure&nbsp;3: Phase diagram for Example 5.3: <span class="math inline">\(x'=y^2
 <td>Nullclines, direction field, Jacobian eigenvectors</td>
 <td>Seven-step procedure above</td>
 </tr>
+<tr class="even">
+<td><strong>Interpretation</strong></td>
+<td>Which equilibria attract, and from where (basins)</td>
+<td>What the long-term state means for the system</td>
+</tr>
 </tbody>
 </table>
 <div class="callout callout-style-default callout-tip callout-titled">
@@ -1219,7 +1401,7 @@ Figure&nbsp;3: Phase diagram for Example 5.3: <span class="math inline">\(x'=y^2
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Section 5.2 applies linearization to <strong>nonlinear mechanics</strong>: Newton’s law <span class="math inline">\(mx'' = F(x, x')\)</span> written as a system <span class="math inline">\(x' = y\)</span>, <span class="math inline">\(y' = F(x,y)/m\)</span>. The critical points correspond to equilibrium positions of the particle, and their type (center vs.&nbsp;spiral, stable vs.&nbsp;unstable) has direct physical meaning in terms of oscillatory vs.&nbsp;monotone behavior.</p>
+<p><a href="./notes_12_r01.html">Numerical Methods, Part B</a> computes orbits of nonlinear systems with <code>solve_ivp</code>, which is how the phase diagrams here were drawn. <a href="./notes_13.html">Notes 13</a> applies the whole workflow to predator-prey, competing species, epidemic, chemical and pendulum models.</p>
 </div>
 </div>
 <hr>
@@ -1234,7 +1416,112 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>Next:</strong> Nonlinear Mechanics — Logan §5.2.</p>
+<p><strong>Next:</strong> <a href="./notes_12_r01.html">Numerical Methods, Part B</a>, then applications in <a href="./notes_13.html">Notes 13</a>.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="sec-exam-style" class="level2">
+<h2 class="anchored" data-anchor-id="sec-exam-style">Exam-Style Problems</h2>
+<div class="exam-style">
+<p><strong>Exam-style</strong> · S4.3 · about 10 min</p>
+<p>Prey <span class="math inline">\(x\)</span> and predators <span class="math inline">\(y\)</span> (thousands of animals, <span class="math inline">\(t\)</span> in years) satisfy <span class="math display">\[x' = x(2 - x) - xy, \qquad y' = -y + xy.\]</span></p>
+<ol type="a">
+<li><p>Describe each term: what does the model assume about the prey without predators, and about the predators without prey?</p></li>
+<li><p>Find all equilibria and classify each one with the Jacobian.</p></li>
+<li><p>What does this mean? What happens to the two populations in the long run, starting from positive numbers of both?</p></li>
+</ol>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Show the solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> Without predators the prey grow logistically (rate 2 per year, carrying capacity 2 thousand); <span class="math inline">\(-xy\)</span> is predation (encounters). Without prey the predators die out at rate 1 per year; <span class="math inline">\(+xy\)</span> is growth from eating prey.</p>
+<p><strong>(b)</strong> <span class="math inline">\(x' = x(2 - x - y) = 0\)</span> and <span class="math inline">\(y' = y(x - 1) = 0\)</span> give <span class="math inline">\((0, 0)\)</span>, <span class="math inline">\((2, 0)\)</span> and <span class="math inline">\((1, 1)\)</span>. <span class="math inline">\(J = \begin{pmatrix} 2 - 2x - y &amp; -x \\ y &amp; x - 1 \end{pmatrix}\)</span>. <span class="math inline">\((0, 0)\)</span>: <span class="math inline">\(J = \begin{pmatrix} 2 &amp; 0 \\ 0 &amp; -1 \end{pmatrix}\)</span>, <span class="math inline">\(\det J = -2\)</span>: <strong>saddle</strong>. <span class="math inline">\((2, 0)\)</span>: <span class="math inline">\(J = \begin{pmatrix} -2 &amp; -2 \\ 0 &amp; 1 \end{pmatrix}\)</span>, <span class="math inline">\(\det J = -2\)</span>: <strong>saddle</strong>. <span class="math inline">\((1, 1)\)</span>: <span class="math inline">\(J = \begin{pmatrix} -1 &amp; -1 \\ 1 &amp; 0 \end{pmatrix}\)</span>, <span class="math inline">\(\operatorname{tr}J = -1\)</span>, <span class="math inline">\(\det J = 1\)</span>, <span class="math inline">\(\Delta = 1 - 4 &lt; 0\)</span>: <strong>stable spiral</strong>.</p>
+<p><strong>(c)</strong> Both species persist: the populations oscillate with shrinking swings and settle at 1 thousand prey and 1 thousand predators. (The saddles are not reached: <span class="math inline">\((2, 0)\)</span> is unstable because a few predators can invade when prey are at carrying capacity.)</p>
+</div>
+</div>
+</div>
+<div class="exam-style">
+<p><strong>Exam-style</strong> · S4.3 · about 7 min</p>
+<p>A damped pendulum satisfies <span class="math inline">\(\theta'' + 0.5\theta' + \sin\theta = 0\)</span> (time in suitable units). With <span class="math inline">\(x = \theta\)</span> and <span class="math inline">\(y = \theta'\)</span>:</p>
+<ol type="a">
+<li><p>Write the system and find the Jacobian.</p></li>
+<li><p>Classify the equilibria <span class="math inline">\((0, 0)\)</span> and <span class="math inline">\((\pi, 0)\)</span>.</p></li>
+<li><p>What does this mean physically?</p></li>
+</ol>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Show the solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> <span class="math inline">\(x' = y\)</span>, <span class="math inline">\(y' = -\sin x - 0.5y\)</span>; <span class="math inline">\(J = \begin{pmatrix} 0 &amp; 1 \\ -\cos x &amp; -0.5 \end{pmatrix}\)</span>.</p>
+<p><strong>(b)</strong> <span class="math inline">\((0, 0)\)</span>: <span class="math inline">\(J = \begin{pmatrix} 0 &amp; 1 \\ -1 &amp; -0.5 \end{pmatrix}\)</span>, <span class="math inline">\(\operatorname{tr}J = -0.5\)</span>, <span class="math inline">\(\det J = 1\)</span>, <span class="math inline">\(\Delta = 0.25 - 4 &lt; 0\)</span>: <strong>stable spiral</strong>. <span class="math inline">\((\pi, 0)\)</span>: <span class="math inline">\(J = \begin{pmatrix} 0 &amp; 1 \\ 1 &amp; -0.5 \end{pmatrix}\)</span>, <span class="math inline">\(\det J = -1\)</span>: <strong>saddle</strong>.</p>
+<p><strong>(c)</strong> Hanging straight down is stable: the pendulum swings back and forth with decreasing amplitude and comes to rest. Balanced straight up is unstable: the slightest push makes it fall.</p>
+</div>
+</div>
+</div>
+<div class="exam-style">
+<p><strong>Exam-style</strong> · S4.3 · about 6 min</p>
+<p>Two species compete weakly: <span class="math inline">\(x' = x(1 - x - 0.5y)\)</span>, <span class="math inline">\(y' = y(1 - 0.5x - y)\)</span>. Show that <span class="math inline">\(\left(\tfrac23, \tfrac23\right)\)</span> is an equilibrium and classify it. What does this mean, and how does it differ from Example 5.4?</p>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Show the solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(1 - \tfrac23 - \tfrac13 = 0\)</span> in both equations. <span class="math inline">\(J = \begin{pmatrix} 1 - 2x - 0.5y &amp; -0.5x \\ -0.5y &amp; 1 - 0.5x - 2y \end{pmatrix}\)</span>, so at <span class="math inline">\(\left(\tfrac23, \tfrac23\right)\)</span>, <span class="math inline">\(J = \begin{pmatrix} -\tfrac23 &amp; -\tfrac13 \\ -\tfrac13 &amp; -\tfrac23 \end{pmatrix}\)</span>: <span class="math inline">\(\operatorname{tr}J = -\tfrac43\)</span>, <span class="math inline">\(\det J = \tfrac49 - \tfrac19 = \tfrac13\)</span>, <span class="math inline">\(\Delta = \tfrac{16}{9} - \tfrac43 = \tfrac49 &gt; 0\)</span>: a <strong>stable node</strong>. When each species limits itself more than it limits the other, the two <strong>coexist</strong>, both settling at <span class="math inline">\(\tfrac23\)</span> of their carrying capacity. In Example 5.4 the competition was strong and coexistence was a saddle.</p>
+</div>
+</div>
+</div>
+<div id="25f78c35" class="cell" data-execution_count="7">
+<details class="code-fold">
+<summary>Check by computation</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> classify_all(f, g):</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    J <span class="op">=</span> sym.Matrix([f, g]).jacobian([x, y])</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> e <span class="kw">in</span> sym.solve([f, g], [x, y], <span class="bu">dict</span><span class="op">=</span><span class="va">True</span>):</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>        Je <span class="op">=</span> J.subs(e)<span class="op">;</span> <span class="bu">print</span>(<span class="st">"  "</span>, (e[x], e[y]), <span class="st">"tr ="</span>, Je.trace(), <span class="st">" det ="</span>, Je.det(), <span class="st">" Delta ="</span>, sym.simplify(Je.trace()<span class="op">**</span><span class="dv">2</span> <span class="op">-</span> <span class="dv">4</span><span class="op">*</span>Je.det()))</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Exam-style 1:"</span>)<span class="op">;</span> classify_all(x<span class="op">*</span>(<span class="dv">2</span> <span class="op">-</span> x) <span class="op">-</span> x<span class="op">*</span>y, <span class="op">-</span>y <span class="op">+</span> x<span class="op">*</span>y)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Exam-style 3:"</span>)<span class="op">;</span> classify_all(x<span class="op">*</span>(<span class="dv">1</span> <span class="op">-</span> x <span class="op">-</span> y<span class="op">/</span><span class="dv">2</span>), y<span class="op">*</span>(<span class="dv">1</span> <span class="op">-</span> x<span class="op">/</span><span class="dv">2</span> <span class="op">-</span> y))</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>Jp <span class="op">=</span> sym.Matrix([y, <span class="op">-</span>sym.sin(x) <span class="op">-</span> y<span class="op">/</span><span class="dv">2</span>]).jacobian([x, y])</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> p <span class="kw">in</span> [(<span class="dv">0</span>, <span class="dv">0</span>), (sym.pi, <span class="dv">0</span>)]:</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    Je <span class="op">=</span> Jp.subs({x: p[<span class="dv">0</span>], y: p[<span class="dv">1</span>]})<span class="op">;</span> <span class="bu">print</span>(<span class="st">"Exam-style 2:"</span>, p, <span class="st">"tr ="</span>, Je.trace(), <span class="st">" det ="</span>, Je.det())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Exam-style 1:
+   (0, 0) tr = 1  det = -2  Delta = 9
+   (1, 1) tr = -1  det = 1  Delta = -3
+   (2, 0) tr = -1  det = -2  Delta = 9
+Exam-style 3:
+   (0, 0) tr = 2  det = 1  Delta = 0
+   (0, 1) tr = -1/2  det = -1/2  Delta = 9/4
+   (2/3, 2/3) tr = -4/3  det = 1/3  Delta = 4/9
+   (1, 0) tr = -1/2  det = -1/2  Delta = 9/4
+Exam-style 2: (0, 0) tr = -1/2  det = 1
+Exam-style 2: (pi, 0) tr = -1/2  det = -1</code></pre>
 </div>
 </div>
 <hr>
@@ -1274,7 +1561,7 @@ Logan, J David. 2015. <em>A First Course in Differential Equations, Third Editio
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1283,14 +1570,14 @@ Logan, J David. 2015. <em>A First Course in Differential Equations, Third Editio
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="a2ab3f8d" class="cell" data-execution_count="5">
+<div id="56337978" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Python version:"</span>, sys.version)</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'</span><span class="ch">\n</span><span class="st">'</span>.join(<span class="ss">f'</span><span class="sc">{</span>m<span class="sc">.</span><span class="va">__name__</span><span class="sc">}</span><span class="ss">==</span><span class="sc">{</span>m<span class="sc">.</span>__version__<span class="sc">}</span><span class="ss">'</span> <span class="cf">for</span> m <span class="kw">in</span> <span class="bu">globals</span>().values() <span class="cf">if</span> <span class="bu">getattr</span>(m, <span class="st">'__version__'</span>, <span class="va">None</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Python version:"</span>, sys.version)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'</span><span class="ch">\n</span><span class="st">'</span>.join(<span class="ss">f'</span><span class="sc">{</span>m<span class="sc">.</span><span class="va">__name__</span><span class="sc">}</span><span class="ss">==</span><span class="sc">{</span>m<span class="sc">.</span>__version__<span class="sc">}</span><span class="ss">'</span> <span class="cf">for</span> m <span class="kw">in</span> <span class="bu">globals</span>().values() <span class="cf">if</span> <span class="bu">getattr</span>(m, <span class="st">'__version__'</span>, <span class="va">None</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>Python version: 3.14.4 | packaged by conda-forge | (main, Apr  8 2026, 02:33:53) [Clang 20.1.8 ]
