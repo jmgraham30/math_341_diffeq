@@ -26,7 +26,7 @@ By the end of MATH 341 you should be able to:
 | S1.1 | Classify a differential equation (order, linear or nonlinear, autonomous), verify a proposed solution, and set up first-order models (growth, cooling, mixing) with consistent units. | 1 | HW1, Exam 1 | C1, C7 |
 | S1.2 | Sketch and read slope fields, and draw solution curves through given initial conditions. | 2 | HW1, Lab 1, Exam 1 | C4, C8 |
 | S1.3 | Solve separable and linear first-order equations and initial value problems, and interpret the solution of a model in context. | 2 | HW1-HW2, Exam 1 | C2, C7 |
-| S1.4 | Carry out Euler's method by hand for a few steps; use improved Euler and RK4 in code; explain how the error changes with step size and what the order of a method means. | 02_r01 | HW2, Lab 2, Exam 1 | C6, C8 |
+| S1.4 | Carry out Euler's method by hand for a few steps; use modified Euler and RK4 in code; explain how the error changes with step size and what the order of a method means. | 02_r01 | HW2, Lab 2, Exam 1 | C6, C8 |
 | S1.5 | Find the equilibria of an autonomous equation, sketch its phase line, classify the stability of each equilibrium, and describe the long-term behavior of solutions. | 3 | Practice set, Exam 1 | C4 |
 
 ### Unit 2 — Bifurcation, existence, second-order equations (Exam 2, Tue Mar 16)
@@ -45,7 +45,7 @@ By the end of MATH 341 you should be able to:
 |---|---|---|---|---|
 | S3.1 | Compute Laplace transforms from the definition and with the table, linearity, the shift property and the switching property; write piecewise functions with Heaviside functions (and back). | 6 | HW5-HW6, Exam 3 | C3 |
 | S3.2 | Find inverse transforms: choose the correct partial-fraction form, complete the square, and decide which property (shift or switching) applies. | 6 | HW6, Exam 3 | C3 |
-| S3.3 | Solve initial value problems with Laplace transforms, including discontinuous forcing, and interpret the solution of a circuit or oscillator model. | 7 | HW6, Exam 3 | C3, C7 |
+| S3.3 | Solve initial value problems with Laplace transforms, including discontinuous forcing, and interpret the solution of a model in context (a circuit, an oscillator, a mixing or pollution problem). | 7 | HW6, Exam 3 | C3, C7 |
 | S3.4 | Solve initial value problems with impulses (delta functions), and find a transfer function and an impulse response. | 8 | HW7, Exam 3 | C3 |
 | S3.5 | Rewrite a second-order equation or a two-species model as a first-order system in matrix form, with units; compute 2x2 products, determinants, traces and inverses; and solve 2x2 linear systems (Cramer's rule, inverse). | 9 | HW7, Exam 3 | C1, C5 |
 | S3.6 | Find the eigenvalues and eigenvectors of a 2x2 matrix, real and complex, and check them by substitution. | 9 | HW8, Exam 3 (and used throughout Unit 4) | C5, C7 |
@@ -55,10 +55,10 @@ By the end of MATH 341 you should be able to:
 | ID | Skill | Notes | Assessed in | Course skills |
 |---|---|---|---|---|
 | S4.1 | Solve x' = Ax for real distinct, complex and repeated eigenvalues, writing real-valued general solutions and solving initial value problems. | 10 | HW8, Exam 4 | C5 |
-| S4.2 | Classify the equilibrium of a linear system with the trace-determinant plane, and sketch its phase portrait using eigenvectors and nullclines. | 11 | HW9, Lab 4, Exam 4 | C4, C5 |
-| S4.3 | Find the equilibria and nullclines of a nonlinear system, linearize with the Jacobian, and classify each equilibrium. | 12 | HW9, Exam 4 | C4, C5 |
-| S4.4 | Sketch and interpret phase portraits of nonlinear models (competing species, predator-prey, pendulum), stating what the long-term behavior means for the system. | 12-13 | HW10, Lab 5, Exam 4 | C4, C7 |
-| S4.5 | Compute numerical solutions of systems with `solve_ivp`, recognize stiffness, and use simulations to check qualitative conclusions. | 12_r01 | Lab 5, practice, Exam 4 | C6, C8 |
+| S4.2 | Classify the equilibrium of a linear system with the trace-determinant plane, sketch its phase portrait using eigenvectors (straight-line solutions, direction of rotation), and describe how it changes with a parameter. | 11 | HW9, Lab 4, Exam 4 | C4, C5 |
+| S4.3 | Find the equilibria and nullclines of a nonlinear system, linearize with the Jacobian, classify each equilibrium, and recognize the borderline cases where linearization does not decide. | 12 | HW9, Exam 4 | C4, C5 |
+| S4.4 | Sketch and interpret phase portraits of nonlinear models (competing species, predator-prey, epidemics, the pendulum and other oscillators), stating what the long-term behavior means for the system, with units. | 12-13 | HW10, Lab 5, Exam 4 | C4, C7 |
+| S4.5 | Compute numerical solutions of systems (Euler by hand, `solve_ivp` in code), recognize stiffness, read `solve_ivp` output, and use simulations to check qualitative conclusions. | 12_r01 | Lab 5, practice, Exam 4 | C6, C8 |
 
 ## Checks
 
