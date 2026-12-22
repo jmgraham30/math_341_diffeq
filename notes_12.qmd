@@ -21,40 +21,72 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
 from IPython.display import Math, display
-mpl.rcParams['figure.dpi'] = 150
-mpl.rcParams['axes.spines.top'] = False
-mpl.rcParams['axes.spines.right'] = False
+try:
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX, EQ_STYLE
+except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
+    import os, urllib.request
+    os.makedirs("styles", exist_ok=True)
+    for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX, EQ_STYLE
+use_style()
+lam = sym.Symbol('lambda')
 ```
 
 ::: {.callout-note}
-**Estimated reading time:** 50–65 minutes
+**Estimated reading time:** 70–90 minutes (three class days)
 :::
 
 ## Goals
 
-In this section, we will:
+1. Build **population models** for two interacting species (competition, predator and prey, mutualism) from per-capita growth rates, with units.
 
-1. Revisit linearization for scalar autonomous equations $x' = f(x)$ and extend the idea to two-dimensional nonlinear systems $x' = f(x,y)$, $y' = g(x,y)$.
+2. Find the **equilibria** (critical points) and **nullclines** of a nonlinear system $x' = f(x, y)$, $y' = g(x, y)$.
 
-2. Define **critical points** (equilibria) of a nonlinear system and locate them by solving $f(x_e, y_e) = 0$, $g(x_e, y_e) = 0$ simultaneously.
+3. **Linearize** at each equilibrium with the **Jacobian matrix** and classify it with the trace and determinant of Notes 11, knowing when linearization decides the answer and when it does not (centers, $\det J = 0$).
 
-3. Derive the **Jacobian matrix** $J(x_e, y_e)$ via Taylor expansion and identify it as the coefficient matrix of the **linearized perturbation equations** at the critical point.
-
-4. State the key result on **behavior near a critical point**: the nonlinear system inherits the qualitative behavior of its linearization, with the important exception of centers (purely imaginary eigenvalues).
-
-5. Apply the asymptotic stability criterion $\text{tr}\,J < 0$ and $\det J > 0$ to nonlinear systems.
-
-6. Use **nullclines**, the direction field, and the Jacobian analysis together to construct complete **phase diagrams** for nonlinear systems.
-
-7. Recognize when linearization fails ($\det J = 0$) and apply alternative techniques such as dividing and separating variables.
+4. Combine equilibria, nullclines and the Jacobian into a **phase diagram**, and say what the long-term behavior means for the system.
 
 ::: {.callout-note}
-This material corresponds to **Section 5.1** of [@logan2015first].
+This material corresponds to **Section 5.1** of [@logan2015first], with the population models of Section 5.3.2. Numerical solution of systems is [Numerical Methods, Part B](notes_12_r01.qmd); full analyses of predator-prey, competing species, epidemic and pendulum models are in [Notes 13](notes_13.qmd).
 :::
 
 ---
 
-## Motivation: From Scalar to Planar
+## Motivation: Two Interacting Populations {#sec-populations}
+
+In Notes 9 we met interacting populations $x' = f(x, y)$, $y' = g(x, y)$ and studied the linear case. Real population models are **nonlinear**, and they are built from per-capita rates.
+
+**Per-capita form.** Write each equation as the population times its **per-capita growth rate** (in 1/time):
+$$
+x' = x\,F(x, y), \qquad y' = y\,G(x, y).
+$$
+Writing it this way guarantees that a species that is absent stays absent ($x = 0$ gives $x' = 0$).
+
+**Building blocks.**
+
+- **Logistic growth** (Notes 1): alone, $x' = rx\left(1 - \dfrac{x}{K}\right)$, with intrinsic growth rate $r$ (1/time) and carrying capacity $K$ (same units as $x$).
+- **Encounters** (the law of mass action): the rate at which members of the two species meet is proportional to $xy$. An interaction term $bxy$ needs $b$ in units of 1/(population $\times$ time), so that $bxy$ has units of population per time.
+
+**Three kinds of interaction**, by how each species affects the other's per-capita rate:
+
+| Interaction | Effect of $y$ on $x$ ($\partial F/\partial y$) | Effect of $x$ on $y$ ($\partial G/\partial x$) | Example model |
+|---|---|---|---|
+| competition | $-$ | $-$ | $x' = x(r_1 - a_1x - b_1y)$, $\;y' = y(r_2 - a_2y - b_2x)$ |
+| predator ($y$) and prey ($x$) | $-$ | $+$ | $x' = ax - bxy$, $\;y' = -cy + dxy$ (Lotka-Volterra) |
+| mutualism | $+$ | $+$ | $x' = x(r_1 - a_1x + b_1y)$, $\;y' = y(r_2 - a_2y + b_2x)$ |
+
+In the Lotka-Volterra model, prey grow at rate $a$ without predators, predators die out at rate $c$ without prey, and encounters remove prey (rate $bxy$) and feed predators (rate $dxy$). These signs show up directly in the **Jacobian matrix** below: its off-diagonal entries are the effects of one species on the other.
+
+::: {.check-box}
+**Units check.** In $x' = x(3 - x - 2y)$ with $x, y$ in thousands of animals and $t$ in years, the $3$ is a per-capita growth rate (1/year) and the coefficients of $x$ and $y$ are in 1/(thousand animals $\cdot$ year), so every term of the per-capita rate is in 1/year.
+:::
+
+The questions are the ones from Notes 3 for a single equation, now in the plane: **Which steady states (equilibria) are there? Which are stable? Where does a given starting population end up?** For a single equation $x' = f(x)$ we answered them with the phase line and the sign of $f'(x_e)$. For systems we use the phase plane and the Jacobian.
+
+---
+
+## Linearization: From One Equation to Two {#sec-linearization}
 
 ### Linearization for a Single Equation (Review)
 
@@ -288,7 +320,7 @@ At the test point $(1, -1)$ (in the 4th quadrant): $x' = -1+(1)(-1) = -2 < 0$, $
 #| code-fold: true
 #| code-summary: "Show the code"
 #| label: fig-ex51
-#| fig-cap: "Phase diagram for Example 5.1: $x'=-x+xy$, $y'=-4y+8xy$. The $x$-nullclines (steelblue dashed: $x=0$ and $y=1$) and $y$-nullclines (crimson dashed: $y=0$ and $x=1/2$) divide the plane into eight regions. The origin is an asymptotically stable node ($\\lambda=-1,-4$); the point $(1/2,1)$ is a saddle ($\\lambda=\\pm 2$). Orbits were computed using `solve_ivp`."
+#| fig-cap: "Phase diagram for Example 5.1: $x'=-x+xy$, $y'=-4y+8xy$. The $x$-nullclines (gray dashed: $x=0$ and $y=1$) and $y$-nullclines (black dash-dot: $y=0$ and $x=1/2$) divide the plane into eight regions. The origin is an asymptotically stable node ($\\lambda=-1,-4$); the point $(1/2,1)$ is a saddle ($\\lambda=\\pm 2$). Orbits were computed using `solve_ivp`."
 
 def f51(x, y): return -x + x*y
 def g51(x, y): return -4*y + 8*x*y
@@ -302,10 +334,10 @@ fig, ax = plt.subplots(figsize=(8, 7))
 ax.quiver(x_g, y_g, dx/nrm, dy/nrm, alpha=0.3, color='gray', scale=28)
 
 # Nullclines
-ax.axvline(0,  color='steelblue', ls='--', lw=1.8, label=r"$x$-nullcline: $x=0$")
-ax.axhline(1,  color='steelblue', ls='--', lw=1.8, label=r"$x$-nullcline: $y=1$")
-ax.axhline(0,  color='crimson',   ls='--', lw=1.8, label=r"$y$-nullcline: $y=0$")
-ax.axvline(0.5,color='crimson',   ls='--', lw=1.8, label=r"$y$-nullcline: $x=1/2$")
+ax.axvline(0,  color='0.45', ls='--', lw=1.8, label=r"$x$-nullcline: $x=0$")
+ax.axhline(1,  color='0.45', ls='--', lw=1.8, label=r"$x$-nullcline: $y=1$")
+ax.axhline(0,  color='black',   ls='-.', lw=1.8, label=r"$y$-nullcline: $y=0$")
+ax.axvline(0.5,color='black',   ls='-.', lw=1.8, label=r"$y$-nullcline: $x=1/2$")
 
 # Orbits
 np.random.seed(7)
@@ -320,8 +352,8 @@ for x0, y0 in ics:
     ax.plot(xy[0, mask], xy[1, mask], 'k-', lw=1.0, alpha=0.55)
 
 # Critical points
-ax.plot(0, 0, 'o', color='steelblue', markersize=9, zorder=5, label='Stable node $(0,0)$')
-ax.plot(0.5, 1, 's', color='crimson', markersize=9, zorder=5, label='Saddle $(1/2,1)$')
+ax.plot(0, 0, 'o', color='0.45', markersize=9, zorder=5, label='Stable node $(0,0)$')
+ax.plot(0.5, 1, 's', color='black', markersize=9, zorder=5, label='Saddle $(1/2,1)$')
 
 ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim)
 ax.set_xlabel('$x$'); ax.set_ylabel('$y$')
@@ -361,7 +393,7 @@ The $x$-nullclines ($x' = 0$) are $x = 0$, $x = 1$, $x = -1$ (vertical vector fi
 #| code-fold: true
 #| code-summary: "Show the code"
 #| label: fig-ex52
-#| fig-cap: "Phase diagram for Example 5.2: $x'=x-x^3$, $y'=2y$. Vertical nullclines at $x=0,\\pm 1$ (steelblue dashed) and horizontal nullcline $y=0$ (crimson dashed). The origin is an unstable node; $(\\pm 1, 0)$ are saddle points. In the upper half-plane orbits move upward; in the lower half-plane downward."
+#| fig-cap: "Phase diagram for Example 5.2: $x'=x-x^3$, $y'=2y$. Vertical nullclines at $x=0,\\pm 1$ (gray dashed) and horizontal nullcline $y=0$ (black). The origin is an unstable node; $(\\pm 1, 0)$ are saddle points. In the upper half-plane orbits move upward; in the lower half-plane downward."
 
 def f52(x, y): return x - x**3
 def g52(x, y): return 2*y
@@ -377,8 +409,8 @@ ax.quiver(x_g, y_g, dx/nrm, dy/nrm, alpha=0.3, color='gray', scale=28)
 # Nullclines
 for xv in [-1, 0, 1]:
     lbl = r"$x$-nullcline" if xv == -1 else None
-    ax.axvline(xv, color='steelblue', ls='--', lw=1.8, label=lbl)
-ax.axhline(0, color='crimson', ls='--', lw=1.8, label=r"$y$-nullcline: $y=0$")
+    ax.axvline(xv, color='0.45', ls='--', lw=1.8, label=lbl)
+ax.axhline(0, color='black', ls='--', lw=1.8, label=r"$y$-nullcline: $y=0$")
 
 # Orbits
 ics52 = [(1.5, 0.1), (1.5, -0.1), (-1.5, 0.1), (-1.5, -0.1),
@@ -392,9 +424,9 @@ for x0, y0 in ics52:
     ax.plot(xy[0, mask], xy[1, mask], 'k-', lw=1.0, alpha=0.55)
 
 # Critical points
-ax.plot(0,  0, 'o', color='darkorange', markersize=9, zorder=5, label='Unstable node $(0,0)$')
-ax.plot(1,  0, 's', color='crimson',    markersize=9, zorder=5, label='Saddle $(\\pm 1,0)$')
-ax.plot(-1, 0, 's', color='crimson',    markersize=9, zorder=5)
+ax.plot(0,  0, 'o', color='0.6', markersize=9, zorder=5, label='Unstable node $(0,0)$')
+ax.plot(1,  0, 's', color='black',    markersize=9, zorder=5, label='Saddle $(\\pm 1,0)$')
+ax.plot(-1, 0, 's', color='black',    markersize=9, zorder=5)
 
 ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim)
 ax.set_xlabel('$x$'); ax.set_ylabel('$y$')
@@ -402,6 +434,83 @@ ax.set_title(r"Example 5.2: $x'=x-x^3$, $y'=2y$", fontsize=11)
 ax.legend(fontsize=8, loc='lower right')
 plt.tight_layout()
 plt.show()
+```
+
+---
+
+## Example 5.4 — Two Competing Species {#sec-competition}
+
+Two species (say rabbits $x$ and sheep $y$, in thousands, $t$ in years) compete for the same grass:
+$$
+x' = x(3 - x - 2y), \qquad y' = y(2 - x - y).
+$$
+Alone, rabbits grow logistically to $x = 3$ and sheep to $y = 2$. Sheep hurt rabbits more ($2y$) than rabbits hurt sheep ($x$).
+
+**Equilibria.** $x' = 0$ when $x = 0$ or $x + 2y = 3$; $y' = 0$ when $y = 0$ or $x + y = 2$. Intersecting one of each:
+$$
+(0, 0), \qquad (3, 0), \qquad (0, 2), \qquad (1, 1) \ \ (\text{from } x + 2y = 3,\ x + y = 2).
+$$
+
+**Jacobian.**
+$$
+J(x, y) = \begin{pmatrix} 3 - 2x - 2y & -2x \\ -y & 2 - x - 2y \end{pmatrix}.
+$$
+
+| Equilibrium | $J$ | $\operatorname{tr}J$, $\det J$ | Type |
+|---|---|---|---|
+| $(0, 0)$ | $\begin{pmatrix} 3 & 0 \\ 0 & 2 \end{pmatrix}$ | $5$, $6$ ($\Delta = 1$) | unstable node |
+| $(3, 0)$ | $\begin{pmatrix} -3 & -6 \\ 0 & -1 \end{pmatrix}$ | $-4$, $3$ ($\Delta = 4$) | stable node |
+| $(0, 2)$ | $\begin{pmatrix} -1 & 0 \\ -2 & -2 \end{pmatrix}$ | $-3$, $2$ ($\Delta = 1$) | stable node |
+| $(1, 1)$ | $\begin{pmatrix} -1 & -2 \\ -1 & -1 \end{pmatrix}$ | $-2$, $-1$ | saddle |
+
+At the saddle the eigenvalues are $-1 \pm \sqrt2$; the stable direction (eigenvalue $-1 - \sqrt2$) is $(\sqrt2, 1)$.
+
+::: {.interpret-box}
+**What does this mean?** Coexistence at $(1, 1)$ is possible but **unstable**: any small disturbance tips the system toward one of the two stable nodes, where one species has died out (**competitive exclusion**). Which species survives depends on where the populations start. The curve through the saddle along its stable direction (the **separatrix**, thick in @fig-competition) divides the first quadrant into the two **basins of attraction**: starting above it, the sheep win, $(x, y) \to (0, 2)$; below it, the rabbits win, $(x, y) \to (3, 0)$.
+:::
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-competition
+#| fig-cap: "Competing species, $x' = x(3 - x - 2y)$, $y' = y(2 - x - y)$. The $x$-nullcline $x + 2y = 3$ is dashed and the $y$-nullcline $x + y = 2$ is dash-dot (the axes are nullclines too). Orbits (thin) go to one of the two stable nodes, $(3, 0)$ or $(0, 2)$ (filled dots); the separatrix through the saddle $(1, 1)$ (thick) divides their basins. Open dots: the unstable equilibria."
+#| fig-alt: "First-quadrant phase portrait with two straight nullclines crossing at (1, 1), a thick curve through (1, 1) from the origin region outward, and thin orbits flowing to (3, 0) below it or to (0, 2) above it."
+
+fc = lambda t, z: [z[0]*(3 - z[0] - 2*z[1]), z[1]*(2 - z[0] - z[1])]
+fig, ax = plt.subplots(figsize=(6.4, 5))
+xx, yy = np.meshgrid(np.linspace(0, 3.5, 16), np.linspace(0, 2.5, 13))
+u, v = xx*(3 - xx - 2*yy), yy*(2 - xx - yy); nn = np.hypot(u, v) + 1e-12
+ax.quiver(xx, yy, u/nn, v/nn, color="0.75", angles="xy", width=0.003, scale=32)
+for x0 in [(0.2, 0.05), (0.05, 0.2), (3.4, 2.4), (2.0, 2.4), (3.4, 1.4), (0.6, 2.4), (3.4, 0.4), (0.15, 0.6), (0.6, 0.15), (1.6, 2.4), (2.6, 2.4)]:
+    sl = solve_ivp(fc, (0, 20), x0, max_step=0.02, rtol=1e-8)
+    ax.plot(sl.y[0], sl.y[1], color="black", linestyle="-", lw=0.9)
+w = np.array([np.sqrt(2), 1.0]); w /= np.linalg.norm(w)
+for sgn in (1, -1):
+    sl = solve_ivp(fc, (0, -8), [1 + sgn*1e-4*w[0], 1 + sgn*1e-4*w[1]], max_step=0.01, rtol=1e-10,
+                   events=lambda t, z: min(z[0], z[1], 3.5 - z[0], 2.5 - z[1]))
+    ax.plot(sl.y[0], sl.y[1], color="black", linestyle="-", lw=2.6)
+s_ = np.linspace(0, 3.5, 2)
+ax.plot(s_, (3 - s_)/2, color="0.35", linestyle="--", lw=1.5)
+ax.plot(s_, 2 - s_, color="0.35", linestyle="-.", lw=1.5)
+for p in [(3, 0), (0, 2)]:
+    ax.plot(*p, "o", color="black", markersize=8, zorder=5)
+for p in [(0, 0), (1, 1)]:
+    ax.plot(*p, "o", markerfacecolor="white", markeredgecolor="black", markersize=8, zorder=5)
+ax.set_xlim(0, 3.5); ax.set_ylim(0, 2.5)
+ax.set_xlabel("Rabbits $x$ (thousands)"); ax.set_ylabel("Sheep $y$ (thousands)")
+plt.tight_layout(); plt.show()
+```
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+
+x, y = sym.symbols("x y")
+f, g = x*(3 - x - 2*y), y*(2 - x - y)
+J = sym.Matrix([f, g]).jacobian([x, y])
+for e in sym.solve([f, g], [x, y], dict=True):
+    Je = J.subs(e)
+    print((e[x], e[y]), "J =", Je.tolist(), " tr =", Je.trace(), " det =", Je.det(), " eigenvalues:", list(Je.eigenvals()))
 ```
 
 ---
@@ -451,18 +560,18 @@ These are the orbits as curves in the phase plane (with the time direction requi
 #| code-fold: true
 #| code-summary: "Show the code"
 #| label: fig-ex53
-#| fig-cap: "Phase diagram for Example 5.3: $x'=y^2$, $y'=-\\frac{2}{3}x$. Orbits are the curves $y=(C-x^2)^{1/3}$ for various values of $C$ (colored curves). The critical point at the origin has $\\det J=0$, so linearization fails. Since $x'=y^2\\geq 0$, all orbits move to the right (arrows shown). Numerical `solve_ivp` orbits (black) confirm the analytical family."
+#| fig-cap: "Phase diagram for Example 5.3: $x'=y^2$, $y'=-\\frac{2}{3}x$. Orbits are the curves $y=(C-x^2)^{1/3}$ for various values of $C$ (gray curves). The critical point at the origin has $\\det J=0$, so linearization fails. Since $x'=y^2\\geq 0$, all orbits move to the right (arrows shown). Numerical `solve_ivp` orbits (black) confirm the analytical family."
 
 fig, ax = plt.subplots(figsize=(8, 6.5))
 
 # Analytical orbit family
 x_plot = np.linspace(-1.0, 1.0, 400)
-colors_c = plt.cm.viridis(np.linspace(0.1, 0.9, 9))
+colors_c = [str(g) for g in np.linspace(0.25, 0.7, 9)]
 for C, color in zip(np.linspace(-0.8, 0.8, 9), colors_c):
     arg = C - x_plot**2
     valid = arg > -1e-8   # cube root is real for all real arg, but avoid domain issues
     y_curve = np.cbrt(C - x_plot**2)
-    ax.plot(x_plot[valid], y_curve[valid], color=color, lw=1.8, alpha=0.75)
+    ax.plot(x_plot[valid], y_curve[valid], color=color, ls='-', lw=1.8, alpha=0.75)
 
 # Numerical orbits to confirm and show direction
 ics53 = [(0.0, 0.7), (0.0, -0.7), (0.0, 0.4), (0.0, -0.4),
@@ -479,8 +588,8 @@ for x0, y0 in ics53:
                     arrowprops=dict(arrowstyle='->', color='k', lw=1.2))
 
 # Nullclines: x-nullcline is y=0 (x'=y^2=0), y-nullcline is x=0
-ax.axhline(0, color='steelblue', ls='--', lw=1.8, label=r"$x$-nullcline: $y=0$")
-ax.axvline(0, color='crimson',   ls='--', lw=1.8, label=r"$y$-nullcline: $x=0$")
+ax.axhline(0, color='0.45', ls='--', lw=1.8, label=r"$x$-nullcline: $y=0$")
+ax.axvline(0, color='black',   ls='--', lw=1.8, label=r"$y$-nullcline: $x=0$")
 
 ax.plot(0, 0, 'ko', markersize=9, zorder=5, label=r'Critical point $(0,0)$, $\det J=0$')
 ax.set_xlim(-1.0, 1.0); ax.set_ylim(-1.0, 1.0)
@@ -511,10 +620,11 @@ The following table collects all the key formulas and results from Section 5.1.
 | **Exceptional case** | Purely imaginary eigenvalues | Type inconclusive: may be center or spiral |
 | **Degenerate case** | $\det J = 0$ | Linearization fails; divide and integrate |
 | **Phase diagram** | Nullclines, direction field, Jacobian eigenvectors | Seven-step procedure above |
+| **Interpretation** | Which equilibria attract, and from where (basins) | What the long-term state means for the system |
 
 ::: {.callout-tip}
 ## Looking Ahead
-Section 5.2 applies linearization to **nonlinear mechanics**: Newton's law $mx'' = F(x, x')$ written as a system $x' = y$, $y' = F(x,y)/m$. The critical points correspond to equilibrium positions of the particle, and their type (center vs. spiral, stable vs. unstable) has direct physical meaning in terms of oscillatory vs. monotone behavior.
+[Numerical Methods, Part B](notes_12_r01.qmd) computes orbits of nonlinear systems with `solve_ivp`, which is how the phase diagrams here were drawn. [Notes 13](notes_13.qmd) applies the whole workflow to predator-prey, competing species, epidemic, chemical and pendulum models.
 :::
 
 ---
@@ -522,8 +632,81 @@ Section 5.2 applies linearization to **nonlinear mechanics**: Newton's law $mx''
 These notes are also viewable as a slide deck presentation: [Open slides in full screen](https://math341diffeq.netlify.app/notes_12_slides.html){target="_blank"}
 
 ::: {.callout-note}
-**Next:** Nonlinear Mechanics — Logan §5.2.
+**Next:** [Numerical Methods, Part B](notes_12_r01.qmd), then applications in [Notes 13](notes_13.qmd).
 :::
+
+---
+
+## Exam-Style Problems {#sec-exam-style}
+
+::: {.exam-style}
+**Exam-style** · S4.3 · about 10 min
+
+Prey $x$ and predators $y$ (thousands of animals, $t$ in years) satisfy
+$$x' = x(2 - x) - xy, \qquad y' = -y + xy.$$
+
+(a) Describe each term: what does the model assume about the prey without predators, and about the predators without prey?
+
+(b) Find all equilibria and classify each one with the Jacobian.
+
+(c) What does this mean? What happens to the two populations in the long run, starting from positive numbers of both?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+**(a)** Without predators the prey grow logistically (rate 2 per year, carrying capacity 2 thousand); $-xy$ is predation (encounters). Without prey the predators die out at rate 1 per year; $+xy$ is growth from eating prey.
+
+**(b)** $x' = x(2 - x - y) = 0$ and $y' = y(x - 1) = 0$ give $(0, 0)$, $(2, 0)$ and $(1, 1)$. $J = \begin{pmatrix} 2 - 2x - y & -x \\ y & x - 1 \end{pmatrix}$.
+$(0, 0)$: $J = \begin{pmatrix} 2 & 0 \\ 0 & -1 \end{pmatrix}$, $\det J = -2$: **saddle**.
+$(2, 0)$: $J = \begin{pmatrix} -2 & -2 \\ 0 & 1 \end{pmatrix}$, $\det J = -2$: **saddle**.
+$(1, 1)$: $J = \begin{pmatrix} -1 & -1 \\ 1 & 0 \end{pmatrix}$, $\operatorname{tr}J = -1$, $\det J = 1$, $\Delta = 1 - 4 < 0$: **stable spiral**.
+
+**(c)** Both species persist: the populations oscillate with shrinking swings and settle at 1 thousand prey and 1 thousand predators. (The saddles are not reached: $(2, 0)$ is unstable because a few predators can invade when prey are at carrying capacity.)
+:::
+
+::: {.exam-style}
+**Exam-style** · S4.3 · about 7 min
+
+A damped pendulum satisfies $\theta'' + 0.5\theta' + \sin\theta = 0$ (time in suitable units). With $x = \theta$ and $y = \theta'$:
+
+(a) Write the system and find the Jacobian.
+
+(b) Classify the equilibria $(0, 0)$ and $(\pi, 0)$.
+
+(c) What does this mean physically?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+**(a)** $x' = y$, $y' = -\sin x - 0.5y$; $J = \begin{pmatrix} 0 & 1 \\ -\cos x & -0.5 \end{pmatrix}$.
+
+**(b)** $(0, 0)$: $J = \begin{pmatrix} 0 & 1 \\ -1 & -0.5 \end{pmatrix}$, $\operatorname{tr}J = -0.5$, $\det J = 1$, $\Delta = 0.25 - 4 < 0$: **stable spiral**. $(\pi, 0)$: $J = \begin{pmatrix} 0 & 1 \\ 1 & -0.5 \end{pmatrix}$, $\det J = -1$: **saddle**.
+
+**(c)** Hanging straight down is stable: the pendulum swings back and forth with decreasing amplitude and comes to rest. Balanced straight up is unstable: the slightest push makes it fall.
+:::
+
+::: {.exam-style}
+**Exam-style** · S4.3 · about 6 min
+
+Two species compete weakly: $x' = x(1 - x - 0.5y)$, $y' = y(1 - 0.5x - y)$. Show that $\left(\tfrac23, \tfrac23\right)$ is an equilibrium and classify it. What does this mean, and how does it differ from Example 5.4?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+$1 - \tfrac23 - \tfrac13 = 0$ in both equations. $J = \begin{pmatrix} 1 - 2x - 0.5y & -0.5x \\ -0.5y & 1 - 0.5x - 2y \end{pmatrix}$, so at $\left(\tfrac23, \tfrac23\right)$, $J = \begin{pmatrix} -\tfrac23 & -\tfrac13 \\ -\tfrac13 & -\tfrac23 \end{pmatrix}$: $\operatorname{tr}J = -\tfrac43$, $\det J = \tfrac49 - \tfrac19 = \tfrac13$, $\Delta = \tfrac{16}{9} - \tfrac43 = \tfrac49 > 0$: a **stable node**. When each species limits itself more than it limits the other, the two **coexist**, both settling at $\tfrac23$ of their carrying capacity. In Example 5.4 the competition was strong and coexistence was a saddle.
+:::
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+
+def classify_all(f, g):
+    J = sym.Matrix([f, g]).jacobian([x, y])
+    for e in sym.solve([f, g], [x, y], dict=True):
+        Je = J.subs(e); print("  ", (e[x], e[y]), "tr =", Je.trace(), " det =", Je.det(), " Delta =", sym.simplify(Je.trace()**2 - 4*Je.det()))
+print("Exam-style 1:"); classify_all(x*(2 - x) - x*y, -y + x*y)
+print("Exam-style 3:"); classify_all(x*(1 - x - y/2), y*(1 - x/2 - y))
+Jp = sym.Matrix([y, -sym.sin(x) - y/2]).jacobian([x, y])
+for p in [(0, 0), (sym.pi, 0)]:
+    Je = Jp.subs({x: p[0], y: p[1]}); print("Exam-style 2:", p, "tr =", Je.trace(), " det =", Je.det())
+```
 
 ---
 
