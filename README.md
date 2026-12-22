@@ -2,134 +2,58 @@
 
 [Course Website](https://math341diffeq.netlify.app/)
 
-This project uses Python. Instructions for setting up the Python environment are provided below. 
-The course materials include [Quarto](https://quarto.org/) notebooks that demonstrate concepts in differential equations, 
-so having the correct environment is essential for running the code without issues.
+The course uses Python for the notes, worked examples, topics, reviews and the four computing labs. There are two ways to run the code:
 
-## Python Environment Setup Using Conda
+1. **Google Colab (what students use).** Nothing to install: click an **Open in Colab** badge (below, or on the course website) and sign in with any Google account. Everything the course uses (numpy, scipy, matplotlib, sympy) is preinstalled in Colab.
+2. **Your own computer, or a campus computer.** For students without a Google account or when Colab is down, and for the instructor. Create the `diffeq_py` environment below. Its versions match Colab's, so code behaves the same in both places.
 
-This project uses a conda environment called `diffeq_py` managed via [conda-forge](https://conda-forge.org/). Follow the steps below to reproduce the environment on your machine.
+## Versions
 
-### Prerequisites
+| | Colab default runtime (Dec 2026) | `diffeq_py_environment.yml` |
+|---|---|---|
+| Python | 3.13.18 | 3.13 |
+| numpy | 2.4.6 | 2.4 |
+| scipy | 1.16.3 | 1.16 |
+| matplotlib | 3.10.0 | 3.10 |
+| sympy | 1.14.0 | 1.14 |
 
-- [Conda](https://docs.conda.io/en/latest/) or [Miniforge](https://github.com/conda-forge/miniforge) (recommended) installed on your system.
+All of the course code (every code block on the website and the four labs) was run under these Colab versions on 2026-12-22 with no errors. The instructor's machine renders the website with a newer environment (Python 3.14, numpy 2.4, scipy 1.17, matplotlib 3.10, sympy 1.14), so the code is known to work on both.
 
-### Option 1 — Create from the environment file (recommended)
+## Setup on your own computer with conda (recommended)
 
-A conda environment file is provided at `diffeq_py_environment.yml`. Before using it, you should **update the file** to pin the exact package versions used in this project:
-
-```yaml
-name: diffeq_py
-channels:
-  - conda-forge
-dependencies:
-  - python=3.14.4
-  - numpy=2.4.3
-  - scipy=1.17.1
-  - sympy=1.14.0
-  - matplotlib=3.10.8
-  - jupyterlab
-  - ipykernel
-```
-
-Then create and activate the environment:
+You need [Miniforge](https://github.com/conda-forge/miniforge) (recommended) or another [conda](https://docs.conda.io/en/latest/) installation. In a terminal, from the folder that contains `diffeq_py_environment.yml` (download it from this repository, or clone the repository):
 
 ```bash
 conda env create -f diffeq_py_environment.yml
 conda activate diffeq_py
-```
-
-### Option 2 — Create manually
-
-```bash
-conda create -n diffeq_py -c conda-forge \
-  python=3.14.4 \
-  numpy=2.4.3 \
-  scipy=1.17.1 \
-  sympy=1.14.0 \
-  matplotlib=3.10.8 \
-  jupyterlab \
-  ipykernel
-conda activate diffeq_py
-```
-
-### Register the Jupyter kernel
-
-After activating the environment, register it as a Jupyter kernel so it appears in JupyterLab:
-
-```bash
 python -m ipykernel install --user --name diffeq_py --display-name "Python (diffeq_py)"
-```
-
-### Launch JupyterLab
-
-```bash
 jupyter lab
 ```
 
-Select the **"Python (diffeq_py)"** kernel when opening notebooks.
+Open the notebook and select the **"Python (diffeq_py)"** kernel. To run a lab or a course page this way, download the notebook first (in Colab: **File > Download .ipynb**).
 
+## Setup with uv (alternative)
 
-## Alternative Setup with uv
-
-If you use [uv](https://docs.astral.sh/uv/) for Python and package management, you can reproduce the environment as follows.
-
-### Prerequisites
-
-- `uv` installed. If not, see the [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/).
-
-### Setup
-
-**1. Clone the repository and navigate into it:**
+If you use [uv](https://docs.astral.sh/uv/) ([installation guide](https://docs.astral.sh/uv/getting-started/installation/)):
 
 ```bash
 git clone https://github.com/jmgraham30/math_341_diffeq.git
 cd math_341_diffeq
-```
-
-**2. Create a virtual environment with the correct Python version:**
-
-```bash
-uv venv --python 3.14.4
-```
-
-> `uv` will automatically download Python 3.14.4 if it is not already available on your system.
-
-**3. Activate the virtual environment:**
-
-```bash
-# macOS/Linux
-source .venv/bin/activate
-
-# Windows
-.venv\Scripts\activate
-```
-
-**4. Install the required packages:**
-
-```bash
-uv pip install \
-  numpy==2.4.3 \
-  scipy==1.17.1 \
-  sympy==1.14.0 \
-  matplotlib==3.10.8 \
-  jupyterlab \
-  ipykernel
-```
-
-**5. Register the Jupyter kernel:**
-
-```bash
+uv venv --python 3.13          # uv downloads Python 3.13 if needed
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+uv pip install "numpy==2.4.*" "scipy==1.16.*" "matplotlib==3.10.*" "sympy==1.14.*" ipython ipykernel jupyterlab
 python -m ipykernel install --user --name diffeq_py --display-name "Python (diffeq_py)"
-```
-
-**6. Launch JupyterLab:**
-
-```bash
 jupyter lab
 ```
 
-Select the **"Python (diffeq_py)"** kernel when opening notebooks.
+## Keeping the versions in step with Colab
+
+Colab updates its default runtime a few times a year. Its current package versions are listed at [googlecolab/backend-info](https://github.com/googlecolab/backend-info) (`os-info.txt` for Python, `pip-freeze.txt` for packages), and past runtimes at the [runtime version FAQ](https://research.google.com/colaboratory/runtime-version-faq.html). Before each semester:
+
+1. Update the versions in `diffeq_py_environment.yml` and in the table above to Colab's.
+2. In an environment with those versions, run `python3 tools/run_all_code.py` from the repository root. It runs every code block of every page and every lab notebook and reports any that fail.
+
+The website pages' Colab copies load the course plotting style (`styles/`) from the `main` branch on GitHub, so they work once the semester's branch is merged into `main`.
 
 ## Access to Jupyter Notebooks
 
