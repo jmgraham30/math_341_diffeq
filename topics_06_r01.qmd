@@ -1,0 +1,313 @@
+---
+title: "Convolution"
+subtitle: "Products of transforms, and solutions for any forcing (additional topic)"
+jupyter: diffeq_py
+bibliography: diffeq_bib.bib
+execute:
+  warning: false
+  error: false
+---
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+
+import numpy as np
+import sympy as sym
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+from IPython.display import Math, display
+try:
+    from styles.diffeq_plot import use_style, EXACT
+except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
+    import os, urllib.request
+    os.makedirs("styles", exist_ok=True)
+    for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
+    from styles.diffeq_plot import use_style, EXACT
+use_style()
+```
+
+::: {.callout-note}
+## An additional topic
+This page is **not on the exams** in Spring 2027. It builds on [Notes 6](notes_06.qmd) (transforms and partial fractions) and [Notes 8](notes_08.qmd) (impulses and transfer functions), and corresponds to **Section 3.3** of [@logan2015first]. Read it if you want to know what the transform of a *product* is, how a system's response to any input can be written as one integral, or how the transfer function looks in the time domain.
+:::
+
+### Motivation: What Happens to Products?
+
+Recall the **additivity property** of Laplace transforms:
+$$
+\mathcal{L}[x + y] = X(s) + Y(s).
+$$
+
+A natural next question is whether a similar rule holds for *products*. That is, if $\mathcal{L}[x] = X(s)$ and $\mathcal{L}[y] = Y(s)$, what is $\mathcal{L}[xy]$?
+
+::: {.callout-important}
+## Warning
+$$\mathcal{L}[x(t)\,y(t)] \neq X(s)\,Y(s).$$
+The Laplace transform of a **product** is **not** the product of the transforms. This is a very common error — For example, $\mathcal{L}[t\cdot t] = 2/s^3$, but $\mathcal{L}[t]\,\mathcal{L}[t] = 1/s^4$.
+:::
+
+The correct question to ask is the inverse one: *what function has Laplace transform $X(s)\,Y(s)$?* The answer — which is far from obvious — is the **convolution** of $x$ and $y$.
+
+---
+
+### Definition of Convolution
+
+::: {.callout-important}
+## Definition
+Let $x(t)$ and $y(t)$ be two functions defined on $[0,\infty)$. The **convolution** of $x$ and $y$, denoted $x * y$, is the function defined by
+$$
+(x * y)(t) = \int_0^t x(\tau)\,y(t - \tau)\,d\tau.
+$$
+:::
+
+It is sometimes convenient to write the convolution as $x(t) * y(t)$.
+
+::: {.callout-note}
+## How to Read the Convolution Integral
+To evaluate $(x * y)(t)$ at a fixed time $t$, you simultaneously:
+
+- substitute $\tau$ for the argument of $x$, and
+- substitute $t - \tau$ for the argument of $y$ (this "flips and shifts" $y$),
+
+then integrate the product from $\tau = 0$ to $\tau = t$. As $\tau$ sweeps from $0$ to $t$, you are accumulating a *weighted history* of $x$ against a time-reversed copy of $y$. This weighted-memory structure arises naturally whenever a system's current state depends on its entire past — exactly the behavior modeled by differential equations with forcing.
+:::
+
+---
+
+### The Convolution Property
+
+::: {.callout-important}
+## Theorem: Convolution Property of Laplace Transforms
+If $\mathcal{L}[x] = X(s)$ and $\mathcal{L}[y] = Y(s)$, then
+$$
+\mathcal{L}[x * y] = X(s)\,Y(s).
+$$
+Equivalently, in terms of the inverse transform,
+$$
+\mathcal{L}^{-1}[X(s)\,Y(s)] = (x * y)(t) = \int_0^t x(\tau)\,y(t-\tau)\,d\tau.
+$$
+:::
+
+This property is very useful because when solving a DE we often end up with a product of transforms; we may use this last expression to invert the product.
+
+**Verification.** The proof uses the multivariable calculus technique of interchanging the order of integration. Starting from the definition of $\mathcal{L}[x * y]$:
+
+$$
+\mathcal{L}\!\left[\int_0^t x(\tau)\,y(t-\tau)\,d\tau\right]
+= \int_0^\infty \!\left(\int_0^t x(\tau)\,y(t-\tau)\,d\tau\right)e^{-st}\,dt
+$$
+
+$$
+= \int_0^\infty \!\left(\int_0^t x(\tau)\,y(t-\tau)\,e^{-st}\,d\tau\right)dt
+$$
+
+**Change the order of integration.** The region of integration is $0 \le \tau \le t < \infty$, equivalently $0 \le \tau < \infty$ and $\tau \le t < \infty$:
+
+$$
+= \int_0^\infty \!\left(\int_\tau^\infty y(t-\tau)\,e^{-st}\,dt\right)x(\tau)\,d\tau
+$$
+
+**Substitute** $r = t - \tau$ ($dt = dr$; when $t = \tau$, $r = 0$; when $t \to \infty$, $r \to \infty$):
+
+$$
+= \int_0^\infty \!\left(\int_0^\infty y(r)\,e^{-s(r+\tau)}\,dr\right)x(\tau)\,d\tau
+= \int_0^\infty \!\left(\int_0^\infty y(r)\,e^{-sr}\,dr\right)e^{-s\tau}\,x(\tau)\,d\tau
+$$
+
+$$
+= \left(\int_0^\infty e^{-s\tau}\,x(\tau)\,d\tau\right)\!\left(\int_0^\infty y(r)\,e^{-sr}\,dr\right) = X(s)\,Y(s). \qquad \square
+$$
+
+---
+
+### Commutativity of Convolution
+
+::: {.callout-important}
+## Commutativity
+In general, $(x * y)(t) = (y * x)(t)$, so the operation of convolution is **commutative**.
+:::
+
+It follows from the substitution $u = t - \tau$ in the convolution integral (Logan, Section 3.3, Exercise 5).
+
+::: {.callout-tip}
+## Practical Consequence
+Because convolution is commutative, you can choose *which* function to shift when evaluating the integral. Pick whichever arrangement makes the integration simpler. In Example 1 below, shifting the constant function $1$ leads to a much shorter calculation than shifting $t^2$.
+:::
+
+---
+
+### Example 1: computing a convolution directly
+
+**Find the convolution $1 * t^2$.**
+
+Apply the definition with $x(\tau) = 1$ and $y(t - \tau) = (t-\tau)^2$:
+
+$$
+1 * t^2 = \int_0^t 1 \cdot (t - \tau)^2\,d\tau
+= \int_0^t \bigl(t^2 - 2t\tau + \tau^2\bigr)\,d\tau
+= t^2 \cdot t - 2t\!\left(\frac{t^2}{2}\right) + \frac{t^3}{3} = \frac{t^3}{3}.
+$$
+
+Notice also that the convolution of $t^2$ and $1$ (shifting the simpler function) gives the same answer with less work:
+
+$$
+t^2 * 1 = \int_0^t \tau^2 \cdot 1\,d\tau = \frac{t^3}{3}. \qquad \square
+$$
+
+---
+
+### Example 2: an inverse transform by convolution
+
+**Find** $\mathcal{L}^{-1}\!\left[\dfrac{3}{s(s^2+9)}\right]$.
+
+Notes 6 does this kind of inverse by partial fractions; here is the convolution route. Write the expression as a product of recognizable transforms:
+
+$$
+\frac{3}{s(s^2+9)} = \frac{1}{s} \cdot \frac{3}{s^2+9}.
+$$
+
+From the table: $\mathcal{L}^{-1}[1/s] = 1$ and $\mathcal{L}^{-1}[3/(s^2+9)] = \sin 3t$. Applying the convolution property:
+
+$$
+\mathcal{L}^{-1}\!\left[\frac{3}{s(s^2+9)}\right]
+= 1 * \sin 3t = \int_0^t \sin 3\tau\,d\tau
+= \frac{1}{3}(1 - \cos 3t). \qquad \square
+$$
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-convolution-check
+#| fig-cap: "Example 2: $\\mathcal{L}^{-1}[3/(s(s^2+9))] = \\frac{1}{3}(1 - \\cos 3t)$, from the convolution $1 * \\sin 3t$; SymPy's inverse transform (printed above) agrees."
+#| fig-alt: "A curve oscillating between 0 and two thirds, starting at zero."
+
+s_v = sym.Symbol('s', positive=True)
+t_v = sym.Symbol('t', positive=True)
+
+X_ex24 = sym.Integer(3) / (s_v * (s_v**2 + 9))
+x_sym  = sym.inverse_laplace_transform(X_ex24, s_v, t_v)
+x_sym_simplified = sym.simplify(x_sym)
+
+print("SymPy inverse transform of 3/[s(s²+9)]:")
+display(Math(r"\mathcal{L}^{-1}\!\left[\frac{3}{s(s^2+9)}\right] = " + sym.latex(x_sym_simplified)))
+
+t_plot = np.linspace(0, 4, 400)
+x_conv = (1/3) * (1 - np.cos(3*t_plot))
+
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(t_plot, x_conv, **EXACT,
+        label=r'$\frac{1}{3}(1-\cos 3t)$ from convolution')
+ax.axhline(0, color='0.6', lw=0.6)
+ax.set_xlabel('$t$'); ax.set_ylabel('$x(t)$')
+ax.legend(fontsize=10)
+plt.tight_layout()
+plt.show()
+```
+
+---
+
+### Example 3: a solution formula for any forcing
+
+**Solve** $x'' + k^2 x = f(t)$, $x(0) = x_0$, $x'(0) = x_1$, where $f$ is any given input function.
+
+**Step 1 — Transform:** Using $\mathcal{L}[x''] = s^2 X(s) - s\,x(0) - x'(0)$:
+
+$$
+s^2 X(s) - s\,x_0 - x_1 + k^2 X(s) = F(s).
+$$
+
+**Step 2 — Solve for $X(s)$:**
+
+$$
+X(s) = x_0\,\frac{s}{s^2 + k^2} + x_1\,\frac{1}{s^2 + k^2} + \frac{F(s)}{s^2 + k^2}.
+$$
+
+**Step 3 — Invert.** Use the table for the first two terms, and the convolution property on the last term (since $\mathcal{L}^{-1}[1/(s^2+k^2)] = (1/k)\sin kt$):
+
+$$
+\boxed{x(t) = x_0 \cos kt + \frac{x_1}{k}\sin kt + \frac{1}{k}\int_0^t f(\tau)\sin k(t-\tau)\,d\tau.}
+$$
+
+Use of the convolution is a convenient way to find the solution to a differential equation with arbitrary source term. $\square$
+
+::: {.callout-note}
+## Key Insight
+The boxed formula holds for **any** forcing function $f(t)$ — we never need to know the explicit form of $f$ to write the solution. The convolution integral absorbs all the complexity of the forcing into a single expression.
+:::
+
+---
+
+### Integral Equations
+
+The convolution property also applies to **integral equations** — equations in which the unknown function $x(t)$ appears under an integral sign. An important class takes the form
+
+$$
+x(t) = f(t) + \int_0^t k(t - \tau)\,x(\tau)\,d\tau,
+$$
+
+where $f$ and $k$ (called the *kernel*) are given. These are called **equations with a convolution kernel**. Taking the Laplace transform and recognizing the integral as a convolution:
+
+$$
+X(s) = F(s) + K(s)\,X(s) \implies X(s)\bigl(1 - K(s)\bigr) = F(s) \implies X(s) = \frac{F(s)}{1 - K(s)}.
+$$
+
+Inverting $X(s)$ then gives the solution $x(t)$. (Logan, Section 3.3, Exercises 14-17.)
+
+---
+
+
+### Convolution and the transfer function {#sec-transfer}
+
+In [Notes 8](notes_08.qmd#sec-transfer), a system at rest, $ax'' + bx' + cx = f(t)$ with $x(0) = x'(0) = 0$, has output $X(s) = K(s)F(s)$, where $K(s) = 1/(as^2+bs+c)$ is the transfer function. By the convolution property, the output in the time domain is
+$$
+x(t) = (k * f)(t) = \int_0^t k(t-\tau)\,f(\tau)\,d\tau, \qquad k = \mathcal{L}^{-1}[K].
+$$
+Read it as a running sum: the input during a short time $d\tau$ around $\tau$ is a small impulse $f(\tau)\,d\tau$, which produces the response $k(t-\tau)f(\tau)\,d\tau$ at time $t$; adding up all of them gives the output. For a unit impulse at $t_0$, the sifting property collapses the integral to $H(t-t_0)\,k(t-t_0)$, the impulse response found in Notes 8 with the switching property.
+
+---
+
+### Worked examples and practice
+
+- The [Examples for Notes 6-8](examples_06.qmd) page works three more problems: inverting a product by convolution ([Example 4](examples_06.qmd#example-4)), a solution formula for an arbitrary input ([Example 5](examples_06.qmd#example-5)), and a convolution computed directly ([Example 6](examples_06.qmd#example-6)).
+- Optional practice: Logan, Section 3.3, Exercises 1-5 and 14-17.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+
+t, s, tau, k = sym.symbols('t s tau k', positive=True)
+print("1 * t^2 =", sym.integrate((t - tau)**2, (tau, 0, t)))
+print("1 * sin 3t =", sym.simplify(sym.integrate(sym.sin(3*tau), (tau, 0, t))))
+print("L[t*t] =", sym.laplace_transform(t*t, t, s, noconds=True), " vs  L[t]^2 =", sym.laplace_transform(t, t, s, noconds=True)**2)
+f = sym.Function('f')
+xk = sym.integrate(sym.cos(tau)*sym.sin(k*(t - tau)), (tau, 0, t))/k   # Example 3 with f = cos t, zero ICs
+print("Example 3 with f = cos t, x0 = x1 = 0, k = 2:", sym.simplify(xk.subs(k, 2)), "| residual:",
+      sym.simplify(sym.diff(xk.subs(k, 2), t, 2) + 4*xk.subs(k, 2) - sym.cos(t)))
+```
+
+---
+
+## Relevant Videos
+
+### The Convolution Integral: 
+
+```{=html}
+<iframe width="560" height="315" src="https://www.youtube.com/embed/IW4Reburjpc?rel=0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+```
+
+### Convolution Again:
+
+
+```{=html}
+<iframe width="560" height="315" src="https://www.youtube.com/embed/AgKQQtEc9dk?rel=0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+```
+
+
+---
+
+## References
+
+::: {#refs}
+:::

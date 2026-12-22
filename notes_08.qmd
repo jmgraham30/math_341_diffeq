@@ -1,6 +1,6 @@
 ---
 title: "Notes 8"
-subtitle: "The Convolution Property and Impulsive Sources"
+subtitle: "Impulses and Transfer Functions"
 date: 2027-03-29
 date-format: "[Week of] MMM D"
 language: {title-block-published: "Taught"}
@@ -15,642 +15,335 @@ execute:
 #| code-fold: true
 #| code-summary: "Show the code"
 
-
 import numpy as np
 import sympy as sym
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
 from IPython.display import Math, display
-mpl.rcParams['figure.dpi'] = 150
-mpl.rcParams['axes.spines.top'] = False
-mpl.rcParams['axes.spines.right'] = False
+try:
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX, EQ_STYLE
+except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
+    import os, urllib.request
+    os.makedirs("styles", exist_ok=True)
+    for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX, EQ_STYLE
+use_style()
 
+t, s = sym.symbols('t s', positive=True)
+ILT = lambda F: sym.simplify(sym.inverse_laplace_transform(F, s, t))
 H = lambda tv, a: np.where(np.asarray(tv, dtype=float) >= a, 1.0, 0.0)
+
+def kick(rhs, t_kick, jump_index, jump, y0, t_end, n=600):
+    """Integrate a system whose state jumps at t_kick (an impulse): solve up to the kick,
+    add the jump to component jump_index, then continue."""
+    t1 = np.linspace(0, t_kick, n); t2 = np.linspace(t_kick, t_end, n)
+    s1 = solve_ivp(rhs, (0, t_kick), y0, t_eval=t1, rtol=1e-10, atol=1e-12)
+    y_mid = s1.y[:, -1].copy(); y_mid[jump_index] += jump
+    s2 = solve_ivp(rhs, (t_kick, t_end), y_mid, t_eval=t2, rtol=1e-10, atol=1e-12)
+    return np.concatenate([t1, t2]), np.concatenate([s1.y[0], s2.y[0]])
 ```
 
 ::: {.callout-note}
-**Estimated reading time:** 60–80 minutes
+**Estimated reading time:** 45–60 minutes (one and a half class days)
 :::
 
 ## Goals
 
-1. Understand the **convolution** $(x * y)(t) = \int_0^t x(\tau)\,y(t-\tau)\,d\tau$ and compute it directly from the definition.
+1. Model an **impulse** (a sudden kick, a shot of medicine) with the delta function $\delta(t-a)$, defined by the **sifting property**.
 
-2. State and apply the **convolution property** $\mathcal{L}[x * y] = X(s)\,Y(s)$ to invert products of transforms.
+2. Compute $\mathcal{L}[\delta(t-a)] = e^{-as}$ and solve initial value problems with impulses.
 
-3. Recognize that $\mathcal{L}[x(t)\,y(t)] \neq X(s)\,Y(s)$—the transform of a *product* is **not** the product of the transforms.
+3. Define the **transfer function** $K(s)$ of a system and find its **impulse response** $H(t-t_0)\,k(t-t_0)$ with the switching property.
 
-4. Use convolution to write the solution of a DE with an arbitrary forcing function as a single integral formula.
-
-5. Understand the physical motivation for **impulsive forcing** and the delta function $\delta_a(t)$.
-
-6. Define the delta function through the **sifting property** and compute $\mathcal{L}[\delta_a(t)] = e^{-as}$.
-
-7. Solve IVPs with delta-function forcing using Laplace transforms.
-
-8. Define the **transfer function** $K(s)$ and express the forced response as both a convolution and a product.
+4. Interpret an impulse response in context, with units.
 
 ::: {.callout-note}
-This material corresponds to **Sections 3.3 and 3.4** of [@logan2015first].
+This material corresponds to **Section 3.4** of [@logan2015first]. Convolution (Logan, Section 3.3) is an [additional topic](topics_06_r01.qmd) this semester and is not on the exams.
 :::
 
 ---
 
-## Section 3.3 — The Convolution Property
-
-### Motivation: What Happens to Products?
-
-Recall the **additivity property** of Laplace transforms:
-$$
-\mathcal{L}[x + y] = X(s) + Y(s).
-$$
-
-A natural next question is whether a similar rule holds for *products*. That is, if $\mathcal{L}[x] = X(s)$ and $\mathcal{L}[y] = Y(s)$, what is $\mathcal{L}[xy]$?
-
-::: {.callout-important}
-## Warning
-$$\mathcal{L}[x(t)\,y(t)] \neq X(s)\,Y(s).$$
-The Laplace transform of a **product** is **not** the product of the transforms. This is a very common error — Exercise 2 in §3.3 asks you to produce a concrete counterexample.
-:::
-
-The correct question to ask is the inverse one: *what function has Laplace transform $X(s)\,Y(s)$?* The answer — which is far from obvious — is the **convolution** of $x$ and $y$.
-
----
-
-### Definition of Convolution
-
-::: {.callout-important}
-## Definition
-Let $x(t)$ and $y(t)$ be two functions defined on $[0,\infty)$. The **convolution** of $x$ and $y$, denoted $x * y$, is the function defined by
-$$
-(x * y)(t) = \int_0^t x(\tau)\,y(t - \tau)\,d\tau.
-$$
-:::
-
-It is sometimes convenient to write the convolution as $x(t) * y(t)$.
-
-::: {.callout-note}
-## How to Read the Convolution Integral
-To evaluate $(x * y)(t)$ at a fixed time $t$, you simultaneously:
-
-- substitute $\tau$ for the argument of $x$, and
-- substitute $t - \tau$ for the argument of $y$ (this "flips and shifts" $y$),
-
-then integrate the product from $\tau = 0$ to $\tau = t$. As $\tau$ sweeps from $0$ to $t$, you are accumulating a *weighted history* of $x$ against a time-reversed copy of $y$. This weighted-memory structure arises naturally whenever a system's current state depends on its entire past — exactly the behavior modeled by differential equations with forcing.
-:::
-
----
-
-### The Convolution Property
-
-::: {.callout-important}
-## Theorem: Convolution Property of Laplace Transforms
-If $\mathcal{L}[x] = X(s)$ and $\mathcal{L}[y] = Y(s)$, then
-$$
-\mathcal{L}[x * y] = X(s)\,Y(s).
-$$
-Equivalently, in terms of the inverse transform,
-$$
-\mathcal{L}^{-1}[X(s)\,Y(s)] = (x * y)(t) = \int_0^t x(\tau)\,y(t-\tau)\,d\tau.
-$$
-:::
-
-This property is very useful because when solving a DE we often end up with a product of transforms; we may use this last expression to invert the product.
-
-**Verification.** The proof uses the multivariable calculus technique of interchanging the order of integration. Starting from the definition of $\mathcal{L}[x * y]$:
-
-$$
-\mathcal{L}\!\left[\int_0^t x(\tau)\,y(t-\tau)\,d\tau\right]
-= \int_0^\infty \!\left(\int_0^t x(\tau)\,y(t-\tau)\,d\tau\right)e^{-st}\,dt
-$$
-
-$$
-= \int_0^\infty \!\left(\int_0^t x(\tau)\,y(t-\tau)\,e^{-st}\,d\tau\right)dt
-$$
-
-**Change the order of integration.** The region of integration is $0 \le \tau \le t < \infty$, equivalently $0 \le \tau < \infty$ and $\tau \le t < \infty$:
-
-$$
-= \int_0^\infty \!\left(\int_\tau^\infty y(t-\tau)\,e^{-st}\,dt\right)x(\tau)\,d\tau
-$$
-
-**Substitute** $r = t - \tau$ ($dt = dr$; when $t = \tau$, $r = 0$; when $t \to \infty$, $r \to \infty$):
-
-$$
-= \int_0^\infty \!\left(\int_0^\infty y(r)\,e^{-s(r+\tau)}\,dr\right)x(\tau)\,d\tau
-= \int_0^\infty \!\left(\int_0^\infty y(r)\,e^{-sr}\,dr\right)e^{-s\tau}\,x(\tau)\,d\tau
-$$
-
-$$
-= \left(\int_0^\infty e^{-s\tau}\,x(\tau)\,d\tau\right)\!\left(\int_0^\infty y(r)\,e^{-sr}\,dr\right) = X(s)\,Y(s). \qquad \square
-$$
-
----
-
-### Commutativity of Convolution
-
-::: {.callout-important}
-## Remark 3.23
-In general, $(x * y)(t) = (y * x)(t)$, so the operation of convolution is **commutative**.
-:::
-
-This is proved in the exercises (Exercise 5, §3.3) via a change of variables in the convolution integral.
-
-::: {.callout-tip}
-## Practical Consequence
-Because convolution is commutative, you can choose *which* function to shift when evaluating the integral. Pick whichever arrangement makes the integration simpler. In Example 3.22 below, shifting the constant function $1$ leads to a much shorter calculation than shifting $t^2$.
-:::
-
----
-
-### Example 3.22 — Direct Computation of a Convolution
-
-**Find the convolution $1 * t^2$.**
-
-Apply the definition with $x(\tau) = 1$ and $y(t - \tau) = (t-\tau)^2$:
-
-$$
-1 * t^2 = \int_0^t 1 \cdot (t - \tau)^2\,d\tau
-= \int_0^t \bigl(t^2 - 2t\tau + \tau^2\bigr)\,d\tau
-= t^2 \cdot t - 2t\!\left(\frac{t^2}{2}\right) + \frac{t^3}{3} = \frac{t^3}{3}.
-$$
-
-Notice also that the convolution of $t^2$ and $1$ (shifting the simpler function) gives the same answer with less work:
-
-$$
-t^2 * 1 = \int_0^t \tau^2 \cdot 1\,d\tau = \frac{t^3}{3}. \qquad \square
-$$
-
----
-
-### Example 3.24 — Inverse Transform via Convolution
-
-**Find** $\mathcal{L}^{-1}\!\left[\dfrac{3}{s(s^2+9)}\right]$.
-
-We can do this by partial fractions, but here we use convolution. Write the expression as a product of recognizable transforms:
-
-$$
-\frac{3}{s(s^2+9)} = \frac{1}{s} \cdot \frac{3}{s^2+9}.
-$$
-
-From the table: $\mathcal{L}^{-1}[1/s] = 1$ and $\mathcal{L}^{-1}[3/(s^2+9)] = \sin 3t$. Applying the convolution property:
-
-$$
-\mathcal{L}^{-1}\!\left[\frac{3}{s(s^2+9)}\right]
-= 1 * \sin 3t = \int_0^t \sin 3\tau\,d\tau
-= \frac{1}{3}(1 - \cos 3t). \qquad \square
-$$
-
-```{python}
-#| code-fold: true
-#| code-summary: "Show the code"
-#| label: fig-convolution-check
-#| fig-cap: "Verification of Example 3.24. The inverse Laplace transform of $3/[s(s^2+9)]$ computed symbolically by SymPy matches $\\frac{1}{3}(1 - \\cos 3t)$ from the convolution calculation."
-
-s_v = sym.Symbol('s', positive=True)
-t_v = sym.Symbol('t', positive=True)
-
-X_ex24 = sym.Integer(3) / (s_v * (s_v**2 + 9))
-x_sym  = sym.inverse_laplace_transform(X_ex24, s_v, t_v)
-x_sym_simplified = sym.simplify(x_sym)
-
-print("SymPy inverse transform of 3/[s(s²+9)]:")
-display(Math(r"\mathcal{L}^{-1}\!\left[\frac{3}{s(s^2+9)}\right] = " + sym.latex(x_sym_simplified)))
-
-t_plot = np.linspace(0, 4, 400)
-x_conv = (1/3) * (1 - np.cos(3*t_plot))
-
-fig, ax = plt.subplots(figsize=(8, 4))
-ax.plot(t_plot, x_conv, color='steelblue', lw=2.5,
-        label=r'$\frac{1}{3}(1-\cos 3t)$ from convolution')
-ax.axhline(0, color='k', lw=0.5)
-ax.set_xlabel('$t$'); ax.set_ylabel('$x(t)$')
-ax.set_title(r'$\mathcal{L}^{-1}[3/(s(s^2+9))] = \frac{1}{3}(1-\cos 3t)$')
-ax.legend(fontsize=10)
-plt.tight_layout()
-plt.show()
-```
-
----
-
-### Example 3.25 — General Solution with Arbitrary Forcing
-
-**Solve** $x'' + k^2 x = f(t)$, $x(0) = x_0$, $x'(0) = x_1$, where $f$ is any given input function.
-
-**Step 1 — Transform:** Using $\mathcal{L}[x''] = s^2 X(s) - s\,x(0) - x'(0)$:
-
-$$
-s^2 X(s) - s\,x_0 - x_1 + k^2 X(s) = F(s).
-$$
-
-**Step 2 — Solve for $X(s)$:**
-
-$$
-X(s) = x_0\,\frac{s}{s^2 + k^2} + x_1\,\frac{1}{s^2 + k^2} + \frac{F(s)}{s^2 + k^2}.
-$$
-
-**Step 3 — Invert.** Use the table for the first two terms, and the convolution property on the last term (since $\mathcal{L}^{-1}[1/(s^2+k^2)] = (1/k)\sin kt$):
-
-$$
-\boxed{x(t) = x_0 \cos kt + \frac{x_1}{k}\sin kt + \frac{1}{k}\int_0^t f(\tau)\sin k(t-\tau)\,d\tau.}
-$$
-
-Use of the convolution is a convenient way to find the solution to a differential equation with arbitrary source term. $\square$
-
-::: {.callout-note}
-## Key Insight
-The boxed formula holds for **any** forcing function $f(t)$ — we never need to know the explicit form of $f$ to write the solution. The convolution integral absorbs all the complexity of the forcing into a single expression.
-:::
-
----
-
-### Integral Equations
-
-The convolution property also applies to **integral equations** — equations in which the unknown function $x(t)$ appears under an integral sign. An important class takes the form
-
-$$
-x(t) = f(t) + \int_0^t k(t - \tau)\,x(\tau)\,d\tau,
-$$
-
-where $f$ and $k$ (called the *kernel*) are given. These are called **equations with a convolution kernel**. Taking the Laplace transform and recognizing the integral as a convolution:
-
-$$
-X(s) = F(s) + K(s)\,X(s) \implies X(s)\bigl(1 - K(s)\bigr) = F(s) \implies X(s) = \frac{F(s)}{1 - K(s)}.
-$$
-
-Inverting $X(s)$ then gives the solution $x(t)$. See Exercises 14–17 in §3.3.
-
----
-
-## Section 3.4 — Impulsive Sources
+## Impulsive Sources
 
 ### Motivation
 
-Many physical and biological processes have source terms that act at a **single instant of time**. For example:
+Many processes have a source that acts in a **single instant**, or so briefly that its duration does not matter:
 
-- An injection of medicine (a "shot") into the bloodstream, idealized as occurring at a single instant.
-- A damped spring–mass system (shock absorber) given an impulsive force by hitting a bump in the road.
-- An electrical circuit whose switch is closed only for an instant, producing an impulsive applied voltage.
+- an injection of medicine (a "shot"), or a pill absorbed quickly;
+- a car's suspension hitting a pothole, or a hammer striking a mass on a spring;
+- a circuit whose switch is closed only for an instant.
 
-To model such phenomena we need a mathematical object that is *concentrated* at one point yet has a nonzero integral — the **delta function**.
+What matters about such a kick is its **total effect**, not its exact shape. We need a mathematical object concentrated at one time that still has a nonzero total effect: the **delta function**.
 
----
+### Building the intuition: momentum
 
-### Building the Intuition: Momentum
+A particle of mass $m$ moves on a line, with a damping force equal to its velocity $v$ and an applied force $f(t)$, starting at rest:
+$$m v' + v = f(t), \qquad v(0) = 0.$$
+Integrating over a short time interval $[a, a + \varepsilon]$ gives
+$$m\bigl[v(a+\varepsilon) - v(a)\bigr] + \int_a^{a+\varepsilon} v\,dt = \int_a^{a+\varepsilon} f(t)\,dt.$$
+The right side is the **impulse** of the force, the change in momentum it causes. For a hammer blow, the force is huge but acts only during a tiny interval, and the impulse is what we can measure. A "function" that is $1$ at $t = a$ and $0$ everywhere else has zero integral, so it would give zero impulse: a hammer that does nothing. We need a better definition.
 
-Consider a particle of mass $m$ moving along a line for $t > 0$, subject to a damping force equal to the velocity $v$ and an applied force $f(t)$, with $v(0) = 0$. By Newton's second law:
+### The rectangular impulse
 
-$$
-m v' + v = f(t), \qquad v(0) = 0.
-$$
-
-Taking the Laplace transform gives $V(s) = \dfrac{1/m}{s + 1/m}\,F(s)$, and by the convolution theorem:
-
-$$
-v(t) = \frac{1}{m}\int_0^t e^{-(t-\tau)/m}\,f(\tau)\,d\tau. \tag{3.9}
-$$
-
-Now suppose $f(t)$ is a **unit impulse** at $t = a$, denoted $\delta_a(t)$. One's first instinct is to define $\delta_a(t) = 1$ if $t = a$ and $\delta_a(t) = 0$ otherwise. But substituting this into (3.9) gives $v(t) = 0$ for all $t$ — the integrand is zero at every point except $\tau = a$, which does not affect the integral. A particle struck by a hammer that never moves is physically wrong. We need a better definition.
-
----
-
-### The Rectangular Impulse Model
-
-In elementary physics, an impulse is defined as the change of momentum $\Delta p = f(t)\,\Delta t$. For a unit impulse centered at $t = a$ acting over a small interval $(a - \varepsilon/2,\, a + \varepsilon/2)$, the momentum changes from $0$ to $1$, so
-
-$$
-\Delta p = \int_{a-\varepsilon/2}^{a+\varepsilon/2} f(t)\,dt = 1.
-$$
-
-Crucially, **this relation holds for every $\varepsilon > 0$**. We idealize the impulse as the limiting behavior of the rectangular functions
-
+A unit impulse acting during $(a - \varepsilon/2,\, a + \varepsilon/2)$ is modeled by the rectangle
 $$
 f_\varepsilon(t) = \begin{cases}
 \dfrac{1}{\varepsilon}, & a - \dfrac{\varepsilon}{2} < t < a + \dfrac{\varepsilon}{2}, \\[6pt]
 0, & \text{otherwise},
 \end{cases}
-= \frac{1}{\varepsilon}\!\left[H\!\left(t - \!\left(a - \tfrac{\varepsilon}{2}\right)\right)
-- H\!\left(t - \!\left(a + \tfrac{\varepsilon}{2}\right)\right)\right],
+\qquad \int_{-\infty}^{\infty} f_\varepsilon(t)\,dt = 1 \text{ for every } \varepsilon > 0.
 $$
-
-where $H$ is the Heaviside function. Each $f_\varepsilon$ has height $1/\varepsilon$, width $\varepsilon$, and area exactly $1$. As $\varepsilon \to 0$, the rectangle becomes infinitely tall and narrow, but **always has unit area**.
+As $\varepsilon \to 0$ the rectangle becomes taller and narrower, but its area stays $1$.
 
 ```{python}
 #| code-fold: true
 #| code-summary: "Show the code"
 #| label: fig-impulse-approx
-#| fig-cap: "The rectangular impulse $f_\\varepsilon(t)$ centered at $a=2$ for three values of $\\varepsilon$. Each rectangle has area 1. As $\\varepsilon \\to 0$, the function becomes taller and narrower, converging to the idealized delta function $\\delta_2(t)$."
+#| fig-cap: "Rectangular impulses centered at $a = 2$ for $\\varepsilon = 1$ (solid), $0.5$ (dashed) and $0.2$ (dotted). Each has area $1$; as $\\varepsilon \\to 0$ they approach the delta function $\\delta(t-2)$."
+#| fig-alt: "Three rectangles centered at t = 2 of increasing height and decreasing width, drawn solid, dashed and dotted."
 
-t_plot = np.linspace(0, 4, 2000)
+t_plot = np.linspace(0, 4, 4001)
 a = 2.0
-
-fig, ax = plt.subplots(figsize=(9, 4.5))
-colors = ['steelblue', 'darkorange', 'seagreen']
-eps_vals = [1.0, 0.5, 0.2]
-
-for eps, color in zip(eps_vals, colors):
-    f_eps = np.where((t_plot > a - eps/2) & (t_plot < a + eps/2), 1/eps, 0.0)
-    ax.plot(t_plot, f_eps, color=color, lw=2.5,
-            label=rf'$\varepsilon = {eps}$, height $= {1/eps:.1f}$')
-    ax.fill_between(t_plot, 0, f_eps, alpha=0.15, color=color)
-
-ax.axvline(a, color='gray', ls='--', lw=1.2, label='$t=a=2$')
-ax.set_xlabel('$t$'); ax.set_ylabel(r'$f_\varepsilon(t)$')
-ax.set_title(r'Rectangular impulse $f_\varepsilon(t)$ approaching $\delta_2(t)$ as $\varepsilon \to 0$')
-ax.legend(fontsize=9); ax.set_ylim(-0.2, 6)
-ax.set_xlim(0, 4)
-plt.tight_layout()
+fig, ax = plt.subplots(figsize=(8.5, 3.8))
+for eps, ls in zip([1.0, 0.5, 0.2], ["-", "--", ":"]):
+    ax.plot(t_plot, np.where((t_plot > a - eps/2) & (t_plot < a + eps/2), 1/eps, 0.0), color="black", linestyle=ls, lw=2,
+            label=rf"$\varepsilon = {eps:g}$ (height ${1/eps:g}$)")
+ax.set_xlabel("Time $t$"); ax.set_ylabel(r"$f_\varepsilon(t)$"); ax.set_ylim(-0.2, 5.8); ax.legend(fontsize=9)
 plt.show()
 ```
 
----
+### The delta function and the sifting property
 
-### The Delta Function — The Sifting Property
-
-The unit impulsive force is not a function in the classical sense. In the mid-twentieth century it was shown rigorously that it belongs to a class of **generalized functions** whose actions are not defined pointwise, but rather by how they behave when integrated against other functions.
+The limit is not a function in the usual sense; it is a **generalized function**, defined by what it does inside an integral.
 
 ::: {.callout-important}
-## Definition: The Unit Impulse (Delta Function)
-The **unit impulse** $\delta_a(t)$ at $t = a$ is defined by the **sifting property**:
+## Definition: the unit impulse (delta function)
+The **unit impulse at $t = a$**, written $\delta(t-a)$ (or $\delta_a(t)$), is defined by the **sifting property**:
 $$
-\int_0^\infty \delta_a(t)\,\phi(t)\,dt = \phi(a),
+\int_0^\infty \delta(t-a)\,\phi(t)\,dt = \phi(a), \qquad a > 0,
 $$
-for any continuous function $\phi(t)$. That is, integrating $\delta_a$ against $\phi$ *sifts out* the value of $\phi$ at $t = a$.
+for every continuous function $\phi$. An impulse of size $f_0$ is written $f_0\,\delta(t-a)$.
 :::
 
-The notation $\delta(t - a)$ is also common. If an impulse has magnitude $f_0$ instead of 1, we write $f_0\,\delta_a(t)$.
+Averaging $\phi$ against $f_\varepsilon$ gives the average of $\phi$ over a tiny interval around $a$, which tends to $\phi(a)$; that is where the definition comes from.
 
-Over a variable upper limit, the sifting property gives:
+::: {.check-box}
+**Units check.** Since $\int \delta(t-a)\,dt = 1$ (no units), $\delta(t-a)$ has units of 1/(units of $t$). In $m x'' + bx' + kx = f_0\,\delta(t-a)$ with forces in newtons, $f_0$ is in N·s: it is the impulse, the momentum delivered.
+:::
 
+### The transform of the delta function
+
+The sifting property with $\phi(t) = e^{-st}$ gives
 $$
-\int_0^t \delta_a(\tau)\,\phi(t - \tau)\,d\tau = H(t-a)\,\phi(a),
+\mathcal{L}[\delta(t-a)] = \int_0^\infty \delta(t-a)\,e^{-st}\,dt = e^{-as}, \qquad \mathcal{L}[\delta(t)] = 1.
 $$
+The rectangles give the same answer: $\mathcal{L}[f_\varepsilon] = e^{-as}\,\dfrac{\sinh(\varepsilon s/2)}{\varepsilon s/2} \to e^{-as}$ as $\varepsilon \to 0$, since $\sinh u/u \to 1$.
 
-which equals $\phi(a)$ for $t > a$ and $0$ for $t < a$.
-
-**Verification for the velocity problem.** Using this sifting property back in equation (3.9), for $t > a$:
-
+Back to the particle: with $f = \delta(t-a)$, transforming $mv' + v = \delta(t-a)$ gives $(ms + 1)V = e^{-as}$, so
 $$
-v(t) = \frac{1}{m}\int_0^t e^{-(t-\tau)/m}\,\delta_a(\tau)\,d\tau = \frac{1}{m}\,H(t-a)\,e^{-(t-a)/m}.
+V(s) = e^{-as}\,\frac{1/m}{s + 1/m} \quad\Longrightarrow\quad v(t) = \frac{1}{m}\,H(t-a)\,e^{-(t-a)/m}
 $$
-
-This is correct: $v(t) = 0$ up until $t = a$ (no force), the velocity jumps to $1/m$ at $t = a$, and then decays exponentially.
+by the switching property. The particle is at rest until $t = a$; then its velocity **jumps** to $1/m$ (momentum $1$, the impulse) and decays. That is what a hammer blow should do.
 
 ---
 
-### Laplace Transform of the Delta Function
+## Initial Value Problems with Impulses {#sec-impulse-ivps}
 
-Using the sifting property with $\phi(t) = e^{-st}$:
+The three-step method of Notes 7 works unchanged; each impulse contributes an $e^{-as}$, and the switching property turns it into a delayed piece.
 
-$$
-\mathcal{L}[\delta_a(t)] = \int_0^\infty \delta_a(t)\,e^{-st}\,dt = e^{-as}.
-$$
+**Example 1 (Logan, Example 3.26).** Solve $x'' + x' = \delta(t-2)$, $x(0) = x'(0) = 0$.
 
-::: {.callout-important}
-## Laplace Transform Formulas for the Delta Function
-$$
-\mathcal{L}[\delta_a(t)] = e^{-as}, \quad a \ge 0.
-$$
-For an impulse at the origin ($a = 0$):
-$$
-\mathcal{L}[\delta_0(t)] = 1, \qquad \mathcal{L}^{-1}[1] = \delta_0(t).
-$$
-:::
+**Transform and solve:** $s^2X + sX = e^{-2s}$, so $X(s) = e^{-2s}\,\dfrac{1}{s(s+1)}$.
 
-We can also derive this via the rectangular approximation. Computing $\mathcal{L}[f_\varepsilon(t)]$ and taking $\varepsilon \to 0$:
-
+**Invert:** $\dfrac{1}{s(s+1)} = \dfrac{1}{s} - \dfrac{1}{s+1} \longrightarrow 1 - e^{-t}$, and the switching property gives
 $$
-\mathcal{L}[f_\varepsilon(t)]
-= \frac{1}{\varepsilon s}\,e^{-as}\!\left(e^{\varepsilon s/2} - e^{-\varepsilon s/2}\right)
-= e^{-as}\,\frac{\sinh(\varepsilon s/2)}{\varepsilon s/2}.
+\boxed{x(t) = H(t-2)\bigl(1 - e^{-(t-2)}\bigr).}
 $$
-
-By l'Hôpital's rule, $\lim_{\varepsilon \to 0} \sinh(\varepsilon s/2)/(\varepsilon s/2) = \lim_{\varepsilon \to 0}\cosh(\varepsilon s/2) = 1$, so
-$\lim_{\varepsilon \to 0}\mathcal{L}[f_\varepsilon(t)] = e^{-as}$, confirming $\mathcal{L}[\delta_a(t)] = e^{-as}$.
-
----
-
-### Example 3.26 — Solving an IVP with a Delta Function
-
-**Solve** $x'' + x' = \delta_2(t)$, $x(0) = x'(0) = 0$, with a unit impulse applied at $t = 2$.
-
-**Step 1 — Transform.** Using $\mathcal{L}[\delta_2(t)] = e^{-2s}$:
-$$
-s^2 X(s) + s\,X(s) = e^{-2s} \implies X(s) = \frac{e^{-2s}}{s(s+1)}.
-$$
-
-**Step 2 — Identify the base transform.** From the table (or partial fractions):
-$$
-\mathcal{L}^{-1}\!\left[\frac{1}{s(s+1)}\right] = 1 - e^{-t}.
-$$
-
-**Step 3 — Apply the switching property.** Because of the factor $e^{-2s}$:
-$$
-x(t) = \mathcal{L}^{-1}\!\left[\frac{e^{-2s}}{s(s+1)}\right]
-= \bigl(1 - e^{-(t-2)}\bigr)\,H(t-2).
-$$
-
-The initial conditions are zero, so the solution is zero up until $t = 2$, when the impulse occurs. At that time the solution increases toward $1$ as $t \to \infty$. $\square$
-
-This can also be obtained using the convolution property and the sifting property of delta functions:
-$$
-x(t) = \mathcal{L}^{-1}\!\left[\frac{1}{s(s+1)}\right] * \mathcal{L}^{-1}[e^{-2s}]
-= (1 - e^{-t}) * \delta_2(t)
-= \int_0^t (1 - e^{-(t-\tau)})\,\delta_2(\tau)\,d\tau
-= H(t-2)\bigl(1 - e^{-(t-2)}\bigr).
-$$
+The system is at rest until the kick at $t = 2$; then $x'$ jumps to $1$ and $x$ rises toward $1$.
 
 ```{python}
 #| code-fold: true
 #| code-summary: "Show the code"
 #| label: fig-ex326
-#| fig-cap: "Solution of Example 3.26: $x(t) = H(t-2)(1 - e^{-(t-2)})$. The system is at rest until the impulse fires at $t=2$, after which the solution rises and approaches $1$ as $t \\to \\infty$. Red dots confirm the Laplace result against a numerical integration."
+#| fig-cap: "Example 1: $x(t) = H(t-2)(1 - e^{-(t-2)})$ (solid). Circles: a numerical solution in which the impulse is a jump of $1$ in $x'$ at $t = 2$. The dashed line marks the kick; the dotted line the limit $x = 1$."
+#| fig-alt: "A curve at zero until t = 2, then rising toward a dotted line at 1, with circles on it and a dashed vertical line at t = 2."
 
 t_plot = np.linspace(0, 10, 600)
-x_anal = H(t_plot, 2) * (1 - np.exp(-(t_plot - 2)))
-
-def ode_326(tv, y):
-    # x'' + x' = delta_2(t) approximated by a narrow pulse
-    eps = 0.05
-    f = (1/eps) if abs(tv - 2.0) < eps/2 else 0.0
-    return [y[1], f - y[1]]
-
-sol_326 = solve_ivp(ode_326, (0, 10), [0.0, 0.0],
-                   dense_output=True, max_step=0.01)
-t_dots = np.linspace(0.1, 10, 30)
-
-fig, ax = plt.subplots(figsize=(9, 4.5))
-ax.plot(t_plot, x_anal, color='steelblue', lw=2.5,
-        label=r'$x(t) = H(t-2)(1-e^{-(t-2)})$')
-ax.plot(t_dots, sol_326.sol(t_dots)[0], 'ro', markersize=5,
-        label='Numerical (narrow-pulse approximation)')
-ax.axvline(2, color='gray', ls='--', lw=1.2, label='$t=2$ (impulse)')
-ax.axhline(1, color='gray', ls=':', lw=1.2, label='Limiting value $x=1$')
-ax.axhline(0, color='k', lw=0.5)
-ax.set_xlabel('$t$'); ax.set_ylabel('$x(t)$')
-ax.set_title(r"Example 3.26: $x''+x'=\delta_2(t)$, $x(0)=x'(0)=0$")
-ax.legend(fontsize=9)
-plt.tight_layout()
+tn, xn = kick(lambda tt, y: [y[1], -y[1]], 2.0, 1, 1.0, [0.0, 0.0], 10.0)
+fig, ax = plt.subplots(figsize=(8.5, 3.6))
+ax.plot(t_plot, H(t_plot, 2)*(1 - np.exp(-(t_plot - 2))), **EXACT, label="Laplace solution")
+ax.plot(tn[::50], xn[::50], linestyle="none", marker="o", color="0.35", markersize=5, label="numerical (jump in $x'$)")
+ax.axvline(2, color="0.6", linestyle="--", lw=1); ax.axhline(1, **EQ_STYLE)
+ax.set_xlabel("Time $t$"); ax.set_ylabel("$x(t)$"); ax.legend(fontsize=9, loc="lower right")
 plt.show()
+```
+
+**Example 2: an impulse with nonzero initial conditions.** Solve $x'' + 2x' + 2x = \delta(t-2)$, $x(0) = 1$, $x'(0) = -1$.
+
+**Transform**, with every initial-condition term:
+$$\bigl[s^2X - s + 1\bigr] + 2\bigl[sX - 1\bigr] + 2X = e^{-2s} \;\Longrightarrow\; (s^2 + 2s + 2)X = s + 1 + e^{-2s}.$$
+
+**Invert:** $s^2 + 2s + 2 = (s+1)^2 + 1$, so
+$$X(s) = \frac{s+1}{(s+1)^2+1} + e^{-2s}\,\frac{1}{(s+1)^2+1} \;\longrightarrow\; x(t) = e^{-t}\cos t + H(t-2)\,e^{-(t-2)}\sin(t-2).$$
+The first term is the free motion from the initial conditions; the second is the response to the kick, switched on at $t = 2$. Because the equation is linear, the two responses simply add.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+
+print("Momentum example (m = 2, a = 2):", ILT(sym.exp(-2*s)/(2*s + 1)))
+print("Example 1:", ILT(sym.exp(-2*s)/(s*(s + 1))))
+print("Example 2:", ILT((s + 1 + sym.exp(-2*s))/(s**2 + 2*s + 2)))
+eps, a_ = sym.symbols('epsilon a', positive=True)
+print("rectangle limit:", sym.limit(sym.exp(-a_*s)*sym.sinh(eps*s/2)/(eps*s/2), eps, 0))
 ```
 
 ---
 
-### An Input–Output Approach
+## Transfer Functions and Impulse Responses {#sec-transfer}
 
-Many problems in electrical and chemical engineering can be characterized as **input–output systems**: a forcing function (the *input*) drives a differential equation, and the solution (the *output*) is what we observe.
-
-The simplest example is the linear second-order DE with zero initial conditions,
-
+Many systems are naturally described as **input-output** systems: a forcing $f(t)$ (the input) drives the equation, and the solution (the output) is what we observe. Take the system at rest:
 $$
-ax'' + bx' + cx = f(t), \qquad x(0) = x'(0) = 0. \tag{3.11–3.12}
+ax'' + bx' + cx = f(t), \qquad x(0) = x'(0) = 0.
 $$
-
-Here $f(t)$ is the **input** and the solution $x(t)$, called the **forced response**, is the output. Taking the Laplace transform and solving for $X(s)$:
-
+Transforming gives $(as^2 + bs + c)X(s) = F(s)$, so
 $$
-X(s) = K(s)\,F(s),
+X(s) = K(s)\,F(s), \qquad K(s) = \frac{1}{as^2 + bs + c}.
 $$
-
-where $F(s) = \mathcal{L}[f(t)]$ and
 
 ::: {.callout-important}
-## Transfer Function
+## Transfer function and impulse response
+The **transfer function** of the system is $K(s) = \dfrac{1}{as^2 + bs + c}$; in the transform domain the output is the input **multiplied** by $K(s)$. Its inverse $k(t) = \mathcal{L}^{-1}[K(s)]$ is the **impulse response**: the output when the input is a unit impulse at $t = 0$ (since $\mathcal{L}[\delta(t)] = 1$, $X = K$).
+
+For a unit impulse at $t = t_0$, $F(s) = e^{-t_0s}$, so $X(s) = e^{-t_0s}K(s)$ and, by the switching property,
 $$
-K(s) = \frac{1}{as^2 + bs + c}.
+x(t) = H(t-t_0)\,k(t-t_0).
 $$
-The function $K(s)$ is called the **transfer function** of the system. Knowing $K(s)$ gives complete knowledge of the response of the system to any input.
+The response to a kick at time $t_0$ is the impulse response, delayed to start at $t_0$.
 :::
 
-It follows by the convolution property that the forced response in the time domain is:
+The transfer function depends only on the system ($a$, $b$, $c$), not on the input, so it describes the system completely: its poles (the roots of $as^2 + bs + c$) say whether the system's response oscillates and how fast it dies out. In the time domain, the output for a general input is a "running weighted sum" of the impulse response called a **convolution**; see the additional topic [Convolution](topics_06_r01.qmd).
 
+**Example 3 (Logan, Example 3.28): the impulse response of a damped spring.** Find the response of $x'' + 2x' + 5x = \delta(t - t_0)$, $x(0) = x'(0) = 0$.
+
+The transfer function is
 $$
-x(t) = k(t) * f(t) = \int_0^t k(t-\tau)\,f(\tau)\,d\tau,
+K(s) = \frac{1}{s^2 + 2s + 5} = \frac{1}{2}\cdot\frac{2}{(s+1)^2 + 4}, \qquad k(t) = \tfrac12\,e^{-t}\sin 2t.
 $$
-
-where $k(t) = \mathcal{L}^{-1}[K(s)]$. Note the contrasting but parallel representations of the forced response:
-
+So the response to a kick at $t_0$ is
 $$
-x(t) = k(t) * f(t) \quad \text{(time domain)}, \qquad X(s) = K(s)\,F(s) \quad \text{(transform domain)}.
+x(t) = H(t - t_0)\,\tfrac{1}{2}\,e^{-(t-t_0)}\sin 2(t - t_0):
 $$
-
-Convolution in the time domain corresponds to simple *multiplication* in the transform domain.
-
----
-
-### Example 3.27 — Impulse Response
-
-**(Impulse response.)** If $f(t) = \delta_{t_0}(t)$, then in the transform domain the impulse response is $X(s) = K(s)\,e^{-t_0 s}$. In the time domain, using the sifting property:
-
-$$
-x(t) = k(t) * \delta_{t_0}(t) = \int_0^t k(t-\tau)\,\delta_{t_0}(\tau)\,d\tau = H(t-t_0)\,k(t-t_0). \qquad \square
-$$
-
-The **impulse response** is a time-shifted copy of $k(t)$, activated at $t = t_0$.
-
----
-
-### Example 3.28 — Impulse Response for a Damped Oscillator
-
-**Find the impulse response** for:
-$$
-x'' + 2x' + 5x = \delta_{t_0}(t), \qquad x(0) = x'(0) = 0.
-$$
-
-The transfer function is:
-
-$$
-K(s) = \frac{1}{s^2 + 2s + 5} = \frac{1}{2}\cdot\frac{2}{(s+1)^2 + 4},
-$$
-
-so $k(t) = \mathcal{L}^{-1}[K(s)] = \tfrac{1}{2}\,e^{-t}\sin 2t$. By Example 3.27:
-
-$$
-x(t) = H(t - t_0)\,\frac{1}{2}\,e^{-(t-t_0)}\sin 2(t - t_0).
-$$
-
-This impulse response is zero up to time $t = t_0$ and then is a **damped oscillation** for $t > t_0$. $\square$
+nothing until the kick, then a damped oscillation.
 
 ```{python}
 #| code-fold: true
 #| code-summary: "Show the code"
 #| label: fig-ex328
-#| fig-cap: "Impulse response from Example 3.28 with $t_0 = 2$: $x(t) = \\frac{1}{2}H(t-2)e^{-(t-2)}\\sin 2(t-2)$. The system is at rest until the impulse at $t=2$, then responds with a decaying oscillation. Red dots confirm against numerical integration."
+#| fig-cap: "Example 3 with $t_0 = 2$: the impulse response $\\tfrac12H(t-2)e^{-(t-2)}\\sin 2(t-2)$ (solid) and a numerical solution with a jump of $1$ in $x'$ at $t = 2$ (circles)."
+#| fig-alt: "A curve at zero until t = 2, then a damped oscillation that dies out by about t = 6, with circles on it."
 
 t0 = 2.0
-t_plot = np.linspace(0, 10, 600)
-x_anal = H(t_plot, t0) * 0.5 * np.exp(-(t_plot - t0)) * np.sin(2*(t_plot - t0))
-
-def ode_328(tv, y):
-    eps = 0.05
-    f = (1/eps) if abs(tv - t0) < eps/2 else 0.0
-    return [y[1], f - 2*y[1] - 5*y[0]]
-
-sol_328 = solve_ivp(ode_328, (0, 10), [0.0, 0.0],
-                   dense_output=True, max_step=0.01)
-t_dots = np.linspace(0.1, 10, 35)
-
-fig, ax = plt.subplots(figsize=(9, 4.5))
-ax.plot(t_plot, x_anal, color='steelblue', lw=2.5,
-        label=r'$\frac{1}{2}H(t-2)e^{-(t-2)}\sin 2(t-2)$')
-ax.plot(t_dots, sol_328.sol(t_dots)[0], 'ro', markersize=5,
-        label='Numerical check')
-ax.axvline(t0, color='gray', ls='--', lw=1.2, label=f'$t_0={t0}$ (impulse)')
-ax.axhline(0, color='k', lw=0.5)
-ax.set_xlabel('$t$'); ax.set_ylabel('$x(t)$')
-ax.set_title(r"Example 3.28: $x''+2x'+5x=\delta_2(t)$, $x(0)=x'(0)=0$")
-ax.legend(fontsize=9)
-plt.tight_layout()
+t_plot = np.linspace(0, 8, 600)
+tn, xn = kick(lambda tt, y: [y[1], -2*y[1] - 5*y[0]], t0, 1, 1.0, [0.0, 0.0], 8.0)
+fig, ax = plt.subplots(figsize=(8.5, 3.6))
+ax.plot(t_plot, H(t_plot, t0)*0.5*np.exp(-(t_plot - t0))*np.sin(2*(t_plot - t0)), **EXACT, label="impulse response")
+ax.plot(tn[::40], xn[::40], linestyle="none", marker="o", color="0.35", markersize=5, label="numerical (jump in $x'$)")
+ax.axvline(t0, color="0.6", linestyle="--", lw=1); ax.axhline(0, color="0.6", lw=0.6)
+ax.set_xlabel("Time $t$"); ax.set_ylabel("$x(t)$"); ax.legend(fontsize=9)
 plt.show()
+```
+
+::: {.interpret-box}
+**What does this mean?** If this is a 1 kg mass on a spring ($k = 5$ N/m, $b = 2$ kg/s, $x$ in m) struck by a hammer delivering an impulse of 1 N·s at $t_0$, the mass starts moving with velocity 1 m/s, swings out at most about 0.26 m (at $t - t_0 \approx 0.55$ s), and oscillates with period $\pi$ s while the envelope $\tfrac12 e^{-(t-t_0)}$ dies out (to 1% of its start in under 5 s). A hammer blow twice as hard gives exactly twice the response: for a linear system, the impulse response scaled by the impulse.
+:::
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+
+print("k(t) =", ILT(1/(s**2 + 2*s + 5)))
+print("kick at t0 = 2:", ILT(sym.exp(-2*s)/(s**2 + 2*s + 5)))
+tt = np.linspace(0, 3, 30001); print("largest displacement:", round(float(np.max(0.5*np.exp(-tt)*np.sin(2*tt))), 3), "m")
 ```
 
 ---
 
-## Summary
-
-**Convolution:**
+## Summary {#sec-summary}
 
 | Concept | Formula |
 |---|---|
-| Definition | $(x*y)(t) = \displaystyle\int_0^t x(\tau)\,y(t-\tau)\,d\tau$ |
-| Convolution property | $\mathcal{L}[x*y] = X(s)\,Y(s)$ |
-| Inverse form | $\mathcal{L}^{-1}[X(s)\,Y(s)] = (x*y)(t)$ |
-| Commutativity | $(x*y)(t) = (y*x)(t)$ |
+| Sifting property | $\displaystyle\int_0^\infty \delta(t-a)\,\phi(t)\,dt = \phi(a)$ |
+| Transform of an impulse | $\mathcal{L}[\delta(t-a)] = e^{-as}$, $\;\mathcal{L}[\delta(t)] = 1$ |
+| Units | $\delta(t-a)$ has units 1/time; $f_0\,\delta(t-a)$ delivers impulse $f_0$ |
+| Transfer function (system at rest) | $K(s) = \dfrac{1}{as^2+bs+c}$, $\;X(s) = K(s)F(s)$ |
+| Impulse response | $k(t) = \mathcal{L}^{-1}[K(s)]$; kick at $t_0$: $\;H(t-t_0)\,k(t-t_0)$ |
 
-**Delta function and transfer function:**
-
-| Concept | Formula |
-|---|---|
-| Sifting property | $\displaystyle\int_0^\infty \delta_a(t)\,\phi(t)\,dt = \phi(a)$ |
-| Laplace transform | $\mathcal{L}[\delta_a(t)] = e^{-as}$ |
-| Inverse | $\mathcal{L}^{-1}[e^{-as}] = \delta_a(t)$ |
-| Transfer function | $K(s) = 1/(as^2+bs+c)$ |
-| Forced response (transform) | $X(s) = K(s)\,F(s)$ |
-| Forced response (time) | $x(t) = k(t)*f(t) = \displaystyle\int_0^t k(t-\tau)\,f(\tau)\,d\tau$ |
+- An impulse makes the **velocity** jump (by impulse/mass); the position stays continuous.
+- Impulse responses and responses to initial conditions **add**, because the equation is linear.
 
 These notes are also viewable as a slide deck presentation: [Open slides in full screen](https://math341diffeq.netlify.app/notes_08_slides){target="_blank"}
 
 ::: {.callout-note}
-**Next:** Linear Systems of Differential Equations — Logan Chapter 4.
+**Next:** [Notes 9](notes_09.qmd): systems of differential equations and the linear algebra of $2\times2$ matrices.
 :::
 
 ---
 
+## Exam-Style Problems {#sec-exam-style}
+
+::: {.exam-style}
+**Exam-style** · S3.4 · about 6 min
+
+A 1 kg mass on a spring with $k = 9$ N/m (no damping) is pulled $0.1$ m from rest and released. At $t = 2$ s it is struck by a hammer that delivers an impulse of $3$ N·s:
+$$x'' + 9x = 3\,\delta(t-2), \qquad x(0) = 0.1, \quad x'(0) = 0,$$
+with $x$ in m and $t$ in s. Solve for $x(t)$. What happens to the mass's velocity at $t = 2$?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+Transform: $\bigl[s^2X - 0.1s - 0\bigr] + 9X = 3e^{-2s}$, so
+$$X(s) = 0.1\,\frac{s}{s^2+9} + e^{-2s}\,\frac{3}{s^2+9} \;\longrightarrow\; x(t) = 0.1\cos 3t + H(t-2)\sin 3(t-2)\ \text{m}.$$
+At $t = 2$ the velocity jumps by $3$ m/s (impulse $3$ N·s divided by mass $1$ kg); the position does not jump. Afterwards the motion is the sum of the original oscillation and the one started by the hammer, both with frequency 3 rad/s.
+:::
+
+::: {.exam-style}
+**Exam-style** · S3.4 · about 8 min
+
+A drug taken by mouth is absorbed into the blood at rate $a = 3$ per hour and eliminated at rate $e = 1$ per hour. With the dose modeled as an impulse, the amount $B$ (mg) in the blood satisfies
+$$B'' + 4B' + 3B = 600\,\delta(t-t_0), \qquad B(0) = B'(0) = 0$$
+for a 200 mg pill taken at time $t_0$ (hours).
+
+(a) Find the transfer function $K(s)$ and the impulse response $k(t)$.
+
+(b) A patient takes one pill at $t = 0$ and another at $t = 6$. Write $B(t)$.
+
+(c) What does this mean? When is the amount largest after the first pill, and how much is left when the second is taken?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+**(a)** $K(s) = \dfrac{1}{s^2 + 4s + 3} = \dfrac{1}{(s+1)(s+3)} = \dfrac{1/2}{s+1} - \dfrac{1/2}{s+3}$, so $k(t) = \tfrac12\bigl(e^{-t} - e^{-3t}\bigr)$.
+
+**(b)** The input is $600\,\delta(t) + 600\,\delta(t-6)$, so $B(s) = 600(1 + e^{-6s})K(s)$ and
+$$B(t) = 300\bigl(e^{-t} - e^{-3t}\bigr) + 300\,H(t-6)\bigl(e^{-(t-6)} - e^{-3(t-6)}\bigr)\ \text{mg}.$$
+
+**(c)** After the first pill, $B' = 300(-e^{-t} + 3e^{-3t}) = 0$ when $e^{2t} = 3$, at $t = \tfrac12\ln 3 \approx 0.55$ h, with $B \approx 115$ mg. By $t = 6$ only about $300e^{-6} \approx 0.7$ mg is left, so the second pill's response is essentially a repeat of the first: the doses do not build up when they are this far apart.
+:::
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+
+print("hammer:", ILT((sym.Rational(1, 10)*s + 3*sym.exp(-2*s))/(s**2 + 9)))
+print("k(t):", ILT(1/((s + 1)*(s + 3))))
+print("two pills:", ILT(600*(1 + sym.exp(-6*s))/((s + 1)*(s + 3))))
+tp = np.log(3)/2; print("peak at", round(tp, 3), "h:", round(300*(np.exp(-tp) - np.exp(-3*tp)), 1), "mg;  left at t = 6:", round(300*(np.exp(-6) - np.exp(-18)), 2), "mg")
+```
+
+---
+
 ## Relevant Videos
-
-### The Convolution Integral: 
-
-```{=html}
-<iframe width="560" height="315" src="https://www.youtube.com/embed/IW4Reburjpc?rel=0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-```
-
-### Convolution Again:
-
-
-```{=html}
-<iframe width="560" height="315" src="https://www.youtube.com/embed/AgKQQtEc9dk?rel=0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-```
 
 ### The Dirac Delta Function: 
 
