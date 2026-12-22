@@ -1,6 +1,6 @@
 ---
 title: "Notes 10"
-subtitle: "The Eigenvalue Problem and Solving Linear Systems"
+subtitle: "Solving Linear Systems with Eigenvalues"
 date: 2027-04-12
 date-format: "[Week of] MMM D [(continues the following week)]"
 language: {title-block-published: "Taught"}
@@ -27,227 +27,52 @@ mpl.rcParams['axes.spines.right'] = False
 ```
 
 ::: {.callout-note}
-**Estimated reading time:** 80–100 minutes
+**Estimated reading time:** 60–80 minutes
 :::
 
 ## Goals
 
 In this section, we will:
 
-1. Motivate the **eigenvalue ansatz** $\mathbf{x} = \mathbf{v}e^{\lambda t}$ by observing that exponential solutions cancel cleanly in the system $\mathbf{x}' = A\mathbf{x}$.
+1. Recall from [Notes 9](notes_09.qmd) that each eigenpair $\lambda, \mathbf{v}$ of $A$ gives a solution $\mathbf{x} = e^{\lambda t}\mathbf{v}$ of $\mathbf{x}' = A\mathbf{x}$.
 
-2. Define **eigenvalues**, **eigenvectors**, and **eigenpairs** of a $2\times 2$ matrix $A$, and connect each eigenpair to a solution of $\mathbf{x}' = A\mathbf{x}$.
+2. Classify and solve linear systems for the three cases of eigenvalues: **real and unequal**, **complex conjugates**, and **real and equal** (including the deficient case).
 
-3. Solve the **algebraic eigenvalue problem** via the characteristic equation $\lambda^2 - (\text{tr}\,A)\lambda + \det A = 0$ and the system $(A - \lambda I)\mathbf{v} = \mathbf{0}$.
+3. Interpret each case geometrically through the **phase plane**, identifying saddle points, stable and unstable nodes, spiral points, and centers.
 
-4. Classify and solve linear systems for the three cases of eigenvalues: **real and unequal**, **complex conjugates**, and **real and equal** (including the deficient case).
-
-5. Interpret each case geometrically through the **phase plane**, identifying saddle points, stable and unstable nodes, spiral points, and centers.
-
-6. Demonstrate the use of SymPy and `solve_ivp` to compute eigenpairs, write general solutions, and plot phase portraits.
+4. Demonstrate the use of SymPy and `solve_ivp` to compute eigenpairs, write general solutions, and plot phase portraits.
 
 ::: {.callout-note}
-This material corresponds to **Sections 4.3 and 4.4** of [@logan2015first].
+This material corresponds to **Section 4.4** of [@logan2015first]; the eigenvalue problem of Section 4.3 is in [Notes 9](notes_09.qmd).
 :::
 
 ---
 
-## Section 4.3 — The Eigenvalue Problem
+## Recap: The Eigenvalue Problem (Notes 9) {#sec-recap}
 
-### Motivation: Exponential Solutions
+[Notes 9](notes_09.qmd#sec-eigen) introduced eigenvalues and eigenvectors; here is what we use from it.
 
-We wish to solve the two-dimensional linear system
-
+- Trying $\mathbf{x}(t) = e^{\lambda t}\mathbf{v}$ in $\mathbf{x}' = A\mathbf{x}$ gives a solution exactly when $A\mathbf{v} = \lambda\mathbf{v}$ with $\mathbf{v} \neq \mathbf{0}$: **each eigenpair gives a solution.**
+- The eigenvalues solve the characteristic equation
 $$
-\mathbf{x}' = A\mathbf{x}, \tag{4.26}
+\lambda^2 - (\operatorname{tr}A)\,\lambda + \det A = 0,
 $$
+and each eigenvector solves $(A - \lambda I)\mathbf{v} = \mathbf{0}$ (one row is enough); check $A\mathbf{v} = \lambda\mathbf{v}$.
+- Any nonzero multiple of an eigenvector is again an eigenvector.
+- **Eigenvectors for unequal eigenvalues are independent.** (If $\mathbf{v}_2 = c\mathbf{v}_1$, applying $A$ gives $\lambda_2 c\mathbf{v}_1 = \lambda_1 c\mathbf{v}_1$, so $c(\lambda_1 - \lambda_2)\mathbf{v}_1 = \mathbf{0}$, impossible when $\lambda_1 \neq \lambda_2$.)
 
-where $A$ is a constant $2\times 2$ matrix and $\mathbf{x}(t) = (x(t),\, y(t))^T$. From our experience with scalar constant-coefficient ODEs, a solution $x(t)$, $y(t)$ and its derivatives must have the **same form** if all terms are to cancel when substituted into the equation. Exponential functions satisfy this criterion. We therefore attempt a solution of the form
+Two eigenvalue problems used below, worked as in Notes 9:
 
-$$
-\mathbf{x} = \mathbf{v}e^{\lambda t}, \tag{4.27}
-$$
+**Example 4.27 (real, unequal).** $A = \begin{pmatrix} 1 & 1 \\ 4 & 1 \end{pmatrix}$: $\operatorname{tr}A = 2$, $\det A = -3$, so $\lambda^2 - 2\lambda - 3 = (\lambda + 1)(\lambda - 3) = 0$. For $\lambda_1 = -1$, row 1 of $A + I$ gives $2v_1 + v_2 = 0$, so $\mathbf{v}_1 = (1, -2)$; for $\lambda_2 = 3$, row 1 of $A - 3I$ gives $-2v_1 + v_2 = 0$, so $\mathbf{v}_2 = (1, 2)$.
 
-where $\lambda$ is a constant scalar and $\mathbf{v}$ is a nonzero constant vector, both to be determined. Substituting $\mathbf{x} = \mathbf{v}e^{\lambda t}$ and $\mathbf{x}' = \lambda \mathbf{v}e^{\lambda t}$ into (4.26) gives
-
-$$
-\lambda \mathbf{v}e^{\lambda t} = A(\mathbf{v}e^{\lambda t}),
-$$
-
-and since $e^{\lambda t} \neq 0$ we may cancel it to obtain the purely algebraic condition
-
-$$
-A\mathbf{v} = \lambda\mathbf{v}. \tag{4.28}
-$$
-
-Therefore, if some $\lambda$ and $\mathbf{v}$ can be found satisfying (4.28), then $\mathbf{x}(t) = \mathbf{v}e^{\lambda t}$ is a solution of (4.26). We have reduced a differential equations problem to an algebraic one.
-
----
-
-### Eigenvalues, Eigenvectors, and Eigenpairs
-
-::: {.callout-important}
-## Remark 4.26 — Eigenvalue Problem
-A nonzero constant vector $\mathbf{v}$ is an **eigenvector** of $A$ if $A\mathbf{v} = \lambda\mathbf{v}$ for some scalar $\lambda$. The scalar $\lambda$ is called an **eigenvalue** of $A$. The pair $\lambda,\,\mathbf{v}$ is called an **eigenpair**. Every eigenpair of $A$ gives a solution $\mathbf{x}(t) = \mathbf{v}e^{\lambda t}$ of $\mathbf{x}' = A\mathbf{x}$.
-:::
-
-Geometrically, the eigenvalue problem (4.28) says: the matrix $A$ represents a linear transformation acting on vectors; an eigenvector is a special vector that $A$ transforms to a **scalar multiple of itself** — that multiple being the eigenvalue $\lambda$.
-
----
-
-### Solving the Eigenvalue Problem
-
-We rewrite $A\mathbf{v} = \lambda\mathbf{v}$ as a homogeneous linear system:
-
-$$
-(A - \lambda I)\mathbf{v} = \mathbf{0}. \tag{4.29}
-$$
-
-This system has nontrivial solutions if and only if the determinant of the coefficient matrix is zero:
-
-$$
-\det(A - \lambda I) = 0. \tag{4.30}
-$$
-
-Written out explicitly for $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$, equation (4.30) becomes
-
-$$
-\det\begin{pmatrix} a - \lambda & b \\ c & d - \lambda \end{pmatrix} = (a-\lambda)(d-\lambda) - cb = 0,
-$$
-
-or equivalently,
-
-$$
-\lambda^2 - (a+d)\lambda + (ad - bc) = 0. \tag{4.31}
-$$
-
-This is most elegantly written as
-
-$$
-\lambda^2 - (\text{tr}\,A)\lambda + \det A = 0, \tag{4.32}
-$$
-
-where $\text{tr}\,A = a + d$ is the **trace** of $A$, the sum of its diagonal elements. Equation (4.32) is called the **characteristic equation** of $A$. It is a quadratic in $\lambda$ whose roots — found by factoring or the quadratic formula — are the two eigenvalues of $A$. The eigenvalues may be real and unequal, real and equal, or complex conjugates.
-
-::: {.callout-important}
-## Algorithm: Solving the Eigenvalue Problem $A\mathbf{v} = \lambda\mathbf{v}$
-1. **Find eigenvalues.** Solve the characteristic equation $\det(A - \lambda I) = 0$, equivalently
-$$\lambda^2 - (\text{tr}\,A)\lambda + \det A = 0.$$
-
-2. **Find eigenvectors.** For each eigenvalue $\lambda$, substitute into the homogeneous system
-$$(A - \lambda I)\mathbf{v} = \mathbf{0}$$
-and solve for $\mathbf{v}$. Only one of the two (dependent) equations needs to be used.
-:::
-
-Two important facts hold before proceeding to examples:
-
-1. Any constant multiple of an eigenvector is again an eigenvector for the same eigenvalue, since $A(c\mathbf{v}) = cA\mathbf{v} = c(\lambda\mathbf{v}) = \lambda(c\mathbf{v})$. Thus an eigenvector is unique only up to a scalar multiple; we choose a convenient representative.
-
-2. If the eigenvalues are unequal, $\lambda_1 \neq \lambda_2$, then the corresponding eigenvectors $\mathbf{v}_1$ and $\mathbf{v}_2$ are **independent**. (This is proved by contradiction — assuming $\mathbf{v}_2 = c\mathbf{v}_1$ and applying $A$ leads to $\mathbf{0} = c(\lambda_1 - \lambda_2)\mathbf{v}_1$, a contradiction since all three factors are nonzero.)
-
----
-
-### Example 4.27 — Real Unequal Eigenvalues
-
-Consider the matrix
-
-$$
-A = \begin{pmatrix} 1 & 1 \\ 4 & 1 \end{pmatrix}.
-$$
-
-**Characteristic equation:** $\det(A - \lambda I) = 0$ gives
-
-$$
-(1 - \lambda)^2 - 4 = \lambda^2 - 2\lambda - 3 = (\lambda + 1)(\lambda - 3) = 0.
-$$
-
-Thus $\lambda_1 = -1$ and $\lambda_2 = 3$. Note: $\text{tr}\,A = 2$ and $\det A = -3$, confirming $\lambda^2 - 2\lambda - 3 = 0$.
-
-**Eigenvectors.** For $\lambda_1 = -1$: the system $(A + I)\mathbf{v} = \mathbf{0}$ becomes
-
-$$
-\begin{pmatrix} 2 & 1 \\ 4 & 2 \end{pmatrix}\begin{pmatrix} v_1 \\ v_2 \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \end{pmatrix}.
-$$
-
-Both equations reduce to $2v_1 + v_2 = 0$, so $v_2 = -2v_1$. Taking $v_1 = 1$ gives $\mathbf{v}_1 = (1,\,-2)^T$.
-
-For $\lambda_2 = 3$: the system $(A - 3I)\mathbf{v} = \mathbf{0}$ becomes
-
-$$
-\begin{pmatrix} -2 & 1 \\ 4 & -2 \end{pmatrix}\begin{pmatrix} v_1 \\ v_2 \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \end{pmatrix}.
-$$
-
-Taking $-2v_1 + v_2 = 0$, so $v_2 = 2v_1$. With $v_1 = 1$ we get $\mathbf{v}_2 = (1,\,2)^T$.
-
-The eigenpairs are therefore
-
-$$
-\lambda_1 = -1,\quad \mathbf{v}_1 = \begin{pmatrix}1\\-2\end{pmatrix}
-\qquad\text{and}\qquad
-\lambda_2 = 3,\quad \mathbf{v}_2 = \begin{pmatrix}1\\2\end{pmatrix}. \qquad\square
-$$
+**Example 4.28 (complex).** $A = \begin{pmatrix} -2 & -3 \\ 3 & -2 \end{pmatrix}$: $\lambda^2 + 4\lambda + 13 = 0$, so $\lambda = -2 \pm 3i$. For $\lambda = -2 + 3i$, row 1 of $A - \lambda I$ is $(-3i,\ -3)$, so $v_2 = -iv_1$ and $\mathbf{v} = (-1, i)$; for $-2 - 3i$ take the conjugate $(-1, -i)$.
 
 ```{python}
 #| code-fold: true
-#| code-summary: "Show the code"
-#| label: fig-eigenpair-verify
-#| fig-cap: "SymPy verification of the eigenvalues and eigenvectors for Example 4.27. The characteristic polynomial, eigenvalues, and eigenvectors all match the hand calculations."
+#| code-summary: "Check by computation"
 
-s = sym.Symbol('lam')
-A427 = sym.Matrix([[1, 1], [4, 1]])
-char_poly = A427.charpoly(s)
-print("Characteristic polynomial:", char_poly.as_expr())
-print("Eigenvalues:", sym.solve(char_poly.as_expr(), s))
-print("\nEigenvectors (SymPy):")
-for val, mult, vecs in A427.eigenvects():
-    for v in vecs:
-        display(Math(rf"\lambda = {val},\quad \mathbf{{v}} = {sym.latex(v)}"))
-```
-
----
-
-### Example 4.28 — Complex Eigenvalues
-
-**(Complex eigenvalues.)** Let
-
-$$
-A = \begin{pmatrix} -2 & -3 \\ 3 & -2 \end{pmatrix}.
-$$
-
-**Characteristic equation:**
-
-$$
-\det(A - \lambda I) = (-2-\lambda)^2 + 9 = \lambda^2 + 4\lambda + 13 = 0.
-$$
-
-Using the quadratic formula: $\lambda = -2 \pm 3i$.
-
-**Eigenvectors for $\lambda = -2 + 3i$:** The system $(A - \lambda I)\mathbf{v} = \mathbf{0}$ in component form gives
-
-$$
--3iv_1 - 3v_2 = 0, \qquad 3v_1 - 3iv_2 = 0.
-$$
-
-These two equations are proportional (the second is $i$ times the first), as expected. From the first: $v_2 = -iv_1$. Taking $v_2 = i$ gives $v_1 = -1$, so
-
-$$
-\mathbf{v}_1 = \begin{pmatrix}-1\\i\end{pmatrix}.
-$$
-
-The eigenvector for $\lambda = -2 - 3i$ is the complex conjugate $\mathbf{v}_2 = (-1,\,-i)^T$. The eigenpairs are
-
-$$
--2 \pm 3i, \quad \begin{pmatrix}-1\\\pm i\end{pmatrix}. \qquad\square
-$$
-
-```{python}
-#| code-fold: true
-#| code-summary: "Show the code"
-
-A428 = sym.Matrix([[-2, -3], [3, -2]])
-print("Eigenvalues of Example 4.28:")
-for val, mult, vecs in A428.eigenvects():
-    display(Math(rf"\lambda = {sym.latex(val)},\quad \mathbf{{v}} = {sym.latex(vecs[0])}"))
+for name, M in (("Example 4.27", [[1, 1], [4, 1]]), ("Example 4.28", [[-2, -3], [3, -2]])):
+    print(name, [(val, [list(v) for v in vecs]) for val, mult, vecs in sym.Matrix(M).eigenvects()])
 ```
 
 ---
