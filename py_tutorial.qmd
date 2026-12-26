@@ -28,125 +28,38 @@ This page is a quick-reference guide to Python tools used throughout this course
 
 ---
 
-## Installing and Managing Python and Packages
+## Commands You Will Use Most
 
-Python [@python] can be installed and managed in several ways. Below we describe two popular approaches: **`uv`** (a modern, fast tool) and **`conda`** (a traditional choice popular in scientific computing). Either approach works fine for this course.
+The labs run in **Google Colab**: open a lab from the [Computing Labs](labs.qmd) page and everything below is already installed. These are the commands that come up most often; copy and adapt them.
 
-### Option 1: `uv` (Recommended for New Users)
+```python
+import numpy as np                      # arrays and math functions
+import matplotlib.pyplot as plt         # plotting
+from scipy.integrate import solve_ivp   # numerical ODE solver
 
-[`uv`](https://docs.astral.sh/uv/) is a fast, modern Python package and project manager written in Rust. It can install Python itself, create isolated project environments, and manage packages — all in one tool.
+t = np.linspace(0, 10, 200)             # 200 evenly spaced times from 0 to 10
+x = 5 * np.exp(-0.3 * t)                # math on a whole array at once (np.exp, np.log, np.sqrt, np.sin, ...)
 
-**Installing `uv`:**
+def f(t, x):                            # right-hand side of x' = f(t, x)
+    return 0.5 * x * (1 - x / 4)
 
-On macOS and Linux (run in your terminal):
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
+sol = solve_ivp(f, (0, 10), [1.0], t_eval=t)   # solve x' = f(t, x), x(0) = 1, on 0 <= t <= 10
+
+fig, ax = plt.subplots(figsize=(7, 4))  # a labeled plot with a legend
+ax.plot(t, x, label="$5e^{-0.3t}$")
+ax.plot(sol.t, sol.y[0], "--", label="solve_ivp, $x(0) = 1$")   # sol.y[0] holds the x values
+ax.set_xlabel("Time $t$ (h)")           # quantity, symbol and unit
+ax.set_ylabel("Amount $x$")
+ax.legend()
+plt.show()
+
+slope, intercept = np.polyfit(np.log([1, 0.5, 0.25]), np.log([0.4, 0.2, 0.1]), 1)   # fit a line (order of a method)
+A = np.array([[1, 2], [3, 4]])
+vals, vecs = np.linalg.eig(A)           # eigenvalues; eigenvectors are the columns of vecs
+print(f"slope = {slope:.3f}")           # print a number with 3 decimals
 ```
 
-On Windows (run in PowerShell):
-```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-```
-
-**Installing Python with `uv`:**
-```bash
-uv python install 3.14   # installs Python 3.14
-```
-
-**Creating a virtual environment and installing packages:**
-
-A *virtual environment* is an isolated folder that holds a specific Python version and a set of packages for a project. This keeps your projects from interfering with each other.
-
-```bash
-# Create a new project folder and enter it
-mkdir my_diffeq_project
-cd my_diffeq_project
-
-# Create a virtual environment using a specific Python version
-uv venv --python 3.14
-
-# Activate the environment
-# On macOS/Linux:
-source .venv/bin/activate
-# On Windows:
-.venv\Scripts\activate
-
-# Install packages needed for this course
-uv pip install numpy scipy sympy matplotlib
-
-# Deactivate when you're done working
-deactivate
-```
-
-**Registering the environment as a Jupyter kernel** (so it appears in VS Code or JupyterLab):
-```bash
-uv pip install ipykernel
-python -m ipykernel install --user --name diffeq_py --display-name "DiffEq Python"
-```
-
-For full documentation see [https://docs.astral.sh/uv/](https://docs.astral.sh/uv/).
-
----
-
-### Option 2: `conda` / Anaconda
-
-[Conda](https://docs.conda.io/) is a package and environment manager that is widely used in scientific computing. [Anaconda](https://www.anaconda.com/download) is a full distribution that bundles Python, conda, and hundreds of scientific packages. [Miniconda](https://www.anaconda.com/docs/getting-started/miniconda/install/overview) is a lighter-weight installer that includes only Python and conda itself.
-
-**Installing conda:**
-
-Download and run the installer for your operating system from one of the following:
-
-- Anaconda: [https://www.anaconda.com/download](https://www.anaconda.com/download)
-- Miniconda: [https://www.anaconda.com/docs/getting-started/miniconda/install/overview](https://www.anaconda.com/docs/getting-started/miniconda/install/overview)
-
-**Creating a conda environment:**
-
-```bash
-# Create a new environment named "diffeq" with Python 3.14
-conda create -n diffeq python=3.14
-
-# Activate the environment
-conda activate diffeq
-
-# Install the packages needed for this course
-conda install numpy scipy sympy matplotlib
-
-# Install Jupyter support
-conda install ipykernel jupyter
-
-# Register the environment as a Jupyter kernel
-python -m ipykernel install --user --name diffeq_py --display-name "DiffEq Python"
-
-# Deactivate when done
-conda deactivate
-```
-
-**Useful conda commands:**
-```bash
-conda env list           # list all environments
-conda list               # list packages in the active environment
-conda install <package>  # install a package
-conda remove <package>   # remove a package
-conda update <package>   # update a package
-conda remove -n diffeq --all   # delete the environment entirely
-```
-
-For full documentation see [https://docs.conda.io/](https://docs.conda.io/).
-
----
-
-### Choosing an Editor / Interface
-
-You can write and run Python code in several ways:
-
-| Interface | Description |
-|---|---|
-| [VS Code](https://code.visualstudio.com/) | Full-featured editor; excellent Jupyter notebook support via extension |
-| [JupyterLab](https://jupyterlab.readthedocs.io/) | Browser-based environment for notebooks |
-| [Spyder](https://www.spyder-ide.org/) | MATLAB-like IDE popular with scientists and engineers |
-| Terminal / `python` REPL | Lightweight; good for quick tests |
-
-For this course, **VS Code** or **JupyterLab** are recommended. Both work seamlessly with [Quarto](https://quarto.org/) and Jupyter kernels.
+The sections below explain these tools in more detail.
 
 ---
 
@@ -1212,6 +1125,130 @@ print(b.shape)
 - [Official Python Docs](https://docs.python.org/3/)
 - [Stack Overflow](https://stackoverflow.com/) — searching your exact error message often finds an answer immediately
 - [NumPy Debugging Guide](https://numpy.org/doc/stable/user/quickstart.html)
+
+---
+
+## Installing Python on Your Own Computer (optional)
+
+You do **not** need this for the course: the labs and the notebooks run in [Google Colab](https://colab.research.google.com/) with nothing to install. Use this section only if you want to run Python on your own computer.
+
+Python [@python] can be installed and managed in several ways. Below we describe two popular approaches: **`uv`** (a modern, fast tool) and **`conda`** (a traditional choice popular in scientific computing). Either approach works fine for this course.
+
+### Option 1: `uv` (Recommended for New Users)
+
+[`uv`](https://docs.astral.sh/uv/) is a fast, modern Python package and project manager written in Rust. It can install Python itself, create isolated project environments, and manage packages — all in one tool.
+
+**Installing `uv`:**
+
+On macOS and Linux (run in your terminal):
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+On Windows (run in PowerShell):
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+**Installing Python with `uv`:**
+```bash
+uv python install 3.14   # installs Python 3.14
+```
+
+**Creating a virtual environment and installing packages:**
+
+A *virtual environment* is an isolated folder that holds a specific Python version and a set of packages for a project. This keeps your projects from interfering with each other.
+
+```bash
+# Create a new project folder and enter it
+mkdir my_diffeq_project
+cd my_diffeq_project
+
+# Create a virtual environment using a specific Python version
+uv venv --python 3.14
+
+# Activate the environment
+# On macOS/Linux:
+source .venv/bin/activate
+# On Windows:
+.venv\Scripts\activate
+
+# Install packages needed for this course
+uv pip install numpy scipy sympy matplotlib
+
+# Deactivate when you're done working
+deactivate
+```
+
+**Registering the environment as a Jupyter kernel** (so it appears in VS Code or JupyterLab):
+```bash
+uv pip install ipykernel
+python -m ipykernel install --user --name diffeq_py --display-name "DiffEq Python"
+```
+
+For full documentation see [https://docs.astral.sh/uv/](https://docs.astral.sh/uv/).
+
+---
+
+### Option 2: `conda` / Anaconda
+
+[Conda](https://docs.conda.io/) is a package and environment manager that is widely used in scientific computing. [Anaconda](https://www.anaconda.com/download) is a full distribution that bundles Python, conda, and hundreds of scientific packages. [Miniconda](https://www.anaconda.com/docs/getting-started/miniconda/install/overview) is a lighter-weight installer that includes only Python and conda itself.
+
+**Installing conda:**
+
+Download and run the installer for your operating system from one of the following:
+
+- Anaconda: [https://www.anaconda.com/download](https://www.anaconda.com/download)
+- Miniconda: [https://www.anaconda.com/docs/getting-started/miniconda/install/overview](https://www.anaconda.com/docs/getting-started/miniconda/install/overview)
+
+**Creating a conda environment:**
+
+```bash
+# Create a new environment named "diffeq" with Python 3.14
+conda create -n diffeq python=3.14
+
+# Activate the environment
+conda activate diffeq
+
+# Install the packages needed for this course
+conda install numpy scipy sympy matplotlib
+
+# Install Jupyter support
+conda install ipykernel jupyter
+
+# Register the environment as a Jupyter kernel
+python -m ipykernel install --user --name diffeq_py --display-name "DiffEq Python"
+
+# Deactivate when done
+conda deactivate
+```
+
+**Useful conda commands:**
+```bash
+conda env list           # list all environments
+conda list               # list packages in the active environment
+conda install <package>  # install a package
+conda remove <package>   # remove a package
+conda update <package>   # update a package
+conda remove -n diffeq --all   # delete the environment entirely
+```
+
+For full documentation see [https://docs.conda.io/](https://docs.conda.io/).
+
+---
+
+### Choosing an Editor / Interface
+
+You can write and run Python code in several ways:
+
+| Interface | Description |
+|---|---|
+| [VS Code](https://code.visualstudio.com/) | Full-featured editor; excellent Jupyter notebook support via extension |
+| [JupyterLab](https://jupyterlab.readthedocs.io/) | Browser-based environment for notebooks |
+| [Spyder](https://www.spyder-ide.org/) | MATLAB-like IDE popular with scientists and engineers |
+| Terminal / `python` REPL | Lightweight; good for quick tests |
+
+For this course, **VS Code** or **JupyterLab** are recommended. Both work seamlessly with [Quarto](https://quarto.org/) and Jupyter kernels.
 
 ---
 
