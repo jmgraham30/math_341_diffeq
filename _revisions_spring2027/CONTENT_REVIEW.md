@@ -37,3 +37,27 @@ Every number in the worked examples and exam-style examples of Notes 1, 2, 2.5 a
 - Notes 2, Example 4 (and similar): ln|x| = rt + C becomes x = Ce^{rt} with the constant silently renamed. One sentence (the new C is +-e^C, and C = 0 gives back the equilibrium x = 0 lost when dividing by x) would close a common gap; the singular-solutions section covers the idea later.
 - Notes 3 calls equilibria "unstable" only when arrows point away on both sides and treats semi-stable separately. Many texts count semi-stable as unstable. Fine as long as exams use the same three words.
 - Examples 3-5 (Notes 4-5) say on the page that they use y(t). That is deliberate and documented, so left for the Unit 2 review to decide.
+
+## Unit 2 (Notes 3 bifurcations, 3.5, 3.6, 4, 5; Examples 3, 4; slides)
+
+Notes 3 (bifurcation part) was covered with Unit 1. Notes 3.5 and 3.6 (new this cycle) were checked line by line and are correct: the bucket numbers (k = 0.1 means a hole 1/443 of the area), all four existence/uniqueness examples, both exam-style problems; the oscillator parameters, the nondimensionalization, the RLC and drug-model damping ratios.
+
+### Fixed
+
+- **Notes 4, Example 4:** "the largest swing is sqrt(1 + 1.5^2) = 1.8 cm" is the starting height of the envelope, not a displacement the mass reaches; the largest displacement is about 1.24 cm, at t = 0.26 s. Corrected.
+- Notes 4 (and slides): the amplitude-phase form gave phi = arctan(C2/C1), which is wrong when C1 < 0; now defined by cos(phi) = C1/A, sin(phi) = C2/A. An orphaned "where omega_d is..." line after the damping table was moved before the sentence it belongs to.
+- **Notes 5, Example 1 (x'' + x = sec t):** the note claimed the t sin t term makes the amplitude grow linearly and that "undetermined coefficients never produces this kind of growth". Both are wrong: the solution only lives on -pi/2 < t < pi/2, where it stays bounded, and undetermined coefficients produces t sin t at resonance (Notes 4, Example 8). Rewritten in notes and slides; the summary table row too.
+- Notes 5: broken sentence in the derivation ("whose determinant ... If this is non-zero") now names the Wronskian properly.
+- **Examples 3, Example 1:** "C1 = 0 is obtainable by choosing y(0) = 0, y'(0) = 2" is false (that gives C1 = 2/5, C2 = -2/5); C1 = 0 needs y'(0) = -2 y(0). Corrected.
+- Examples 3, Example 8: "in physical systems even small sustained forces at the natural frequency can produce unbounded oscillations" contradicted the page's own interpretation box; now says this is true of the undamped model, while real systems have some damping.
+- Examples 4: headings "Rational forcing: sec t" and "Rational forcing: 1/t^2" (the forcing there is 3; the variable coefficient is 2/t^2) renamed; "non-elementary forms" (sec t, ln t are elementary) reworded.
+
+### Checked and correct
+
+All worked numbers in Notes 4 (drug-by-mouth peak 334 mg at 2.0 h, every undetermined-coefficients example, the exam-style problems), Notes 5 (all four variation-of-parameters examples, including the Euler equation by substitution; the amplitude table 0.33/1.25/0.19 m; the resonance peak sqrt(23) and 0.51 m), Examples 3 and 4 (every constant).
+
+### For the instructor
+
+- **examples_05_initial.qmd** is an orphan: the same title as examples_05.qmd, not linked anywhere, but Quarto still renders it into the public site. It looks like an earlier draft of the Laplace examples page. Remove it, or add it to the render exclusions?
+- Examples 3 and 4 use y(t) (stated in a note at the top of each page). With Notes 1 now in x(t), these are the main places students see y. Converting them is mechanical; worth it only if you want one notation everywhere.
+- Additional topics for Units 1-2 (topics_01-05, 10) are left for a separate pass at the end, since they are not examined.
