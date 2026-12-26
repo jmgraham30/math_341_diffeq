@@ -425,6 +425,10 @@ window.Quarto = {
  <span class="dropdown-text">Key Examples</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="./videos.html">
+ <span class="dropdown-text">Videos</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="./glossary.html">
  <span class="dropdown-text">Glossary</span></a>
   </li>  
@@ -695,7 +699,7 @@ Tip
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>Reading accuracy from the by-hand steps.</strong> With <span class="math inline">\(h = 0.5\)</span>, the Euler error is <span class="math inline">\(\sim 0.15\)</span>, the modified Euler error is <span class="math inline">\(\sim 0.02\)</span> (about <span class="math inline">\(8\times\)</span> smaller), and the RK4 error is <span class="math inline">\(\sim 0.0003\)</span> (about <span class="math inline">\(500\times\)</span> smaller). This illustrates the dramatic improvement from first-order to second-order to fourth-order methods even at a coarse step size.</p>
+<p><strong>Reading accuracy from the by-hand steps.</strong> With <span class="math inline">\(h = 0.5\)</span>, the Euler error is <span class="math inline">\(\sim 0.15\)</span>, the modified Euler error is <span class="math inline">\(\sim 0.02\)</span> (about <span class="math inline">\(6\times\)</span> smaller), and the RK4 error is <span class="math inline">\(\sim 0.0003\)</span> (about <span class="math inline">\(500\times\)</span> smaller). This illustrates the dramatic improvement from first-order to second-order to fourth-order methods even at a coarse step size.</p>
 </div>
 </div>
 </section>
@@ -872,7 +876,7 @@ Note
 </div>
 <section id="ex3-analysis" class="level4">
 <h4 class="anchored" data-anchor-id="ex3-analysis">Analysis of the Equation</h4>
-<p>Without harvesting the equation is <strong>logistic</strong> with intrinsic growth rate <span class="math inline">\(r = 0.4\)</span> and carrying capacity <span class="math inline">\(K = 8\)</span> (thousand fish). The harvesting term <span class="math inline">\(0.3\sin^2(\pi t/6)\)</span> is always non-negative, oscillates between <span class="math inline">\(0\)</span> and <span class="math inline">\(0.3\)</span> with period 12 months (simulating summer/winter fishing seasons), and has mean value <span class="math inline">\(0.15\)</span>.</p>
+<p>Without harvesting the equation is <strong>logistic</strong> with intrinsic growth rate <span class="math inline">\(r = 0.4\)</span> and carrying capacity <span class="math inline">\(K = 8\)</span> (thousand fish). The harvesting term <span class="math inline">\(0.3\sin^2(\pi t/6)\)</span> is always non-negative, oscillates between <span class="math inline">\(0\)</span> and <span class="math inline">\(0.3\)</span> with period 6 months (it peaks twice a year, at <span class="math inline">\(t = 3\)</span> and <span class="math inline">\(t = 9\)</span> months), and has mean value <span class="math inline">\(0.15\)</span>.</p>
 <p>The equilibrium of the unforced logistic equation is <span class="math inline">\(K = 8\)</span>. With average harvesting <span class="math inline">\(0.15\)</span>, we expect the long-term average population to settle below 8 but to oscillate around a new pseudo-equilibrium.</p>
 </section>
 <section id="ex3-hand" class="level4">
@@ -960,7 +964,7 @@ Figure&nbsp;2: Example 3. Euler solution for logistic growth with seasonal harve
 </blockquote>
 <p><strong>(a)</strong> Ratios: <span class="math inline">\(4.290\times10^{-4}/2.172\times10^{-5} \approx 19.75\)</span> and <span class="math inline">\(2.172\times10^{-5}/1.222\times10^{-6} \approx 17.77\)</span>; <span class="math inline">\(\log_2\)</span> of these is <span class="math inline">\(4.30\)</span> and <span class="math inline">\(4.15\)</span>. The ratios are coming down toward <span class="math inline">\(16 = 2^4\)</span> as <span class="math inline">\(h\)</span> shrinks, so the order is 4: the RK4 method. (With large steps the ratios are only approximate; trust the trend for the smaller steps.)</p>
 <p><strong>(b)</strong> Divide by 16: about <span class="math inline">\(1.222\times10^{-6}/16 \approx 7.6\times10^{-8}\)</span>.</p>
-<div id="32afbe79" class="cell" data-execution_count="6">
+<div id="46d6495f" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Check by computation</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rk4_step_run(f, t0, x0, h, N):</span>
@@ -1081,7 +1085,7 @@ h = 0.0625  error = 7.252e-08</code></pre>
 </table>
 <p>Exact: <span class="math inline">\(B(3) = 25000e^{0.15} - 24000 \approx \$5045.86\)</span>, so Euler is about $105 low: it credits interest only on the balance at the start of each year.</p>
 <p><strong>(c)</strong> Euler is first order, so the error is about <span class="math inline">\(105.23\,h\)</span>. For an error under $1 we need <span class="math inline">\(h &lt; 1/105.23 \approx 0.0095\)</span> year, about 3.5 days. With daily steps (<span class="math inline">\(h = 1/365\)</span> year) the error is about 30 cents.</p>
-<div id="e655c721" class="cell" data-execution_count="7">
+<div id="bb893a0a" class="cell" data-execution_count="7">
 <details class="code-fold">
 <summary>Check by computation</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>fB <span class="op">=</span> <span class="kw">lambda</span> t, B: <span class="fl">0.05</span><span class="op">*</span>B <span class="op">+</span> <span class="dv">1200</span></span>
@@ -1122,7 +1126,7 @@ X_1 &amp;= 0 + \tfrac{1}{6}\,(10 + 2\cdot 9 + 2\cdot 9.1 + 8.18) = \tfrac{54.38}
 \end{aligned}
 \]</span></p>
 <p>The exact value is <span class="math inline">\(50(1 - e^{-0.2}) \approx 9.0635\)</span> mg, an error of about <span class="math inline">\(0.0001\)</span> mg after one large step (Euler: <span class="math inline">\(0.94\)</span> mg; modified Euler: <span class="math inline">\(0.063\)</span> mg).</p>
-<div id="90ac768a" class="cell" data-execution_count="8">
+<div id="aa1fcec6" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Check by computation</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fD <span class="op">=</span> <span class="kw">lambda</span> t, x: <span class="dv">10</span> <span class="op">-</span> <span class="fl">0.2</span><span class="op">*</span>x</span>

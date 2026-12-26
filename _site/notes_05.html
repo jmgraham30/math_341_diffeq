@@ -425,6 +425,10 @@ window.Quarto = {
  <span class="dropdown-text">Key Examples</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="./videos.html">
+ <span class="dropdown-text">Videos</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="./glossary.html">
  <span class="dropdown-text">Glossary</span></a>
   </li>  
@@ -650,7 +654,7 @@ window.Quarto = {
 </header>
 
 
-<div id="b0bd6fae" class="cell" data-execution_count="1">
+<div id="b956ee40" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -804,9 +808,9 @@ u_1'x_1' + u_2'x_2' = g(t). \tag{D}
 \begin{pmatrix} u_1' \\ u_2' \end{pmatrix}
 =
 \begin{pmatrix} 0 \\ g(t) \end{pmatrix}.
-\]</span> The coefficient matrix is the <strong><a href="https://en.wikipedia.org/wiki/Wronskian">Wronskian matrix</a></strong> whose determinant <span class="math display">\[
-W(x_1, x_2) = x_1 x_2' - x_2 x_1'
-\]</span> If this is non-zero, we can solve the system by Cramer’s rule: <span class="math display">\[
+\]</span> The coefficient matrix is the <strong><a href="https://en.wikipedia.org/wiki/Wronskian">Wronskian matrix</a></strong> whose determinant is the <strong>Wronskian</strong> <span class="math display">\[
+W(x_1, x_2) = x_1 x_2' - x_2 x_1'.
+\]</span> If <span class="math inline">\(W \neq 0\)</span>, we can solve the system by Cramer’s rule: <span class="math display">\[
 u_1' = -\frac{x_2\,g}{W}, \qquad u_2' = \frac{x_1\,g}{W}.
 \]</span> Integrating: <span class="math display">\[
 u_1 = -\int\frac{x_2\,g}{W}\,dt, \qquad u_2 = \int\frac{x_1\,g}{W}\,dt.
@@ -882,7 +886,7 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The solution exists on the interval <span class="math inline">\((-\pi/2,\,\pi/2)\)</span> containing <span class="math inline">\(t=0\)</span>, and more generally on any open interval between consecutive singularities of <span class="math inline">\(\sec t\)</span> (i.e., between adjacent odd multiples of <span class="math inline">\(\pi/2\)</span>). The <span class="math inline">\(t\sin t\)</span> term in <span class="math inline">\(x_p\)</span> causes the amplitude to grow <strong>linearly</strong> — behavior analogous to resonance, even though <span class="math inline">\(\omega = 1\)</span> and the forcing <span class="math inline">\(\sec t\)</span> is not a pure sinusoid. Undetermined coefficients never produces this kind of growth.</p>
+<p>The solution exists on the interval <span class="math inline">\((-\pi/2,\,\pi/2)\)</span> containing <span class="math inline">\(t=0\)</span>, and more generally on any open interval between consecutive singularities of <span class="math inline">\(\sec t\)</span> (between adjacent odd multiples of <span class="math inline">\(\pi/2\)</span>). Near the ends of that interval <span class="math inline">\(\cos t\ln|\cos t| \to 0\)</span>, so the solution stays bounded even though the forcing <span class="math inline">\(\sec t\)</span> blows up. The <span class="math inline">\(t\sin t\)</span> term resembles the resonance term of Notes 4, Example 8, but here <span class="math inline">\(t\)</span> stays between <span class="math inline">\(-\pi/2\)</span> and <span class="math inline">\(\pi/2\)</span>, so it cannot grow without bound.</p>
 </div>
 </div>
 <div id="cell-fig-ex1" class="cell" data-execution_count="2">
@@ -954,7 +958,7 @@ Note
 <p>Note that <span class="math inline">\(te^t(\ln t - 1) = te^t\ln t - te^t\)</span>, and the <span class="math inline">\(-te^t\)</span> part could be absorbed into the <span class="math inline">\(C_2 te^t\)</span> term by redefining <span class="math inline">\(C_2\)</span>. This is valid because <strong>particular solutions are not unique</strong> — any particular solution differs from any other by a solution of the homogeneous equation, so absorbing constant-multiple terms from <span class="math inline">\(x_p\)</span> into <span class="math inline">\(x_h\)</span> yields the same general solution. In practice we keep the particular solution as found and let the constants adjust when ICs are applied.</p>
 </div>
 </div>
-<div id="a0a4a001" class="cell" data-execution_count="3">
+<div id="1e39a16b" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># SymPy verification</span></span>
@@ -1027,7 +1031,7 @@ Figure&nbsp;2: Example 2: <span class="math inline">\(x''-2x'+x=e^t/t\)</span> w
 <p><strong>Step 5.</strong> Using integration by parts for <span class="math inline">\(u_1\)</span>: <span class="math display">\[u_1 = -\int t\sin t\,dt = t\cos t - \sin t, \qquad u_2 = \int\sin t\,dt = -\cos t.\]</span></p>
 <p><strong>Step 6.</strong> <span class="math display">\[x_p = t(t\cos t - \sin t) + t^2(-\cos t) = t^2\cos t - t\sin t - t^2\cos t = -t\sin t.\]</span></p>
 <p><strong>General solution:</strong> <span class="math display">\[\boxed{x(t) = C_1 t + C_2 t^2 - t\sin t.}\]</span></p>
-<div id="85f5034f" class="cell" data-execution_count="5">
+<div id="2e3d4462" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># SymPy verification</span></span>
@@ -1177,7 +1181,7 @@ Figure&nbsp;4: Example 4: <span class="math inline">\(x''+x=\csc t\)</span>, <sp
 </section>
 <section id="sympy-solving-all-four-examples-symbolically" class="level3">
 <h3 class="anchored" data-anchor-id="sympy-solving-all-four-examples-symbolically">SymPy: Solving All Four Examples Symbolically</h3>
-<div id="558a8f20" class="cell" data-execution_count="8">
+<div id="79467c90" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>t_sym <span class="op">=</span> sym.Symbol(<span class="st">'t'</span>, positive<span class="op">=</span><span class="va">True</span>)</span>
@@ -1261,7 +1265,7 @@ $x''+x=\csc t$</code></pre>
 <td><span class="math inline">\(\cos t\)</span>, <span class="math inline">\(\sin t\)</span></td>
 <td style="text-align: center;"><span class="math inline">\(1\)</span></td>
 <td>Outside UC table</td>
-<td><span class="math inline">\(x_p\)</span> grows like <span class="math inline">\(t\sin t\)</span></td>
+<td><span class="math inline">\(t\sin t\)</span> and a log term in <span class="math inline">\(x_p\)</span></td>
 </tr>
 <tr class="even">
 <td><span class="math inline">\(x''-2x'+x=e^t/t\)</span></td>
@@ -1504,7 +1508,7 @@ A(\Omega) = \frac{F_0/m}{\sqrt{(\omega_0^2 - \Omega^2)^2 + 4\gamma^2\Omega^2}}.
 </div>
 </div>
 </div>
-<div id="0fd89493" class="cell" data-execution_count="11">
+<div id="1270b580" class="cell" data-execution_count="11">
 <details class="code-fold">
 <summary>Check by computation</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>ts <span class="op">=</span> sym.Symbol(<span class="st">'t'</span>, real<span class="op">=</span><span class="va">True</span>)</span>
@@ -1607,7 +1611,7 @@ Logan, J David. 2015. <em>A First Course in Differential Equations, Third Editio
 </div>
 <div id="callout-15" class="callout-15-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="6d5e7480" class="cell" data-execution_count="12">
+<div id="add77081" class="cell" data-execution_count="12">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
