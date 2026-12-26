@@ -594,7 +594,7 @@ window.Quarto = {
   <li><a href="#relevant-videos" id="toc-relevant-videos" class="nav-link" data-scroll-target="#relevant-videos">Relevant Videos</a>
   <ul class="collapse">
   <li><a href="#intro-to-series-solutions-of-odes" id="toc-intro-to-series-solutions-of-odes" class="nav-link" data-scroll-target="#intro-to-series-solutions-of-odes">Intro to Series Solutions of ODEs</a></li>
-  <li><a href="#when-the-can-we-use-the-series-method" id="toc-when-the-can-we-use-the-series-method" class="nav-link" data-scroll-target="#when-the-can-we-use-the-series-method">When the Can We Use the Series Method?</a></li>
+  <li><a href="#when-can-we-use-the-series-method" id="toc-when-can-we-use-the-series-method" class="nav-link" data-scroll-target="#when-can-we-use-the-series-method">When Can We Use the Series Method?</a></li>
   <li><a href="#airys-equation-example" id="toc-airys-equation-example" class="nav-link" data-scroll-target="#airys-equation-example">Airy’s Equation Example</a></li>
   </ul></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
@@ -626,7 +626,7 @@ window.Quarto = {
 </header>
 
 
-<div id="be59814c" class="cell" data-execution_count="1">
+<div id="bc62bb03" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -724,7 +724,7 @@ window.Quarto = {
 <p>If <span class="math inline">\(r = \infty\)</span> the series converges for all <span class="math inline">\(t\)</span>; if <span class="math inline">\(r = 0\)</span> only at <span class="math inline">\(t_0\)</span>.</p>
 </div>
 </div>
-<p>The radius of convergence can often be found by the <strong>ratio test</strong>: <span class="math display">\[
+<p>The radius of convergence can often be found by the <strong>ratio test</strong> (when this limit exists): <span class="math display">\[
 r = \lim_{n\to\infty}\left|\frac{a_n}{a_{n+1}}\right|.
 \]</span></p>
 <p><strong>Example.</strong> For <span class="math inline">\(\displaystyle\sum_{n=0}^{\infty}\frac{n+1}{3^n}t^n\)</span>: <span class="math display">\[
@@ -892,13 +892,13 @@ a_{n+1} = \frac{n+2}{3(n+1)}a_n, \quad n \geq 0.
 <p><span class="math display">\[
 y(t) = a_0\sum_{n=0}^{\infty}\frac{n+1}{3^n}t^n.
 \]</span></p>
-<p>The radius of convergence is <span class="math inline">\(r=3\)</span>. Differentiating <span class="math inline">\(\frac{1}{(3-t)^2}\)</span> shows this series equals <span class="math inline">\(\dfrac{a_0/9}{(1-t/3)^2} = \dfrac{a_0}{(3-t)^2}\)</span>, which is indeed the exact solution.</p>
+<p>The radius of convergence is <span class="math inline">\(r=3\)</span>. Differentiating the geometric series gives <span class="math inline">\(\sum_{n\ge0}(n+1)x^n = 1/(1-x)^2\)</span>; with <span class="math inline">\(x = t/3\)</span> this series equals <span class="math inline">\(\dfrac{a_0}{(1-t/3)^2} = \dfrac{9a_0}{(3-t)^2}\)</span>. Separating variables in the ODE gives <span class="math inline">\(y = C/(t-3)^2\)</span>, so this is indeed the exact solution, with <span class="math inline">\(C = 9a_0 = 9\,y(0)\)</span>.</p>
 <div id="cell-fig-first-order" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>N_terms_list <span class="op">=</span> [<span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">8</span>, <span class="dv">15</span>, <span class="dv">30</span>]</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>t_plot <span class="op">=</span> np.linspace(<span class="op">-</span><span class="fl">2.8</span>, <span class="fl">2.8</span>, <span class="dv">500</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>y_exact <span class="op">=</span> <span class="dv">1</span><span class="op">/</span>(<span class="dv">3</span> <span class="op">-</span> t_plot)<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> <span class="dv">9</span>  <span class="co"># a0=1/9 so y=1/(3-t)^2</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>y_exact <span class="op">=</span> <span class="dv">1</span><span class="op">/</span>(<span class="dv">3</span> <span class="op">-</span> t_plot)<span class="op">**</span><span class="dv">2</span>  <span class="co"># a0=1/9 so y=9*a0/(3-t)^2=1/(3-t)^2</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">11</span>, <span class="fl">4.5</span>))</span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
@@ -917,7 +917,7 @@ y(t) = a_0\sum_{n=0}^{\infty}\frac{n+1}{3^n}t^n.
 <span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Error at t=1.5</span></span>
 <span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>t_val <span class="op">=</span> <span class="fl">1.5</span></span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>y_true <span class="op">=</span> <span class="dv">1</span><span class="op">/</span>(<span class="dv">3</span><span class="op">-</span>t_val)<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> <span class="dv">9</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>y_true <span class="op">=</span> <span class="dv">1</span><span class="op">/</span>(<span class="dv">3</span><span class="op">-</span>t_val)<span class="op">**</span><span class="dv">2</span></span>
 <span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>N_arr <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="dv">40</span>)</span>
 <span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>errors <span class="op">=</span> []</span>
 <span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> N_ps <span class="kw">in</span> N_arr:</span>
@@ -1048,7 +1048,7 @@ a_{n+2} = -\frac{a_n}{(n+2)(n+1)}, \quad n = 0, 1, 2, \ldots
 <p><strong>Two independent solutions:</strong> <span class="math display">\[
 \boxed{y_1(t) = \sum_{k=0}^{\infty}\frac{(-1)^k}{(2k)!}t^{2k} = \cos t,}
 \qquad
-\boxed{y_2(t) = \sum_{k=0}^{\infty}\frac{(-1)^k}{(2k+1)!}t^{2kC+1} = \sin t.}
+\boxed{y_2(t) = \sum_{k=0}^{\infty}\frac{(-1)^k}{(2k+1)!}t^{2k+1} = \sin t.}
 \]</span></p>
 <p>Both series converge for all <span class="math inline">\(t\)</span> (radius <span class="math inline">\(r=\infty\)</span>). The general solution is <span class="math inline">\(y = a_0\cos t + a_1\sin t\)</span>.</p>
 <div id="cell-fig-cos-sin-series" class="cell" data-execution_count="4">
@@ -1104,7 +1104,7 @@ Figure&nbsp;3: Power series partial sums recovering <span class="math inline">\(
 <p><strong>Identity Principle</strong> gives <span class="math inline">\(a_2 = 0\)</span> and for <span class="math inline">\(n \geq 1\)</span>: <span class="math display">\[
 a_{n+2} = \frac{a_{n-1}}{(n+2)(n+1)}.
 \]</span></p>
-<p>This <strong>three-term recurrence</strong> (<span class="math inline">\(a_{n+2}\)</span> depends on <span class="math inline">\(a_{n-1}\)</span>, not <span class="math inline">\(a_n\)</span>) means the coefficients split into <strong>three families</strong> based on their index mod 3:</p>
+<p>This recurrence <strong>steps by three</strong> (<span class="math inline">\(a_{n+2}\)</span> depends on <span class="math inline">\(a_{n-1}\)</span>, not <span class="math inline">\(a_n\)</span>), which means the coefficients split into <strong>three families</strong> based on their index mod 3:</p>
 <ul>
 <li><strong><span class="math inline">\(n \equiv 0 \pmod{3}\)</span></strong>: depends on <span class="math inline">\(a_0\)</span></li>
 <li><strong><span class="math inline">\(n \equiv 1 \pmod{3}\)</span></strong>: depends on <span class="math inline">\(a_1\)</span></li>
@@ -1118,7 +1118,7 @@ a_3 = \frac{a_0}{3\cdot 2} = \frac{1}{6}, \quad a_6 = \frac{a_3}{6\cdot 5} = \fr
 <p><strong>Solution <span class="math inline">\(y_2\)</span></strong> (<span class="math inline">\(a_0=0\)</span>, <span class="math inline">\(a_1=1\)</span>): <span class="math display">\[
 a_4 = \frac{a_1}{4\cdot 3} = \frac{1}{12}, \quad a_7 = \frac{a_4}{7\cdot 6} = \frac{1}{504}, \quad\ldots
 \]</span></p>
-<p><span class="math display">\[y_2(t) = t + \frac{t^4}{12} + \frac{t^7}{504} + \cdots = t + \sum_{k=1}^{\infty}\frac{2\cdot 5\cdot 8\cdots(3k-1)}{(3k+1)!}t^{3kC+1}.\]</span></p>
+<p><span class="math display">\[y_2(t) = t + \frac{t^4}{12} + \frac{t^7}{504} + \cdots = t + \sum_{k=1}^{\infty}\frac{2\cdot 5\cdot 8\cdots(3k-1)}{(3k+1)!}t^{3k+1}.\]</span></p>
 <p>Both series converge for <strong>all</strong> <span class="math inline">\(t\)</span> (radius <span class="math inline">\(r=\infty\)</span>), verified by the ratio test. The general solution <span class="math inline">\(y = C_1 y_1 + C_2 y_2\)</span> defines the <strong>Airy functions</strong> <span class="math inline">\(\text{Ai}(t)\)</span> and <span class="math inline">\(\text{Bi}(t)\)</span> up to linear combinations.</p>
 <div id="cell-fig-airy" class="cell" data-execution_count="5">
 <details class="code-fold">
@@ -1206,7 +1206,7 @@ y'' - \frac{2t}{1-t^2}y' + \frac{p(p+1)}{1-t^2}y = 0.
 a_{n+2} = -\frac{(p-n)(p+n+1)}{(n+2)(n+1)}\,a_n, \quad n \geq 0.
 \]</span></p>
 <p>The general solution is <span class="math inline">\(y = a_0 y_{\rm even}(t) + a_1 y_{\rm odd}(t)\)</span> where <span class="math inline">\(y_{\rm even}\)</span> contains only even powers of <span class="math inline">\(t\)</span> (determined by <span class="math inline">\(a_0\)</span>) and <span class="math inline">\(y_{\rm odd}\)</span> only odd powers (determined by <span class="math inline">\(a_1\)</span>).</p>
-<p><strong>The key observation:</strong> if <span class="math inline">\(p = N\)</span> is a non-negative integer, then <span class="math inline">\(a_{N+2} = 0\)</span> (since the numerator <span class="math inline">\((p-n) = (N-N) = 0\)</span> when <span class="math inline">\(n=N\)</span>), so the series <strong>terminates</strong> — it becomes a polynomial! These polynomial solutions, properly normalized so that <span class="math inline">\(y(1) = 1\)</span>, are the <strong><a href="https://en.wikipedia.org/wiki/Legendre_polynomials">Legendre polynomials</a></strong> <span class="math inline">\(P_N(t)\)</span>.</p>
+<p><strong>The key observation:</strong> if <span class="math inline">\(p = N\)</span> is a non-negative integer, then <span class="math inline">\(a_{N+2} = 0\)</span> (since the numerator <span class="math inline">\((p-n) = (N-N) = 0\)</span> when <span class="math inline">\(n=N\)</span>), and every later coefficient of the same parity as <span class="math inline">\(N\)</span> is zero, so the series with the parity of <span class="math inline">\(N\)</span> (even series for even <span class="math inline">\(N\)</span>, odd series for odd <span class="math inline">\(N\)</span>) <strong>terminates</strong> — it becomes a polynomial! The other series stays infinite. These polynomial solutions, properly normalized so that <span class="math inline">\(y(1) = 1\)</span>, are the <strong><a href="https://en.wikipedia.org/wiki/Legendre_polynomials">Legendre polynomials</a></strong> <span class="math inline">\(P_N(t)\)</span>.</p>
 <div id="cell-fig-legendre" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1293,7 +1293,7 @@ Figure&nbsp;5: Left: power series partial sums for <span class="math inline">\(y
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The recurrence <span class="math inline">\(a_{n+2} = -\dfrac{(p-n)(p+n+1)}{(n+2)(n+1)}a_n\)</span> contains the factor <span class="math inline">\((p-n)\)</span> in the numerator. When <span class="math inline">\(p = N\)</span> is a non-negative integer and <span class="math inline">\(n = N\)</span>, this factor equals zero, making <span class="math inline">\(a_{N+2} = 0\)</span>. Since all subsequent coefficients are determined by <span class="math inline">\(a_{N+2}\)</span>, the entire series truncates. The result is a polynomial of degree <span class="math inline">\(N\)</span> — the <span class="math inline">\(N\)</span>th Legendre polynomial <span class="math inline">\(P_N(t)\)</span>. These polynomials are orthogonal on <span class="math inline">\([-1,1]\)</span>, which is why they arise so naturally in Fourier-type expansions in spherical geometry.</p>
+<p>The recurrence <span class="math inline">\(a_{n+2} = -\dfrac{(p-n)(p+n+1)}{(n+2)(n+1)}a_n\)</span> contains the factor <span class="math inline">\((p-n)\)</span> in the numerator. When <span class="math inline">\(p = N\)</span> is a non-negative integer and <span class="math inline">\(n = N\)</span>, this factor equals zero, making <span class="math inline">\(a_{N+2} = 0\)</span>. Since <span class="math inline">\(a_{N+4}, a_{N+6}, \ldots\)</span> are all multiples of <span class="math inline">\(a_{N+2}\)</span>, the series containing <span class="math inline">\(t^N\)</span> truncates (the series of the other parity does not). The result is a polynomial of degree <span class="math inline">\(N\)</span> — the <span class="math inline">\(N\)</span>th Legendre polynomial <span class="math inline">\(P_N(t)\)</span>. These polynomials are orthogonal on <span class="math inline">\([-1,1]\)</span>, which is why they arise so naturally in Fourier-type expansions in spherical geometry.</p>
 </div>
 </div>
 <hr>
@@ -1301,7 +1301,7 @@ Figure&nbsp;5: Left: power series partial sums for <span class="math inline">\(y
 <section id="using-sympy-the-series-method-in-practice" class="level3">
 <h3 class="anchored" data-anchor-id="using-sympy-the-series-method-in-practice">Using SymPy: The Series Method in Practice</h3>
 <p>SymPy can find series solutions automatically using <code>dsolve</code> (for known equations) or by working with the recurrence relation manually.</p>
-<div id="442dfb1e" class="cell" data-execution_count="7">
+<div id="fedaaba2" class="cell" data-execution_count="7">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>t_sym <span class="op">=</span> sym.Symbol(<span class="st">'t'</span>)</span>
@@ -1420,7 +1420,7 @@ Ai(t) Taylor series about t=0:</code></pre>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The series method is not just a technique for specific equations — it is the foundation of the entire theory of special functions. <a href="https://en.wikipedia.org/wiki/Bessel_function">Bessel functions</a> (vibrating membranes, waveguides), <a href="https://en.wikipedia.org/wiki/Legendre_polynomials">Legendre polynomials</a> (electrostatics, quantum mechanics), <a href="https://en.wikipedia.org/wiki/Hermite_polynomials">Hermite polynomials</a> (quantum harmonic oscillator), <a href="https://en.wikipedia.org/wiki/Laguerre_polynomials">Laguerre polynomials</a> (hydrogen atom wavefunctions), and <a href="https://en.wikipedia.org/wiki/Airy_function">Airy functions</a> (optics, quantum tunnelling) are all defined as series solutions to ODEs that have no elementary-function solutions. Every one of them emerges from the same three-step process: assume a series, derive a recurrence, identify the pattern.</p>
+<p>The series method is not just a technique for specific equations — it is the foundation of the entire theory of special functions. <a href="https://en.wikipedia.org/wiki/Bessel_function">Bessel functions</a> (vibrating membranes, waveguides), <a href="https://en.wikipedia.org/wiki/Legendre_polynomials">Legendre polynomials</a> (electrostatics, quantum mechanics), <a href="https://en.wikipedia.org/wiki/Hermite_polynomials">Hermite polynomials</a> (quantum harmonic oscillator), <a href="https://en.wikipedia.org/wiki/Laguerre_polynomials">Laguerre polynomials</a> (hydrogen atom wavefunctions), and <a href="https://en.wikipedia.org/wiki/Airy_function">Airy functions</a> (optics, quantum tunnelling) all come from series solutions of ODEs. Bessel and Airy functions are not elementary; the polynomial families (Legendre, Hermite, Laguerre) appear exactly when a series terminates, as in Example 5. Every one of them emerges from the same three-step process: assume a series, derive a recurrence, identify the pattern.</p>
 </div>
 </div>
 <hr>
@@ -1435,8 +1435,8 @@ Ai(t) Taylor series about t=0:</code></pre>
   </iframe>
 </div>
 </section>
-<section id="when-the-can-we-use-the-series-method" class="level3">
-<h3 class="anchored" data-anchor-id="when-the-can-we-use-the-series-method">When the Can We Use the Series Method?</h3>
+<section id="when-can-we-use-the-series-method" class="level3">
+<h3 class="anchored" data-anchor-id="when-can-we-use-the-series-method">When Can We Use the Series Method?</h3>
 <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden;">
   <iframe style="position:absolute; top:0; left:0; width:100%; height:100%;" src="https://www.youtube.com/embed/nCT3P8EsoPw?rel=0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write;
                  encrypted-media; gyroscope; picture-in-picture" allowfullscreen="">
@@ -1471,7 +1471,7 @@ Said-Houari, Belkacem. 2015. <em>Differential Equations: Methods and Application
 </div>
 <div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="0cf24bd1" class="cell" data-execution_count="8">
+<div id="33520861" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>

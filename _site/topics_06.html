@@ -622,7 +622,7 @@ window.Quarto = {
 </header>
 
 
-<div id="a8b33aab" class="cell" data-execution_count="1">
+<div id="d7fb5bbf" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -640,7 +640,7 @@ window.Quarto = {
 <ol type="1">
 <li><strong>The RC low-pass filter</strong> — a first-order linear ODE whose frequency-dependent solution is the foundation of signal processing.</li>
 <li><strong>The series RLC circuit</strong> — the electrical twin of the damped oscillator, with free response, driven response, impedance, the quality factor <span class="math inline">\(Q\)</span>, and the AM radio receiver as a capstone application.</li>
-<li><strong>The DC motor</strong> — an electro-mechanical system governed by a coupled first-order system that reduces to a second-order ODE, bridging Notes 4 and the Chapter 3 systems material.</li>
+<li><strong>The DC motor</strong> — an electro-mechanical system governed by a coupled first-order system that reduces to a second-order ODE, bridging Notes 4 and the systems material in <a href="./notes_09.html">Notes 9</a>–<a href="./notes_11.html">11</a>.</li>
 </ol>
 <hr>
 <section id="part-1-the-rc-low-pass-filter" class="level2">
@@ -923,6 +923,11 @@ Figure&nbsp;2: RLC free response (<span class="math inline">\(L=0.1\,\text{H}\)<
 \]</span></p>
 <p>where <span class="math inline">\(\Delta f\)</span> is the <strong>bandwidth</strong> — the frequency range over which the power is within <span class="math inline">\(3\,\text{dB}\)</span> of the peak. A high-<span class="math inline">\(Q\)</span> circuit has a sharp, narrow resonance; a low-<span class="math inline">\(Q\)</span> circuit has a broad, flat response.</p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 45%">
+<col style="width: 27%">
+<col style="width: 27%">
+</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: center;"><span class="math inline">\(Q\)</span> value</th>
@@ -933,26 +938,32 @@ Figure&nbsp;2: RLC free response (<span class="math inline">\(L=0.1\,\text{H}\)<
 <tbody>
 <tr class="odd">
 <td style="text-align: center;"><span class="math inline">\(Q &lt; 1/2\)</span></td>
-<td>Overdamped (no resonance peak)</td>
+<td>No oscillation in the free response</td>
 <td>Over</td>
 </tr>
 <tr class="even">
-<td style="text-align: center;"><span class="math inline">\(Q = 1/\sqrt{2}\)</span></td>
-<td>Maximally flat (Butterworth)</td>
-<td>Critical–ish</td>
+<td style="text-align: center;"><span class="math inline">\(Q = 1/2\)</span></td>
+<td>Fastest non-oscillatory decay</td>
+<td>Critical</td>
 </tr>
 <tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(Q &gt; 1/2\)</span></td>
-<td>Resonance peak appears</td>
+<td style="text-align: center;"><span class="math inline">\(1/2 &lt; Q \le 1/\sqrt{2}\)</span></td>
+<td>Free response oscillates, but the capacitor-voltage response has no peak (<span class="math inline">\(Q = 1/\sqrt{2}\)</span> is the maximally flat, Butterworth case)</td>
 <td>Under</td>
 </tr>
 <tr class="even">
+<td style="text-align: center;"><span class="math inline">\(Q &gt; 1/\sqrt{2}\)</span></td>
+<td>Capacitor-voltage resonance peak appears</td>
+<td>Under</td>
+</tr>
+<tr class="odd">
 <td style="text-align: center;"><span class="math inline">\(Q \gg 1\)</span></td>
 <td>Very sharp, highly selective</td>
 <td>Lightly damped</td>
 </tr>
 </tbody>
 </table>
+<p>The current amplitude <span class="math inline">\(E_0/|Z(\omega)|\)</span> is a different story: it always peaks exactly at <span class="math inline">\(\omega_0\)</span>, for every <span class="math inline">\(Q\)</span>, because <span class="math inline">\(|Z|\)</span> is smallest there.</p>
 <div id="cell-fig-rlc-impedance" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1120,7 +1131,7 @@ Figure&nbsp;4: AM radio tuning circuit (<span class="math inline">\(L=100\,\mu\t
 L_a\,I' + R_a\,I + K_b\,\omega = V(t). \tag{E}
 \]</span> Applying Newton’s second law for rotation: <span class="math display">\[
 J\,\omega' + b\,\omega = K_T\,I. \tag{M}
-\]</span> This is a <strong>coupled system</strong> of two first-order linear ODEs — a preview of the Chapter 3 systems material.</p>
+\]</span> This is a <strong>coupled system</strong> of two first-order linear ODEs — a preview of the systems material in Notes 9–11.</p>
 </section>
 <section id="reduction-to-a-second-order-ode" class="level3">
 <h3 class="anchored" data-anchor-id="reduction-to-a-second-order-ode">Reduction to a Second-Order ODE</h3>
@@ -1128,7 +1139,7 @@ J\,\omega' + b\,\omega = K_T\,I. \tag{M}
 \frac{L_a}{K_T}(J\omega'' + b\omega') + \frac{R_a}{K_T}(J\omega' + b\omega) + K_b\omega = V(t).
 \]</span> Multiplying by <span class="math inline">\(K_T\)</span> and rearranging: <span class="math display">\[
 \boxed{(JL_a)\,\omega'' + (JR_a + bL_a)\,\omega' + (bR_a + K_bK_T)\,\omega = K_T\,V(t).} \tag{Motor}
-\]</span> This has the same form as the forced damped oscillator! The eigenvalues of the characteristic equation determine whether the motor <strong>oscillates</strong> (unusual) or <strong>converges smoothly</strong> to its steady-state speed.</p>
+\]</span> This has the same form as the forced damped oscillator! The roots of the characteristic equation determine whether the motor <strong>oscillates</strong> (unusual) or <strong>converges smoothly</strong> to its steady-state speed.</p>
 </section>
 <section id="steady-state-speed" class="level3">
 <h3 class="anchored" data-anchor-id="steady-state-speed">Steady-State Speed</h3>
@@ -1146,8 +1157,8 @@ J\,\omega' + b\,\omega = K_T\,I. \tag{M}
 <li><strong>Mechanical time constant</strong>: <span class="math inline">\(\tau_m = J/b\)</span> (how fast the rotor accelerates).</li>
 </ul>
 <p>In most motors <span class="math inline">\(\tau_e \ll \tau_m\)</span> (the current responds much faster than the speed), allowing a simplified <strong>first-order</strong> approximation obtained by setting <span class="math inline">\(L_a \approx 0\)</span>: <span class="math display">\[
-J_{\rm eff}\,\omega' + b_{\rm eff}\,\omega = K_{\rm eff}\,V(t),
-\]</span> where <span class="math inline">\(J_{\rm eff} = J/(1 + K_bK_T/bR_a)\)</span> and similar.</p>
+J\,\omega' + \left(b + \frac{K_bK_T}{R_a}\right)\omega = \frac{K_T}{R_a}\,V(t),
+\]</span> which comes from solving (E) with <span class="math inline">\(L_a = 0\)</span> for <span class="math inline">\(I = (V - K_b\omega)/R_a\)</span> and substituting into (M). This first-order equation has time constant <span class="math inline">\(\tau = JR_a/(bR_a + K_bK_T)\)</span>, shorter than <span class="math inline">\(J/b\)</span> because the back-EMF acts as extra damping, and the same steady-state speed <span class="math inline">\(\omega_{ss}\)</span> as above.</p>
 <div id="cell-fig-dc-motor" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1339,7 +1350,7 @@ Figure&nbsp;6: DC motor speed control by varying applied voltage. Left: step res
 <tr class="odd">
 <td><strong>Resonance</strong></td>
 <td style="text-align: center;">No</td>
-<td style="text-align: center;">Yes (<span class="math inline">\(Q&gt;1/2\)</span>)</td>
+<td style="text-align: center;">Current always peaks at <span class="math inline">\(\omega_0\)</span>; sharp when <span class="math inline">\(Q \gg 1\)</span></td>
 <td style="text-align: center;">Usually overdamped</td>
 </tr>
 <tr class="even">
@@ -1360,8 +1371,8 @@ Figure&nbsp;6: DC motor speed control by varying applied voltage. Left: step res
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The DC motor naturally leads to <strong>Chapter 3 systems of ODEs</strong> — the two coupled equations (E) and (M) form a <span class="math inline">\(2\times 2\)</span> linear system <span class="math inline">\(\mathbf{y}' = A\mathbf{y} + \mathbf{b}V(t)\)</span>. The eigenvalues of the matrix <span class="math inline">\(A\)</span> determine stability and the nature of the transient (real → exponential, complex → oscillatory), exactly as for scalar second-order equations.</p>
-<p>All three circuits here also have natural descriptions in terms of the <strong>Laplace transform</strong> — which converts the ODE into an algebraic equation in the complex frequency variable <span class="math inline">\(s\)</span>, and the transfer function <span class="math inline">\(H(s)\)</span> directly encodes the frequency response. This is the starting point of classical control theory and is covered in advanced courses in signals and systems.</p>
+<p>The DC motor naturally leads to <strong>systems of ODEs</strong> (Notes 9–11) — the two coupled equations (E) and (M) form a <span class="math inline">\(2\times 2\)</span> linear system <span class="math inline">\(\mathbf{y}' = A\mathbf{y} + \mathbf{b}V(t)\)</span>. The eigenvalues of the matrix <span class="math inline">\(A\)</span> determine stability and the nature of the transient (real → exponential, complex → oscillatory), exactly as for scalar second-order equations.</p>
+<p>All three circuits here also have natural descriptions in terms of the <strong>Laplace transform</strong> — which converts the ODE into an algebraic equation in the complex frequency variable <span class="math inline">\(s\)</span>, and the transfer function <span class="math inline">\(H(s)\)</span> directly encodes the frequency response. You met the Laplace transform and transfer functions in <a href="./notes_06.html">Notes 6</a>–<a href="./notes_08.html">8</a>; this is also the starting point of classical control theory, which is developed in courses on signals and systems.</p>
 </div>
 </div>
 <hr>
@@ -1395,7 +1406,7 @@ Figure&nbsp;6: DC motor speed control by varying applied voltage. Left: step res
 </div>
 <div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="9e1653d5" class="cell" data-execution_count="8">
+<div id="1f7b3b7d" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>

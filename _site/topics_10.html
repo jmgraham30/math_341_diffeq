@@ -580,7 +580,7 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#turbulent-valves" id="toc-turbulent-valves" class="nav-link" data-scroll-target="#turbulent-valves">Turbulent Valves</a></li>
   <li><a href="#equilibria-and-linearized-stability" id="toc-equilibria-and-linearized-stability" class="nav-link" data-scroll-target="#equilibria-and-linearized-stability">Equilibria and Linearized Stability</a></li>
-  <li><a href="#numerical-methods-euler-vs.-rk4" id="toc-numerical-methods-euler-vs.-rk4" class="nav-link" data-scroll-target="#numerical-methods-euler-vs.-rk4">Numerical Methods: Euler vs.&nbsp;RK4</a></li>
+  <li><a href="#numerical-methods-euler-vs.-an-adaptive-solver" id="toc-numerical-methods-euler-vs.-an-adaptive-solver" class="nav-link" data-scroll-target="#numerical-methods-euler-vs.-an-adaptive-solver">Numerical Methods: Euler vs.&nbsp;an Adaptive Solver</a></li>
   </ul></li>
   <li><a href="#part-4-motion-through-a-fluid-stokes-drag-vs.-quadratic-drag" id="toc-part-4-motion-through-a-fluid-stokes-drag-vs.-quadratic-drag" class="nav-link" data-scroll-target="#part-4-motion-through-a-fluid-stokes-drag-vs.-quadratic-drag">Part 4 — Motion Through a Fluid: Stokes Drag vs.&nbsp;Quadratic Drag</a>
   <ul class="collapse">
@@ -627,7 +627,7 @@ window.Quarto = {
 </header>
 
 
-<div id="8266e288" class="cell" data-execution_count="1">
+<div id="8fa6e513" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -642,11 +642,11 @@ window.Quarto = {
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>mpl.rcParams[<span class="st">'axes.spines.right'</span>] <span class="op">=</span> <span class="va">False</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>Fluid mechanics at the center of engineering applications (fluid mechanics, thermo-fluids, hydraulics, HVAC, and process control for MEs; sensors, actuators, and process instrumentation for EEs). It turns out that <strong>fluid systems reuse essentially every ODE technique in this course</strong> — first-order separable equations, first-order linear systems, nonlinear systems, numerical methods, and (in the optional capstone) Laplace transforms. This section develops four core applications, plus one optional capstone, each keyed to a specific part of the syllabus.</p>
+<p>Fluid mechanics sits at the center of many engineering applications (fluid mechanics, thermo-fluids, hydraulics, HVAC, and process control for MEs; sensors, actuators, and process instrumentation for EEs). It turns out that <strong>fluid systems reuse essentially every ODE technique in this course</strong> — first-order separable equations, first-order linear systems, nonlinear systems, numerical methods, and (in the optional capstone) Laplace transforms. This section develops four core applications, plus one optional capstone, each keyed to a specific part of the syllabus.</p>
 <ol type="1">
 <li><strong>Torricelli’s Law</strong> — a tank draining through a hole is a first-order <em>nonlinear</em> separable ODE (Notes 2), and it behaves qualitatively differently from the linear decay models you have already seen.</li>
-<li><strong>Coupled tanks with laminar valves</strong> — two interconnected reservoirs form a first-order <em>linear system</em> (Chapter 3), and the flow is governed by the exact same mathematics as an RC/RLC network — the hydraulic–electrical analogy made explicit.</li>
-<li><strong>Coupled tanks with turbulent valves</strong> — the same two tanks, but with a nonlinear (square-root) interconnection, giving a genuine <em>nonlinear system</em>: equilibria, linearization/stability, and a hands-on comparison of Euler’s method against RK4 (Numerical Methods).</li>
+<li><strong>Coupled tanks with laminar valves</strong> — two interconnected reservoirs form a first-order <em>linear system</em> (Notes 9–11), and the flow is governed by the exact same mathematics as an RC/RLC network — the hydraulic–electrical analogy made explicit.</li>
+<li><strong>Coupled tanks with turbulent valves</strong> — the same two tanks, but with a nonlinear (square-root) interconnection, giving a genuine <em>nonlinear system</em>: equilibria, linearization/stability, and a hands-on comparison of Euler’s method against an adaptive Runge–Kutta solver (<code>solve_ivp</code>, Notes 12.5).</li>
 <li><strong>Motion through a fluid</strong> — a falling object experiences either <strong>linear</strong> (Stokes) or <strong>quadratic</strong> (form) drag depending on the Reynolds number, giving a clean side-by-side example of a linear vs.&nbsp;a nonlinear first-order model of the <em>same</em> physical process.</li>
 <li><em>(Optional capstone)</em> <strong>The surge tank</strong> — a linear second-order ODE describing pressure-relief oscillations in a hydropower penstock, solved with the Laplace transform.</li>
 </ol>
@@ -818,7 +818,7 @@ Q = \frac{\Delta h}{R},
 A_1\frac{dh_1}{dt} = q_{in} - \frac{h_1-h_2}{R_{12}}, \qquad
 A_2\frac{dh_2}{dt} = \frac{h_1-h_2}{R_{12}} - \frac{h_2}{R_2}.
 } \tag{Tanks–Linear}
-\]</span> This is a <strong>first-order linear system</strong> <span class="math inline">\(\mathbf{h}' = A\mathbf{h} + \mathbf{b}\)</span> — exactly the Chapter 3 material — with <span class="math display">\[
+\]</span> This is a <strong>first-order linear system</strong> <span class="math inline">\(\mathbf{h}' = A\mathbf{h} + \mathbf{b}\)</span> — exactly the material of Notes 9–11 — with <span class="math display">\[
 A =
 \begin{pmatrix}
 -\dfrac{1}{A_1 R_{12}} &amp; \dfrac{1}{A_1 R_{12}} \\[2mm]
@@ -862,7 +862,7 @@ A =
 <section id="equilibrium-and-eigenvalues" class="level3">
 <h3 class="anchored" data-anchor-id="equilibrium-and-eigenvalues">Equilibrium and Eigenvalues</h3>
 <p>Setting <span class="math inline">\(\mathbf{h}'=\mathbf{0}\)</span> gives the steady-state heights <span class="math inline">\(h_{1,eq} = q_{in}(R_{12}+R_2)\)</span>, <span class="math inline">\(h_{2,eq} = q_{in}R_2\)</span> — both tanks settle to a constant fill level determined entirely by the inflow rate and the two resistances. The transient behavior is governed by the eigenvalues of <span class="math inline">\(A\)</span>:</p>
-<div id="03a4def2" class="cell" data-execution_count="4">
+<div id="eaf66449" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>A1 <span class="op">=</span> A2 <span class="op">=</span> <span class="fl">1.0</span>     <span class="co"># m^2</span></span>
@@ -948,7 +948,7 @@ Figure&nbsp;3: Two laminar-valve tanks starting empty (<span class="math inline"
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>This is a direct, physically transparent illustration of everything Chapter 3 teaches about linear systems: eigenvalues determine stability and the type of equilibrium (here, a stable node because both eigenvalues are real and negative); eigenvectors determine the geometry of the approach (the “slow” and “fast” directions visible in the phase portrait); and the particular/steady-state solution is found by solving the algebraic system <span class="math inline">\(A\mathbf{h}_{eq}+\mathbf{b}=\mathbf{0}\)</span>.</p>
+<p>This is a direct, physically transparent illustration of everything Notes 10–11 teach about linear systems: eigenvalues determine stability and the type of equilibrium (here, a stable node because both eigenvalues are real and negative); eigenvectors determine the geometry of the approach (the “slow” and “fast” directions visible in the phase portrait); and the particular/steady-state solution is found by solving the algebraic system <span class="math inline">\(A\mathbf{h}_{eq}+\mathbf{b}=\mathbf{0}\)</span>.</p>
 </div>
 </div>
 <hr>
@@ -970,7 +970,7 @@ A_2\frac{dh_2}{dt} = c_{12}\sqrt{h_1-h_2} - c_2\sqrt{h_2}
 <section id="equilibria-and-linearized-stability" class="level3">
 <h3 class="anchored" data-anchor-id="equilibria-and-linearized-stability">Equilibria and Linearized Stability</h3>
 <p>Setting both derivatives to zero and solving the resulting algebraic system (generally by a numerical root-finder, since it is nonlinear) gives the equilibrium. Then the <strong>Jacobian matrix</strong>, evaluated at the equilibrium, plays the same role that the coefficient matrix <span class="math inline">\(A\)</span> played in Part 2 — its eigenvalues determine local stability.</p>
-<div id="758703ac" class="cell" data-execution_count="6">
+<div id="128bcd02" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>qin  <span class="op">=</span> <span class="fl">0.1</span></span>
@@ -1007,8 +1007,8 @@ eigenvalues of Jacobian: [-0.0190983 -0.1309017]</code></pre>
 </div>
 <p>The equilibrium is <span class="math inline">\((h_{1,eq}, h_{2,eq}) \approx (2.0, 1.0)\)</span> m, and both Jacobian eigenvalues are again real and negative (<span class="math inline">\(\lambda_1\approx-0.019\)</span>, <span class="math inline">\(\lambda_2\approx-0.131\)</span>) — a <strong>locally stable node</strong>, just as in the linear case, even though the global dynamics are now genuinely nonlinear. This is exactly the linearization-and-classify procedure from the nonlinear-systems unit: near an equilibrium, a nonlinear system behaves (to first order) like the linear system defined by its Jacobian.</p>
 </section>
-<section id="numerical-methods-euler-vs.-rk4" class="level3">
-<h3 class="anchored" data-anchor-id="numerical-methods-euler-vs.-rk4">Numerical Methods: Euler vs.&nbsp;RK4</h3>
+<section id="numerical-methods-euler-vs.-an-adaptive-solver" class="level3">
+<h3 class="anchored" data-anchor-id="numerical-methods-euler-vs.-an-adaptive-solver">Numerical Methods: Euler vs.&nbsp;an Adaptive Solver</h3>
 <p>Because (Tanks–Nonlinear) has no closed-form solution, we must integrate it numerically — and this system is a good stress-test for numerical methods, because <span class="math inline">\(\sqrt{h_2}\)</span> has an <strong>infinite slope at <span class="math inline">\(h_2=0\)</span></strong>. Near the start of the simulation (both tanks empty), the local behavior is stiff enough that a coarse step size can produce not just an inaccurate answer, but a <em>physically impossible</em> one (a negative water height).</p>
 <div id="cell-fig-euler-rk4" class="cell" data-execution_count="7">
 <details class="code-fold">
@@ -1141,7 +1141,7 @@ v_{term} = \frac{mg}{c}, \quad \tau = \frac{m}{c}.
 \]</span> Integrating once more gives the distance fallen, <span class="math display">\[
 x(t) = \frac{v_{term}^2}{g}\ln\!\left[\cosh\!\left(\frac{gt}{v_{term}}\right)\right].
 \]</span></p>
-<p>Both models describe an object approaching a terminal velocity, but the <em>shape</em> of the approach differs: <span class="math inline">\(1-e^{-t/\tau}\)</span> has a constant relative decay rate, while <span class="math inline">\(\tanh\)</span> approaches its asymptote with the same qualitative S-shaped saturation but arises from an entirely different (nonlinear) mechanism.</p>
+<p>Both models describe an object approaching a terminal velocity, and both curves rise and level off, but the <em>details</em> of the approach differ. Early on, quadratic drag is negligible, so <span class="math inline">\(v \approx gt\)</span> (free fall); with Stokes drag the slowing starts at once. Late in the fall, the gap <span class="math inline">\(v_{term} - v\)</span> shrinks like <span class="math inline">\(e^{-t/\tau}\)</span> for Stokes drag and like <span class="math inline">\(2v_{term}e^{-2gt/v_{term}}\)</span> for quadratic drag.</p>
 <div id="cell-fig-drag" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1223,11 +1223,11 @@ Figure&nbsp;5: Two drag regimes for the same Newton’s-second-law setup. Left: 
 \left(s^2 + 2\zeta\omega_n s + \omega_n^2\right)Z(s) = \frac{\omega_n^2\,z_{ss}}{s}
 \quad\Longrightarrow\quad
 Z(s) = \frac{\omega_n^2\,z_{ss}}{s\left(s^2+2\zeta\omega_n s+\omega_n^2\right)}.
-\]</span> Inverting (by partial fractions, exactly the underdamped case worked out for the RLC circuit and the DC motor) gives the classical <strong>underdamped step response</strong>: <span class="math display">\[
+\]</span> Inverting (by partial fractions and completing the square, as in Notes 7, the underdamped case) gives the classical <strong>underdamped step response</strong>: <span class="math display">\[
 \boxed{z(t) = z_{ss}\left[1 - \frac{e^{-\zeta\omega_n t}}{\sqrt{1-\zeta^2}}\sin(\omega_d t + \phi)\right]},
 \qquad \omega_d = \omega_n\sqrt{1-\zeta^2}, \quad \phi = \arccos\zeta.
 \]</span></p>
-<div id="5d00afd1" class="cell" data-execution_count="9">
+<div id="190268a0" class="cell" data-execution_count="9">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>t, s <span class="op">=</span> sym.symbols(<span class="st">'t s'</span>, positive<span class="op">=</span><span class="va">True</span>)</span>
@@ -1339,10 +1339,10 @@ Figure&nbsp;6: Surge tank step response after a sudden valve closure (<span clas
 <tr class="even">
 <td><strong>Course topic</strong></td>
 <td style="text-align: center;">Notes 2</td>
-<td style="text-align: center;">Chapter 3 (systems)</td>
-<td style="text-align: center;">Chapter 3 + Numerical Methods</td>
+<td style="text-align: center;">Notes 9–11 (systems)</td>
+<td style="text-align: center;">Notes 12 + Notes 12.5 (numerics)</td>
 <td style="text-align: center;">Notes 2</td>
-<td style="text-align: center;">Laplace transforms</td>
+<td style="text-align: center;">Notes 6–8 (Laplace)</td>
 </tr>
 <tr class="odd">
 <td><strong>Key parameter</strong></td>
@@ -1391,26 +1391,31 @@ Figure&nbsp;6: Surge tank step response after a sudden valve closure (<span clas
 </thead>
 <tbody>
 <tr class="odd">
-<td>Height <span class="math inline">\(h\)</span></td>
-<td>Voltage <span class="math inline">\(V\)</span></td>
+<td>Volume stored <span class="math inline">\(Ah\)</span></td>
+<td>Charge <span class="math inline">\(Q\)</span></td>
 <td>Displacement <span class="math inline">\(x\)</span></td>
 </tr>
 <tr class="even">
+<td>Height <span class="math inline">\(h\)</span></td>
+<td>Voltage <span class="math inline">\(V\)</span></td>
+<td>Spring force <span class="math inline">\(kx\)</span></td>
+</tr>
+<tr class="odd">
 <td>Flow rate <span class="math inline">\(Q\)</span></td>
 <td>Current <span class="math inline">\(I\)</span></td>
 <td>Velocity <span class="math inline">\(x'\)</span></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Tank area <span class="math inline">\(A\)</span></td>
 <td>Capacitance <span class="math inline">\(C\)</span></td>
 <td><span class="math inline">\(1/k\)</span> (inverse spring constant)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Valve resistance <span class="math inline">\(R\)</span></td>
 <td>Resistance <span class="math inline">\(R\)</span></td>
 <td>Damping <span class="math inline">\(\gamma\)</span></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><em>(no direct analog)</em></td>
 <td>Inductance <span class="math inline">\(L\)</span></td>
 <td>Mass <span class="math inline">\(m\)</span></td>
@@ -1451,7 +1456,7 @@ Figure&nbsp;6: Surge tank step response after a sudden valve closure (<span clas
 </div>
 <div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="5647a00d" class="cell" data-execution_count="11">
+<div id="0f222ac8" class="cell" data-execution_count="11">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>

@@ -603,7 +603,7 @@ window.Quarto = {
 </header>
 
 
-<div id="6cd88a42" class="cell" data-execution_count="1">
+<div id="dc6ef50f" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -671,7 +671,7 @@ window.Quarto = {
 </section>
 <section id="variation-of-parameters-for-systems" class="level3">
 <h3 class="anchored" data-anchor-id="variation-of-parameters-for-systems">Variation of Parameters for Systems</h3>
-<p>The variation of parameters method from Chapter 2 extends directly to first-order systems. We assume a particular solution of the form</p>
+<p>The variation of parameters method from <a href="./notes_05.html">Notes 5</a> extends directly to first-order systems. We assume a particular solution of the form</p>
 <p><span class="math display">\[
 \mathbf{x}(t) = \Phi(t)\mathbf{c}(t), \tag{4.44}
 \]</span></p>
@@ -902,60 +902,29 @@ Figure&nbsp;2: Example 2: undetermined coefficients. Both components of the part
 = e^{2t}\bigl[1 - t^2 + t^2\bigr] = e^{2t} \neq 0. \checkmark
 \]</span></p>
 <p><strong>Step 2 — Compute <span class="math inline">\(\Phi^{-1}(t)\)</span>.</strong></p>
-<p>For a <span class="math inline">\(2\times 2\)</span> matrix <span class="math inline">\(\Phi = e^{t}\begin{pmatrix}1+t&amp;-t\\t&amp;1-t\end{pmatrix}\)</span>:</p>
-<p><span class="math display">\[
-\Phi^{-1}(t) = \frac{1}{\det\Phi}\begin{pmatrix}1-t &amp; t\\ -t &amp; 1+t\end{pmatrix}
-= \frac{1}{e^{2t}}\begin{pmatrix}1-t &amp; t\\ -t &amp; 1+t\end{pmatrix}
-= e^{-2t}\begin{pmatrix}1-t &amp; t\\ -t &amp; 1+t\end{pmatrix}.
-\]</span></p>
-<p><strong>Step 3 — Compute <span class="math inline">\(\Phi^{-1}(t)\mathbf{f}(t)\)</span>.</strong></p>
-<p><span class="math display">\[
+<p>Write <span class="math inline">\(\Phi = e^{t}M\)</span> with <span class="math inline">\(M = \begin{pmatrix}1+t&amp;-t\\t&amp;1-t\end{pmatrix}\)</span>, so <span class="math inline">\(\det M = 1\)</span>. Then <span class="math inline">\(\Phi^{-1} = e^{-t}M^{-1}\)</span>, and the <span class="math inline">\(2\times2\)</span> inverse formula gives <span class="math display">\[
+\Phi^{-1}(t) = e^{-t}\begin{pmatrix}1-t &amp; t\\ -t &amp; 1+t\end{pmatrix}.
+\]</span> (Careful: the scalar factor comes out as <span class="math inline">\(e^{-t}\)</span>, not <span class="math inline">\(e^{-2t}\)</span>. Dividing the adjugate of <span class="math inline">\(M\)</span> by <span class="math inline">\(\det\Phi = e^{2t}\)</span> would forget that the adjugate of <span class="math inline">\(\Phi\)</span> itself carries a factor <span class="math inline">\(e^{t}\)</span>.)</p>
+<p><strong>Step 3 — Compute <span class="math inline">\(\Phi^{-1}(t)\mathbf{f}(t)\)</span>.</strong> <span class="math display">\[
 \Phi^{-1}(t)\mathbf{f}(t)
-= e^{-2t}\begin{pmatrix}1-t &amp; t\\ -t &amp; 1+t\end{pmatrix}\begin{pmatrix}e^{t}\\0\end{pmatrix}
-= e^{-2t}\begin{pmatrix}(1-t)e^{t}\\ -te^{t}\end{pmatrix}
-= \begin{pmatrix}(1-t)e^{-t}\\ -te^{-t}\end{pmatrix}.
+= e^{-t}\begin{pmatrix}1-t &amp; t\\ -t &amp; 1+t\end{pmatrix}\begin{pmatrix}e^{t}\\0\end{pmatrix}
+= \begin{pmatrix}1-t\\ -t\end{pmatrix}.
 \]</span></p>
-<p><strong>Step 4 — Integrate.</strong></p>
-<p><span class="math display">\[
+<p><strong>Step 4 — Integrate.</strong> <span class="math display">\[
 \int\Phi^{-1}(t)\mathbf{f}(t)\,dt
-= \begin{pmatrix}\displaystyle\int(1-t)e^{-t}\,dt\\[6pt]
-                 \displaystyle\int -te^{-t}\,dt\end{pmatrix}.
-\]</span></p>
-<p>Using integration by parts:</p>
-<p><span class="math display">\[
-\int(1-t)e^{-t}\,dt = -(1-t)e^{-t} - \int e^{-t}\,dt
-= -(1-t)e^{-t} - e^{-t} = -(2-t)e^{-t},
-\]</span></p>
-<p><span class="math display">\[
-\int -te^{-t}\,dt = te^{-t} - \int e^{-t}\,dt = te^{-t} + e^{-t} = (t+1)e^{-t}.
-\]</span></p>
-<p>Omitting the constants of integration (absorbed into <span class="math inline">\(\mathbf{x}_h\)</span>):</p>
-<p><span class="math display">\[
-\int\Phi^{-1}(t)\mathbf{f}(t)\,dt = \begin{pmatrix}-(2-t)e^{-t}\\ (t+1)e^{-t}\end{pmatrix}.
-\]</span></p>
-<p><strong>Step 5 — Particular solution <span class="math inline">\(\mathbf{x}_p = \Phi(t)\displaystyle\int\Phi^{-1}\mathbf{f}\,dt\)</span>.</strong></p>
-<p><span class="math display">\[
+= \begin{pmatrix}t - \tfrac{1}{2}t^2\\[4pt] -\tfrac{1}{2}t^2\end{pmatrix},
+\]</span> omitting the constants of integration (they are absorbed into <span class="math inline">\(\mathbf{x}_h\)</span>).</p>
+<p><strong>Step 5 — Particular solution <span class="math inline">\(\mathbf{x}_p = \Phi(t)\displaystyle\int\Phi^{-1}\mathbf{f}\,dt\)</span>.</strong> <span class="math display">\[
 \mathbf{x}_p = e^{t}\begin{pmatrix}1+t &amp; -t\\ t &amp; 1-t\end{pmatrix}
-               \begin{pmatrix}-(2-t)e^{-t}\\ (t+1)e^{-t}\end{pmatrix}
-= \begin{pmatrix}(1+t)(-(2-t)) + (-t)(t+1)\\
-                  t(-(2-t)) + (1-t)(t+1)\end{pmatrix}.
+               \begin{pmatrix}t - \tfrac{1}{2}t^2\\[4pt] -\tfrac{1}{2}t^2\end{pmatrix}.
+\]</span> First component: <span class="math inline">\((1+t)\bigl(t - \tfrac12 t^2\bigr) + \tfrac12 t^3 = t + \tfrac12 t^2\)</span>. Second component: <span class="math inline">\(t\bigl(t - \tfrac12 t^2\bigr) - (1-t)\tfrac12 t^2 = \tfrac12 t^2\)</span>. <span class="math display">\[
+\mathbf{x}_p = \begin{pmatrix}t + \tfrac{1}{2}t^2\\[4pt] \tfrac{1}{2}t^2\end{pmatrix}e^{t}.
 \]</span></p>
-<p>Compute the first component:</p>
-<p><span class="math display">\[
-(1+t)(-(2-t)) - t(t+1) = (1+t)\bigl[-(2-t) - t\bigr] = (1+t)(-2) = -2(1+t) = -2 - 2t.
-\]</span></p>
-<p>Compute the second component:</p>
-<p><span class="math display">\[
--t(2-t) + (1-t)(1+t) = -2t + t^2 + 1 - t^2 = 1 - 2t.
-\]</span></p>
-<p><span class="math display">\[
-\mathbf{x}_p = \begin{pmatrix}-2-2t\\ 1-2t\end{pmatrix}.
-\]</span></p>
-<p><strong>Step 6 — General solution.</strong></p>
-<p><span class="math display">\[
+<p><strong>Check.</strong> <span class="math inline">\(\mathbf{x}_p' = \bigl(1 + 2t + \tfrac12 t^2,\; t + \tfrac12 t^2\bigr)^T e^{t}\)</span>, and <span class="math inline">\(A\mathbf{x}_p + \mathbf{f} = \bigl(2t + t^2 - \tfrac12 t^2 + 1,\; t + \tfrac12 t^2\bigr)^T e^{t}\)</span>, which agree. ✓</p>
+<p><strong>Step 6 — General solution.</strong> <span class="math display">\[
 \boxed{\mathbf{x}(t) = c_1\begin{pmatrix}1+t\\t\end{pmatrix}e^{t}
                       + c_2\begin{pmatrix}-t\\1-t\end{pmatrix}e^{t}
-                      + \begin{pmatrix}-2-2t\\ 1-2t\end{pmatrix}.}
+                      + \begin{pmatrix}t + \tfrac{1}{2}t^2\\[4pt] \tfrac{1}{2}t^2\end{pmatrix}e^{t}.}
 \]</span></p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -967,7 +936,7 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>Structure of the particular solution.</strong> Note that <span class="math inline">\(\mathbf{x}_p\)</span> is a linear polynomial in <span class="math inline">\(t\)</span> (no <span class="math inline">\(e^t\)</span> factor), even though the forcing <span class="math inline">\(\mathbf{f}(t)=e^t(1,0)^T\)</span> contains <span class="math inline">\(e^t\)</span>. This is because <span class="math inline">\(e^t\)</span> is already a growth rate built into the homogeneous solutions; the variation of parameters formula accounts for this automatically — unlike undetermined coefficients, it requires no modification rule.</p>
+<p><strong>Structure of the particular solution.</strong> The forcing <span class="math inline">\(\mathbf{f}(t)=e^t(1,0)^T\)</span> grows at the rate <span class="math inline">\(e^t\)</span>, and <span class="math inline">\(\lambda = 1\)</span> is a <em>repeated</em> eigenvalue of <span class="math inline">\(A\)</span>, so the homogeneous solutions already contain <span class="math inline">\(e^t\)</span> and <span class="math inline">\(te^t\)</span>. The particular solution therefore picks up a factor <span class="math inline">\(t^2\)</span>. Variation of parameters produces this automatically; with undetermined coefficients you would have had to guess a trial form with <span class="math inline">\(t^2e^t\)</span> terms.</p>
 </div>
 </div>
 </section>

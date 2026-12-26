@@ -627,7 +627,7 @@ window.Quarto = {
 </header>
 
 
-<div id="d80db684" class="cell" data-execution_count="1">
+<div id="d0a6964d" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -884,7 +884,7 @@ Figure&nbsp;2: The thermal–electrical analogy. A lumped thermal system (left) 
 A = \begin{pmatrix} -(k_{1,env}+k_{12}) &amp; k_{12} \\ k_{12} &amp; -(k_{2,env}+k_{12}) \end{pmatrix},
 \quad
 \mathbf{b} = \begin{pmatrix} k_{1,env}T_{env} \\ k_{2,env}T_{env} \end{pmatrix}.
-\]</span> This is precisely a <strong>linear system of ODEs</strong> (Chapter 3), with a constant, nonhomogeneous forcing vector <span class="math inline">\(\mathbf b\)</span>.</p>
+\]</span> This is precisely a <strong>linear system of ODEs</strong> (Notes 9–11), with a constant, nonhomogeneous forcing vector <span class="math inline">\(\mathbf b\)</span>.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1147,7 +1147,7 @@ Figure&nbsp;5: Radiative-only cooling of a small object from 1000 K to ambient (
 <h3 class="anchored" data-anchor-id="an-ode-with-no-closed-form">An ODE With No Closed Form</h3>
 <p>In practice, a hot object loses heat by <strong>both</strong> convection and radiation simultaneously: <span class="math display">\[
 mc\,\frac{dT}{dt} = -hA(T-T_{env}) - \varepsilon\sigma A\big(T^4-T_{env}^4\big). \tag{COMB}
-\]</span> This equation has <strong>no elementary closed-form solution</strong> — not even an implicit one — because the linear and quartic terms cannot be combined under a single partial-fraction decomposition. This is exactly the situation numerical methods (Euler, Improved Euler/Heun, and Runge–Kutta) are designed for, and it gives a physically meaningful setting to compare their accuracy.</p>
+\]</span> This equation is still autonomous and separable, so an implicit solution exists in principle, but it needs the four roots of the quartic <span class="math inline">\(\varepsilon\sigma T^4 + hT - (\varepsilon\sigma T_{env}^4 + hT_{env})\)</span>, and the resulting formula is too unwieldy to use. In practice it has <strong>no usable closed-form solution</strong>. This is exactly the situation numerical methods (Euler, Improved Euler/Heun, and Runge–Kutta) are designed for, and it gives a physically meaningful setting to compare their accuracy.</p>
 </section>
 <section id="comparing-euler-heun-and-rk4" class="level3">
 <h3 class="anchored" data-anchor-id="comparing-euler-heun-and-rk4">Comparing Euler, Heun, and RK4</h3>
@@ -1260,7 +1260,7 @@ Figure&nbsp;6: Combined convection–radiation cooling (COMB). Left: temperature
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>On a log–log plot, a method with global error <span class="math inline">\(O(\Delta t^p)\)</span> produces a straight line of slope <span class="math inline">\(p\)</span>. The measured Euler, Heun, and RK4 curves closely track the slope-1, slope-2, and slope-4 reference lines, respectively — a direct numerical confirmation of the orders of accuracy proved in Notes on numerical methods. Note also the <em>practical</em> payoff: to reach an error of about <span class="math inline">\(10^{-4}\)</span> K at <span class="math inline">\(t=200\)</span> s, Euler needs a step size around <span class="math inline">\(\Delta t \approx 0.002\)</span> s (extrapolating the trend), while RK4 achieves it with <span class="math inline">\(\Delta t \approx 10\)</span> s — several orders of magnitude fewer function evaluations for the same accuracy.</p>
+<p>On a log–log plot, a method with global error <span class="math inline">\(O(\Delta t^p)\)</span> produces a straight line of slope <span class="math inline">\(p\)</span>. The measured Euler, Heun, and RK4 curves closely track the slope-1, slope-2, and slope-4 reference lines, respectively — a direct numerical confirmation of the orders of accuracy discussed in <a href="./notes_02_r01.html">Notes 2.5</a> and <a href="./notes_12_r01.html">Notes 12.5</a>. Note also the <em>practical</em> payoff: to reach an error of about <span class="math inline">\(10^{-4}\)</span> K at <span class="math inline">\(t=200\)</span> s, Euler needs a step size around <span class="math inline">\(\Delta t \approx 0.002\)</span> s (extrapolating the trend), while RK4 achieves it with <span class="math inline">\(\Delta t \approx 10\)</span> s — several orders of magnitude fewer function evaluations for the same accuracy.</p>
 </div>
 </div>
 <hr>
@@ -1277,7 +1277,7 @@ dU = \delta Q - \delta W,
 m_g c_v\,\frac{dT}{dt} = -hA(T-T_{env}) - \frac{m_gRT}{V(t)}\,\frac{dV}{dt}.
 \]</span> Rearranging into standard linear-ODE form with <span class="math inline">\(V(t)\)</span> prescribed (e.g. constant piston speed, <span class="math inline">\(V(t) = V_0 + vt\)</span>): <span class="math display">\[
 \boxed{\frac{dT}{dt} + \left[\frac{hA}{m_gc_v} + \frac{R}{c_v}\frac{\dot V}{V(t)}\right]T = \frac{hA}{m_gc_v}T_{env}.} \tag{POLY}
-\]</span> This is a <strong>first-order linear ODE with a time-varying coefficient</strong> — solvable in principle by the integrating factor method of Notes 2, though the integrating factor is most easily evaluated numerically here since <span class="math inline">\(V(t)\)</span> is itself time-dependent.</p>
+\]</span> This is a <strong>first-order linear ODE with a time-varying coefficient</strong> — solvable by the integrating factor method of Notes 2. The integrating factor is <span class="math inline">\(e^{hAt/(m_gc_v)}\,V(t)^{R/c_v}\)</span>, but the remaining integral of <span class="math inline">\(V^{R/c_v}e^{hAt/(m_gc_v)}\)</span> usually has to be done numerically.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1290,7 +1290,7 @@ m_g c_v\,\frac{dT}{dt} = -hA(T-T_{env}) - \frac{m_gRT}{V(t)}\,\frac{dV}{dt}.
 <div class="callout-body-container callout-body">
 <p>When <span class="math inline">\(h=0\)</span> (a perfectly insulated cylinder — no heat exchange with the surroundings), (POLY) reduces to <span class="math inline">\(\dfrac{dT}{T} = -\dfrac{R}{c_v}\dfrac{dV}{V}\)</span>, which integrates directly to the familiar <strong>reversible adiabatic process</strong> relation from thermodynamics: <span class="math display">\[
 T V^{\gamma - 1} = \text{const}, \qquad \gamma = \frac{c_p}{c_v} = \frac{c_v+R}{c_v}.
-\]</span> This is exactly the <span class="math inline">\(n=\gamma\)</span> polytropic process from the course catalog description. With heat loss present (<span class="math inline">\(h&gt;0\)</span>), the gas cools <em>faster</em> than the adiabatic prediction — the process becomes an “effective” polytropic process with an exponent between the isothermal (<span class="math inline">\(n=1\)</span>) and adiabatic (<span class="math inline">\(n=\gamma\)</span>) limits, depending on how large <span class="math inline">\(h\)</span> is relative to the piston speed.</p>
+\]</span> This is the <span class="math inline">\(n=\gamma\)</span> polytropic process. With heat exchange (<span class="math inline">\(h&gt;0\)</span>), the wall pulls <span class="math inline">\(T\)</span> toward <span class="math inline">\(T_{env}\)</span>. In the example below the gas starts at 500 K, above the wall’s 300 K, so it cools <em>faster</em> than the adiabatic prediction; for large <span class="math inline">\(h\)</span> it is drawn quickly to <span class="math inline">\(T_{env}\)</span> and then expands nearly isothermally at <span class="math inline">\(T_{env}\)</span>. (If instead the gas started at <span class="math inline">\(T_{env}\)</span>, expansion would cool it below the wall, heat would flow in, and the process would be an effective polytropic process with an exponent between the isothermal (<span class="math inline">\(n=1\)</span>) and adiabatic (<span class="math inline">\(n=\gamma\)</span>) limits.)</p>
 </div>
 </div>
 <div id="cell-fig-piston-cylinder" class="cell" data-execution_count="8">
@@ -1341,7 +1341,7 @@ T V^{\gamma - 1} = \text{const}, \qquad \gamma = \frac{c_p}{c_v} = \frac{c_v+R}{
 <img src="topics_11_files/figure-html/fig-piston-cylinder-output-1.png" width="1183" height="656" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-piston-cylinder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7: Piston–cylinder gas expansion with simultaneous heat loss to the cylinder wall. The gas expands at a fixed rate while losing heat according to Newton’s law with coefficient <span class="math inline">\(h\)</span>. As <span class="math inline">\(h\to 0\)</span> the numerical solution converges exactly to the reversible adiabatic relation <span class="math inline">\(TV^{\gamma-1}=\text{const}\)</span> (black dashed); increasing <span class="math inline">\(h\)</span> pulls the process progressively toward the isothermal limit <span class="math inline">\(T=T_{env}\)</span>.
+Figure&nbsp;7: Piston–cylinder gas expansion with simultaneous heat loss to the cylinder wall. The gas expands at a fixed rate while losing heat according to Newton’s law with coefficient <span class="math inline">\(h\)</span>. As <span class="math inline">\(h\to 0\)</span> the numerical solution converges exactly to the reversible adiabatic relation <span class="math inline">\(TV^{\gamma-1}=\text{const}\)</span> (black dashed); increasing <span class="math inline">\(h\)</span> pulls the temperature toward the wall temperature <span class="math inline">\(T_{env}\)</span>, after which the expansion is nearly isothermal at <span class="math inline">\(T_{env}\)</span>.
 </figcaption>
 </figure>
 </div>
@@ -1380,7 +1380,7 @@ Figure&nbsp;7: Piston–cylinder gas expansion with simultaneous heat loss to th
 <td>Linear system</td>
 <td>1st-order linear, forced</td>
 <td>1st-order <strong>nonlinear</strong></td>
-<td>1st-order, no closed form</td>
+<td>1st-order nonlinear, no usable closed form</td>
 <td>1st-order linear, variable coeff.</td>
 </tr>
 <tr class="even">
@@ -1446,7 +1446,7 @@ Logan, J David. 2015. <em>A First Course in Differential Equations, Third Editio
 </div>
 <div id="callout-10" class="callout-10-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="dae7c914" class="cell" data-execution_count="9">
+<div id="0aedd588" class="cell" data-execution_count="9">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
