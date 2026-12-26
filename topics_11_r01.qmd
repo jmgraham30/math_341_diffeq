@@ -68,7 +68,7 @@ where $\mathbf{c} = (c_1,\, c_2)^T$ is an arbitrary constant vector. (See Exerci
 
 ### Variation of Parameters for Systems
 
-The variation of parameters method from Chapter 2 extends directly to first-order systems. We assume a particular solution of the form
+The variation of parameters method from [Notes 5](notes_05.qmd) extends directly to first-order systems. We assume a particular solution of the form
 
 $$
 \mathbf{x}(t) = \Phi(t)\mathbf{c}(t), \tag{4.44}
@@ -291,87 +291,53 @@ $$
 
 **Step 2 — Compute $\Phi^{-1}(t)$.**
 
-For a $2\times 2$ matrix $\Phi = e^{t}\begin{pmatrix}1+t&-t\\t&1-t\end{pmatrix}$:
-
+Write $\Phi = e^{t}M$ with $M = \begin{pmatrix}1+t&-t\\t&1-t\end{pmatrix}$, so $\det M = 1$. Then $\Phi^{-1} = e^{-t}M^{-1}$, and the $2\times2$ inverse formula gives
 $$
-\Phi^{-1}(t) = \frac{1}{\det\Phi}\begin{pmatrix}1-t & t\\ -t & 1+t\end{pmatrix}
-= \frac{1}{e^{2t}}\begin{pmatrix}1-t & t\\ -t & 1+t\end{pmatrix}
-= e^{-2t}\begin{pmatrix}1-t & t\\ -t & 1+t\end{pmatrix}.
+\Phi^{-1}(t) = e^{-t}\begin{pmatrix}1-t & t\\ -t & 1+t\end{pmatrix}.
 $$
+(Careful: the scalar factor comes out as $e^{-t}$, not $e^{-2t}$. Dividing the adjugate of $M$ by $\det\Phi = e^{2t}$ would forget that the adjugate of $\Phi$ itself carries a factor $e^{t}$.)
 
 **Step 3 — Compute $\Phi^{-1}(t)\mathbf{f}(t)$.**
-
 $$
 \Phi^{-1}(t)\mathbf{f}(t)
-= e^{-2t}\begin{pmatrix}1-t & t\\ -t & 1+t\end{pmatrix}\begin{pmatrix}e^{t}\\0\end{pmatrix}
-= e^{-2t}\begin{pmatrix}(1-t)e^{t}\\ -te^{t}\end{pmatrix}
-= \begin{pmatrix}(1-t)e^{-t}\\ -te^{-t}\end{pmatrix}.
+= e^{-t}\begin{pmatrix}1-t & t\\ -t & 1+t\end{pmatrix}\begin{pmatrix}e^{t}\\0\end{pmatrix}
+= \begin{pmatrix}1-t\\ -t\end{pmatrix}.
 $$
 
 **Step 4 — Integrate.**
-
 $$
 \int\Phi^{-1}(t)\mathbf{f}(t)\,dt
-= \begin{pmatrix}\displaystyle\int(1-t)e^{-t}\,dt\\[6pt]
-                 \displaystyle\int -te^{-t}\,dt\end{pmatrix}.
+= \begin{pmatrix}t - \tfrac{1}{2}t^2\\[4pt] -\tfrac{1}{2}t^2\end{pmatrix},
 $$
-
-Using integration by parts:
-
-$$
-\int(1-t)e^{-t}\,dt = -(1-t)e^{-t} - \int e^{-t}\,dt
-= -(1-t)e^{-t} - e^{-t} = -(2-t)e^{-t},
-$$
-
-$$
-\int -te^{-t}\,dt = te^{-t} - \int e^{-t}\,dt = te^{-t} + e^{-t} = (t+1)e^{-t}.
-$$
-
-Omitting the constants of integration (absorbed into $\mathbf{x}_h$):
-
-$$
-\int\Phi^{-1}(t)\mathbf{f}(t)\,dt = \begin{pmatrix}-(2-t)e^{-t}\\ (t+1)e^{-t}\end{pmatrix}.
-$$
+omitting the constants of integration (they are absorbed into $\mathbf{x}_h$).
 
 **Step 5 — Particular solution $\mathbf{x}_p = \Phi(t)\displaystyle\int\Phi^{-1}\mathbf{f}\,dt$.**
-
 $$
 \mathbf{x}_p = e^{t}\begin{pmatrix}1+t & -t\\ t & 1-t\end{pmatrix}
-               \begin{pmatrix}-(2-t)e^{-t}\\ (t+1)e^{-t}\end{pmatrix}
-= \begin{pmatrix}(1+t)(-(2-t)) + (-t)(t+1)\\
-                  t(-(2-t)) + (1-t)(t+1)\end{pmatrix}.
+               \begin{pmatrix}t - \tfrac{1}{2}t^2\\[4pt] -\tfrac{1}{2}t^2\end{pmatrix}.
+$$
+First component: $(1+t)\bigl(t - \tfrac12 t^2\bigr) + \tfrac12 t^3 = t + \tfrac12 t^2$.
+Second component: $t\bigl(t - \tfrac12 t^2\bigr) - (1-t)\tfrac12 t^2 = \tfrac12 t^2$.
+$$
+\mathbf{x}_p = \begin{pmatrix}t + \tfrac{1}{2}t^2\\[4pt] \tfrac{1}{2}t^2\end{pmatrix}e^{t}.
 $$
 
-Compute the first component:
-
-$$
-(1+t)(-(2-t)) - t(t+1) = (1+t)\bigl[-(2-t) - t\bigr] = (1+t)(-2) = -2(1+t) = -2 - 2t.
-$$
-
-Compute the second component:
-
-$$
--t(2-t) + (1-t)(1+t) = -2t + t^2 + 1 - t^2 = 1 - 2t.
-$$
-
-$$
-\mathbf{x}_p = \begin{pmatrix}-2-2t\\ 1-2t\end{pmatrix}.
-$$
+**Check.** $\mathbf{x}_p' = \bigl(1 + 2t + \tfrac12 t^2,\; t + \tfrac12 t^2\bigr)^T e^{t}$, and
+$A\mathbf{x}_p + \mathbf{f} = \bigl(2t + t^2 - \tfrac12 t^2 + 1,\; t + \tfrac12 t^2\bigr)^T e^{t}$, which agree. ✓
 
 **Step 6 — General solution.**
-
 $$
 \boxed{\mathbf{x}(t) = c_1\begin{pmatrix}1+t\\t\end{pmatrix}e^{t}
                       + c_2\begin{pmatrix}-t\\1-t\end{pmatrix}e^{t}
-                      + \begin{pmatrix}-2-2t\\ 1-2t\end{pmatrix}.}
+                      + \begin{pmatrix}t + \tfrac{1}{2}t^2\\[4pt] \tfrac{1}{2}t^2\end{pmatrix}e^{t}.}
 $$
 
 ::: {.callout-note}
-**Structure of the particular solution.**  Note that $\mathbf{x}_p$ is a linear
-polynomial in $t$ (no $e^t$ factor), even though the forcing $\mathbf{f}(t)=e^t(1,0)^T$
-contains $e^t$.  This is because $e^t$ is already a growth rate built into the
-homogeneous solutions; the variation of parameters formula accounts for this
-automatically — unlike undetermined coefficients, it requires no modification rule.
+**Structure of the particular solution.**  The forcing $\mathbf{f}(t)=e^t(1,0)^T$
+grows at the rate $e^t$, and $\lambda = 1$ is a *repeated* eigenvalue of $A$, so the
+homogeneous solutions already contain $e^t$ and $te^t$. The particular solution therefore
+picks up a factor $t^2$. Variation of parameters produces this automatically; with
+undetermined coefficients you would have had to guess a trial form with $t^2e^t$ terms.
 :::
 
 #### Using SymPy {#ex3-sympy}

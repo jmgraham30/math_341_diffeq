@@ -44,13 +44,13 @@ This section of notes touches nearly every topic in the course:
    (Notes 2) whose coefficients happen to depend on the voltage, giving an
    exact solution by the integrating-factor method at any fixed voltage.
 3. **The full HH system** — four coupled nonlinear ODEs with no closed-form
-   solution, motivating the numerical methods (Chapter on numerical
-   methods) used throughout the course.
+   solution, motivating the numerical methods (Notes 2.5 and 12.5)
+   used throughout the course.
 4. **Threshold, refractoriness, and firing rate** — nonlinear phenomena with
    no linear-ODE analogue.
 5. **Phase-plane reduction and the FitzHugh–Nagumo model** — a 2D nonlinear
    system whose equilibria, nullclines, and limit cycle can be analyzed with
-   the qualitative tools from the nonlinear systems chapter.
+   the qualitative tools from Notes 12–13.
 
 ---
 
@@ -106,8 +106,7 @@ $$
 This is precisely equation (RC) from Topics 6 with $R \to 1/g_{\text{tot}}$
 and $E_0 \to E_{\text{rest}}$. The **membrane time constant** $\tau_m$
 plays the same role as the RC time constant $\tau = RC$: it sets how
-quickly a small stimulus decays away, and it is one to two orders of
-magnitude *slower* than the spike itself. What makes the neuron interesting
+quickly a small stimulus decays away. For the squid axon at rest (with the gates at their resting values from Part 2), $g_{\text{tot}} \approx 0.68\ \text{mS/cm}^2$, so $\tau_m \approx 1.5$ ms, about the duration of the spike itself. What makes the neuron interesting
 — and nonlinear — is that $g_{\text{Na}}$ and $g_{\text{K}}$ are **not**
 constant: they are themselves dynamical variables that depend on $V$.
 :::
@@ -240,7 +239,7 @@ C_m\,\frac{dV}{dt} &= \bar{g}_{\text{Na}}m^3h(E_{\text{Na}}-V) + \bar{g}_{\text{
 \end{aligned}}
 \tag{HH}
 $$
-This is a genuine **first-order system** in the sense of Chapter 3 of the
+This is a genuine **first-order system** in the sense of Notes 9–13 of the
 course — four unknowns, four first-order ODEs — but it is **nonlinear**
 because $\alpha_x(V)$ and $\beta_x(V)$ depend on $V$, and the $V$-equation
 contains products like $m^3h\,V$. There is no way to write down a closed-form
@@ -419,7 +418,7 @@ period (hence firing rate) is bounded away from zero, which is exactly the
 jump seen in the f–I curve above. Making this precise is beyond the scope
 of this course, but the underlying idea — eigenvalues of a linearization
 determining stability — is the same one used for linear systems in
-Chapter 3.
+Notes 10–11 and for linearization in Notes 12.
 :::
 
 ---
@@ -432,7 +431,7 @@ observations: (i) $m$ relaxes so quickly ($\tau_m$ is tiny) that we may set
 $m \approx m_\infty(V)$ at all times, and (ii) $h+n$ stays nearly constant
 along trajectories, so $h$ can be eliminated in terms of $n$. This leaves a
 **two-dimensional** nonlinear system in $(V,n)$ that can be studied with the
-nullcline and phase-portrait tools from the nonlinear-systems chapter.
+nullcline and phase-portrait tools from Notes 12–13.
 
 Replacing the (complicated) HH nullclines with the simplest curves that
 have the same qualitative shape — a cubic for the fast ($V$-like) variable
@@ -452,7 +451,7 @@ an applied current, and $0 < \varepsilon \ll 1$ enforces the same separation
 of time scales seen in the HH gating variables ($v$ is "fast," $w$ is
 "slow"). This is a genuinely **nonlinear autonomous system** — its
 equilibria and their stability can be studied with the linearization
-(Jacobian) techniques of the nonlinear-systems chapter, while its full
+(Jacobian) techniques of Notes 12, while its full
 trajectories require numerical methods.
 
 ```{python}
@@ -515,7 +514,7 @@ two-dimensional phase portrait.
 
 | | Passive membrane (Topics 6 RC circuit) | Gating variable | Full HH system | FitzHugh–Nagumo |
 |---|:---:|:---:|:---:|:---:|
-| **ODE order/type** | 1st, linear | 1st, linear (at fixed $V$) | 4th, nonlinear system | 2nd, nonlinear system |
+| **ODE order/type** | 1st, linear | 1st, linear (at fixed $V$) | 4-dimensional nonlinear system | 2-dimensional nonlinear system |
 | **Solution method** | Integrating factor (exact) | Integrating factor (exact) | Numerical (`solve_ivp`) | Numerical + phase plane |
 | **Key parameter** | $\tau_m = C_m/g_{\text{tot}}$ | $\tau_x(V)$ | Injected current $I_{\text{ext}}$ | Injected current $I$ |
 | **Qualitative behavior** | Exponential decay | Exponential relaxation | Threshold, spike, refractoriness | Excitability, limit cycle |
@@ -523,7 +522,7 @@ two-dimensional phase portrait.
 
 ::: {.callout-tip}
 ## Looking Ahead: Why Not Laplace Transforms?
-The Laplace transform (Chapter on Laplace transforms) is a powerful tool
+The Laplace transform (Notes 6–8) is a powerful tool
 for *linear* ODEs with constant coefficients — exactly the setting of the
 passive-membrane RC circuit in the callout in Part 1, whose transfer
 function could be written down and analyzed in the frequency domain just

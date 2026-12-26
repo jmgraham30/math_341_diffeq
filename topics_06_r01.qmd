@@ -45,7 +45,7 @@ A natural next question is whether a similar rule holds for *products*. That is,
 ::: {.callout-important}
 ## Warning
 $$\mathcal{L}[x(t)\,y(t)] \neq X(s)\,Y(s).$$
-The Laplace transform of a **product** is **not** the product of the transforms. This is a very common error — For example, $\mathcal{L}[t\cdot t] = 2/s^3$, but $\mathcal{L}[t]\,\mathcal{L}[t] = 1/s^4$.
+The Laplace transform of a **product** is **not** the product of the transforms. This is a very common error. For example, $\mathcal{L}[t\cdot t] = 2/s^3$, but $\mathcal{L}[t]\,\mathcal{L}[t] = 1/s^4$.
 :::
 
 The correct question to ask is the inverse one: *what function has Laplace transform $X(s)\,Y(s)$?* The answer — which is far from obvious — is the **convolution** of $x$ and $y$.
@@ -434,17 +434,17 @@ With zero initial conditions:
 $$
 (s^2 + 6s + 10)\,X(s) = F(s),
 \qquad
-X(s) = \underbrace{\frac{1}{s^2+6s+10}}_{H(s)}\,F(s).
+X(s) = \underbrace{\frac{1}{s^2+6s+10}}_{K(s)}\,F(s).
 $$
 
-$H(s)$ is the **transfer function** of the system.
+$K(s)$ is the **transfer function** of the system (the same letter as in [Notes 8](notes_08.qmd#sec-transfer)).
 
 **Step 2 — Invert the transfer function.**
 
 Complete the square: $s^2+6s+10 = (s+3)^2 + 1$.  By the shift property,
 
 $$
-h(t) = \mathcal{L}^{-1}\!\left[\frac{1}{(s+3)^2+1}\right] = e^{-3t}\sin t.
+k(t) = \mathcal{L}^{-1}\!\left[\frac{1}{(s+3)^2+1}\right] = e^{-3t}\sin t.
 $$
 
 This is the **impulse response** of the system.
@@ -453,7 +453,7 @@ This is the **impulse response** of the system.
 
 By the convolution theorem,
 $$
-\boxed{x(t) = (h * f)(t) = \int_0^t e^{-3\tau}\sin\tau\cdot f(t-\tau)\,d\tau.}
+\boxed{x(t) = (k * f)(t) = \int_0^t e^{-3\tau}\sin\tau\cdot f(t-\tau)\,d\tau.}
 $$
 
 **Step 4 — Specific case $f(t) = e^{-3t}$.**
@@ -482,7 +482,7 @@ evaluating at $t=0$ gives $x'(0) = 0$ ✓.
 # General case: impulse response
 H_expr = 1 / (s**2 + 6*s + 10)
 h_t = sym.inverse_laplace_transform(H_expr, s, t)
-display(Math(r'h(t) = \mathcal{L}^{-1}[H(s)] = ' + sym.latex(sym.simplify(h_t))))
+display(Math(r'k(t) = \mathcal{L}^{-1}[K(s)] = ' + sym.latex(sym.simplify(h_t))))
 
 # Specific case f(t) = e^{-3t}
 f5 = sym.exp(-3*t)
@@ -511,7 +511,7 @@ h_vals = np.exp(-3*t_vals)*np.sin(t_vals)
 
 fig, ax = plt.subplots(figsize=(7, 4))
 ax.plot(t_vals, h_vals, color='0.4', lw=1.4, ls='--',
-        label=r'Impulse response $h(t) = e^{-3t}\sin t$')
+        label=r'Impulse response $k(t) = e^{-3t}\sin t$')
 ax.plot(t_vals, x_sol, color='black', lw=2,
         label=r'$x(t) = e^{-3t}(1-\cos t)$')
 ax.axhline(0, color='gray', lw=0.8)
@@ -560,8 +560,7 @@ $$
 \mathcal{L}[f*g] = \frac{1}{s^2(s-2)}.
 $$
 
-Partial fractions: $\dfrac{1}{s^2(s-2)} = \dfrac{-1/2}{s} + \dfrac{-1/4}{s^2} + \dfrac{1/4}{s-2}$,
-giving inverse transform $-\tfrac{1}{2} - \tfrac{t}{4} + \tfrac{1}{4}e^{2t}$... wait, let's redo carefully.
+Partial fractions:
 
 $$
 \frac{1}{s^2(s-2)} = \frac{A}{s} + \frac{B}{s^2} + \frac{C}{s-2}.

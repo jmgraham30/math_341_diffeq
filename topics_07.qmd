@@ -92,7 +92,7 @@ $r$ with $0 \leq r \leq \infty$ — the **[radius of convergence](https://en.wik
 If $r = \infty$ the series converges for all $t$; if $r = 0$ only at $t_0$.
 :::
 
-The radius of convergence can often be found by the **ratio test**:
+The radius of convergence can often be found by the **ratio test** (when this limit exists):
 $$
 r = \lim_{n\to\infty}\left|\frac{a_n}{a_{n+1}}\right|.
 $$
@@ -287,7 +287,7 @@ $$
 y(t) = a_0\sum_{n=0}^{\infty}\frac{n+1}{3^n}t^n.
 $$
 
-The radius of convergence is $r=3$.  Differentiating $\frac{1}{(3-t)^2}$ shows this series equals $\dfrac{a_0/9}{(1-t/3)^2} = \dfrac{a_0}{(3-t)^2}$, which is indeed the exact solution.
+The radius of convergence is $r=3$.  Differentiating the geometric series gives $\sum_{n\ge0}(n+1)x^n = 1/(1-x)^2$; with $x = t/3$ this series equals $\dfrac{a_0}{(1-t/3)^2} = \dfrac{9a_0}{(3-t)^2}$. Separating variables in the ODE gives $y = C/(t-3)^2$, so this is indeed the exact solution, with $C = 9a_0 = 9\,y(0)$.
 
 ```{python}
 #| code-fold: true
@@ -297,7 +297,7 @@ The radius of convergence is $r=3$.  Differentiating $\frac{1}{(3-t)^2}$ shows t
 
 N_terms_list = [3, 5, 8, 15, 30]
 t_plot = np.linspace(-2.8, 2.8, 500)
-y_exact = 1/(3 - t_plot)**2 / 9  # a0=1/9 so y=1/(3-t)^2
+y_exact = 1/(3 - t_plot)**2  # a0=1/9 so y=9*a0/(3-t)^2=1/(3-t)^2
 
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
 
@@ -316,7 +316,7 @@ axes[0].legend(fontsize=8)
 
 # Error at t=1.5
 t_val = 1.5
-y_true = 1/(3-t_val)**2 / 9
+y_true = 1/(3-t_val)**2
 N_arr = np.arange(1, 40)
 errors = []
 for N_ps in N_arr:
@@ -404,7 +404,7 @@ $$a_3 = -\frac{a_1}{6},\quad a_5 = \frac{a_1}{120},\quad\ldots\quad a_{2k+1} = \
 $$
 \boxed{y_1(t) = \sum_{k=0}^{\infty}\frac{(-1)^k}{(2k)!}t^{2k} = \cos t,}
 \qquad
-\boxed{y_2(t) = \sum_{k=0}^{\infty}\frac{(-1)^k}{(2k+1)!}t^{2kC+1} = \sin t.}
+\boxed{y_2(t) = \sum_{k=0}^{\infty}\frac{(-1)^k}{(2k+1)!}t^{2k+1} = \sin t.}
 $$
 
 Both series converge for all $t$ (radius $r=\infty$).  The general solution is $y = a_0\cos t + a_1\sin t$.
@@ -460,7 +460,7 @@ $$
 a_{n+2} = \frac{a_{n-1}}{(n+2)(n+1)}.
 $$
 
-This **three-term recurrence** ($a_{n+2}$ depends on $a_{n-1}$, not $a_n$) means the coefficients split into **three families** based on their index mod 3:
+This recurrence **steps by three** ($a_{n+2}$ depends on $a_{n-1}$, not $a_n$), which means the coefficients split into **three families** based on their index mod 3:
 
 - **$n \equiv 0 \pmod{3}$**: depends on $a_0$
 - **$n \equiv 1 \pmod{3}$**: depends on $a_1$
@@ -480,7 +480,7 @@ $$
 a_4 = \frac{a_1}{4\cdot 3} = \frac{1}{12}, \quad a_7 = \frac{a_4}{7\cdot 6} = \frac{1}{504}, \quad\ldots
 $$
 
-$$y_2(t) = t + \frac{t^4}{12} + \frac{t^7}{504} + \cdots = t + \sum_{k=1}^{\infty}\frac{2\cdot 5\cdot 8\cdots(3k-1)}{(3k+1)!}t^{3kC+1}.$$
+$$y_2(t) = t + \frac{t^4}{12} + \frac{t^7}{504} + \cdots = t + \sum_{k=1}^{\infty}\frac{2\cdot 5\cdot 8\cdots(3k-1)}{(3k+1)!}t^{3k+1}.$$
 
 Both series converge for **all** $t$ (radius $r=\infty$), verified by the ratio test.  The general solution $y = C_1 y_1 + C_2 y_2$ defines the **Airy functions** $\text{Ai}(t)$ and $\text{Bi}(t)$ up to linear combinations.
 
@@ -572,8 +572,8 @@ $y_{\rm even}$ contains only even powers of $t$ (determined by $a_0$) and
 $y_{\rm odd}$ only odd powers (determined by $a_1$).
 
 **The key observation:** if $p = N$ is a non-negative integer, then $a_{N+2} = 0$
-(since the numerator $(p-n) = (N-N) = 0$ when $n=N$), so the series
-**terminates** — it becomes a polynomial!  These polynomial solutions, properly
+(since the numerator $(p-n) = (N-N) = 0$ when $n=N$), and every later coefficient of the same parity as $N$ is zero, so the series with the parity of $N$ (even series for even $N$, odd series for odd $N$)
+**terminates** — it becomes a polynomial! The other series stays infinite.  These polynomial solutions, properly
 normalized so that $y(1) = 1$, are the **[Legendre polynomials](https://en.wikipedia.org/wiki/Legendre_polynomials)** $P_N(t)$.
 
 ```{python}
@@ -648,8 +648,7 @@ plt.show()
 
 The recurrence $a_{n+2} = -\dfrac{(p-n)(p+n+1)}{(n+2)(n+1)}a_n$ contains the
 factor $(p-n)$ in the numerator.  When $p = N$ is a non-negative integer and
-$n = N$, this factor equals zero, making $a_{N+2} = 0$.  Since all subsequent
-coefficients are determined by $a_{N+2}$, the entire series truncates.  The
+$n = N$, this factor equals zero, making $a_{N+2} = 0$.  Since $a_{N+4}, a_{N+6}, \ldots$ are all multiples of $a_{N+2}$, the series containing $t^N$ truncates (the series of the other parity does not).  The
 result is a polynomial of degree $N$ — the $N$th Legendre polynomial $P_N(t)$.
 These polynomials are orthogonal on $[-1,1]$, which is why they arise so
 naturally in Fourier-type expansions in spherical geometry.
@@ -724,8 +723,7 @@ membranes, waveguides),
 [Laguerre polynomials](https://en.wikipedia.org/wiki/Laguerre_polynomials)
 (hydrogen atom wavefunctions), and
 [Airy functions](https://en.wikipedia.org/wiki/Airy_function) (optics, quantum
-tunnelling) are all defined as series solutions to ODEs that have no
-elementary-function solutions.  Every one of them emerges from the same
+tunnelling) all come from series solutions of ODEs. Bessel and Airy functions are not elementary; the polynomial families (Legendre, Hermite, Laguerre) appear exactly when a series terminates, as in Example 5. Every one of them emerges from the same
 three-step process: assume a series, derive a recurrence, identify the pattern.
 :::
 
@@ -749,7 +747,7 @@ three-step process: assume a series, derive a recurrence, identify the pattern.
 ```
 
 
-### When the Can We Use the Series Method? 
+### When Can We Use the Series Method? 
 
 ```{=html}
 <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden;">

@@ -32,7 +32,7 @@ applications, each of which illuminates a different aspect of the ODE theory.
 
 1. **The RC low-pass filter** — a first-order linear ODE whose frequency-dependent solution is the foundation of signal processing.
 2. **The series RLC circuit** — the electrical twin of the damped oscillator, with free response, driven response, impedance, the quality factor $Q$, and the AM radio receiver as a capstone application.
-3. **The DC motor** — an electro-mechanical system governed by a coupled first-order system that reduces to a second-order ODE, bridging Notes 4 and the Chapter 3 systems material.
+3. **The DC motor** — an electro-mechanical system governed by a coupled first-order system that reduces to a second-order ODE, bridging Notes 4 and the systems material in [Notes 9](notes_09.qmd)–[11](notes_11.qmd).
 
 ---
 
@@ -292,10 +292,13 @@ narrow resonance; a low-$Q$ circuit has a broad, flat response.
 
 | $Q$ value | Resonance character | Damping regime |
 |:---:|---|---|
-| $Q < 1/2$ | Overdamped (no resonance peak) | Over |
-| $Q = 1/\sqrt{2}$ | Maximally flat (Butterworth) | Critical–ish |
-| $Q > 1/2$ | Resonance peak appears | Under |
+| $Q < 1/2$ | No oscillation in the free response | Over |
+| $Q = 1/2$ | Fastest non-oscillatory decay | Critical |
+| $1/2 < Q \le 1/\sqrt{2}$ | Free response oscillates, but the capacitor-voltage response has no peak ($Q = 1/\sqrt{2}$ is the maximally flat, Butterworth case) | Under |
+| $Q > 1/\sqrt{2}$ | Capacitor-voltage resonance peak appears | Under |
 | $Q \gg 1$ | Very sharp, highly selective | Lightly damped |
+
+The current amplitude $E_0/|Z(\omega)|$ is a different story: it always peaks exactly at $\omega_0$, for every $Q$, because $|Z|$ is smallest there.
 
 ```{python}
 #| code-fold: true
@@ -469,7 +472,7 @@ $$
 J\,\omega' + b\,\omega = K_T\,I. \tag{M}
 $$
 This is a **coupled system** of two first-order linear ODEs — a preview of the
-Chapter 3 systems material.
+systems material in Notes 9–11.
 
 ### Reduction to a Second-Order ODE
 
@@ -483,7 +486,7 @@ Multiplying by $K_T$ and rearranging:
 $$
 \boxed{(JL_a)\,\omega'' + (JR_a + bL_a)\,\omega' + (bR_a + K_bK_T)\,\omega = K_T\,V(t).} \tag{Motor}
 $$
-This has the same form as the forced damped oscillator!  The eigenvalues of the
+This has the same form as the forced damped oscillator!  The roots of the
 characteristic equation determine whether the motor **oscillates** (unusual)
 or **converges smoothly** to its steady-state speed.
 
@@ -508,9 +511,9 @@ In most motors $\tau_e \ll \tau_m$ (the current responds much faster than the
 speed), allowing a simplified **first-order** approximation obtained by setting
 $L_a \approx 0$:
 $$
-J_{\rm eff}\,\omega' + b_{\rm eff}\,\omega = K_{\rm eff}\,V(t),
+J\,\omega' + \left(b + \frac{K_bK_T}{R_a}\right)\omega = \frac{K_T}{R_a}\,V(t),
 $$
-where $J_{\rm eff} = J/(1 + K_bK_T/bR_a)$ and similar.
+which comes from solving (E) with $L_a = 0$ for $I = (V - K_b\omega)/R_a$ and substituting into (M). This first-order equation has time constant $\tau = JR_a/(bR_a + K_bK_T)$, shorter than $J/b$ because the back-EMF acts as extra damping, and the same steady-state speed $\omega_{ss}$ as above.
 
 ```{python}
 #| code-fold: true
@@ -647,12 +650,12 @@ collects the governing parameters and their roles:
 | **Natural frequency** | $\omega_c=1/(RC)$ | $\omega_0=1/\sqrt{LC}$ | $\omega_n = \sqrt{(bR_a+K_bK_T)/(JL_a)}$ |
 | **Damping** | — | $\alpha = R/(2L)$ | $\alpha_m = (JR_a+bL_a)/(2JL_a)$ |
 | **Quality factor** | — | $Q=\omega_0 L/R$ | $Q_m = \omega_n/(2\alpha_m)$ |
-| **Resonance** | No | Yes ($Q>1/2$) | Usually overdamped |
+| **Resonance** | No | Current always peaks at $\omega_0$; sharp when $Q \gg 1$ | Usually overdamped |
 | **Key application** | Audio/signal filtering | Radio tuning | Robotics, EVs |
 
 ::: {.callout-tip}
 ## Looking Ahead: Systems and Laplace Transforms
-The DC motor naturally leads to **Chapter 3 systems of ODEs** — the two
+The DC motor naturally leads to **systems of ODEs** (Notes 9–11) — the two
 coupled equations (E) and (M) form a $2\times 2$ linear system
 $\mathbf{y}' = A\mathbf{y} + \mathbf{b}V(t)$.  The eigenvalues of the matrix
 $A$ determine stability and the nature of the transient (real → exponential,
@@ -661,8 +664,8 @@ complex → oscillatory), exactly as for scalar second-order equations.
 All three circuits here also have natural descriptions in terms of the
 **Laplace transform** — which converts the ODE into an algebraic equation in
 the complex frequency variable $s$, and the transfer function $H(s)$ directly
-encodes the frequency response.  This is the starting point of classical
-control theory and is covered in advanced courses in signals and systems.
+encodes the frequency response.  You met the Laplace transform and transfer functions in [Notes 6](notes_06.qmd)–[8](notes_08.qmd); this is also the starting point of classical
+control theory, which is developed in courses on signals and systems.
 :::
 
 ---
