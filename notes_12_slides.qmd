@@ -32,69 +32,247 @@ import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
 from styles.diffeq_plot import use_style
 use_style()
+
+def nl_portrait(ax, f, g, lim, ics, T, xnull=(), ynull=(), pts=()):
+    xg, yg = np.meshgrid(np.linspace(-lim, lim, 19), np.linspace(-lim, lim, 19))
+    dx, dy = f(xg, yg), g(xg, yg); n = np.sqrt(dx**2 + dy**2) + 1e-10
+    ax.quiver(xg, yg, dx/n, dy/n, color="0.7", scale=28, width=0.003)
+    for kind, val in xnull:
+        (ax.axvline if kind == "v" else ax.axhline)(val, color="0.45", ls="--", lw=1.6)
+    for kind, val in ynull:
+        (ax.axvline if kind == "v" else ax.axhline)(val, color="black", ls="-.", lw=1.6)
+    for z0 in ics:
+        sl = solve_ivp(lambda t, z: [f(z[0], z[1]), g(z[0], z[1])], (0, T), z0, max_step=0.02)
+        k = np.all(np.abs(sl.y) < 1.35*lim, axis=0); ax.plot(sl.y[0][k], sl.y[1][k], color="black", lw=0.9)
+    for (px, py, stable) in pts:
+        ax.plot(px, py, "o", markersize=8, color="black" if stable else "white", markeredgecolor="black", zorder=5)
+    ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim); ax.set_xlabel("$x$"); ax.set_ylabel("$y$")
 ```
 
 # Goals {background-color="#2c3e50"}
 
 ## What We Will Cover
 
-1. **Population models**: competition, predator-prey, mutualism, with units
-2. **Equilibria** and **nullclines** of $x' = f(x, y)$, $y' = g(x, y)$
-3. **Linearize** with the Jacobian; classify with trace and determinant
-4. **Phase diagrams** and what the long-term behavior means
+:::: {.columns}
+::: {.column width="60%"}
+1. **Population models** for two species (competition, predator-prey, mutualism) from per-capita rates, with units
 
-::: {.callout-note}
-Section 5.1 (and 5.3.2) of [@logan2015first]. Numerics B and Notes 13 follow.
+2. **Equilibria** (critical points) and **nullclines** of $x' = f(x, y)$, $y' = g(x, y)$
+
+3. **Linearize** with the **Jacobian** and classify with trace and determinant (Notes 11); know when linearization decides
+
+4. **Phase diagrams** and what the long-term behavior means
 :::
+::: {.column width="40%"}
+::: {.callout-note}
+**Section 5.1** of [@logan2015first], with the population models of 5.3.2. Numerical Methods, Part B and Notes 13 follow.
+:::
+:::
+::::
 
 # Two Interacting Populations {background-color="#1a5276"}
 
 ## Per-Capita Form
 
-$$x' = x\,F(x, y), \qquad y' = y\,G(x, y) \qquad (F, G \text{ in 1/time})$$
+Real population models are **nonlinear**, built from per-capita rates (1/time):
+$$x' = x\,F(x, y), \qquad y' = y\,G(x, y)$$
 
-- Logistic: $rx(1 - x/K)$; encounters: $bxy$ ($b$ in 1/(population $\cdot$ time))
+A species that is absent stays absent ($x = 0$ gives $x' = 0$).
+
+. . .
+
+**Building blocks**
+
+- **Logistic growth** (Notes 1): $x' = rx\left(1 - \dfrac{x}{K}\right)$; $r$ in 1/time, $K$ in units of $x$
+- **Encounters** (mass action): proportional to $xy$. In $bxy$, $b$ is in 1/(population $\times$ time)
+
+## Three Kinds of Interaction
 
 | Interaction | $\partial F/\partial y$ | $\partial G/\partial x$ | Model |
 |---|---|---|---|
-| competition | $-$ | $-$ | $x(r_1 - a_1x - b_1y)$, $y(r_2 - a_2y - b_2x)$ |
-| predator-prey | $-$ | $+$ | $ax - bxy$, $-cy + dxy$ |
-| mutualism | $+$ | $+$ | $x(r_1 - a_1x + b_1y)$, $y(r_2 - a_2y + b_2x)$ |
+| competition | $-$ | $-$ | $x(r_1 - a_1x - b_1y)$, $\;y(r_2 - a_2y - b_2x)$ |
+| predator ($y$), prey ($x$) | $-$ | $+$ | $ax - bxy$, $\;-cy + dxy$ (Lotka-Volterra) |
+| mutualism | $+$ | $+$ | $x(r_1 - a_1x + b_1y)$, $\;y(r_2 - a_2y + b_2x)$ |
 
-Questions: equilibria? stable? where does a starting population end up?
+. . .
+
+Lotka-Volterra: prey grow at rate $a$ alone, predators die at rate $c$ alone; encounters remove prey ($bxy$) and feed predators ($dxy$). The signs reappear in the Jacobian's off-diagonal entries.
+
+. . .
+
+::: {.check-box}
+**Units check.** In $x' = x(3 - x - 2y)$ (thousands of animals, years), $3$ is in 1/year and the coefficients of $x$ and $y$ in 1/(thousand animals $\cdot$ year): every term of the per-capita rate is in 1/year.
+:::
+
+## The Questions
+
+The questions of Notes 3, now in the plane:
+
+- Which **steady states** (equilibria) are there?
+- Which are **stable**?
+- Where does a given starting population **end up**?
+
+For $x' = f(x)$ we used the phase line and $f'(x_e)$. In the plane: **nullclines** and the **Jacobian**.
 
 # Linearization {background-color="#2c3e50"}
 
-## Equilibria, Nullclines, Jacobian
+## Review: One Equation
 
-- **Equilibria:** $f = 0$ and $g = 0$; intersections of $x$-nullclines ($f = 0$, vertical crossings) and $y$-nullclines ($g = 0$, horizontal crossings)
-- Near $(x_e, y_e)$, deviations $u, v$ satisfy $\begin{pmatrix} u \\ v \end{pmatrix}' \approx J\begin{pmatrix} u \\ v \end{pmatrix}$ with
-$$J(x_e, y_e) = \begin{pmatrix} f_x & f_y \\ g_x & g_y \end{pmatrix}_{(x_e, y_e)}$$
+$x' = f(x)$, equilibrium $f(x_e) = 0$. Set $x = x_e + u$, $u$ small:
+$$u' = f(x_e + u) = f(x_e) + f'(x_e)u + \tfrac12 f''(x_e)u^2 + \cdots \approx f'(x_e)\,u$$
 
-::: {.callout-important}
-Saddle, node or spiral of $J$ $\Rightarrow$ the same for the nonlinear system near $(x_e, y_e)$. **Asymptotically stable** if $\operatorname{tr}J < 0$, $\det J > 0$.
-Exceptions: a **center** of $J$ (nonlinear may be center or spiral) and $\det J = 0$ (no information).
+so $u(t) \approx u(0)e^{f'(x_e)t}$.
+
+. . .
+
+- $f'(x_e) < 0$: perturbations decay, **asymptotically stable**
+- $f'(x_e) > 0$: perturbations grow, **unstable**
+- $f'(x_e) = 0$: no information
+
+Same program in two dimensions.
+
+## Critical Points
+
+$$x' = f(x, y), \qquad y' = g(x, y)$$
+
+A **critical point** (equilibrium) $(x_e, y_e)$: $\;f(x_e, y_e) = 0$ and $g(x_e, y_e) = 0$. A constant solution.
+
+. . .
+
+::: {.callout-tip}
+## Strategy
+Factor each equation. $f = 0$ gives the **$x$-nullclines**, $g = 0$ the **$y$-nullclines**. Critical points are exactly the **intersections** of an $x$-nullcline with a $y$-nullcline: take each factor of $f$ with each factor of $g$.
 :::
 
-## Procedure
+## Linearizing at a Critical Point
 
-1. Equilibria, and $J$ at each; classify
-2. Nullclines; signs of $f$ and $g$ in each region
-3. Eigenvectors of $J$ at saddles (separatrix directions)
-4. Sketch orbits; check numerically or in the [Phase Plane Explorer](phaseplane.qmd)
+Perturb: $x = x_e + u$, $y = y_e + v$. Taylor expand; $f(x_e, y_e) = g(x_e, y_e) = 0$:
 
-# Competing Species {background-color="#1a5276"}
+$$u' \approx f_x\,u + f_y\,v, \qquad v' \approx g_x\,u + g_y\,v \qquad (\text{partials at } (x_e, y_e))$$
 
-## Rabbits and Sheep
+. . .
 
-$x' = x(3 - x - 2y)$, $\;y' = y(2 - x - y)$ (thousands, years). $J = \begin{pmatrix} 3 - 2x - 2y & -2x \\ -y & 2 - x - 2y \end{pmatrix}$
+::: {.callout-important}
+## The Jacobian matrix
+$$J(x_e, y_e) = \begin{pmatrix} f_x & f_y \\ g_x & g_y \end{pmatrix}_{(x_e, y_e)}, \qquad \begin{pmatrix} u \\ v \end{pmatrix}' \approx J\begin{pmatrix} u \\ v \end{pmatrix}$$
+Constant entries: a linear system of Notes 10-11.
+:::
 
-| Equilibrium | $\operatorname{tr}J$, $\det J$ | Type |
-|---|---|---|
-| $(0, 0)$ | $5, 6$ | unstable node |
-| $(3, 0)$ | $-4, 3$ | stable node |
-| $(0, 2)$ | $-3, 2$ | stable node |
-| $(1, 1)$ | $-2, -1$ | saddle |
+. . .
+
+Near $(x_e, y_e)$ the nonlinear phase portrait is a **slightly distorted** copy of the portrait of $J$ at the origin.
+
+## What Linearization Decides
+
+::: {.callout-important}
+## Behavior near a critical point ($\det J \neq 0$)
+- **Asymptotically stable** for $J$ (both eigenvalues with negative real part): asymptotically stable for the nonlinear system. Test: $\operatorname{tr}J < 0$ and $\det J > 0$.
+- **Unstable** for $J$: unstable.
+- Saddles, nodes, spirals of $J$ are the same type nearby.
+- **Exception: a center** of $J$. The nonlinear point may be a center **or** a spiral, stable or unstable: inconclusive.
+- **Borderline: equal eigenvalues.** Stability is kept; the shape can change (a node may become a spiral).
+:::
+
+. . .
+
+If $\det J = 0$, linearization gives **no information**.
+
+## Sketching a Phase Diagram
+
+1. **Critical points**; $J$ at each; classify (trace and determinant)
+2. **Nullclines**: $x$-nullclines (vertical flow), $y$-nullclines (horizontal flow); they cut the plane into regions
+3. **Direction** in each region from the signs of $f$ (right/left) and $g$ (up/down)
+4. **Sketch** orbits that follow the directions
+5. **Separatrices**: eigenvectors of $J$ at saddles give the directions (curved for nonlinear systems)
+6. **Divide and integrate**, $dy/dx = g/f$, when possible
+7. **Software**: check in the [Phase Plane Explorer](phaseplane.qmd)
+
+# Examples {background-color="#1a5276"}
+
+## Example 5.1: Critical Points and Jacobian
+
+$x' = -x + xy$, $\;y' = -4y + 8xy$.
+
+. . .
+
+**Critical points.** $x(-1 + y) = 0$: $x = 0$ or $y = 1$. $\;4y(-1 + 2x) = 0$: $y = 0$ or $x = \tfrac12$.
+
+- $x = 0$ forces $y = 0$; $\;y = 1$ forces $x = \tfrac12$: $\quad (0, 0)$ and $\left(\tfrac12, 1\right)$
+
+. . .
+
+$$J(x, y) = \begin{pmatrix} -1 + y & x \\ 8y & -4 + 8x \end{pmatrix}$$
+
+. . .
+
+- $J(0, 0) = \begin{pmatrix} -1 & 0 \\ 0 & -4 \end{pmatrix}$: eigenvalues $-1, -4$; **stable node**
+- $J\!\left(\tfrac12, 1\right) = \begin{pmatrix} 0 & \tfrac12 \\ 8 & 0 \end{pmatrix}$: $\lambda^2 - 4 = 0$, $\lambda = \pm 2$; **saddle**
+
+## Example 5.1: Phase Diagram
+
+```{python}
+#| fig-align: center
+fig, ax = plt.subplots(figsize=(5.2, 4.4))
+ics = [(1.5, 1.5), (1.5, 0.5), (1.5, -0.5), (1.5, -1.5), (-1.5, 1.5), (-1.5, 0.5), (-1.5, -0.5), (-1.5, -1.5),
+       (0.3, 1.5), (0.8, 1.5), (-0.3, 0.5), (-0.8, 0.5), (0.3, -0.5), (0.8, -0.5), (0.1, 0.1), (-0.1, 0.1)]
+nl_portrait(ax, lambda x, y: -x + x*y, lambda x, y: -4*y + 8*x*y, 2.0, ics, 6,
+            xnull=[("v", 0), ("h", 1)], ynull=[("h", 0), ("v", 0.5)], pts=[(0, 0, True), (0.5, 1, False)])
+plt.tight_layout(); plt.show()
+```
+
+$x$-nullclines $x = 0$, $y = 1$ (dashed); $y$-nullclines $y = 0$, $x = \tfrac12$ (dash-dot). Test point $(1, -1)$: $x' = -2$, $y' = -4$, southwest.
+
+## Example 5.2: Three Critical Points
+
+$x' = x - x^3$, $\;y' = 2y$ (decoupled).
+
+. . .
+
+$x(1 - x^2) = 0$, $y = 0$: critical points $(0, 0)$, $(1, 0)$, $(-1, 0)$.
+
+$$J(x, y) = \begin{pmatrix} 1 - 3x^2 & 0 \\ 0 & 2 \end{pmatrix}$$
+
+. . .
+
+- $(0, 0)$: eigenvalues $1, 2$: **unstable node**
+- $(\pm1, 0)$: eigenvalues $-2, 2$: **saddles**
+
+```{python}
+#| fig-align: center
+fig, ax = plt.subplots(figsize=(4.6, 3.6))
+ics = [(1.5, 0.1), (1.5, -0.1), (-1.5, 0.1), (-1.5, -0.1), (0.5, 0.1), (0.5, -0.1), (-0.5, 0.1), (-0.5, -0.1),
+       (0.05, 1.5), (0.05, -1.5), (-0.05, 1.5), (-0.05, -1.5), (1.5, 1.0), (-1.5, 1.0), (1.5, -1.0), (-1.5, -1.0)]
+nl_portrait(ax, lambda x, y: x - x**3, lambda x, y: 2*y, 2.0, ics, 1.5,
+            xnull=[("v", -1), ("v", 0), ("v", 1)], ynull=[("h", 0)], pts=[(0, 0, False), (1, 0, False), (-1, 0, False)])
+plt.tight_layout(); plt.show()
+```
+
+## Example 5.4: Two Competing Species
+
+Rabbits $x$ and sheep $y$ (thousands, years) compete for grass:
+$$x' = x(3 - x - 2y), \qquad y' = y(2 - x - y)$$
+
+Alone: rabbits to $3$, sheep to $2$. Sheep hurt rabbits more ($2y$) than rabbits hurt sheep ($x$).
+
+. . .
+
+**Equilibria:** $x = 0$ or $x + 2y = 3$; $\;y = 0$ or $x + y = 2$. One of each:
+$$(0, 0), \quad (3, 0), \quad (0, 2), \quad (1, 1)$$
+
+. . .
+
+$$J(x, y) = \begin{pmatrix} 3 - 2x - 2y & -2x \\ -y & 2 - x - 2y \end{pmatrix}$$
+
+## Example 5.4: Classification
+
+| Equilibrium | $J$ | $\operatorname{tr}J$, $\det J$ | Type |
+|---|---|---|---|
+| $(0, 0)$ | $\begin{pmatrix} 3 & 0 \\ 0 & 2 \end{pmatrix}$ | $5$, $6$ ($\Delta = 1$) | unstable node |
+| $(3, 0)$ | $\begin{pmatrix} -3 & -6 \\ 0 & -1 \end{pmatrix}$ | $-4$, $3$ ($\Delta = 4$) | stable node |
+| $(0, 2)$ | $\begin{pmatrix} -1 & 0 \\ -2 & -2 \end{pmatrix}$ | $-3$, $2$ ($\Delta = 1$) | stable node |
+| $(1, 1)$ | $\begin{pmatrix} -1 & -2 \\ -1 & -1 \end{pmatrix}$ | $-2$, $-1$ | saddle |
+
+At the saddle, $\lambda = -1 \pm \sqrt2$; the stable direction ($\lambda = -1 - \sqrt2$) is $(\sqrt2, 1)$.
 
 ## Competitive Exclusion
 
@@ -115,14 +293,46 @@ ax.set_xlim(0, 3.5); ax.set_ylim(0, 2.5); ax.set_xlabel("Rabbits $x$"); ax.set_y
 plt.tight_layout(); plt.show()
 ```
 
+
 ::: {.interpret-box}
-**What does this mean?** Coexistence $(1, 1)$ is a saddle: one species dies out. The separatrix (thick) decides which.
+**What does this mean?** Coexistence at $(1, 1)$ is possible but **unstable**: any small disturbance tips the system toward a stable node where one species has died out (**competitive exclusion**). The separatrix (thick) through the saddle decides which species wins.
 :::
 
-## When Linearization Fails
+## Example 5.3: When Linearization Fails
 
-- $\det J = 0$ (Example 5.3, $x' = y^2$, $y' = -\tfrac23x$): no information; divide, $dy/dx = g/f$, and integrate
-- A center of $J$: the nonlinear terms decide (Notes 13: predator-prey, pendulum)
+$x' = y^2$, $\;y' = -\tfrac23 x$. Only critical point: $(0, 0)$.
+
+$$J(0, 0) = \begin{pmatrix} 0 & 0 \\ -\tfrac23 & 0 \end{pmatrix}, \qquad \det J = 0: \text{ linearization does not apply}$$
+
+. . .
+
+**Divide and integrate:**
+$$\frac{dy}{dx} = \frac{-\tfrac23 x}{y^2} \quad\Rightarrow\quad 3y^2\,dy = -2x\,dx \quad\Rightarrow\quad y^3 = -x^2 + C$$
+
+Since $x' = y^2 \ge 0$, every orbit moves to the **right**.
+
+. . .
+
+::: {.callout-note}
+## Key lesson
+When $\det J = 0$, the classification (node, saddle, spiral, center) does not apply. Use other methods: divide and integrate, conservation laws, numerical orbits. A **center** of $J$ is the other inconclusive case (Notes 13: predator-prey, the pendulum).
+:::
+
+# Summary {background-color="#2c3e50"}
+
+## The Complete Workflow
+
+| Step | What to do | Key formula or test |
+|---|---|---|
+| Critical points | solve $f = 0$, $g = 0$ | intersections of nullclines |
+| Jacobian | partials at each equilibrium | $J = \begin{pmatrix} f_x & f_y \\ g_x & g_y \end{pmatrix}$ |
+| Stability | trace and determinant | $\operatorname{tr}J < 0$, $\det J > 0$ |
+| Type | eigenvalues of $J$ | Notes 11's table |
+| Exceptions | center of $J$; $\det J = 0$ | inconclusive; divide and integrate |
+| Phase diagram | nullclines, directions, separatrices | seven-step procedure |
+| Interpretation | which equilibria attract, from where | what the long run means |
+
+# Exam-Style Problems {background-color="#2c3e50"}
 
 ## Exam-style problem
 

@@ -40,89 +40,303 @@ Hn = lambda tv, a: np.where(np.asarray(tv, dtype=float) >= a, 1.0, 0.0)
 
 ## What We Will Cover
 
-1. The **three-step method**: transform, solve, invert
-2. IVPs organized by the **denominator of $X(s)$**
-3. **Switched, pulsed and piecewise forcing**
-4. Transient and steady state; interpretation with units
+:::: {.columns}
+::: {.column width="60%"}
+1. The **three-step method**: transform, solve for $X(s)$, invert
 
-::: {.callout-note}
-**Section 3.2** of [@logan2015first]. Uses everything in Notes 6.
+2. Recognize the solution from the **denominator of $X(s)$**: distinct, repeated, complex, and forced
+
+3. **Switched, pulsed and piecewise forcing** with Heaviside functions
+
+4. **Interpret** in context, with units: transient and steady state, behavior after a switch
 :::
+::: {.column width="40%"}
+::: {.callout-note}
+**Section 3.2** of [@logan2015first]. Uses everything in Notes 6: derivative formulas, partial fractions, shift and switching.
+:::
+:::
+::::
 
 # The Method {background-color="#2c3e50"}
 
 ## The Three-Step Method
 
-$$\boxed{\text{ODE}} \xrightarrow{\;\mathcal{L}\;} \boxed{\text{algebra in } X(s)} \xrightarrow{\text{solve}} \boxed{X(s)} \xrightarrow{\;\mathcal{L}^{-1}\;} \boxed{x(t)}$$
+$$\boxed{\text{ODE in } x(t)} \xrightarrow{\;\mathcal{L}\;} \boxed{\text{algebra in } X(s)} \xrightarrow{\text{solve}} \boxed{X(s)} \xrightarrow{\;\mathcal{L}^{-1}\;} \boxed{x(t)}$$
 
-$$\mathcal{L}[x'] = sX - x(0), \qquad \mathcal{L}[x''] = s^2X - sx(0) - x'(0)$$
+. . .
+
+1. **Transform**: apply $\mathcal{L}$ to both sides (linearity, derivative formulas)
+2. **Solve** the algebraic equation for $X(s)$
+3. **Invert** with the Notes 6 toolkit: partial fractions, completing the square, shift, switching
+
+. . .
+
+The derivative formulas (Notes 6):
+$$\mathcal{L}[x'] = sX(s) - x(0), \qquad \mathcal{L}[x''] = s^2X(s) - sx(0) - x'(0)$$
+
+The initial conditions enter in Step 1, automatically: no separate step at the end.
+
+## Don't Drop the Initial Conditions
 
 ::: {.callout-tip}
-## Don't drop the initial conditions
-Write $\bigl[s^2X - sx(0) - x'(0)\bigr] + b\bigl[sX - x(0)\bigr] + cX = F(s)$ **before** simplifying.
+## Write every term first
+$$\bigl[s^2X - s\,x(0) - x'(0)\bigr] + b\bigl[sX - x(0)\bigr] + cX = F(s)$$
 :::
+
+. . .
+
+The most common error: writing $s^2X + bsX + cX = F(s)$. That is right **only** when both initial conditions are $0$.
+
+. . .
+
+After Step 2, the denominator of $X(s)$ is the **characteristic polynomial** (times the denominator of $F(s)$): its factors decide what the solution looks like.
 
 # IVPs by Denominator {background-color="#1a5276"}
 
-## Distinct, Repeated, Complex
+## Example 1: Distinct Real Factors
 
-| IVP | $X(s)$ | $x(t)$ |
-|---|---|---|
-| $x''+4x'+3x=0$, $x(0)=2$, $x'(0)=1$ | $\dfrac{2s+9}{(s+1)(s+3)}$ | $\tfrac72e^{-t} - \tfrac32e^{-3t}$ |
-| $x'+2x=e^{-t}$, $x(0)=0$ | $\dfrac{1}{(s+1)(s+2)}$ | $e^{-t} - e^{-2t}$ |
-| $x''+6x'+9x=0$, $x(0)=1$, $x'(0)=-1$ | $\dfrac{s+5}{(s+3)^2}$ | $(1+2t)e^{-3t}$ |
-| $x''-2x'+2x=0$, $x(0)=0$, $x'(0)=1$ | $\dfrac{1}{(s-1)^2+1}$ | $e^t\sin t$ |
+Solve $x'' + 4x' + 3x = 0$, $x(0) = 2$, $x'(0) = 1$.
 
-The characteristic polynomial's factors give the **transient**.
+. . .
+
+**Transform:** $\bigl[s^2X - 2s - 1\bigr] + 4\bigl[sX - 2\bigr] + 3X = 0$, so $(s^2 + 4s + 3)X = 2s + 9$.
+
+. . .
+
+**Solve:** $X(s) = \dfrac{2s + 9}{(s+1)(s+3)}$.
+
+. . .
+
+**Invert** (cover-up): at $s = -1$, $\dfrac{7}{2}$; at $s = -3$, $\dfrac{3}{-2}$:
+$$X = \frac{7/2}{s+1} - \frac{3/2}{s+3} \quad\Longrightarrow\quad \boxed{x(t) = \tfrac72 e^{-t} - \tfrac32 e^{-3t}}$$
+
+## Example 1: Check with `solve_ivp`
+
+```{python}
+#| fig-align: center
+t_plot = np.linspace(0, 5, 300)
+sol = solve_ivp(lambda tt, y: [y[1], -4*y[1] - 3*y[0]], (0, 5), [2.0, 1.0], dense_output=True, rtol=1e-9)
+t_dots = np.linspace(0, 5, 16)
+fig, ax = plt.subplots(figsize=(7.5, 3.2))
+ax.plot(t_plot, 3.5*np.exp(-t_plot) - 1.5*np.exp(-3*t_plot), **EXACT, label="Laplace solution")
+ax.plot(t_dots, sol.sol(t_dots)[0], linestyle="none", marker="o", color="0.35", markersize=5, label="solve_ivp")
+ax.axhline(0, color="0.6", lw=0.6); ax.set_xlabel("Time $t$"); ax.set_ylabel("$x(t)$"); ax.legend(fontsize=9)
+plt.show()
+```
+
+**Example 2** (first order). $x' + 2x = e^{-t}$, $x(0) = 0$: $sX + 2X = \dfrac{1}{s+1}$, $X = \dfrac{1}{(s+1)(s+2)} = \dfrac{1}{s+1} - \dfrac{1}{s+2}$, so $x = e^{-t} - e^{-2t}$.
+
+## Example 3: A Repeated Factor
+
+Solve $x'' + 6x' + 9x = 0$, $x(0) = 1$, $x'(0) = -1$.
+
+. . .
+
+**Transform:** $\bigl[s^2X - s + 1\bigr] + 6\bigl[sX - 1\bigr] + 9X = 0$, so $(s+3)^2X = s + 5$.
+
+. . .
+
+**Invert:** write $s + 5 = (s + 3) + 2$:
+$$X(s) = \frac{1}{s+3} + \frac{2}{(s+3)^2} \quad\Longrightarrow\quad x(t) = e^{-3t} + 2te^{-3t} = (1 + 2t)e^{-3t}$$
+
+. . .
+
+A repeated root gives the $te^{-3t}$ term, as in Notes 4: **critical damping**.
+
+## Example 4: Complex Factors
+
+Solve $x'' - 2x' + 2x = 0$, $x(0) = 0$, $x'(0) = 1$.
+
+. . .
+
+**Transform**, every initial-condition term visible:
+$$\bigl[s^2X - s\cdot\underbrace{x(0)}_{0} - \underbrace{x'(0)}_{1}\bigr] - 2\bigl[sX - \underbrace{x(0)}_{0}\bigr] + 2X = 0 \;\Longrightarrow\; (s^2 - 2s + 2)X = 1$$
+
+. . .
+
+**Invert:** complete the square, $s^2 - 2s + 2 = (s - 1)^2 + 1$:
+$$X(s) = \frac{1}{(s-1)^2 + 1} \quad\Longrightarrow\quad \boxed{x(t) = e^{t}\sin t}$$
+by the shift property. The roots $1 \pm i$ have positive real part: the oscillation **grows**.
 
 ## Forcing Adds Factors
 
-| IVP | $X(s)$ | $x(t)$ |
-|---|---|---|
-| $x''+3x'+2x=e^t$, rest | $\dfrac{1}{(s-1)(s+1)(s+2)}$ | $\tfrac16e^t - \tfrac12e^{-t} + \tfrac13e^{-2t}$ |
-| $q'+q=\cos t$, $q(0)=0$ | $\dfrac{s}{(s+1)(s^2+1)}$ | $-\tfrac12e^{-t} + \tfrac12(\cos t + \sin t)$ |
-| $x''+4x=3\cos t$, rest | $\dfrac{3s}{(s^2+1)(s^2+4)}$ | $\cos t - \cos 2t$ |
+The forcing brings its own denominator:
+
+- factors of the **characteristic polynomial** $\to$ the **transient** part
+- factors from the **forcing** $\to$ the **steady-state** (particular) part
+
+. . .
+
+::: {.callout-note}
+## Example 5
+$x'' + 3x' + 2x = e^{t}$, $x(0) = x'(0) = 0$: $(s^2 + 3s + 2)X = \dfrac{1}{s - 1}$, so
+$$X(s) = \frac{1}{(s-1)(s+1)(s+2)}$$
+Cover-up: $A = \dfrac{1}{(2)(3)} = \dfrac16$, $B = \dfrac{1}{(-2)(1)} = -\dfrac12$, $C = \dfrac{1}{(-3)(-1)} = \dfrac13$:
+$$x(t) = \tfrac16 e^{t} - \tfrac12 e^{-t} + \tfrac13 e^{-2t}$$
+:::
+
+## Example 6: A Linear Factor Times a Quadratic
+
+A circuit with $RC = 1$ s driven by an alternating source: $q' + q = \cos t$, $q(0) = 0$ ($t$ in s).
+
+. . .
+
+$sQ + Q = \dfrac{s}{s^2 + 1}$, so
+$$Q(s) = \frac{s}{(s+1)(s^2+1)} = \frac{A}{s+1} + \frac{Bs + C}{s^2+1}$$
+
+. . .
+
+Cover-up at $s = -1$: $A = -\tfrac12$. Then $s = -\tfrac12(s^2 + 1) + (Bs + C)(s + 1)$: the $s^2$ terms give $B = \tfrac12$, the constants $C = \tfrac12$.
+
+. . .
+
+$$q(t) = \underbrace{-\tfrac12 e^{-t}}_{\text{transient}} + \underbrace{\tfrac12(\cos t + \sin t)}_{\text{steady state}}$$
+
+## Example 6: What It Means
 
 ::: {.interpret-box}
-**What does this mean?** In $q' + q = \cos t$ ($RC = 1$ s): $s+1$ (the circuit) gives a transient dying with time constant 1 s; $s^2+1$ (the source) gives the steady oscillation that remains.
+**What does this mean?** The linear factor $s + 1$ came from the **circuit**: a transient that dies out with time constant $RC = 1$ s. The quadratic $s^2 + 1$ came from the **source**: the steady oscillation at the source's frequency. After about 5 s the transient is under 1% of its starting size and the charge follows the source, with amplitude $\tfrac12\sqrt2 \approx 0.71$, lagging by $\pi/4$ s.
+:::
+
+. . .
+
+::: {.callout-note}
+## Example 7: an undamped spring pushed off resonance
+$x'' + 4x = 3\cos t$, rest ($x$ in m, $t$ in s): $X(s) = \dfrac{3s}{(s^2+1)(s^2+4)} = \dfrac{s}{s^2+1} - \dfrac{s}{s^2+4}$, so
+$$x(t) = \cos t - \cos 2t$$
+Both the spring's frequency (2 rad/s) and the push's (1 rad/s) appear; with no damping, neither dies out. Pushing at 2 rad/s would give the growing $t\sin 2t$ of resonance.
 :::
 
 # Discontinuous Forcing {background-color="#1a5276"}
 
-## A Circuit Switched Off
+## Why Laplace Earns Its Keep
 
-$x' + 2x = 1 - H(t-3)$, $x(0) = 0$: $\;X = (1 - e^{-3s})\dfrac{1}{s(s+2)}$,
-$$x(t) = \tfrac12\bigl(1 - e^{-2t}\bigr) - \tfrac12H(t-3)\bigl(1 - e^{-2(t-3)}\bigr)$$
+Without it, a switched forcing means solving on each time interval and matching the pieces at every switch.
+
+. . .
+
+With it, **one calculation**:
+
+1. Write the forcing with Heaviside functions
+2. Transform (switching property: $\mathcal{L}[H(t-a)g(t-a)] = e^{-as}G(s)$)
+3. Solve for $X(s)$ and invert: each $e^{-as}$ is a **delayed copy** switched on at $t = a$
+
+## Example 8: A Circuit Switched Off
+
+A source charges a circuit and is switched off at $t = 3$ s:
+$$x' + 2x = f(t), \quad x(0) = 0, \qquad f(t) = \begin{cases} 1, & 0 \le t < 3 \\ 0, & t \ge 3 \end{cases}$$
+
+. . .
+
+**Forcing:** $f = 1 - H(t - 3)$, $\;F(s) = \dfrac{1}{s} - \dfrac{e^{-3s}}{s}$.
+
+. . .
+
+**Solve:** $(s + 2)X = \dfrac{1}{s} - \dfrac{e^{-3s}}{s}$, $\;X(s) = \dfrac{1}{s(s+2)} - e^{-3s}\dfrac{1}{s(s+2)}$.
+
+. . .
+
+**Invert:** $\dfrac{1}{s(s+2)} = \dfrac{1/2}{s} - \dfrac{1/2}{s+2} \longrightarrow \tfrac12(1 - e^{-2t})$; the second term is that function delayed by 3:
+$$\boxed{x(t) = \tfrac12\bigl(1 - e^{-2t}\bigr) - \tfrac12H(t-3)\bigl(1 - e^{-2(t-3)}\bigr)}$$
+
+## Example 8: The Picture
 
 ```{python}
 #| fig-align: center
-tp = np.linspace(0, 8, 800)
-x8 = 0.5*(1 - np.exp(-2*tp)) - 0.5*Hn(tp, 3)*(1 - np.exp(-2*(tp - 3)))
-fig, ax = plt.subplots(figsize=(7, 2.6))
-ax.plot(tp, 1 - Hn(tp, 3), color="0.5", linestyle="--", lw=1.5, label="forcing")
-ax.plot(tp, x8, **EXACT, label="$x(t)$"); ax.axhline(0.5, **EQ_STYLE)
-ax.set_xlabel("Time $t$ (s)"); ax.legend(fontsize=9)
+t_plot = np.linspace(0, 8, 800)
+x8 = 0.5*(1 - np.exp(-2*t_plot)) - 0.5*Hn(t_plot, 3)*(1 - np.exp(-2*(t_plot - 3)))
+sol8 = solve_ivp(lambda tt, y: [(1.0 if tt < 3 else 0.0) - 2*y[0]], (0, 8), [0.0], dense_output=True, max_step=0.01)
+t_dots = np.linspace(0, 8, 25)
+fig, axes = plt.subplots(2, 1, figsize=(8, 3.8), sharex=True)
+axes[0].step(t_plot, 1 - Hn(t_plot, 3), where="post", color="black", lw=2); axes[0].set_ylabel("$f(t)$"); axes[0].set_ylim(-0.2, 1.3)
+axes[1].plot(t_plot, x8, **EXACT, label="Laplace solution")
+axes[1].plot(t_dots, sol8.sol(t_dots)[0], linestyle="none", marker="o", color="0.35", markersize=5, label="solve_ivp")
+axes[1].axhline(0.5, **EQ_STYLE); axes[1].set_xlabel("Time $t$ (s)"); axes[1].set_ylabel("$x(t)$"); axes[1].legend(fontsize=9)
+plt.tight_layout(); plt.show()
+```
+
+::: {.interpret-box}
+**What does this mean?** While the source is on, the charge approaches $1/2$ (charging balances leakage) with time constant $1/2$ s. After the switch, it discharges toward $0$ with the same time constant: a delayed copy of the "before" behavior, subtracted.
+:::
+
+## Example 9: One Hump of a Sine Wave
+
+$x'' + 4x = f(t)$, rest, $f(t) = \sin t$ for $0 \le t < \pi$, then $0$ (Logan, Example 3.19).
+
+. . .
+
+**Forcing:** $f = \sin t + \sin(t - \pi)H(t - \pi)$, $\;F(s) = \dfrac{1 + e^{-\pi s}}{s^2 + 1}$.
+
+. . .
+
+**Solve:** $X(s) = (1 + e^{-\pi s})\dfrac{1}{(s^2+1)(s^2+4)}$, and $\dfrac{1}{(s^2+1)(s^2+4)} = \dfrac13\cdot\dfrac{1}{s^2+1} - \dfrac13\cdot\dfrac{1}{s^2+4} \to \tfrac13\sin t - \tfrac16\sin 2t$.
+
+. . .
+
+**Delayed copy:** $\sin(t - \pi) = -\sin t$, $\sin 2(t - \pi) = \sin 2t$:
+$$\boxed{x(t) = \tfrac13\sin t - \tfrac16\sin 2t + H(t-\pi)\Bigl[-\tfrac13\sin t - \tfrac16\sin 2t\Bigr]}$$
+
+For $t \ge \pi$: $-\tfrac13\sin 2t$, the spring swinging freely at its own frequency.
+
+## Example 9: The Picture
+
+```{python}
+#| fig-align: center
+t_eval = np.linspace(0, 15, 1500)
+sol9 = solve_ivp(lambda tt, y: [y[1], (np.sin(tt) if tt < np.pi else 0.0) - 4*y[0]], (0, 15), [0, 0], t_eval=t_eval, max_step=0.01)
+x9 = np.sin(t_eval)/3 - np.sin(2*t_eval)/6 + Hn(t_eval, np.pi)*(-np.sin(t_eval)/3 - np.sin(2*t_eval)/6)
+fig, axes = plt.subplots(2, 1, figsize=(8.5, 4.2), sharex=True)
+axes[0].plot(t_eval, np.where(t_eval < np.pi, np.sin(t_eval), 0), color="black", lw=2); axes[0].set_ylabel("$f(t)$"); axes[0].set_ylim(-0.2, 1.3)
+axes[1].plot(t_eval, x9, **EXACT, label="Laplace solution")
+axes[1].plot(t_eval[::40], sol9.y[0][::40], linestyle="none", marker="o", color="0.35", markersize=4, label="solve_ivp")
+axes[1].axvline(np.pi, color="0.6", linestyle="--", lw=1)
+axes[1].set_xlabel("Time $t$"); axes[1].set_ylabel("$x(t)$"); axes[1].legend(fontsize=9, loc="upper right")
+plt.tight_layout(); plt.show()
+```
+
+## Example 10: A Square Pulse
+
+$R = 1\ \Omega$, $C = \tfrac13$ F; a 1 V battery on at $t = 1$ s, off at $t = 2$ s (Logan, Example 3.21):
+$$q' + 3q = H(t-1) - H(t-2), \qquad q(0) = 0$$
+
+. . .
+
+$(s + 3)Q = \dfrac{e^{-s} - e^{-2s}}{s}$, $\;\dfrac{1}{s(s+3)} \to \tfrac13(1 - e^{-3t})$; each exponential delays a copy:
+$$\boxed{q(t) = \tfrac13\bigl(1 - e^{-3(t-1)}\bigr)H(t-1) - \tfrac13\bigl(1 - e^{-3(t-2)}\bigr)H(t-2)\ \text{C}}$$
+
+```{python}
+#| fig-align: center
+t_plot = np.linspace(0, 5, 600)
+q10 = (1 - np.exp(-3*(t_plot - 1)))*Hn(t_plot, 1)/3 - (1 - np.exp(-3*(t_plot - 2)))*Hn(t_plot, 2)/3
+fig, ax = plt.subplots(figsize=(7.5, 2.6))
+ax.step(t_plot, (Hn(t_plot, 1) - Hn(t_plot, 2))/3, where="post", color="0.5", linestyle="--", lw=1.5, label="voltage / 3")
+ax.plot(t_plot, q10, **EXACT, label="charge $q$ (C)"); ax.set_xlabel("Time $t$ (s)"); ax.legend(fontsize=9)
 plt.show()
 ```
 
-$x$ is continuous; its slope jumps at $t = 3$.
-
-## One Sine Hump; a Square Pulse
-
-- $x'' + 4x = \sin t + \sin(t-\pi)H(t-\pi)$, rest: $\;X = (1 + e^{-\pi s})\dfrac{1}{(s^2+1)(s^2+4)}$,
-$$x = \tfrac13\sin t - \tfrac16\sin 2t + H(t-\pi)\Bigl[-\tfrac13\sin t - \tfrac16\sin 2t\Bigr]$$
-(after $t = \pi$: free oscillation $-\tfrac13\sin 2t$).
-
-- $q' + 3q = H(t-1) - H(t-2)$, $q(0)=0$:
-$$q = \tfrac13\bigl(1 - e^{-3(t-1)}\bigr)H(t-1) - \tfrac13\bigl(1 - e^{-3(t-2)}\bigr)H(t-2)$$
-
-## Smoothing by Integration (Remark 3.20)
+## Smoothing by Integration
 
 ::: {.callout-important}
-If $f$ is piecewise continuous, the solution $x$ of $ax''+bx'+cx = f$ and $x'$ are **continuous**; only $x''$ jumps. A sudden force changes the acceleration at once, the velocity and position gradually.
+## Piecewise continuous input, continuous output (Logan, Remark 3.20)
+If $f$ is piecewise continuous and $ax'' + bx' + cx = f(t)$, then $x$ and $x'$ are **continuous**, even where $f$ jumps; only $x''$ jumps. (First order: $x$ continuous, $x'$ jumps.)
 :::
 
-$x'' = H(t-3)$, rest: $x' = (t-3)H(t-3)$ (corner), $x = \tfrac12(t-3)^2H(t-3)$ (smooth).
+. . .
+
+$x'' = H(t-3)$, rest: $x' = (t-3)H(t-3)$ (a corner), $x = \tfrac12(t-3)^2H(t-3)$ (smooth).
+
+```{python}
+#| fig-align: center
+t_plot = np.linspace(-0.5, 7, 400)
+fig, ax = plt.subplots(figsize=(7.5, 2.8))
+ax.plot(t_plot, Hn(t_plot, 3), color="0.45", linestyle=":", lw=2.2, label="$f = H(t-3)$ (jumps)")
+ax.plot(t_plot, (t_plot - 3)*Hn(t_plot, 3), color="0.25", linestyle="--", lw=2.2, label="$x'$ (corner)")
+ax.plot(t_plot, 0.5*(t_plot - 3)**2*Hn(t_plot, 3), color="black", linestyle="-", lw=2.2, label="$x$ (smooth)")
+ax.set_xlabel("Time $t$"); ax.set_ylim(-0.3, 4.5); ax.legend(fontsize=9, loc="upper left")
+plt.show()
+```
+
+A sudden force changes the **acceleration** at once; velocity and position change gradually.
 
 # Worked Problems {background-color="#2c3e50"}
 
@@ -154,9 +368,15 @@ Solve $x'' + 2x' + x = 4e^{-t}$, $x(0) = 0$, $x'(0) = 1$.
 
 ## Summary
 
-- Transform (write every initial condition), solve, invert with the Notes 6 toolkit.
-- Characteristic factors $\to$ transient; forcing factors $\to$ steady state.
-- Each $e^{-as}$ in $X(s)$ is a delayed copy switched on at $t = a$.
+| Step | What you do | Tools |
+|---|---|---|
+| **1. Transform** | Apply $\mathcal{L}$; write every initial-condition term | Linearity, derivative formulas, table; Heaviside form of the forcing |
+| **2. Solve** | Solve the algebraic equation for $X(s)$ | Algebra only |
+| **3. Invert** | Find $x(t) = \mathcal{L}^{-1}[X]$ | Notes 6 toolkit |
+
+- Characteristic factors $\to$ **transient**; forcing factors $\to$ **steady state**
+- Each $e^{-as}$ in $X(s)$ is a **delayed copy** switched on at $t = a$
+- $x$ and $x'$ stay continuous when the forcing jumps
 
 **Next:** Notes 8, impulses and transfer functions.
 

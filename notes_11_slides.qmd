@@ -33,7 +33,7 @@ from scipy.integrate import solve_ivp
 from styles.diffeq_plot import use_style, EQ_STYLE
 use_style()
 
-def portrait(ax, A, lim=3.0, t_back=-3, t_fwd=3, starts=None):
+def portrait(ax, A, lim=3.0, starts=None, t_back=-3, t_fwd=3, eig_lines=True, nullclines=False, ticks=False):
     A = np.asarray(A, dtype=float)
     xx, yy = np.meshgrid(np.linspace(-lim, lim, 13), np.linspace(-lim, lim, 13))
     u, v = A[0, 0]*xx + A[0, 1]*yy, A[1, 0]*xx + A[1, 1]*yy; n = np.hypot(u, v) + 1e-12
@@ -44,97 +44,275 @@ def portrait(ax, A, lim=3.0, t_back=-3, t_fwd=3, starts=None):
         for t1 in (t_back, t_fwd):
             sl = solve_ivp(lambda t, z: A @ z, (0, t1), z0, max_step=0.02)
             k = np.all(np.abs(sl.y) < 1.5*lim, axis=0); ax.plot(sl.y[0][k], sl.y[1][k], color="black", linestyle="-", lw=0.9)
-    vals, vecs = np.linalg.eig(A)
-    if np.all(np.isreal(vals)):
-        for k in range(2):
-            w = np.real(vecs[:, k]); ax.plot([-2*lim*w[0], 2*lim*w[0]], [-2*lim*w[1], 2*lim*w[1]], **EQ_STYLE)
-    ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim); ax.set_aspect("equal"); ax.set_xticks([]); ax.set_yticks([])
+    if eig_lines:
+        vals, vecs = np.linalg.eig(A)
+        if np.all(np.isreal(vals)):
+            for k in range(2):
+                w = np.real(vecs[:, k]); ax.plot([-2*lim*w[0], 2*lim*w[0]], [-2*lim*w[1], 2*lim*w[1]], **EQ_STYLE)
+    if nullclines:
+        s = np.linspace(-2*lim, 2*lim, 2)
+        for (p, q), sty in (((A[0, 0], A[0, 1]), "--"), ((A[1, 0], A[1, 1]), "-.")):
+            if abs(q) > 1e-12: ax.plot(s, -p*s/q, color="0.35", linestyle=sty, lw=1.4)
+            else: ax.axvline(0, color="0.35", linestyle=sty, lw=1.4)
+    ax.plot(0, 0, "o", color="black", markersize=4)
+    ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim); ax.set_aspect("equal")
+    if not ticks: ax.set_xticks([]); ax.set_yticks([])
 ```
 
 # Goals {background-color="#2c3e50"}
 
 ## What We Will Cover
 
-1. Sketch phase portraits of $\mathbf{x}' = A\mathbf{x}$: eigenvectors, nullclines, a test vector
-2. The six main portraits and stability
-3. **Derive** the trace-determinant classification
-4. Models: pesticide, glucose and insulin, damped springs
+:::: {.columns}
+::: {.column width="60%"}
+1. **Sketch** the phase portrait of $\mathbf{x}' = A\mathbf{x}$ from eigenvectors, nullclines and one test vector
 
-::: {.callout-note}
-Section 4.5 of [@logan2015first]. Nonhomogeneous systems (4.6): additional topic.
+2. The six main portraits (saddle, nodes, spirals, center), the borderline cases, and **stability**
+
+3. **Derive** the trace-determinant classification and use it without computing eigenvalues
+
+4. Models: pesticide, glucose and insulin, damped springs
 :::
+::: {.column width="40%"}
+::: {.callout-note}
+**Section 4.5** of [@logan2015first]. Solving $\mathbf{x}' = A\mathbf{x}$: Notes 10. Nonhomogeneous systems (4.6): an additional topic.
+:::
+:::
+::::
 
 # Phase Portraits {background-color="#1a5276"}
 
-## Six Portraits
+## What a Phase Portrait Shows
+
+A **phase portrait** of $\mathbf{x}' = A\mathbf{x}$: many orbits in the $xy$-plane, arrows in the direction of time.
+
+. . .
+
+- If $\det A \neq 0$, the origin is the only equilibrium (Notes 9)
+- The portrait shows what **every** solution does relative to it
+- From Notes 10, the eigenvalues decide the shape
+
+## The Six Main Portraits
 
 ```{python}
 #| fig-align: center
 cases = [("saddle", [[1, 1], [4, 1]], -2, 1.5), ("stable node", [[-2, 2], [2, -5]], -1, 4), ("unstable node", [[2, 1], [1, 2]], -4, 1),
          ("stable spiral", [[-0.5, -2], [2, -0.5]], -0.01, 8), ("unstable spiral", [[0.3, -2], [2, 0.3]], -0.01, 12), ("center", [[0, 1], [-4, 0]], 0, 3.2)]
-fig, axes = plt.subplots(2, 3, figsize=(9, 6))
+fig, axes = plt.subplots(2, 3, figsize=(9, 5.6))
 for ax, (name, A, tb, tf) in zip(axes.flat, cases):
     sp = [(2.8, 0), (-2.8, 0)] if name == "stable spiral" else ([(0.15, 0), (-0.15, 0)] if name == "unstable spiral" else None)
     portrait(ax, A, t_back=tb, t_fwd=tf, starts=sp); ax.set_title(name, fontsize=11)
 plt.tight_layout(); plt.show()
 ```
 
-Saddle: real, opposite signs. Nodes: real, same sign. Spirals: $\alpha \pm i\beta$. Center: $\pm i\beta$.
+Top: $\lambda = -1, 3$; $\;-1, -6$; $\;1, 3$. Bottom: $-0.5 \pm 2i$; $\;0.3 \pm 2i$; $\;\pm 2i$. Eigenvector lines dotted.
 
-## Stability and Borderline Cases
+## Eigenvalues and Portraits
 
-- **Asymptotically stable:** all orbits approach the origin (stable node, stable spiral)
-- **Stable:** orbits stay near (center)
-- **Unstable:** saddle, unstable node, unstable spiral
-- Repeated eigenvalue: **degenerate** or **star node**; zero eigenvalue: **line of equilibria**
+| Eigenvalues | Portrait | Stability of the origin |
+|---|---|---|
+| real, opposite signs | **saddle**: two orbits in along one eigenvector, two out along the other | unstable |
+| real, both negative | **stable node**: all orbits enter, tangent to the eigenvector of the eigenvalue closer to 0 | asymptotically stable |
+| real, both positive | **unstable node**: all orbits leave | unstable |
+| $\alpha \pm i\beta$, $\alpha < 0$ | **stable spiral** | asymptotically stable |
+| $\alpha \pm i\beta$, $\alpha > 0$ | **unstable spiral** | unstable |
+| $\pm i\beta$ | **center**: closed orbits (ellipses) | stable, not asymptotically |
+
+## Stability Words and Borderline Cases
+
+As for equilibria in Notes 3 and 9: the origin is
+
+- **asymptotically stable** if every orbit approaches it,
+- **stable** if orbits that start near it stay near it,
+- **unstable** otherwise.
+
+. . .
+
+**Borderline cases**
+
+- **Repeated** eigenvalue: a **degenerate node** (one eigenvector direction, Notes 10 Example 8) or a **star node** ($A = \lambda I$, every ray an orbit); stable if $\lambda < 0$
+- **Zero** eigenvalue ($\det A = 0$): a **line of equilibria**; the other orbits are straight lines parallel to the other eigenvector, toward the line if the other eigenvalue is negative, away if positive
 
 # The Trace-Determinant Plane {background-color="#2c3e50"}
 
-## Deriving It
+## Why Trace and Determinant Are Enough
 
-$\lambda_1 + \lambda_2 = T = \operatorname{tr}A$, $\;\lambda_1\lambda_2 = D = \det A$, $\;\Delta = T^2 - 4D$.
+Factor the characteristic polynomial: $(\lambda - \lambda_1)(\lambda - \lambda_2) = \lambda^2 - (\lambda_1 + \lambda_2)\lambda + \lambda_1\lambda_2$. So
+$$\lambda_1 + \lambda_2 = \operatorname{tr}A = T, \qquad \lambda_1\lambda_2 = \det A = D, \qquad \lambda = \frac{T \pm \sqrt{\Delta}}{2}, \quad \Delta = T^2 - 4D$$
 
-1. $D < 0$: real, product negative $\Rightarrow$ opposite signs: **saddle**
-2. $D > 0$, $\Delta > 0$: real, same sign $=$ sign of $T$: **node**
-3. $\Delta < 0$: $\alpha \pm i\beta$ with $\alpha = T/2$: **spiral** or **center** ($T = 0$)
-4. $\Delta = 0$: repeated $\lambda = T/2$: **degenerate node**
-5. $D = 0$: a zero eigenvalue: **line of equilibria**
+. . .
 
-::: {.callout-important}
-Asymptotically stable $\iff$ $\operatorname{tr}A < 0$ and $\det A > 0$.
-:::
+1. **$D < 0$.** $\Delta = T^2 - 4D > 0$: real; product negative: **opposite signs**. A **saddle**.
+
+. . .
+
+2. **$D > 0$, $\Delta > 0$.** Real, distinct, positive product: **same sign**, the sign of the sum $T$. **Stable node** if $T < 0$, **unstable node** if $T > 0$.
+
+## Deriving the Classification, Continued
+
+3. **$\Delta < 0$** (forces $D > 0$). Complex, $\alpha \pm i\beta$ with $\alpha = T/2$: **stable spiral** ($T < 0$), **unstable spiral** ($T > 0$), **center** ($T = 0$).
+
+. . .
+
+4. **$\Delta = 0$**, $D = T^2/4$. Repeated $\lambda = T/2$: a **degenerate** (or star) **node**, stable if $T < 0$.
+
+. . .
+
+5. **$D = 0$.** Eigenvalues $0$ and $T$: a **line of equilibria**.
+
+. . .
+
+In the $(T, D)$ plane: the parabola $D = T^2/4$ separates nodes (below) from spirals (above); the $T$-axis separates saddles (below) from the rest; the $D$-axis separates stable (left) from unstable (right).
 
 ## The Picture
 
-![](images/trace_determinant_plane.svg){width=85%}
+![](images/trace_determinant_plane.svg){width=80%}
 
-Spring $mx'' + bx' + kx = 0$: $T = -b/m$, $D = k/m$; $\Delta$ separates over-, critically and underdamped.
+::: {.callout-important}
+## Stability theorem (Logan, Theorem 4.41)
+The origin is **asymptotically stable** $\iff$ $\operatorname{tr}A < 0$ and $\det A > 0$ (the stable node, stable spiral and stable degenerate node regions).
+:::
 
-# Sketching {background-color="#1a5276"}
+## Springs in the Trace-Determinant Plane
+
+$mx'' + bx' + kx = 0$ as a system: $A = \begin{pmatrix} 0 & 1 \\ -k/m & -b/m \end{pmatrix}$.
+
+. . .
+
+$$\operatorname{tr}A = -\frac{b}{m}, \qquad \det A = \frac{k}{m}, \qquad \Delta = \frac{b^2 - 4mk}{m^2}$$
+
+. . .
+
+::: {.interpret-box}
+**What does this mean?** With $m, k > 0$, every solution dies out exactly when $b > 0$; and the sign of $\Delta$ is the sign of $b^2 - 4mk$, the over-, critically and underdamped test of Notes 4: node, degenerate node, spiral.
+:::
+
+# Sketching a Phase Portrait {background-color="#1a5276"}
 
 ## How to Sketch
 
 ::: {.callout-important}
-1. Classify with $\operatorname{tr}A$, $\det A$, $\Delta$. 2. Eigenvector lines with arrows (real case).
-3. Nullclines: $ax + by = 0$ (vertical crossings), $cx + dy = 0$ (horizontal crossings).
-4. Test vector, e.g. at $(1, 0)$, for rotation. 5. Fill in; nodes enter tangent to the **slower** eigenvector.
-6. Check in the [Phase Plane Explorer](phaseplane.qmd).
+## Phase portrait of $\mathbf{x}' = A\mathbf{x}$
+1. **Classify:** $\operatorname{tr}A$, $\det A$, $\Delta$; locate the point in the trace-determinant plane.
+2. **Real eigenvalues:** draw the eigenvector lines; arrows toward the origin for negative eigenvalues, away for positive.
+3. **Nullclines:** $ax + by = 0$ (orbits cross vertically), $cx + dy = 0$ (orbits cross horizontally).
+4. **Test vector:** $(x', y')$ at one point, such as $(1, 0)$, fixes the rotation (spirals, centers) or the arrows.
+5. **Fill in** orbits that follow the arrows and never cross. Nodes: orbits enter tangent to the eigenvector of the eigenvalue **closer to 0** (the slower one).
+6. **Check** with the [Phase Plane Explorer](phaseplane.qmd).
 :::
 
-- Saddle $x' = x + y$, $y' = 4x + y$: $T = 2$, $D = -3$; in along $y = -2x$, out along $y = 2x$ ([explorer](apps/phaseplane.html#f=a*x%2Bb*y&g=c*x%2Bd*y&a=1&b=1&c=4&d=1&win=-3,3,-3,3&ic=0.5,0.5;-0.5,0.5){target="_blank"})
-- Spring $x' = y$, $y' = -5x - 2y$: $T = -2$, $D = 5$, $\Delta < 0$: stable spiral; at $(1,0)$ the vector is $(0, -5)$: **clockwise**
+## Example 1: A Saddle
 
-## Models
+$x' = x + y$, $y' = 4x + y$ (Notes 10, Example 2).
 
-**Pesticide** $x' = -0.5x + 0.3y$, $y' = 0.5x - 0.4y$: $T = -0.9$, $D = 0.05$, $\Delta = 0.61$: stable node; in general $T = -(\alpha + \beta + \gamma) < 0$, $D = \beta\gamma > 0$.
+. . .
+
+- $\operatorname{tr}A = 2$, $\det A = -3 < 0$: a **saddle**
+- Eigenpairs $-1, (1, -2)$ and $3, (1, 2)$: in along $y = -2x$, out along $y = 2x$
+
+. . .
+
+- $x$-nullcline $y = -x$ (vertical crossings); $y$-nullcline $y = -4x$ (horizontal crossings)
+- Test vector at $(1, 0)$: $(1, 4)$, up and to the right
+
+[Open in the explorer](apps/phaseplane.html#f=a*x%2Bb*y&g=c*x%2Bd*y&a=1&b=1&c=4&d=1&win=-3,3,-3,3&ic=0.5,0.5;-0.5,0.5){target="_blank"}
+
+## Example 3: A Damped Spring
+
+$x' = y$, $y' = -5x - 2y$ ($x'' + 2x' + 5x = 0$, Notes 10 Example 6).
+
+. . .
+
+- $\operatorname{tr}A = -2$, $\det A = 5$, $\Delta = 4 - 20 < 0$: a **stable spiral**
+- Test vector at $(1, 0)$: $(0, -5)$, straight down: orbits turn **clockwise**
+
+. . .
+
+- $x$-nullcline $y = 0$: the mass is momentarily at rest (a turning point)
+- $y$-nullcline $y = -\tfrac52 x$: zero acceleration
+
+## Sketching: the Pictures
+
+```{python}
+#| fig-align: center
+fig, axes = plt.subplots(1, 2, figsize=(9, 4.2))
+portrait(axes[0], [[1, 1], [4, 1]], lim=3, t_back=-2, t_fwd=1.5, nullclines=True, ticks=True)
+portrait(axes[1], [[0, 1], [-5, -2]], lim=3, t_back=-0.6, t_fwd=6, nullclines=True, starts=[(2.7, 0), (-2.7, 0), (0, 2.7)], ticks=True)
+axes[0].set_title("Example 1: saddle", fontsize=10); axes[1].set_title("Example 3: stable spiral", fontsize=10)
+plt.tight_layout(); plt.show()
+```
+
+Eigenvector lines dotted; $x$-nullcline dashed; $y$-nullcline dash-dot.
+
+# Models {background-color="#2c3e50"}
+
+## Example 2: Pesticide in a Crop and the Soil
+
+$x' = -0.5x + 0.3y$, $\;y' = 0.5x - 0.4y$ ($x$, $y$ in kg, $t$ in days; Notes 9).
+
+. . .
+
+$\operatorname{tr}A = -0.9$, $\det A = 0.20 - 0.15 = 0.05$, $\Delta = 0.81 - 0.20 = 0.61 > 0$: a **stable node**.
+
+In general $\operatorname{tr}A = -(\alpha + \beta + \gamma) < 0$ and $\det A = \beta\gamma > 0$: for **every** choice of positive rates the pesticide disappears.
+
+. . .
+
+Eigenvalues about $-0.84$ and $-0.06$ per day, eigenvectors about $(1, -1.14)$ and $(1, 1.47)$.
 
 ::: {.interpret-box}
-**What does this mean?** Orbits arrive along the slow eigenvector (1.47 kg in the soil per kg in the crop) and decay about 6%/day: the slow eigenvalue says how long the pesticide lingers.
+**What does this mean?** The fast eigenvalue quickly settles the split between crop and soil; then every orbit comes in along the slow eigenvector (about 1.47 kg in the soil per kg in the crop), decaying about 6% per day (time constant $\approx 17$ days). The **slow** eigenvalue says how long the pesticide lingers.
 :::
 
-**Glucose and insulin** $x' = -gx - ry$, $y' = sx - dy$: $T < 0$, $D = gd + rs > 0$: always stable; spiral if $(g - d)^2 < 4rs$.
+## Example 4: Glucose and Insulin
 
-**Spring** $x'' + bx' + 4x = 0$: $b = 0$ center, $0 < b < 4$ spiral, $b = 4$ degenerate node, $b > 4$ node.
+$x$ = excess blood glucose, $y$ = excess insulin:
+$$x' = -gx - ry, \qquad y' = sx - dy$$
+$g$, $d$ removal rates; $r$: insulin lowers glucose; $s$: glucose stimulates insulin (all positive, 1/time).
+
+. . .
+
+$\operatorname{tr}A = -(g + d) < 0$, $\;\det A = gd + rs > 0$: the normal state is **asymptotically stable** for every choice of rates.
+
+. . .
+
+$$\Delta = (g + d)^2 - 4(gd + rs) = (g - d)^2 - 4rs$$
+
+::: {.interpret-box}
+**What does this mean?** Glucose returns monotonically (node) or overshoots and oscillates (spiral, $\Delta < 0$). A strong feedback loop ($rs$ large) gives a spiral.
+:::
+
+## Example 5: One Parameter, Every Case
+
+$x'' + bx' + 4x = 0$ (1 kg, 4 N/m, damping $b \ge 0$ kg/s): $\operatorname{tr}A = -b$, $\det A = 4$, $\Delta = b^2 - 16$.
+
+As $b$ increases from 0, the point $(-b, 4)$ moves left along $\det A = 4$:
+
+| Damping | Region | Motion |
+|---|---|---|
+| $b = 0$ | center | oscillates forever |
+| $0 < b < 4$ | stable spiral | underdamped |
+| $b = 4$ | degenerate node (on the parabola) | critically damped |
+| $b > 4$ | stable node | overdamped |
+
+Try it: [Phase Plane Explorer](apps/phaseplane.html#f=a*x%2Bb*y&g=c*x%2Bd*y&a=0&b=1&c=-4&d=-1&win=-3,3,-3,3&ic=2,0){target="_blank"}, change $d = -b$ from $0$ to $-5$.
+
+# Summary {background-color="#2c3e50"}
+
+## Summary
+
+| Region of the trace-determinant plane | Portrait | Stability |
+|---|---|---|
+| $\det A < 0$ | saddle | unstable |
+| $\det A > 0$, $\Delta > 0$, $\operatorname{tr}A < 0$ / $> 0$ | stable / unstable node | asymptotically stable / unstable |
+| $\Delta < 0$, $\operatorname{tr}A < 0$ / $> 0$ | stable / unstable spiral | asymptotically stable / unstable |
+| $\Delta < 0$, $\operatorname{tr}A = 0$ | center | stable |
+| $\Delta = 0$ | degenerate or star node | sign of $\operatorname{tr}A$ |
+| $\det A = 0$ | line of equilibria | not isolated |
+
+**Asymptotically stable** $\iff$ $\operatorname{tr}A < 0$ and $\det A > 0$.
+
+# Exam-Style Problems {background-color="#2c3e50"}
 
 ## Exam-style problem
 
@@ -160,7 +338,7 @@ $x' = -2x + y$, $y' = x - 2y$: (a) classify; (b) eigenpairs and nullclines; (c) 
 $x'' + bx' + 4x = 0$ (1 kg, 4 N/m): (a) $\operatorname{tr}A$, $\det A$ in terms of $b$; (b) classify for $b = 1, 4, 5$; (c) what does this mean for the motion, and without the damper?
 :::
 
-**Next:** Notes 12, nonlinear systems and linearization.
+**Next:** Notes 12, nonlinear systems, linearized at each equilibrium.
 
 ## References
 

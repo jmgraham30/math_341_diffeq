@@ -29,6 +29,7 @@ execute:
 
 import numpy as np
 import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
 from styles.diffeq_plot import use_style, EXACT, EQ_STYLE
 use_style()
 ```
@@ -37,67 +38,244 @@ use_style()
 
 ## What We Will Cover
 
+:::: {.columns}
+::: {.column width="60%"}
 1. Where **systems** come from: interacting populations, second-order equations, Hamilton's equations
-2. **Matrix form** $\mathbf{x}' = A\mathbf{x}$ with units; the **phase plane**
-3. **$2\times2$ linear algebra**: products, trace, determinant, inverse, $A\mathbf{x} = \mathbf{b}$, independence, matrices as maps
-4. **Eigenvalues and eigenvectors**, real and complex
 
-::: {.callout-note}
-**Sections 4.1-4.2** of [@logan2015first] and the eigenvalue problem of 4.3; $2\times2$ only.
+2. **Matrix form** $\mathbf{x}' = A\mathbf{x}$ with units; the **phase plane**
+
+3. **$2\times2$ linear algebra**: products, trace, determinant, inverse, $A\mathbf{x} = \mathbf{b}$, independence, matrices as maps
+
+4. **Eigenvalues and eigenvectors**, real and complex
 :::
+::: {.column width="40%"}
+::: {.callout-note}
+**Sections 4.1-4.2** of [@logan2015first] and the eigenvalue problem of 4.3. Everything is $2\times2$.
+:::
+:::
+::::
+
+## Notation
+
+- Unknowns $x(t)$, $y(t)$, collected in the vector $\mathbf{x}(t) = \begin{pmatrix} x(t) \\ y(t) \end{pmatrix}$
+- Matrices uppercase ($A$), vectors lowercase bold ($\mathbf{x}$, $\mathbf{v}$)
+- **Trace** $\operatorname{tr}A$, **determinant** $\det A$
 
 # Why Systems? {background-color="#2c3e50"}
 
-## Interacting Quantities
+## Coupled Quantities
 
-General: $x' = f(x, y)$, $y' = g(x, y)$ (predator-prey: $x' = ax - bxy$, $y' = -cy + dxy$). Linear: $x' = ax + by$, $y' = cx + dy$.
+Most models have more than one changing quantity, and they affect each other: predators and prey, drug in the gut and in the blood, position and velocity of a mass.
 
-**Two habitats with migration** (growth 0.1/yr, migration 0.2/yr, thousands, years):
-$$x' = -0.1x + 0.2y, \qquad y' = 0.2x - 0.1y$$
+. . .
+
+**General system:** $\quad x' = f(x, y), \qquad y' = g(x, y)$
+
+Predator-prey (Notes 13): $x' = ax - bxy$, $y' = -cy + dxy$. Usually **nonlinear**; Notes 12 linearizes.
+
+. . .
+
+**Linear system with constant coefficients:**
+$$x' = ax + by, \qquad y' = cx + dy$$
+
+Some models are linear to begin with.
+
+## Example 1: Two Habitats with Migration
+
+A species lives in two habitats. In each, per-capita growth $0.1$/year; individuals move to the other habitat at per-capita rate $0.2$/year. $x$, $y$ in thousands, $t$ in years.
+
+. . .
+
+$$x' = 0.1x - 0.2x + 0.2y = -0.1x + 0.2y, \qquad y' = 0.2x - 0.1y$$
+
+Each habitat loses its emigrants and gains the other's.
+
+. . .
 
 ::: {.check-box}
-**Units check.** Each coefficient is (units of $x'$)/(units of the variable): here 1/year, a per-capita rate.
+**Units check.** Every term is in thousands per year, so each coefficient is in 1/year: a per-capita rate. In general a coefficient has units (units of $x'$)/(units of the variable it multiplies).
 :::
 
-**Pesticide in crop and soil:** $x' = -\beta x + \alpha y$, $\;y' = \beta x - (\alpha + \gamma)y$.
+. . .
 
-## Second-Order Equation = System
+Preview: the **total** $x + y$ grows 10% per year while the **difference** $x - y$ dies out.
 
-$mx'' + bx' + kx = 0$, velocity $y = x'$:
+## Example 2: Pesticide in a Crop and the Soil
+
+$x$ = pesticide in the crop, $y$ = in the soil. The crop takes it up from the soil ($\alpha y$), returns it ($\beta x$), and the soil degrades it ($\gamma y$):
+$$x' = -\beta x + \alpha y, \qquad y' = \beta x - (\alpha + \gamma)y$$
+
+```{python}
+#| fig-align: center
+al, be, ga = 0.3, 0.5, 0.1
+t_eval = np.linspace(0, 40, 600)
+sol_c = solve_ivp(lambda t, z: [-be*z[0] + al*z[1], be*z[0] - (al + ga)*z[1]], (0, 40), [0.0, 10.0], t_eval=t_eval, rtol=1e-9)
+fig, axes = plt.subplots(1, 2, figsize=(9, 2.8))
+axes[0].plot(t_eval, sol_c.y[0], color="black", linestyle="-", lw=2, label="crop $x(t)$")
+axes[0].plot(t_eval, sol_c.y[1], color="0.4", linestyle="--", lw=2, label="soil $y(t)$")
+axes[0].set_xlabel("Time $t$ (days)"); axes[0].set_ylabel("Amount"); axes[0].legend(fontsize=9)
+axes[1].plot(sol_c.y[0], sol_c.y[1], **EXACT); axes[1].plot(0, 10, "o", color="black", markersize=7)
+axes[1].set_xlabel("Crop $x$"); axes[1].set_ylabel("Soil $y$")
+plt.tight_layout(); plt.show()
+```
+
+$\alpha = 0.3$, $\beta = 0.5$, $\gamma = 0.1$ per day; 10 units in the soil at first. Left: component plots. Right: the same solution as an **orbit**.
+
+## A Second-Order Equation Is a System
+
+Damped spring $mx'' + bx' + kx = 0$. Track the **velocity** $y = x'$ as well:
+
+. . .
+
 $$x' = y, \qquad y' = -\frac{k}{m}x - \frac{b}{m}y$$
 
-State = (position, velocity). $x'' + 3x' + 2x = 0$: $\;x' = y$, $y' = -2x - 3y$ ($y$ in m/s; 2 in 1/s², 3 in 1/s).
-
-**Hamilton:** $H = \dfrac{p^2}{2m} + V(q)$, $\;q' = \partial H/\partial p$, $p' = -\partial H/\partial q$. Spring ($m = 1$, $k = 4$): $x' = y$, $y' = -4x$; energy $\tfrac12y^2 + 2x^2$ is constant, orbits are ellipses.
-
-## Phase Plane
-
-- **Orbit**: the curve $(x(t), y(t))$; **component plots**: $x$, $y$ vs $t$
-- **Vector field** $(ax + by,\ cx + dy)$ is tangent to orbits
-- **$x$-nullcline** $ax + by = 0$: vertical arrows; **$y$-nullcline** $cx + dy = 0$: horizontal arrows
-
 ::: {.callout-important}
-Superposition; unique solution for each initial value (**orbits never cross**); general solution $c_1\mathbf{x}_1 + c_2\mathbf{x}_2$ for independent solutions.
+## Remark (Logan, Remark 4.1)
+Every $ax'' + bx' + cx = 0$ is equivalent to a first-order system: set $y = x'$. The **state** at any instant is the pair (position, velocity).
 :::
 
-**Scaling time:** $\tau = 0.2t$ in the migration model gives $\frac{dx}{d\tau} = -\tfrac12 x + y$, $\frac{dy}{d\tau} = x - \tfrac12 y$.
+. . .
+
+::: {.callout-note}
+## Example
+$x'' + 3x' + 2x = 0$ becomes $x' = y$, $y' = -2x - 3y$. With $x$ in m and $t$ in s: $y$ is in m/s, $2$ in 1/s$^2$, $3$ in 1/s.
+:::
+
+## Hamilton's Equations
+
+Energy $H(q, p) = \dfrac{p^2}{2m} + V(q)$ (kinetic + potential). Motion:
+$$q' = \frac{\partial H}{\partial p} = \frac{p}{m}, \qquad p' = -\frac{\partial H}{\partial q} = -V'(q)$$
+
+Spring, $V = \tfrac12 kq^2$, $m = 1$, $k = 4$: $\;x' = y$, $y' = -4x$. Energy $H = \tfrac12 y^2 + 2x^2$ is constant, so orbits are **ellipses** (level curves of $H$).
+
+```{python}
+#| fig-align: center
+fig, axes = plt.subplots(1, 2, figsize=(9, 2.8))
+xx, yy = np.meshgrid(np.linspace(-1.6, 1.6, 15), np.linspace(-3.2, 3.2, 15))
+axes[0].quiver(xx, yy, yy, -4*xx, color="0.6", angles="xy", width=0.003)
+for c in (0.5, 1.0, 2.0, 3.0):
+    th = np.linspace(0, 2*np.pi, 300)
+    axes[0].plot(np.sqrt(c/2)*np.cos(th), np.sqrt(2*c)*np.sin(th), color="black", lw=1.6)
+axes[0].set_xlabel("$x$ (position)"); axes[0].set_ylabel("$y$ (velocity)")
+tt = np.linspace(0, 2*np.pi, 400)
+axes[1].plot(tt, np.cos(2*tt), color="black", linestyle="-", lw=2, label=r"$x = \cos 2t$")
+axes[1].plot(tt, -2*np.sin(2*tt), color="0.4", linestyle="--", lw=2, label=r"$y = -2\sin 2t$")
+axes[1].set_xlabel("Time $t$"); axes[1].legend(fontsize=9, loc="lower left")
+plt.tight_layout(); plt.show()
+```
+
+With damping, energy is lost and orbits spiral inward.
+
+# The Phase Plane {background-color="#2c3e50"}
+
+## Two Pictures of a Solution
+
+$x' = ax + by$, $\;y' = cx + dy$, $\;x(0) = x_0$, $y(0) = y_0$.
+
+- **Component plots:** $x(t)$ and $y(t)$ against $t$
+- **Orbit** (trajectory) in the **phase plane**: the curve $(x(t), y(t))$, arrows in the direction of increasing $t$
+
+. . .
+
+At each point the **vector field** $(ax + by,\ cx + dy)$ is tangent to the orbit. Two lines help:
+
+- **$x$-nullcline** $ax + by = 0$: $x' = 0$, the field is **vertical**
+- **$y$-nullcline** $cx + dy = 0$: $y' = 0$, the field is **horizontal**
+
+## Example: Reading the Field
+
+$x' = y$, $\;y' = -4x$ (Logan, Examples 4.3-4.4).
+
+. . .
+
+- $x$-nullcline: $y = 0$ (the $x$-axis). $y$-nullcline: $x = 0$ (the $y$-axis)
+- Above the $x$-axis, $x' = y > 0$: motion to the **right**
+- Right of the $y$-axis, $y' = -4x < 0$: motion **down**
+
+So orbits turn **clockwise**.
+
+. . .
+
+Check: $x = \cos 2t$, $y = -2\sin 2t$ gives $x' = -2\sin 2t = y$ and $y' = -4\cos 2t = -4x$. Since $x^2 + \tfrac14 y^2 = 1$, the orbit is that ellipse, traced once every $\pi$ time units.
+
+## Theorems for Linear Systems
+
+::: {.callout-important}
+## Logan, Theorems 4.8-4.10
+- **Superposition.** If $\mathbf{x}_1$ and $\mathbf{x}_2$ are solutions, so is $c_1\mathbf{x}_1 + c_2\mathbf{x}_2$.
+- **Existence and uniqueness.** Each initial value problem has exactly one solution, for all $t$. So **orbits cannot cross**.
+- **General solution.** If $\mathbf{x}_1$, $\mathbf{x}_2$ are solutions that are not multiples of each other (Wronskian $\det\begin{pmatrix}\mathbf{x}_1 & \mathbf{x}_2\end{pmatrix} \neq 0$), every solution is $c_1\mathbf{x}_1 + c_2\mathbf{x}_2$.
+:::
+
+## Scaling Time in a System
+
+As in Notes 3.6, measure time in a natural unit. Migration: $\tau = 0.2t$ (one unit = 5 years).
+
+. . .
+
+Divide both equations by $0.2$:
+$$\frac{dx}{d\tau} = -\tfrac12 x + y, \qquad \frac{dy}{d\tau} = x - \tfrac12 y$$
+
+. . .
+
+::: {.interpret-box}
+**What does this mean?** One number is left, $\tfrac12$: the net growth-minus-emigration rate compared with the migration rate. That ratio decides the behavior.
+:::
 
 # $2\times2$ Linear Algebra {background-color="#1a5276"}
 
-## Matrix Form and Products
+## Matrix Form
 
-$$A\mathbf{x} = \begin{pmatrix} a & b \\ c & d \end{pmatrix}\begin{pmatrix} x \\ y \end{pmatrix} = \begin{pmatrix} ax + by \\ cx + dy \end{pmatrix} \quad\Longrightarrow\quad \mathbf{x}' = A\mathbf{x}$$
+$$A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}, \qquad A\mathbf{x} = \begin{pmatrix} a & b \\ c & d \end{pmatrix}\begin{pmatrix} x \\ y \end{pmatrix} = \begin{pmatrix} ax + by \\ cx + dy \end{pmatrix}$$
 
-$A = \begin{pmatrix} 2 & 1 \\ -1 & 3 \end{pmatrix}$, $B = \begin{pmatrix} 1 & 0 \\ 4 & -2 \end{pmatrix}$: $\;AB = \begin{pmatrix} 6 & -2 \\ 11 & -6 \end{pmatrix} \neq BA = \begin{pmatrix} 2 & 1 \\ 10 & -2 \end{pmatrix}$. **Order matters.**
+so the linear system is simply
+$$\boxed{\mathbf{x}' = A\mathbf{x}}$$
+
+. . .
+
+- Migration: $\mathbf{x}' = \begin{pmatrix} -0.1 & 0.2 \\ 0.2 & -0.1 \end{pmatrix}\mathbf{x}$
+- Spring $x'' + 3x' + 2x = 0$: $\mathbf{x}' = \begin{pmatrix} 0 & 1 \\ -2 & -3 \end{pmatrix}\mathbf{x}$
+
+## Matrix Arithmetic
+
+Add and scale entry by entry. **Product** $AB$: entry (row $i$, column $j$) = row $i$ of $A$ times column $j$ of $B$.
+
+. . .
+
+::: {.callout-note}
+## Example
+$A = \begin{pmatrix} 2 & 1 \\ -1 & 3 \end{pmatrix}$, $B = \begin{pmatrix} 1 & 0 \\ 4 & -2 \end{pmatrix}$.
+
+Row 1 of $A$, column 1 of $B$: $2\cdot1 + 1\cdot4 = 6$. Row 1, column 2: $2\cdot0 + 1\cdot(-2) = -2$.
+
+$$AB = \begin{pmatrix} 6 & -2 \\ 11 & -6 \end{pmatrix}, \qquad BA = \begin{pmatrix} 2 & 1 \\ 10 & -2 \end{pmatrix}$$
+:::
+
+. . .
+
+::: {.callout-important}
+## Order matters
+In general $AB \neq BA$. Still true: $A(BC) = (AB)C$, $A(B + C) = AB + AC$, $AI = IA = A$ with $I = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$.
+:::
 
 ## Trace, Determinant, Inverse
 
 ::: {.callout-important}
-$$\operatorname{tr}A = a + d, \quad \det A = ad - bc, \quad A^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$$
-$A^{-1}$ exists iff $\det A \neq 0$.
+## Definitions
+$$\operatorname{tr}A = a + d, \qquad \det A = ad - bc$$
+If $\det A \neq 0$: swap the diagonal, negate the off-diagonal, divide by $\det A$:
+$$A^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}, \qquad AA^{-1} = A^{-1}A = I$$
+$A^{-1}$ exists exactly when $\det A \neq 0$.
 :::
 
-$A = \begin{pmatrix} 2 & 1 \\ -1 & 3 \end{pmatrix}$: tr 5, det 7, $A^{-1} = \tfrac17\begin{pmatrix} 3 & -1 \\ 1 & 2 \end{pmatrix}$.
+. . .
+
+::: {.callout-note}
+## Example
+$A = \begin{pmatrix} 2 & 1 \\ -1 & 3 \end{pmatrix}$: $\operatorname{tr}A = 5$, $\det A = 6 - (-1) = 7$, $A^{-1} = \dfrac17\begin{pmatrix} 3 & -1 \\ 1 & 2 \end{pmatrix}$.
+
+Check one entry of $AA^{-1}$: row 1 times column 1 is $\tfrac17(2\cdot3 + 1\cdot1) = 1$.
+:::
 
 ## Matrices as Maps
 
@@ -117,54 +295,175 @@ axes[1].set_aspect("equal"); axes[1].set_title("only eigen-directions keep direc
 plt.tight_layout(); plt.show()
 ```
 
-Columns of $A$ = images of the unit vectors; $|\det A|$ = area factor.
+$A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ moves $\mathbf{x}$ to $A\mathbf{x}$. Columns of $A$ are the images of the unit vectors; $|\det A|$ is the area factor ($\det A < 0$ flips; $\det A = 0$ squashes the plane onto a line). The dotted lines keep their direction: the **eigenvectors**.
 
 ## Solving $A\mathbf{x} = \mathbf{b}$
 
 ::: {.callout-important}
-$\det A \neq 0$: unique $\mathbf{x} = A^{-1}\mathbf{b}$ (and $A\mathbf{x} = \mathbf{0}$ only for $\mathbf{x} = \mathbf{0}$). $\det A = 0$: none or infinitely many.
-
-**Cramer:** $x = \dfrac{\det(\mathbf{b}\ \text{in column }1)}{\det A}$, $\;y = \dfrac{\det(\mathbf{b}\ \text{in column }2)}{\det A}$.
+## Theorem (Logan, Theorems 4.19 and 4.21)
+- $\det A \neq 0$: exactly one solution, $\mathbf{x} = A^{-1}\mathbf{b}$; and $A\mathbf{x} = \mathbf{0}$ only for $\mathbf{x} = \mathbf{0}$.
+- $\det A = 0$: $A\mathbf{x} = \mathbf{0}$ has infinitely many solutions; $A\mathbf{x} = \mathbf{b}$ has none or infinitely many.
+- **Cramer's rule** ($\det A \neq 0$): replace column $j$ of $A$ by $\mathbf{b}$, divide by $\det A$:
+$$x = \frac{\det\begin{pmatrix} b_1 & a_{12} \\ b_2 & a_{22} \end{pmatrix}}{\det A}, \qquad y = \frac{\det\begin{pmatrix} a_{11} & b_1 \\ a_{21} & b_2 \end{pmatrix}}{\det A}$$
 :::
 
-$2x - 3y = 4$, $4x - y = -1$: $\det A = 10$, $x = -\tfrac{7}{10}$, $y = -\tfrac95$.
+## Example: Cramer's Rule and the Inverse
 
-**Independent** vectors: $\det\begin{pmatrix} v_1 & w_1 \\ v_2 & w_2 \end{pmatrix} \neq 0$.
+Solve $2x - 3y = 4$, $\;4x - y = -1$ (Logan, Example 4.22).
 
-## Equilibria
+. . .
 
-- $\mathbf{x}' = A\mathbf{x}$: only the origin if $\det A \neq 0$; a **line** of equilibria if $\det A = 0$
-- $\mathbf{x}' = A\mathbf{x} + \mathbf{b}$: $\;\mathbf{x}^* = -A^{-1}\mathbf{b}$; deviation $\mathbf{u} = \mathbf{x} - \mathbf{x}^*$ satisfies $\mathbf{u}' = A\mathbf{u}$
+$\det A = (2)(-1) - (-3)(4) = 10$.
+
+. . .
+
+$$x = \frac{\det\begin{pmatrix} 4 & -3 \\ -1 & -1 \end{pmatrix}}{10} = \frac{-4 - 3}{10} = -\frac{7}{10}, \qquad y = \frac{\det\begin{pmatrix} 2 & 4 \\ 4 & -1 \end{pmatrix}}{10} = \frac{-2 - 16}{10} = -\frac{9}{5}$$
+
+. . .
+
+With the inverse: $A^{-1}\mathbf{b} = \dfrac{1}{10}\begin{pmatrix} -1 & 3 \\ -4 & 2 \end{pmatrix}\begin{pmatrix} 4 \\ -1 \end{pmatrix} = \begin{pmatrix} -0.7 \\ -1.8 \end{pmatrix}$. Same answer.
+
+## Linear Independence
+
+$\mathbf{v}$ and $\mathbf{w}$ are **linearly independent** if neither is a multiple of the other; equivalently $c_1\mathbf{v} + c_2\mathbf{w} = \mathbf{0}$ only for $c_1 = c_2 = 0$; equivalently
+$$\det\begin{pmatrix} v_1 & w_1 \\ v_2 & w_2 \end{pmatrix} \neq 0$$
+
+. . .
+
+- $(1, 2)$ and $(3, 6)$: determinant $6 - 6 = 0$, **dependent** (one is three times the other)
+- $(1, 2)$ and $(2, 1)$: determinant $1 - 4 = -3$, **independent**
+
+## Equilibria of Linear Systems
+
+Equilibrium of $\mathbf{x}' = A\mathbf{x}$: a constant solution, $A\mathbf{x}^* = \mathbf{0}$.
+
+- $\det A \neq 0$: the origin is the **only** equilibrium
+- $\det A = 0$: a whole **line** of equilibria
+
+. . .
+
+With a constant input, $\mathbf{x}' = A\mathbf{x} + \mathbf{b}$ and $\det A \neq 0$:
+$$\boxed{\mathbf{x}^* = -A^{-1}\mathbf{b}}$$
+The deviation $\mathbf{u} = \mathbf{x} - \mathbf{x}^*$ satisfies $\mathbf{u}' = A\mathbf{u}$: same behavior around $\mathbf{x}^*$ as the homogeneous system around the origin.
+
+. . .
+
+::: {.callout-note}
+## Example
+$x' = -x + y + 1$, $\;y' = x - 2y$: $A = \begin{pmatrix} -1 & 1 \\ 1 & -2 \end{pmatrix}$, $\det A = 1$, $A^{-1} = \begin{pmatrix} -2 & -1 \\ -1 & -1 \end{pmatrix}$, $\mathbf{x}^* = -A^{-1}\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 2 \\ 1 \end{pmatrix}$. Check: $-2 + 1 + 1 = 0$, $2 - 2 = 0$.
+:::
+
+## Stability Words
+
+An equilibrium is
+
+- **asymptotically stable** if nearby orbits approach it,
+- **stable** if nearby orbits stay nearby,
+- **unstable** otherwise.
+
+Eigenvalues, next, decide which.
 
 # Eigenvalues and Eigenvectors {background-color="#2c3e50"}
 
-## Why?
+## Why Eigenvalues?
 
-Try $\mathbf{x} = e^{\lambda t}\mathbf{v}$ in $\mathbf{x}' = A\mathbf{x}$: works exactly when
-$$A\mathbf{v} = \lambda\mathbf{v}$$
-A direction $A$ does not turn; orbits starting on it stay on it.
+For $x' = ax$: $x = Ce^{at}$. For $\mathbf{x}' = A\mathbf{x}$, try motion along a fixed direction $\mathbf{v}$ with exponential growth or decay:
+$$\mathbf{x}(t) = e^{\lambda t}\mathbf{v}$$
+
+. . .
+
+Then $\mathbf{x}' = \lambda e^{\lambda t}\mathbf{v}$ and $A\mathbf{x} = e^{\lambda t}A\mathbf{v}$. A solution exactly when
+$$\boxed{A\mathbf{v} = \lambda\mathbf{v}}$$
+
+$\mathbf{v}$ is a direction $A$ does not turn, only stretches by $\lambda$. Orbits starting on that line stay on it.
+
+. . .
+
+::: {.callout-important}
+## Definition
+$\lambda$ is an **eigenvalue** of $A$ if $A\mathbf{v} = \lambda\mathbf{v}$ for some $\mathbf{v} \neq \mathbf{0}$, an **eigenvector**; $(\lambda, \mathbf{v})$ is an **eigenpair**. Any nonzero multiple of an eigenvector is an eigenvector.
+:::
+
+## Finding Them
+
+$A\mathbf{v} = \lambda\mathbf{v}$ means $(A - \lambda I)\mathbf{v} = \mathbf{0}$, which has a nonzero solution exactly when $\det(A - \lambda I) = 0$.
 
 ::: {.callout-important}
 ## Characteristic equation
-$$\det(A - \lambda I) = \lambda^2 - (\operatorname{tr}A)\lambda + \det A = 0$$
-Then solve $(A - \lambda I)\mathbf{v} = \mathbf{0}$ (one row is enough) and **check** $A\mathbf{v} = \lambda\mathbf{v}$.
+$$\det(A - \lambda I) = \det\begin{pmatrix} a - \lambda & b \\ c & d - \lambda \end{pmatrix} = \lambda^2 - (\operatorname{tr}A)\lambda + \det A = 0$$
+**Recipe.** (1) Eigenvalues from the characteristic equation. (2) For each $\lambda$, solve $(A - \lambda I)\mathbf{v} = \mathbf{0}$: the rows are multiples, one row is enough. (3) **Check** $A\mathbf{v} = \lambda\mathbf{v}$.
 :::
 
-From a second-order ODE: eigenvalues = roots of the ODE's characteristic equation.
+. . .
 
-## Examples
+- The eigenvalues add to $\operatorname{tr}A$ and multiply to $\det A$.
+- From $ax'' + bx' + cx = 0$: $A = \begin{pmatrix} 0 & 1 \\ -c/a & -b/a \end{pmatrix}$ gives $\lambda^2 + \tfrac{b}{a}\lambda + \tfrac{c}{a} = 0$, the **same** characteristic equation as in Notes 4.
 
-| $A$ | $\lambda$ | eigenvectors |
-|---|---|---|
-| $\begin{pmatrix} 4 & -2 \\ 1 & 1 \end{pmatrix}$ | $2, 3$ | $(1, 1)$, $(2, 1)$ |
-| $\begin{pmatrix} -0.1 & 0.2 \\ 0.2 & -0.1 \end{pmatrix}$ | $0.1, -0.3$ | $(1, 1)$, $(1, -1)$ |
-| $\begin{pmatrix} 1 & -2 \\ 1 & 3 \end{pmatrix}$ | $2 \pm i$ | $(-1 \pm i, 1)$ |
-| $\begin{pmatrix} 3 & 1 \\ 0 & 3 \end{pmatrix}$ | $3, 3$ | only $(1, 0)$ |
-| $\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix}$ | $0, 5$ | $(2, -1)$ (equilibria), $(1, 2)$ |
+## Example 3: Real, Distinct Eigenvalues
+
+$A = \begin{pmatrix} 4 & -2 \\ 1 & 1 \end{pmatrix}$: $\operatorname{tr}A = 5$, $\det A = 6$.
+
+. . .
+
+$$\lambda^2 - 5\lambda + 6 = (\lambda - 2)(\lambda - 3) = 0 \quad\Rightarrow\quad \lambda = 2, 3$$
+
+. . .
+
+- $\lambda = 2$: $A - 2I = \begin{pmatrix} 2 & -2 \\ 1 & -1 \end{pmatrix}$; row 2: $v_1 - v_2 = 0$, so $\mathbf{v} = \begin{pmatrix} 1 \\ 1 \end{pmatrix}$. Check: $A\mathbf{v} = \begin{pmatrix} 2 \\ 2 \end{pmatrix} = 2\mathbf{v}$.
+
+. . .
+
+- $\lambda = 3$: $A - 3I = \begin{pmatrix} 1 & -2 \\ 1 & -2 \end{pmatrix}$; $v_1 - 2v_2 = 0$, so $\mathbf{v} = \begin{pmatrix} 2 \\ 1 \end{pmatrix}$. Check: $A\mathbf{v} = \begin{pmatrix} 6 \\ 3 \end{pmatrix} = 3\mathbf{v}$.
+
+## Example 1 Again: Migration
+
+$A = \begin{pmatrix} -0.1 & 0.2 \\ 0.2 & -0.1 \end{pmatrix}$: $\operatorname{tr}A = -0.2$, $\det A = 0.01 - 0.04 = -0.03$.
+
+. . .
+
+$$\lambda^2 + 0.2\lambda - 0.03 = (\lambda - 0.1)(\lambda + 0.3) = 0$$
+
+$\lambda = 0.1$: $\mathbf{v} = (1, 1)$. $\quad\lambda = -0.3$: $\mathbf{v} = (1, -1)$.
+
+. . .
 
 ::: {.interpret-box}
-**What does this mean?** Migration: $e^{0.1t}(1,1)$, equal populations growing 10%/yr; $e^{-0.3t}(1,-1)$, an imbalance that migration evens out.
+**What does this mean?** $e^{0.1t}(1, 1)$: equal populations growing 10% per year; migration in each direction balances, so only growth is left. $e^{-0.3t}(1, -1)$: an imbalance between the habitats, evened out by migration at rate $0.3$ per year. Every solution combines the two (Notes 10).
 :::
+
+## Example 4: Complex Eigenvalues
+
+$A = \begin{pmatrix} 1 & -2 \\ 1 & 3 \end{pmatrix}$: $\operatorname{tr}A = 4$, $\det A = 5$.
+
+. . .
+
+$$\lambda^2 - 4\lambda + 5 = 0, \qquad \lambda = \frac{4 \pm \sqrt{16 - 20}}{2} = 2 \pm i$$
+
+. . .
+
+$\lambda = 2 + i$: $A - \lambda I = \begin{pmatrix} -1 - i & -2 \\ 1 & 1 - i \end{pmatrix}$. Row 2: $v_1 + (1 - i)v_2 = 0$; with $v_2 = 1$,
+$$\mathbf{v} = \begin{pmatrix} -1 + i \\ 1 \end{pmatrix}$$
+Check row 1: $(-1 - i)(-1 + i) - 2 = 2 - 2 = 0$. For $2 - i$: the conjugate, $(-1 - i, 1)$.
+
+. . .
+
+Complex eigenvalues of a real matrix come in **conjugate pairs** $\alpha \pm i\beta$. No real direction is left unturned, so orbits **rotate**; $\alpha$ decides spiral out ($\alpha > 0$), in ($\alpha < 0$) or circle ($\alpha = 0$). Notes 10 builds the real solutions.
+
+## Repeated and Zero Eigenvalues
+
+::: {.callout-note}
+## Example 5: repeated
+$A = \begin{pmatrix} 3 & 1 \\ 0 & 3 \end{pmatrix}$: $(\lambda - 3)^2 = 0$. $A - 3I = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ forces $v_2 = 0$: only **one** independent eigenvector, $(1, 0)$. (By contrast, for $3I$ every vector is an eigenvector.)
+:::
+
+. . .
+
+::: {.callout-note}
+## Example 6: a zero eigenvalue
+$A = \begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix}$: $\det A = 0$, so $\lambda^2 - 5\lambda = 0$, $\lambda = 0, 5$, eigenvectors $(2, -1)$ and $(1, 2)$. The eigenvectors for $\lambda = 0$ solve $A\mathbf{v} = \mathbf{0}$: the **line of equilibria**.
+:::
+
+# Exam-Style Problems {background-color="#2c3e50"}
 
 ## Exam-style problem
 
@@ -194,11 +493,19 @@ $x' = -0.3x + 0.1y$, $y' = 0.3x - 0.1y$ (animals moving between two areas, $t$ i
 
 ## Summary
 
-- Systems: $\mathbf{x}' = A\mathbf{x}$ (+ $\mathbf{b}$); units of entries; phase plane, nullclines
-- tr, det, inverse; $A\mathbf{x} = \mathbf{b}$ by inverse or Cramer; independence by determinant
-- Eigenvalues from $\lambda^2 - (\operatorname{tr}A)\lambda + \det A = 0$; $e^{\lambda t}\mathbf{v}$ is a solution
+| Idea | Formula or fact |
+|---|---|
+| Second-order equation to system | $y = x'$: $\;x' = y$, $y' = -\tfrac{k}{m}x - \tfrac{b}{m}y$ |
+| Matrix form | $\mathbf{x}' = A\mathbf{x}$; with a constant input, $\mathbf{x}' = A\mathbf{x} + \mathbf{b}$ |
+| Units | each coefficient: (units of $x'$)/(units of the variable it multiplies) |
+| Trace, determinant | $\operatorname{tr}A = a + d$, $\;\det A = ad - bc$ |
+| Inverse | $A^{-1} = \dfrac{1}{\det A}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$ when $\det A \neq 0$ |
+| $A\mathbf{x} = \mathbf{b}$ | unique solution $A^{-1}\mathbf{b}$ (or Cramer) iff $\det A \neq 0$ |
+| Equilibria | only the origin if $\det A \neq 0$; a line if $\det A = 0$; $\mathbf{x}^* = -A^{-1}\mathbf{b}$ |
+| Eigenvalues | $\lambda^2 - (\operatorname{tr}A)\lambda + \det A = 0$; eigenvectors solve $(A - \lambda I)\mathbf{v} = \mathbf{0}$ |
+| Meaning | $e^{\lambda t}\mathbf{v}$ solves $\mathbf{x}' = A\mathbf{x}$: motion along the line of $\mathbf{v}$ |
 
-**Next:** Notes 10, solving $\mathbf{x}' = A\mathbf{x}$.
+**Next:** Notes 10, solving $\mathbf{x}' = A\mathbf{x}$ from eigenpairs: real, complex and repeated.
 
 ## References
 
