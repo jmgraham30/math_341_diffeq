@@ -179,6 +179,13 @@ def week_start(d):
     return d - dt.timedelta(days=d.weekday())
 
 
+# notes file -> worked-examples page (examples are numbered differently from the notes)
+EXAMPLES = {"01": "examples_01.qmd", "02": "examples_02.qmd", "02_r01": "examples_02_r01.qmd",
+            "03_r02": "examples_03.qmd", "04": "examples_03.qmd", "05": "examples_04.qmd",
+            "06": "examples_05.qmd", "07": "examples_06.qmd", "08": "examples_06.qmd",
+            "09": "examples_07.qmd", "10": "examples_08.qmd", "11": "examples_09.qmd",
+            "12": "examples_10.qmd", "12_r01": "examples_11.qmd", "13": "examples_10.qmd"}
+
 # ----------------------------------------------------------------- labels
 def links_for(r):
     """Return list of (text, relative_html_path) for files that exist."""
@@ -191,13 +198,20 @@ def links_for(r):
                 out.append((lab, f"notes_{k}.html"))
             if os.path.exists(os.path.join(ROOT, f"notes_{k}_slides.qmd")):
                 out.append(("Slides", f"notes_{k}_slides.html"))
+        # worked-examples page for the day's notes (R16.8); listed once per day
+        for k in notes_keys(it):
+            ex_page = EXAMPLES.get(k)
+            if ex_page and os.path.exists(os.path.join(ROOT, ex_page)) and ("Examples", ex_page.replace(".qmd", ".html")) not in out:
+                out.append(("Examples", ex_page.replace(".qmd", ".html")))
     elif r["kind"] in ("review", "exam"):
+        # review and exam days link the review page, study guide and formula sheet (R16.8)
         rv = it.get("review") or (ex or {}).get("review")
         if rv:
             out.append(("Review", rv.replace(".qmd", ".html")))
-        sh = (ex or {}).get("sheet")
-        if sh and r["kind"] == "exam":
-            out.append(("Formula sheet", sh))
+        for key, label in (("guide", "Study guide"), ("sheet", "Formula sheet")):
+            p = (ex or {}).get(key)
+            if p and os.path.exists(os.path.join(ROOT, p)):
+                out.append((label, p))
     return out
 
 
