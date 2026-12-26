@@ -2,10 +2,12 @@
 title: "Applications of Nonlinear Systems"
 subtitle: "MATH 341 — Notes 13"
 author: "University of Scranton"
-date: today
+date: 2027-05-03
+date-format: "[Week of] MMM D"
 format:
   revealjs:
     theme: moon
+    css: slides.css
     slide-number: true
     smaller: true
     scrollable: true
@@ -31,9 +33,8 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
 from IPython.display import Math, display
-mpl.rcParams['figure.dpi'] = 150
-mpl.rcParams['axes.spines.top'] = False
-mpl.rcParams['axes.spines.right'] = False
+from styles.diffeq_plot import use_style
+use_style()
 ```
 
 
@@ -148,19 +149,19 @@ lim_x, lim_y = 3.0, 3.0
 x_g,y_g=np.meshgrid(np.linspace(0.02,lim_x,22),np.linspace(0.02,lim_y,22))
 dx=f_lv(x_g,y_g); dy=g_lv(x_g,y_g); nrm=np.sqrt(dx**2+dy**2+1e-10)
 axes[0].quiver(x_g,y_g,dx/nrm,dy/nrm,alpha=0.22,color='gray',scale=28)
-axes[0].axvline(xe,color='crimson',ls='--',lw=1.6,label=rf'$x={xe:.2f}$')
-axes[0].axhline(ye,color='steelblue',ls='--',lw=1.6,label=rf'$y={ye:.2f}$')
+axes[0].axvline(xe,color='black',ls='--',lw=1.6,label=rf'$x={xe:.2f}$')
+axes[0].axhline(ye,color='0.45',ls='--',lw=1.6,label=rf'$y={ye:.2f}$')
 
 for r_frac,color in zip([0.15,0.4,0.65,0.9],
-                         plt.cm.viridis(np.linspace(0.15,0.85,4))):
+                         [str(g) for g in np.linspace(0.0, 0.6, 4)]):
     sol=solve_ivp(lambda t,z:[f_lv(z[0],z[1]),g_lv(z[0],z[1])],
                   (0,60),[xe+r_frac*xe,ye],dense_output=True,
                   max_step=0.05,rtol=1e-8,atol=1e-10)
     xy=sol.y; mask=(xy[0]>0)&(xy[1]>0)&(xy[0]<lim_x)&(xy[1]<lim_y)
     axes[0].plot(xy[0,mask],xy[1,mask],color=color,lw=1.5)
 
-axes[0].plot(xe,ye,'o',color='steelblue',markersize=9,zorder=6,label='Center')
-axes[0].plot(0,0,'s',color='crimson',markersize=8,zorder=6,label='Saddle')
+axes[0].plot(xe,ye,'o',color='0.45',markersize=9,zorder=6,label='Center')
+axes[0].plot(0,0,'s',color='black',markersize=8,zorder=6,label='Saddle')
 axes[0].set_xlim(0,lim_x); axes[0].set_ylim(0,lim_y)
 axes[0].set_xlabel('$x$ (prey)'); axes[0].set_ylabel('$y$ (predator)')
 axes[0].set_title('Phase portrait'); axes[0].legend(fontsize=7)
@@ -169,8 +170,8 @@ sol_ts=solve_ivp(lambda t,z:[f_lv(z[0],z[1]),g_lv(z[0],z[1])],
                  (0,40),[xe+0.5*xe,ye],dense_output=True,
                  max_step=0.05,rtol=1e-8,atol=1e-10)
 t_p=np.linspace(0,40,600)
-axes[1].plot(t_p,sol_ts.sol(t_p)[0],'steelblue',lw=2.5,label='prey $x(t)$')
-axes[1].plot(t_p,sol_ts.sol(t_p)[1],'crimson',lw=2.5,label='predator $y(t)$')
+axes[1].plot(t_p,sol_ts.sol(t_p)[0],'0.45',lw=2.5,label='prey $x(t)$')
+axes[1].plot(t_p,sol_ts.sol(t_p)[1],'black',lw=2.5,label='predator $y(t)$')
 axes[1].set_xlabel('$t$'); axes[1].legend(fontsize=9)
 axes[1].set_title('Time series')
 plt.suptitle(f'Lotka–Volterra ($a={a},b={b},c={c},d={d}$)',fontsize=11)
@@ -228,8 +229,8 @@ for ax, case in zip(axes, cases):
     dx=f_(x_g,y_g); dy=g_(x_g,y_g); nrm=np.sqrt(dx**2+dy**2+1e-10)
     ax.quiver(x_g,y_g,dx/nrm,dy/nrm,alpha=0.22,color='gray',scale=28)
     x_nc=np.linspace(0,lim,200)
-    ax.plot(x_nc,(a1-b1*x_nc)/c1,'steelblue',ls='--',lw=1.6,label=r"$x'=0$")
-    ax.plot(x_nc,(a2-c2*x_nc)/b2,'crimson',ls='--',lw=1.6,label=r"$y'=0$")
+    ax.plot(x_nc,(a1-b1*x_nc)/c1,'0.45',ls='--',lw=1.6,label=r"$x'=0$")
+    ax.plot(x_nc,(a2-c2*x_nc)/b2,'black',ls='--',lw=1.6,label=r"$y'=0$")
     np.random.seed(42)
     for _ in range(12):
         x0=np.random.uniform(0.05,1.3); y0=np.random.uniform(0.05,1.3)
@@ -241,7 +242,7 @@ for ax, case in zip(axes, cases):
     if abs(denom)>1e-6:
         xs=(a1*b2-c1*a2)/denom; ys=(a2*b1-c2*a1)/denom
         if xs>0 and ys>0:
-            col='seagreen' if c1*c2<b1*b2 else 'darkorange'
+            col='0.3' if c1*c2<b1*b2 else '0.6'
             ax.plot(xs,ys,'*',color=col,markersize=13,zorder=6,
                     label=f'Interior $({xs:.2f},{ys:.2f})$')
     ax.set_xlim(0,lim); ax.set_ylim(0,lim)
@@ -313,11 +314,11 @@ lim_S, lim_I = 1.05, 0.35
 S_g,I_g=np.meshgrid(np.linspace(0,lim_S,22),np.linspace(0,lim_I,22))
 dS=f_sir(S_g,I_g); dI=g_sir(S_g,I_g); nrm=np.sqrt(dS**2+dI**2+1e-10)
 axes[0].quiver(S_g,I_g,dS/nrm,dI/nrm,alpha=0.22,color='gray',scale=28)
-axes[0].axvline(gamma_sir/beta,color='crimson',ls='--',lw=2.0,
+axes[0].axvline(gamma_sir/beta,color='black',ls='--',lw=2.0,
                 label=rf"$S^*=\gamma/\beta={gamma_sir/beta:.2f}$")
 
 for I0,color in zip([0.01,0.04,0.08,0.13,0.18,0.22],
-                     plt.cm.viridis(np.linspace(0.1,0.9,6))):
+                     [str(g) for g in np.linspace(0.0, 0.65, 6)]):
     S0=N-I0
     sol=solve_ivp(lambda t,z:[f_sir(z[0],z[1]),g_sir(z[0],z[1])],
                   (0,200),[S0,I0],dense_output=True,
@@ -336,9 +337,9 @@ sol_ts=solve_ivp(
     (0,120),[S0_ts,I0_ts,0.0],dense_output=True,max_step=0.1)
 t_p=np.linspace(0,120,500)
 vals=sol_ts.sol(t_p)
-axes[1].plot(t_p,vals[0],'steelblue',lw=2.5,label='$S(t)$')
-axes[1].plot(t_p,vals[1],'crimson',lw=2.5,label='$I(t)$')
-axes[1].plot(t_p,vals[2],'seagreen',lw=2.5,label='$R(t)$')
+axes[1].plot(t_p,vals[0],'0.45',lw=2.5,label='$S(t)$')
+axes[1].plot(t_p,vals[1],'black',lw=2.5,label='$I(t)$')
+axes[1].plot(t_p,vals[2],'0.3',lw=2.5,label='$R(t)$')
 axes[1].set_xlabel('$t$ (days)'); axes[1].legend(fontsize=9)
 axes[1].set_title('Time series')
 plt.suptitle(rf'SIR: $\beta={beta}$, $\gamma={gamma_sir}$, $R_0={R0:.1f}$',fontsize=11)
@@ -386,9 +387,9 @@ y_t = (k1/(k2-k1))*(np.exp(-k1*t_p) - np.exp(-k2*t_p))
 z_t = 1 - x_t - y_t
 
 fig, ax = plt.subplots(figsize=(9, 3.0))
-ax.plot(t_p, x_t, 'steelblue', lw=2.5, label='$[A](t)=e^{-k_1 t}$')
-ax.plot(t_p, y_t, 'crimson',   lw=2.5, label='$[B](t)$ (intermediate)')
-ax.plot(t_p, z_t, 'seagreen',  lw=2.5, ls='--', label='$[C](t)$')
+ax.plot(t_p, x_t, '0.45', lw=2.5, label='$[A](t)=e^{-k_1 t}$')
+ax.plot(t_p, y_t, 'black',   lw=2.5, label='$[B](t)$ (intermediate)')
+ax.plot(t_p, z_t, '0.3',  lw=2.5, ls='--', label='$[C](t)$')
 ax.axhline(0, color='k', lw=0.5)
 ax.set_xlabel('$t$'); ax.set_ylabel('Concentration')
 ax.set_title(f'$A \\to B \\to C$:  $k_1={k1}$, $k_2={k2}$')
@@ -457,23 +458,23 @@ X,Y=np.meshgrid(x_g,y_g)
 H_vals=H_pend(X,Y)
 
 fig,ax=plt.subplots(figsize=(10,3.6))
-ax.contourf(X,Y,H_vals,levels=40,cmap='RdYlBu_r',alpha=0.3)
+ax.contourf(X,Y,H_vals,levels=40,cmap='Greys',alpha=0.3)
 ax.contour(X,Y,H_vals,levels=np.linspace(-omega0**2+0.02,omega0**2-0.05,6),
-           colors='steelblue',linewidths=1.5,alpha=0.8)
+           colors='0.45',linewidths=1.5,alpha=0.8)
 ax.contour(X,Y,H_vals,levels=[omega0**2+0.4,omega0**2+1.5,omega0**2+3.0],
-           colors='seagreen',linewidths=1.5,alpha=0.8)
+           colors='0.3',linewidths=1.5,alpha=0.8)
 ax.contour(X,Y,H_vals,levels=[omega0**2],colors='black',linewidths=3.0)
 
 for n in range(-3,4):
-    ax.plot(2*n*np.pi,0,'o',color='steelblue',markersize=8,zorder=6)
+    ax.plot(2*n*np.pi,0,'o',color='0.45',markersize=8,zorder=6)
 for n in range(-2,3):
-    ax.plot((2*n+1)*np.pi,0,'s',color='crimson',markersize=8,zorder=6)
+    ax.plot((2*n+1)*np.pi,0,'s',color='black',markersize=8,zorder=6)
 
-ax.plot([],[],color='steelblue',lw=1.5,label='Oscillating orbits')
-ax.plot([],[],color='seagreen',lw=1.5,label='Rotating orbits')
+ax.plot([],[],color='0.45', ls='--',lw=1.5,label='Oscillating orbits')
+ax.plot([],[],color='0.3', ls=':',lw=1.5,label='Rotating orbits')
 ax.plot([],[],'k-',lw=3.0,label='Separatrix')
-ax.plot([],'o',color='steelblue',markersize=8,label='Center (pendulum down)')
-ax.plot([],'s',color='crimson',markersize=8,label='Saddle (pendulum up)')
+ax.plot([],'o',color='0.45',markersize=8,label='Center (pendulum down)')
+ax.plot([],'s',color='black',markersize=8,label='Saddle (pendulum up)')
 
 ax.set_xlim(-3.5*np.pi,3.5*np.pi); ax.set_ylim(-3,3)
 ax.set_xlabel(r'$x=\theta$'); ax.set_ylabel(r"$y=\theta'$")
@@ -552,23 +553,23 @@ for r in [0.2,0.5,0.9]:
     sol=solve_ivp(lambda t,z:[f_vdp(z[0],z[1]),g_vdp(z[0],z[1])],
                   (0,30),[r,0.0],dense_output=True,max_step=0.05)
     xy=sol.y; mask=np.all(np.abs(xy)<lim+0.5,axis=0)
-    axes[0].plot(xy[0,mask],xy[1,mask],color='crimson',lw=1.3,alpha=0.7)
+    axes[0].plot(xy[0,mask],xy[1,mask],color='black', ls='-',lw=1.3,alpha=0.7)
 
 for r in [3.0,2.5]:
     sol=solve_ivp(lambda t,z:[f_vdp(z[0],z[1]),g_vdp(z[0],z[1])],
                   (0,20),[r,0.0],dense_output=True,max_step=0.05)
     xy=sol.y; mask=np.all(np.abs(xy)<lim+0.5,axis=0)
-    axes[0].plot(xy[0,mask],xy[1,mask],color='steelblue',lw=1.3,alpha=0.7)
+    axes[0].plot(xy[0,mask],xy[1,mask],color='0.45', ls='--',lw=1.3,alpha=0.7)
 
 sol_lc=solve_ivp(lambda t,z:[f_vdp(z[0],z[1]),g_vdp(z[0],z[1])],
                  (0,100),[0.5,0.0],dense_output=True,max_step=0.02)
 xy_lc=sol_lc.y; mask_lc=sol_lc.t>80
 axes[0].plot(xy_lc[0,mask_lc],xy_lc[1,mask_lc],'k-',lw=2.8,
              zorder=5,label='Limit cycle')
-axes[0].plot(0,0,'s',color='darkorange',markersize=9,zorder=6,
+axes[0].plot(0,0,'s',color='0.6',markersize=9,zorder=6,
              label='Unstable origin')
-axes[0].plot([],[],'crimson',lw=1.5,label='Outward spiral')
-axes[0].plot([],[],'steelblue',lw=1.5,label='Inward spiral')
+axes[0].plot([],[],'black',lw=1.5,label='Outward spiral')
+axes[0].plot([],[],'0.45',lw=1.5,label='Inward spiral')
 axes[0].set_xlim(-lim,lim); axes[0].set_ylim(-lim,lim)
 axes[0].set_xlabel('$x$'); axes[0].set_ylabel('$y$')
 axes[0].set_title(f'Phase portrait ($\\varepsilon={eps}$)'); axes[0].legend(fontsize=7)
@@ -577,8 +578,8 @@ axes[0].axhline(0,color='k',lw=0.4); axes[0].axvline(0,color='k',lw=0.4)
 t_ts=np.linspace(0,30,600)
 sol_ts=solve_ivp(lambda t,z:[f_vdp(z[0],z[1]),g_vdp(z[0],z[1])],
                  (0,30),[0.1,0.0],dense_output=True,max_step=0.05)
-axes[1].plot(t_ts,sol_ts.sol(t_ts)[0],'steelblue',lw=2.5,label='$x(t)$')
-axes[1].plot(t_ts,sol_ts.sol(t_ts)[1],'crimson',lw=2.0,ls='--',
+axes[1].plot(t_ts,sol_ts.sol(t_ts)[0],'0.45',lw=2.5,label='$x(t)$')
+axes[1].plot(t_ts,sol_ts.sol(t_ts)[1],'black',lw=2.0,ls='--',
              label="$y(t)=x'(t)$",alpha=0.8)
 axes[1].axhline(0,color='k',lw=0.5)
 axes[1].set_xlabel('$t$'); axes[1].legend(fontsize=9)
@@ -616,6 +617,30 @@ plt.tight_layout(); plt.show()
 **Next:** Numerical methods — Logan §6.2.
 :::
 
+
+## Exam-style problem
+
+::: {.exam-style}
+**Exam-style** · S4.4 · about 8 min
+
+Fish and sharks (hundreds, years): $x' = x(1 - 0.5y)$, $y' = y(-0.75 + 0.25x)$. (a) Coexistence equilibrium and its type. (b) With fishing, $x' = x(0.8 - 0.5y)$, $y' = y(-0.95 + 0.25x)$: new equilibrium. (c) What does fishing do to the average numbers?
+:::
+
+## Exam-style problem
+
+::: {.exam-style}
+**Exam-style** · S4.4 · about 7 min
+
+Town of 1500: $S' = -0.0004SI$, $I' = 0.0004SI - 0.2I$ (days). (a) $R_0$ and the threshold. (b) How many to vaccinate? (c) Why does partial vaccination still lower the peak?
+:::
+
+## Exam-style problem
+
+::: {.exam-style}
+**Exam-style** · S4.4 · about 6 min
+
+Van der Pol $x' = y$, $y' = 0.5(1 - x^2)y - x$: classify $(0, 0)$; simulations from $(0.1, 0)$ and $(4, 0)$ settle into the same oscillation with amplitude about 2. What is this orbit, and what does it mean for the circuit?
+:::
 
 ## References
 

@@ -1,0 +1,543 @@
+---
+title: "Nonhomogeneous Linear Systems"
+subtitle: "Fundamental matrices, variation of parameters and undetermined coefficients for systems (additional topic)"
+jupyter: diffeq_py
+bibliography: diffeq_bib.bib
+execute:
+  warning: false
+  error: false
+---
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+
+import numpy as np
+import sympy as sym
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+from IPython.display import Math, display
+from scipy.integrate import solve_ivp
+try:
+    from styles.diffeq_plot import use_style, EXACT
+except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
+    import os, urllib.request
+    os.makedirs("styles", exist_ok=True)
+    for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
+    from styles.diffeq_plot import use_style, EXACT
+use_style()
+```
+
+::: {.callout-note}
+## An additional topic
+This page is **not on the exams** in Spring 2027. It builds on [Notes 10](notes_10.qmd) (solving $\mathbf{x}' = A\mathbf{x}$) and the undetermined coefficients ([Notes 4](notes_04.qmd)) and variation of parameters ([Notes 5](notes_05.qmd)) methods for single equations, and corresponds to **Section 4.6** of [@logan2015first]. The special case of a **constant** input, $\mathbf{x}' = A\mathbf{x} + \mathbf{b}$, is in the course: its equilibrium is $\mathbf{x}^* = -A^{-1}\mathbf{b}$ ([Notes 9](notes_09.qmd#sec-equilibria)). Examples 1 and 2 come from the Fall version of Notes 11; Examples 3 and 4 from the Fall version of Examples 9.
+:::
+
+### Setup
+
+Corresponding to the homogeneous system $\mathbf{x}' = A\mathbf{x}$, we now examine the **nonhomogeneous system**
+
+$$
+\mathbf{x}' = A\mathbf{x} + \mathbf{f}(t), \tag{4.43}
+$$
+
+where $\mathbf{f}(t) = (f_1(t),\,f_2(t))^T$ is a prescribed forcing function. We think of $\mathbf{f}(t)$ as a driving force or source. The general solution will be the sum of the general solution to the homogeneous equation and a particular solution.
+
+---
+
+### The Fundamental Matrix
+
+::: {.callout-important}
+## Definition: Fundamental Matrix
+A **fundamental matrix** $\Phi(t)$ is a $2\times 2$ matrix whose **columns are two independent solutions** of the homogeneous system $\mathbf{x}' = A\mathbf{x}$:
+$$
+\Phi(t) = \begin{pmatrix} | & | \\ \mathbf{x}_1(t) & \mathbf{x}_2(t) \\ | & | \end{pmatrix}.
+$$
+:::
+
+It is straightforward to verify that $\Phi'(t) = A\Phi(t)$, and that the general solution of the homogeneous system can be written compactly as
+
+$$
+\mathbf{x}_h(t) = \Phi(t)\mathbf{c},
+$$
+
+where $\mathbf{c} = (c_1,\, c_2)^T$ is an arbitrary constant vector. (See Exercise 1 of §4.6.)
+
+---
+
+### Variation of Parameters for Systems
+
+The variation of parameters method from [Notes 5](notes_05.qmd) extends directly to first-order systems. We assume a particular solution of the form
+
+$$
+\mathbf{x}(t) = \Phi(t)\mathbf{c}(t), \tag{4.44}
+$$
+
+where the constant vector $\mathbf{c}$ has been replaced by a vector function $\mathbf{c}(t)$. Differentiating using the product rule (which works for matrices):
+
+$$
+\mathbf{x}'(t) = \Phi(t)\mathbf{c}'(t) + \Phi'(t)\mathbf{c}(t) = \Phi(t)\mathbf{c}'(t) + A\Phi(t)\mathbf{c}(t).
+$$
+
+Equating this to $A\mathbf{x} + \mathbf{f}(t) = A\Phi(t)\mathbf{c}(t) + \mathbf{f}(t)$ gives
+
+$$
+\Phi(t)\mathbf{c}'(t) = \mathbf{f}(t) \implies \mathbf{c}'(t) = \Phi(t)^{-1}\mathbf{f}(t).
+$$
+
+We can invert $\Phi(t)$ because its columns are independent (so its determinant is nonzero). Note that $\Phi(t)^{-1}$ is a **time-varying** matrix inverse — it must be recomputed at each value of $t$, unlike the constant inverse $A^{-1}$ from Section 4.2. For a $2\times 2$ fundamental matrix the inverse at each $t$ is given by the same formula as before: swap the diagonal, negate the off-diagonal, and divide by the determinant (which is the Wronskian $W(t) = \det\Phi(t)$). Integrating from $0$ to $t$:
+
+$$
+\mathbf{c}(t) = \int_0^t \Phi(s)^{-1}\mathbf{f}(s)\,ds + \mathbf{k},
+$$
+
+where $\mathbf{k}$ is an arbitrary constant vector. Substituting back into (4.44):
+
+::: {.callout-important}
+## Theorem: Variation of Parameters Formula for Systems
+The **general solution** of $\mathbf{x}' = A\mathbf{x} + \mathbf{f}(t)$ is
+$$
+\mathbf{x}(t) = \underbrace{\Phi(t)\mathbf{k}}_{\text{homogeneous}} + \underbrace{\Phi(t)\int_0^t \Phi(s)^{-1}\mathbf{f}(s)\,ds}_{\text{particular}}. \tag{4.45}
+$$
+This formula is valid for systems of any dimension.
+:::
+
+The first term is the general solution of the homogeneous equation; the second term is a particular solution of the nonhomogeneous equation — exactly as for a single first-order linear DE.
+
+::: {.callout-note}
+In practice, computing (4.45) involves four steps: (1) find two independent solutions to the homogeneous system; (2) form $\Phi(t)$; (3) compute $\Phi(t)^{-1}$ — this is a **matrix of functions of $t$**, not a constant matrix, so it is evaluated by applying the $2\times2$ inverse formula at each $t$ using the time-varying entries of $\Phi(t)$; (4) integrate. This can be formidable for complicated $\mathbf{f}(t)$, and a CAS is often preferred.
+:::
+
+---
+
+### Example 1 — Variation of Parameters (Logan, Example 4.47)
+
+**Find the general solution of**
+
+$$
+\mathbf{x}' = \begin{pmatrix}4 & 3\\-1 & 0\end{pmatrix}\mathbf{x} + \begin{pmatrix}0\\t\end{pmatrix}.
+$$
+
+**Step 1 — Solve the homogeneous system.** The eigenpairs of the coefficient matrix are $\lambda_1 = 1$, $\mathbf{v}_1 = (1,-1)^T$ and $\lambda_2 = 3$, $\mathbf{v}_2 = (-3,1)^T$, giving independent solutions $\mathbf{x}_1(t) = (e^t,-e^t)^T$ and $\mathbf{x}_2(t) = (-3e^{3t},e^{3t})^T$.
+
+**Step 2 — Form the fundamental matrix and its inverse.**
+
+$$
+\Phi(t) = \begin{pmatrix}e^t & -3e^{3t}\\-e^t & e^{3t}\end{pmatrix}, \qquad
+\Phi(t)^{-1} = -\frac{1}{2}\begin{pmatrix}e^{-t} & 3e^{-t}\\e^{-3t} & e^{-3t}\end{pmatrix}.
+$$
+
+**Step 3 — Apply formula (4.45).** After evaluating the integrals $\int_0^t se^{-s}\,ds$ and $\int_0^t se^{-3s}\,ds$ by parts, the general solution is
+
+$$
+\mathbf{x}(t) = \begin{pmatrix}k_1 e^t - 3k_2 e^{3t}\\-k_1 e^t + k_2 e^{3t}\end{pmatrix}
++ \begin{pmatrix}t + \tfrac{4}{3}\\[4pt]-\tfrac{4}{3}t - \tfrac{13}{9}\end{pmatrix}. \qquad\square
+$$
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-ex447
+#| fig-cap: "Example 1: variation of parameters. The general solution is confirmed numerically (gray dots) against the analytical formula (black curves) for the particular solution components with $k_1=k_2=0$: $x_p(t)=t+4/3$ and $y_p(t)=-4t/3-13/9$."
+
+t_sym, s_sym = sym.symbols('t s')
+# Verify by substitution
+x_p = sym.Matrix([t_sym + sym.Rational(4,3),
+                  -sym.Rational(4,3)*t_sym - sym.Rational(13,9)])
+A447 = sym.Matrix([[4,3],[-1,0]])
+f447 = sym.Matrix([0, t_sym])
+lhs = x_p.diff(t_sym)
+rhs = A447 * x_p + f447
+print("Verification: x_p' - A x_p - f =", sym.simplify(lhs - rhs).T)
+
+t_plot = np.linspace(0, 2, 300)
+xp = t_plot + 4/3
+yp = -4*t_plot/3 - 13/9
+
+# Numerical check (k1=k2=0 means starting at x_p(0))
+A447_np = np.array([[4., 3.], [-1., 0.]])
+x0_num = [4/3, -13/9]
+f_func = lambda t: np.array([0., t])
+sol_num = solve_ivp(lambda t, y: A447_np @ y + f_func(t),
+                    (0, 2), x0_num, dense_output=True, max_step=0.01)
+t_dots = np.linspace(0, 2, 15)
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
+for i, (ax, comp, lbl, color) in enumerate(zip(axes,
+        [xp, yp],
+        [r'$x_p(t)=t+\frac{4}{3}$', r'$y_p(t)=-\frac{4}{3}t-\frac{13}{9}$'],
+        ['black', 'black'])):
+    ax.plot(t_plot, comp, color=color, ls='-', lw=2.5, label=lbl)
+    ax.plot(t_dots, sol_num.sol(t_dots)[i], 'o', color='0.45', markersize=6, label='Numerical')
+    ax.axhline(0, color='k', lw=0.5)
+    ax.set_xlabel('$t$'); ax.set_ylabel('Value')
+    ax.set_title(f'Particular solution component {i+1}')
+    ax.legend(fontsize=9)
+
+plt.suptitle("Example 1: Variation of Parameters — Particular Solution Check",
+             fontsize=11)
+plt.tight_layout()
+plt.show()
+```
+
+---
+
+### Method of Undetermined Coefficients
+
+When $\mathbf{f}(t)$ has a simple form (polynomials, exponentials, sines, cosines, or their products), **undetermined coefficients** (judicious guessing) is often more efficient than the full variation of parameters formula.
+
+::: {.callout-important}
+## Strategy: Undetermined Coefficients for Systems
+The trial form for a particular solution mimics $\mathbf{f}(t)$, with the same type of functions appearing in *every* component:
+
+- If $\mathbf{f}(t)$ contains a polynomial of degree $n$, guess $\mathbf{x}_p = (p_n(t),\, q_n(t))^T$ where $p_n$ and $q_n$ are polynomials of degree $n$.
+- If $\mathbf{f}(t)$ contains $e^{\mu t}$, guess $\mathbf{x}_p = \mathbf{a}e^{\mu t}$ (provided $\mu$ is not an eigenvalue of $A$).
+- If $\mathbf{f}(t)$ contains $\cos\omega t$ or $\sin\omega t$, guess $\mathbf{x}_p = \mathbf{a}\cos\omega t + \mathbf{b}\sin\omega t$.
+
+If a term appears in **one component** of $\mathbf{f}(t)$, that term must appear in **all components** of the guess. The rules are the same as for single second-order equations.
+:::
+
+---
+
+### Example 2 — Undetermined Coefficients (Logan, Example 4.49)
+
+**Find a particular solution** of Example 1 using undetermined coefficients.
+
+The forcing term is $\mathbf{f}(t) = (0,\,t)^T$, which is linear in $t$. We guess
+
+$$
+\mathbf{x}_p = \begin{pmatrix}at + b \\ ct + d\end{pmatrix}.
+$$
+
+Substituting into the system $\mathbf{x}_p' = A\mathbf{x}_p + \mathbf{f}(t)$:
+
+$$
+\begin{pmatrix}a \\ c\end{pmatrix} = \begin{pmatrix}4 & 3\\-1 & 0\end{pmatrix}\begin{pmatrix}at + b \\ ct + d\end{pmatrix} + \begin{pmatrix}0 \\ t\end{pmatrix}.
+$$
+
+Collecting constant and $t$ terms and comparing coefficients:
+
+$$
+a = 1, \quad b = -c = \frac{4}{3}, \quad d = -\frac{13}{9}.
+$$
+
+Therefore the particular solution is
+
+$$
+\mathbf{x}_p = \begin{pmatrix}t + \tfrac{4}{3}\\[4pt]-\tfrac{4}{3}t - \tfrac{13}{9}\end{pmatrix}. \qquad\square
+$$
+
+This matches the result obtained by variation of parameters in Example 1.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-undetermined
+#| fig-cap: "Example 2: undetermined coefficients. Both components of the particular solution found by undetermined coefficients (solid lines) agree exactly with the variation of parameters result (gray dots). The calculation is considerably shorter."
+
+t_plot = np.linspace(0, 2, 300)
+xp = t_plot + 4/3
+yp = -4*t_plot/3 - 13/9
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+for ax, y_anal, vop, lbl, color in zip(
+        axes,
+        [xp, yp],
+        [sol_num.sol(t_dots)[0], sol_num.sol(t_dots)[1]],
+        [r'$x_p(t)=t+\frac{4}{3}$ (undetermined coeff.)',
+         r'$y_p(t)=-\frac{4}{3}t-\frac{13}{9}$ (undetermined coeff.)'],
+        ['black', 'black']):
+    ax.plot(t_plot, y_anal, color=color, ls='-', lw=2.5, label=lbl)
+    ax.plot(t_dots, vop, 'o', color='0.45', markersize=6, label='Variation of parameters')
+    ax.axhline(0, color='k', lw=0.5)
+    ax.set_xlabel('$t$'); ax.legend(fontsize=8)
+
+axes[0].set_title('$x_p(t)$ component'); axes[1].set_title('$y_p(t)$ component')
+plt.suptitle("Example 2: Undetermined Coefficients vs. Variation of Parameters",
+             fontsize=11)
+plt.tight_layout()
+plt.show()
+```
+
+---
+
+## More Worked Examples
+
+### Example 3 — Variation of Parameters with a Given Fundamental Matrix {#example-3}
+
+> Consider the nonhomogeneous system
+> $$
+> \mathbf{x}' = \begin{pmatrix}2 & -1\\ 1 & 0\end{pmatrix}\mathbf{x}
+>             + \begin{pmatrix}e^{t}\\ 0\end{pmatrix}.
+> $$
+> It can be verified that a fundamental matrix for the associated homogeneous system is
+> $$
+> \Phi(t) = \begin{pmatrix}1+t & -t\\ t & 1-t\end{pmatrix}e^{t}.
+> $$
+> Use variation of parameters to find the general solution.
+
+#### By Hand {#ex3-by-hand}
+
+**Step 1 — Confirm $\Phi$ is a fundamental matrix.**
+
+The two columns of $\Phi(t)$ should be solutions of $\mathbf{x}' = A\mathbf{x}$.
+We check the Wronskian (determinant) to confirm independence:
+
+$$
+\det\Phi(t) = e^{2t}\bigl[(1+t)(1-t) - (-t)(t)\bigr]
+= e^{2t}\bigl[1 - t^2 + t^2\bigr] = e^{2t} \neq 0. \checkmark
+$$
+
+**Step 2 — Compute $\Phi^{-1}(t)$.**
+
+Write $\Phi = e^{t}M$ with $M = \begin{pmatrix}1+t&-t\\t&1-t\end{pmatrix}$, so $\det M = 1$. Then $\Phi^{-1} = e^{-t}M^{-1}$, and the $2\times2$ inverse formula gives
+$$
+\Phi^{-1}(t) = e^{-t}\begin{pmatrix}1-t & t\\ -t & 1+t\end{pmatrix}.
+$$
+(Careful: the scalar factor comes out as $e^{-t}$, not $e^{-2t}$. Dividing the adjugate of $M$ by $\det\Phi = e^{2t}$ would forget that the adjugate of $\Phi$ itself carries a factor $e^{t}$.)
+
+**Step 3 — Compute $\Phi^{-1}(t)\mathbf{f}(t)$.**
+$$
+\Phi^{-1}(t)\mathbf{f}(t)
+= e^{-t}\begin{pmatrix}1-t & t\\ -t & 1+t\end{pmatrix}\begin{pmatrix}e^{t}\\0\end{pmatrix}
+= \begin{pmatrix}1-t\\ -t\end{pmatrix}.
+$$
+
+**Step 4 — Integrate.**
+$$
+\int\Phi^{-1}(t)\mathbf{f}(t)\,dt
+= \begin{pmatrix}t - \tfrac{1}{2}t^2\\[4pt] -\tfrac{1}{2}t^2\end{pmatrix},
+$$
+omitting the constants of integration (they are absorbed into $\mathbf{x}_h$).
+
+**Step 5 — Particular solution $\mathbf{x}_p = \Phi(t)\displaystyle\int\Phi^{-1}\mathbf{f}\,dt$.**
+$$
+\mathbf{x}_p = e^{t}\begin{pmatrix}1+t & -t\\ t & 1-t\end{pmatrix}
+               \begin{pmatrix}t - \tfrac{1}{2}t^2\\[4pt] -\tfrac{1}{2}t^2\end{pmatrix}.
+$$
+First component: $(1+t)\bigl(t - \tfrac12 t^2\bigr) + \tfrac12 t^3 = t + \tfrac12 t^2$.
+Second component: $t\bigl(t - \tfrac12 t^2\bigr) - (1-t)\tfrac12 t^2 = \tfrac12 t^2$.
+$$
+\mathbf{x}_p = \begin{pmatrix}t + \tfrac{1}{2}t^2\\[4pt] \tfrac{1}{2}t^2\end{pmatrix}e^{t}.
+$$
+
+**Check.** $\mathbf{x}_p' = \bigl(1 + 2t + \tfrac12 t^2,\; t + \tfrac12 t^2\bigr)^T e^{t}$, and
+$A\mathbf{x}_p + \mathbf{f} = \bigl(2t + t^2 - \tfrac12 t^2 + 1,\; t + \tfrac12 t^2\bigr)^T e^{t}$, which agree. ✓
+
+**Step 6 — General solution.**
+$$
+\boxed{\mathbf{x}(t) = c_1\begin{pmatrix}1+t\\t\end{pmatrix}e^{t}
+                      + c_2\begin{pmatrix}-t\\1-t\end{pmatrix}e^{t}
+                      + \begin{pmatrix}t + \tfrac{1}{2}t^2\\[4pt] \tfrac{1}{2}t^2\end{pmatrix}e^{t}.}
+$$
+
+::: {.callout-note}
+**Structure of the particular solution.**  The forcing $\mathbf{f}(t)=e^t(1,0)^T$
+grows at the rate $e^t$, and $\lambda = 1$ is a *repeated* eigenvalue of $A$, so the
+homogeneous solutions already contain $e^t$ and $te^t$. The particular solution therefore
+picks up a factor $t^2$. Variation of parameters produces this automatically; with
+undetermined coefficients you would have had to guess a trial form with $t^2e^t$ terms.
+:::
+
+#### Using SymPy {#ex3-sympy}
+
+```{python}
+#| label: ex3-sympy
+
+t = sym.Symbol('t')
+
+A5 = sym.Matrix([[2, -1], [1, 0]])
+f5 = sym.Matrix([sym.exp(t), 0])
+
+Phi5 = sym.Matrix([[(1+t)*sym.exp(t), -t*sym.exp(t)],
+                   [t*sym.exp(t),      (1-t)*sym.exp(t)]])
+
+display(Math(r'\det\Phi = ' + sym.latex(sym.simplify(Phi5.det()))))
+
+Phi5_inv = sym.simplify(Phi5.inv())
+display(Math(r'\Phi^{-1}(t) = ' + sym.latex(Phi5_inv)))
+
+integrand = sym.simplify(Phi5_inv * f5)
+display(Math(r'\Phi^{-1}\mathbf{f} = ' + sym.latex(integrand)))
+
+integral = sym.integrate(integrand, t)
+display(Math(r'\int\Phi^{-1}\mathbf{f}\,dt = ' + sym.latex(sym.simplify(integral))))
+
+xp = sym.simplify(Phi5 * integral)
+display(Math(r'\mathbf{x}_p = ' + sym.latex(xp)))
+```
+
+---
+
+### Example 4 — Undetermined Coefficients for a System {#example-4}
+
+> Find a particular solution of
+> $$
+> \mathbf{x}' = \begin{pmatrix}-5 & 3\\ 2 & -10\end{pmatrix}\mathbf{x}
+>             + \begin{pmatrix}e^{-t}\\ 2e^{-t}\end{pmatrix}.
+> $$
+
+#### By Hand {#ex4-by-hand}
+
+**Step 1 — Check that $e^{-t}$ is not a homogeneous solution.**
+
+The eigenvalues of $A = \begin{pmatrix}-5&3\\2&-10\end{pmatrix}$ satisfy
+
+$$
+\lambda^2 + 15\lambda + 44 = (\lambda+4)(\lambda+11) = 0,
+\quad\Longrightarrow\quad \lambda_1 = -4,\;\lambda_2 = -11.
+$$
+
+Since $-1$ is not an eigenvalue, the forcing rate $e^{-t}$ does not duplicate any
+homogeneous solution.  We may use the standard (unmodified) trial form.
+
+**Step 2 — Trial particular solution.**
+
+Since both forcing components are proportional to $e^{-t}$, try
+
+$$
+\mathbf{x}_p = \mathbf{a}\,e^{-t} = \begin{pmatrix}a_1\\a_2\end{pmatrix}e^{-t}.
+$$
+
+**Step 3 — Substitute into $\mathbf{x}' = A\mathbf{x} + \mathbf{f}$.**
+
+$$
+\mathbf{x}_p' = -\mathbf{a}\,e^{-t}.
+$$
+
+Substituting:
+
+$$
+-\mathbf{a}\,e^{-t} = A\mathbf{a}\,e^{-t} + \begin{pmatrix}1\\2\end{pmatrix}e^{-t}.
+$$
+
+Divide through by $e^{-t}$:
+
+$$
+-\mathbf{a} = A\mathbf{a} + \begin{pmatrix}1\\2\end{pmatrix}
+\quad\Longrightarrow\quad
+(A + I)\mathbf{a} = -\begin{pmatrix}1\\2\end{pmatrix}.
+$$
+
+**Step 4 — Solve $(A+I)\mathbf{a} = -(1,2)^T$.**
+
+$$
+A + I = \begin{pmatrix}-4 & 3\\ 2 & -9\end{pmatrix}.
+$$
+
+$\det(A+I) = (-4)(-9) - (3)(2) = 36 - 6 = 30.$
+
+By Cramer's rule:
+
+$$
+a_1 = \frac{\det\begin{pmatrix}-1&3\\-2&-9\end{pmatrix}}{30}
+    = \frac{9+6}{30} = \frac{15}{30} = \frac{1}{2},
+$$
+
+$$
+a_2 = \frac{\det\begin{pmatrix}-4&-1\\2&-2\end{pmatrix}}{30}
+    = \frac{8+2}{30} = \frac{10}{30} = \frac{1}{3}.
+$$
+
+**Step 5 — Particular solution.**
+
+$$
+\boxed{\mathbf{x}_p = \begin{pmatrix}\tfrac{1}{2}\\[4pt]\tfrac{1}{3}\end{pmatrix}e^{-t}.}
+$$
+
+**Step 6 — Eigenvectors for the general solution.**
+
+For $\lambda_1 = -4$: $(A+4I)\mathbf{v}=\mathbf{0}$ gives
+$\begin{pmatrix}-1&3\\2&-6\end{pmatrix}\mathbf{v}=\mathbf{0}$, so $v_1=3v_2$ and
+$\mathbf{v}_1=(3,1)^T$.
+
+For $\lambda_2 = -11$: $(A+11I)\mathbf{v}=\mathbf{0}$ gives
+$\begin{pmatrix}6&3\\2&1\end{pmatrix}\mathbf{v}=\mathbf{0}$, so $v_1=-\tfrac{1}{2}v_2$
+and $\mathbf{v}_2=(1,-2)^T$.
+
+The complete general solution is
+
+$$
+\boxed{\mathbf{x}(t) = c_1\begin{pmatrix}3\\1\end{pmatrix}e^{-4t}
+                      + c_2\begin{pmatrix}1\\-2\end{pmatrix}e^{-11t}
+                      + \begin{pmatrix}\tfrac{1}{2}\\ \tfrac{1}{3}\end{pmatrix}e^{-t}.}
+$$
+
+::: {.callout-tip}
+**Long-run behavior.**  As $t \to +\infty$, both homogeneous terms decay
+($e^{-4t}$ and $e^{-11t}$ both $\to 0$), but the particular solution
+$(\tfrac{1}{2},\tfrac{1}{3})^T e^{-t}$ also decays to zero.  So all solutions
+approach $\mathbf{0}$, reflecting the fact that the origin is the only equilibrium
+of the *unforced* system and the forcing itself decays.  If the forcing were a
+nonzero constant $\mathbf{b}$ instead, solutions would converge to a nonzero
+equilibrium $-A^{-1}\mathbf{b}$.
+:::
+
+#### Using SymPy {#ex4-sympy}
+
+```{python}
+#| label: ex4-sympy
+
+A6 = sym.Matrix([[-5, 3], [2, -10]])
+f6 = sym.Matrix([sym.exp(-t), 2*sym.exp(-t)])
+
+display(Math(r'\text{Eigenvalues of }A: '
+            + sym.latex(list(A6.eigenvals().keys()))))
+
+# Trial: x_p = a*e^{-t}; solve (A+I)a = -(1,2)^T
+rhs6 = sym.Matrix([-1, -2])
+a_vec = (A6 + sym.eye(2)).solve(rhs6)
+display(Math(r'\mathbf{a} = ' + sym.latex(a_vec)))
+
+xp6 = a_vec * sym.exp(-t)
+display(Math(r'\mathbf{x}_p = ' + sym.latex(xp6)))
+
+# Verify
+lhs_check = sym.diff(xp6, t) - A6*xp6 - f6
+display(Math(r'\mathbf{x}_p\prime - A\mathbf{x}_p - \mathbf{f} = '
+            + sym.latex(sym.simplify(lhs_check))
+            + r'\quad\checkmark'))
+```
+
+```{python}
+#| label: fig-ex4
+#| fig-cap: "Time-series plot for Example 4 showing $x(t)$ (black) and $y(t)$ (gray dashed) for the particular solution $\\mathbf{x}_p = (\\tfrac{1}{2}, \\tfrac{1}{3})^T e^{-t}$ (dashed) and the complete solution with $c_1=1$, $c_2=0$ (solid). Both decay to zero as $t\\to+\\infty$."
+#| code-fold: true
+#| code-summary: "Show the code"
+
+t_vals = np.linspace(0, 3, 500)
+
+# Particular solution
+xp_x = 0.5 * np.exp(-t_vals)
+xp_y = (1/3) * np.exp(-t_vals)
+
+# Complete solution: c1=1, c2=0
+x_full = 3*np.exp(-4*t_vals) + 0.5*np.exp(-t_vals)
+y_full = 1*np.exp(-4*t_vals) + (1/3)*np.exp(-t_vals)
+
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(t_vals, x_full, color='black', lw=2.2,
+        label=r'$x(t)$, full solution ($c_1=1,c_2=0$)')
+ax.plot(t_vals, y_full, color='0.45', lw=2.2,
+        label=r'$y(t)$, full solution ($c_1=1,c_2=0$)')
+ax.plot(t_vals, xp_x, color='black', lw=1.4, ls='--',
+        label=r'$x_p = (1/2)e^{-t}$ (particular)')
+ax.plot(t_vals, xp_y, color='0.45', lw=1.4, ls='--',
+        label=r'$y_p = (1/3)e^{-t}$ (particular)')
+ax.axhline(0, color='gray', lw=0.8)
+ax.set_xlabel(r'$t$', fontsize=13)
+ax.set_ylabel('Component', fontsize=12)
+ax.set_title(r'Example 4: exponential forcing, all solutions decay to $\mathbf{0}$',
+             fontsize=11)
+ax.legend(fontsize=9)
+plt.tight_layout()
+plt.show()
+```
+
+---
+
+## References
+
+::: {#refs}
+:::

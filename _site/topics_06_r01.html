@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Convolution – MATH 341 Differential Equations</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-76fa0636f8f0471db87466b1bb44c0ae.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-70fcc070c3e703541873fc1738a17695.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-d504df138cf6328fd1200585706fdd42.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-70fcc070c3e703541873fc1738a17695.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">MATH 341 Differential Equations</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Syllabus</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./calendar.html"> 
+<span class="menu-text">Calendar</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./examples.html"> 
+<span class="menu-text">Examples</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./topics.html" aria-current="page"> 
+<span class="menu-text">Additional Topics</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-interactive-apps" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Interactive Apps</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-interactive-apps">    
+        <li>
+    <a class="dropdown-item" href="./slopefield.html">
+ <span class="dropdown-text">Slope Field</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./oscillator.html">
+ <span class="dropdown-text">Oscillators and Circuits</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./viz_numerical.html">
+ <span class="dropdown-text">Numerical Methods</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./phaseplane.html">
+ <span class="dropdown-text">Phase Plane</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./lorenz.html">
+ <span class="dropdown-text">Lorenz Attractor</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="./reviews.html"> 
+<span class="menu-text">Reviews</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-resources" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Resources</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-resources">    
+        <li>
+    <a class="dropdown-item" href="./labs.html">
+ <span class="dropdown-text">Computing Labs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./py_tutorial.html">
+ <span class="dropdown-text">Python Reference</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./study_tips.html">
+ <span class="dropdown-text">Study Tips</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./key_examples.html">
+ <span class="dropdown-text">Key Examples</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./videos.html">
+ <span class="dropdown-text">Videos</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./glossary.html">
+ <span class="dropdown-text">Glossary</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./calc_review.html">
+ <span class="dropdown-text">Calc Review</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/jmgraham30/math_341_diffeq" title="" class="quarto-navigation-tool px-1" aria-label="GitHub"><i class="bi bi-github"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./topics_06_r01.html">Convolution</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./topics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Additional Topics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./topics_01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Dimensional Analysis and Non-Dimensionalization</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./topics_02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bernoulli Equations</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./topics_03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Linearity and the Principle of Superposition</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./topics_04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Existence, Uniqueness, and Continuous Dependence</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./topics_05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Classical Mechanics and the Spring–Mass System</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./topics_06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">RLC Circuits, Filters, and the DC Motor</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./topics_06_r01.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Convolution</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./topics_07.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Power Series Solutions of Differential Equations</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./topics_08.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Linear Algebra for Applications</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./topics_09.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bessel’s Equation and Bessel Functions</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./topics_10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Draining Tanks, Coupled Reservoirs, and Drag</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./topics_11.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Thermodynamics and Heat Transfer: ODE Applications</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./topics_11_r01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Nonhomogeneous Linear Systems</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./topics_12.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Hodgkin–Huxley Equations</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#motivation-what-happens-to-products" id="toc-motivation-what-happens-to-products" class="nav-link active" data-scroll-target="#motivation-what-happens-to-products">Motivation: What Happens to Products?</a></li>
+  <li><a href="#definition-of-convolution" id="toc-definition-of-convolution" class="nav-link" data-scroll-target="#definition-of-convolution">Definition of Convolution</a></li>
+  <li><a href="#the-convolution-property" id="toc-the-convolution-property" class="nav-link" data-scroll-target="#the-convolution-property">The Convolution Property</a></li>
+  <li><a href="#commutativity-of-convolution" id="toc-commutativity-of-convolution" class="nav-link" data-scroll-target="#commutativity-of-convolution">Commutativity of Convolution</a></li>
+  <li><a href="#example-1-computing-a-convolution-directly" id="toc-example-1-computing-a-convolution-directly" class="nav-link" data-scroll-target="#example-1-computing-a-convolution-directly">Example 1: computing a convolution directly</a></li>
+  <li><a href="#example-2-an-inverse-transform-by-convolution" id="toc-example-2-an-inverse-transform-by-convolution" class="nav-link" data-scroll-target="#example-2-an-inverse-transform-by-convolution">Example 2: an inverse transform by convolution</a></li>
+  <li><a href="#example-3-a-solution-formula-for-any-forcing" id="toc-example-3-a-solution-formula-for-any-forcing" class="nav-link" data-scroll-target="#example-3-a-solution-formula-for-any-forcing">Example 3: a solution formula for any forcing</a></li>
+  <li><a href="#integral-equations" id="toc-integral-equations" class="nav-link" data-scroll-target="#integral-equations">Integral Equations</a></li>
+  <li><a href="#sec-transfer" id="toc-sec-transfer" class="nav-link" data-scroll-target="#sec-transfer">Convolution and the transfer function</a></li>
+  <li><a href="#practice" id="toc-practice" class="nav-link" data-scroll-target="#practice">Practice</a></li>
+  <li><a href="#sec-worked" id="toc-sec-worked" class="nav-link" data-scroll-target="#sec-worked">Worked examples</a>
+  <ul class="collapse">
+  <li><a href="#example-4" id="toc-example-4" class="nav-link" data-scroll-target="#example-4">Example 4 — Inverting a Product via Convolution</a></li>
+  <li><a href="#example-5" id="toc-example-5" class="nav-link" data-scroll-target="#example-5">Example 5 — Solution Formula for an Arbitrary Input</a></li>
+  <li><a href="#example-6" id="toc-example-6" class="nav-link" data-scroll-target="#example-6">Example 6 — Computing a Convolution Directly</a></li>
+  </ul></li>
+  <li><a href="#relevant-videos" id="toc-relevant-videos" class="nav-link" data-scroll-target="#relevant-videos">Relevant Videos</a>
+  <ul class="collapse">
+  <li><a href="#the-convolution-integral" id="toc-the-convolution-integral" class="nav-link" data-scroll-target="#the-convolution-integral">The Convolution Integral:</a></li>
+  <li><a href="#convolution-again" id="toc-convolution-again" class="nav-link" data-scroll-target="#convolution-again">Convolution Again:</a></li>
+  </ul></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="topics_06_r01.ipynb" download="topics_06_r01.ipynb"><i class="bi bi-journal-code"></i>Jupyter</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Convolution</h1>
+<p class="subtitle lead">Products of transforms, and solutions for any forcing (additional topic)</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div id="db023148" class="cell" data-execution_count="1">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sympy <span class="im">as</span> sym</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib <span class="im">as</span> mpl</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> Math, display</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> styles.diffeq_plot <span class="im">import</span> use_style, EXACT</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">ImportError</span>:  <span class="co"># e.g. in Colab: fetch the course plotting style from the repo</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> os, urllib.request</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    os.makedirs(<span class="st">"styles"</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _f <span class="kw">in</span> [<span class="st">"diffeq_plot.py"</span>, <span class="st">"diffeq_gray.mplstyle"</span>]:</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        urllib.request.urlretrieve(<span class="st">"https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/"</span> <span class="op">+</span> _f, <span class="st">"styles/"</span> <span class="op">+</span> _f)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> styles.diffeq_plot <span class="im">import</span> use_style, EXACT</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>use_style()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>An additional topic
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This page is <strong>not on the exams</strong> in Spring 2027. It builds on <a href="./notes_06.html">Notes 6</a> (transforms and partial fractions) and <a href="./notes_08.html">Notes 8</a> (impulses and transfer functions), and corresponds to <strong>Section 3.3</strong> of <span class="citation" data-cites="logan2015first">(<a href="#ref-logan2015first" role="doc-biblioref">Logan 2015</a>)</span>. Read it if you want to know what the transform of a <em>product</em> is, how a system’s response to any input can be written as one integral, or how the transfer function looks in the time domain.</p>
+</div>
+</div>
+<section id="motivation-what-happens-to-products" class="level3">
+<h3 class="anchored" data-anchor-id="motivation-what-happens-to-products">Motivation: What Happens to Products?</h3>
+<p>Recall the <strong>additivity property</strong> of Laplace transforms: <span class="math display">\[
+\mathcal{L}[x + y] = X(s) + Y(s).
+\]</span></p>
+<p>A natural next question is whether a similar rule holds for <em>products</em>. That is, if <span class="math inline">\(\mathcal{L}[x] = X(s)\)</span> and <span class="math inline">\(\mathcal{L}[y] = Y(s)\)</span>, what is <span class="math inline">\(\mathcal{L}[xy]\)</span>?</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Warning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><span class="math display">\[\mathcal{L}[x(t)\,y(t)] \neq X(s)\,Y(s).\]</span> The Laplace transform of a <strong>product</strong> is <strong>not</strong> the product of the transforms. This is a very common error. For example, <span class="math inline">\(\mathcal{L}[t\cdot t] = 2/s^3\)</span>, but <span class="math inline">\(\mathcal{L}[t]\,\mathcal{L}[t] = 1/s^4\)</span>.</p>
+</div>
+</div>
+<p>The correct question to ask is the inverse one: <em>what function has Laplace transform <span class="math inline">\(X(s)\,Y(s)\)</span>?</em> The answer — which is far from obvious — is the <strong>convolution</strong> of <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span>.</p>
+<hr>
+</section>
+<section id="definition-of-convolution" class="level3">
+<h3 class="anchored" data-anchor-id="definition-of-convolution">Definition of Convolution</h3>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Definition
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(x(t)\)</span> and <span class="math inline">\(y(t)\)</span> be two functions defined on <span class="math inline">\([0,\infty)\)</span>. The <strong>convolution</strong> of <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span>, denoted <span class="math inline">\(x * y\)</span>, is the function defined by <span class="math display">\[
+(x * y)(t) = \int_0^t x(\tau)\,y(t - \tau)\,d\tau.
+\]</span></p>
+</div>
+</div>
+<p>It is sometimes convenient to write the convolution as <span class="math inline">\(x(t) * y(t)\)</span>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>How to Read the Convolution Integral
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>To evaluate <span class="math inline">\((x * y)(t)\)</span> at a fixed time <span class="math inline">\(t\)</span>, you simultaneously:</p>
+<ul>
+<li>substitute <span class="math inline">\(\tau\)</span> for the argument of <span class="math inline">\(x\)</span>, and</li>
+<li>substitute <span class="math inline">\(t - \tau\)</span> for the argument of <span class="math inline">\(y\)</span> (this “flips and shifts” <span class="math inline">\(y\)</span>),</li>
+</ul>
+<p>then integrate the product from <span class="math inline">\(\tau = 0\)</span> to <span class="math inline">\(\tau = t\)</span>. As <span class="math inline">\(\tau\)</span> sweeps from <span class="math inline">\(0\)</span> to <span class="math inline">\(t\)</span>, you are accumulating a <em>weighted history</em> of <span class="math inline">\(x\)</span> against a time-reversed copy of <span class="math inline">\(y\)</span>. This weighted-memory structure arises naturally whenever a system’s current state depends on its entire past — exactly the behavior modeled by differential equations with forcing.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="the-convolution-property" class="level3">
+<h3 class="anchored" data-anchor-id="the-convolution-property">The Convolution Property</h3>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Theorem: Convolution Property of Laplace Transforms
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If <span class="math inline">\(\mathcal{L}[x] = X(s)\)</span> and <span class="math inline">\(\mathcal{L}[y] = Y(s)\)</span>, then <span class="math display">\[
+\mathcal{L}[x * y] = X(s)\,Y(s).
+\]</span> Equivalently, in terms of the inverse transform, <span class="math display">\[
+\mathcal{L}^{-1}[X(s)\,Y(s)] = (x * y)(t) = \int_0^t x(\tau)\,y(t-\tau)\,d\tau.
+\]</span></p>
+</div>
+</div>
+<p>This property is very useful because when solving a DE we often end up with a product of transforms; we may use this last expression to invert the product.</p>
+<p><strong>Verification.</strong> The proof uses the multivariable calculus technique of interchanging the order of integration. Starting from the definition of <span class="math inline">\(\mathcal{L}[x * y]\)</span>:</p>
+<p><span class="math display">\[
+\mathcal{L}\!\left[\int_0^t x(\tau)\,y(t-\tau)\,d\tau\right]
+= \int_0^\infty \!\left(\int_0^t x(\tau)\,y(t-\tau)\,d\tau\right)e^{-st}\,dt
+\]</span></p>
+<p><span class="math display">\[
+= \int_0^\infty \!\left(\int_0^t x(\tau)\,y(t-\tau)\,e^{-st}\,d\tau\right)dt
+\]</span></p>
+<p><strong>Change the order of integration.</strong> The region of integration is <span class="math inline">\(0 \le \tau \le t &lt; \infty\)</span>, equivalently <span class="math inline">\(0 \le \tau &lt; \infty\)</span> and <span class="math inline">\(\tau \le t &lt; \infty\)</span>:</p>
+<p><span class="math display">\[
+= \int_0^\infty \!\left(\int_\tau^\infty y(t-\tau)\,e^{-st}\,dt\right)x(\tau)\,d\tau
+\]</span></p>
+<p><strong>Substitute</strong> <span class="math inline">\(r = t - \tau\)</span> (<span class="math inline">\(dt = dr\)</span>; when <span class="math inline">\(t = \tau\)</span>, <span class="math inline">\(r = 0\)</span>; when <span class="math inline">\(t \to \infty\)</span>, <span class="math inline">\(r \to \infty\)</span>):</p>
+<p><span class="math display">\[
+= \int_0^\infty \!\left(\int_0^\infty y(r)\,e^{-s(r+\tau)}\,dr\right)x(\tau)\,d\tau
+= \int_0^\infty \!\left(\int_0^\infty y(r)\,e^{-sr}\,dr\right)e^{-s\tau}\,x(\tau)\,d\tau
+\]</span></p>
+<p><span class="math display">\[
+= \left(\int_0^\infty e^{-s\tau}\,x(\tau)\,d\tau\right)\!\left(\int_0^\infty y(r)\,e^{-sr}\,dr\right) = X(s)\,Y(s). \qquad \square
+\]</span></p>
+<hr>
+</section>
+<section id="commutativity-of-convolution" class="level3">
+<h3 class="anchored" data-anchor-id="commutativity-of-convolution">Commutativity of Convolution</h3>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Commutativity
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In general, <span class="math inline">\((x * y)(t) = (y * x)(t)\)</span>, so the operation of convolution is <strong>commutative</strong>.</p>
+</div>
+</div>
+<p>It follows from the substitution <span class="math inline">\(u = t - \tau\)</span> in the convolution integral (Logan, Section 3.3, Exercise 5).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Practical Consequence
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Because convolution is commutative, you can choose <em>which</em> function to shift when evaluating the integral. Pick whichever arrangement makes the integration simpler. In Example 1 below, shifting the constant function <span class="math inline">\(1\)</span> leads to a much shorter calculation than shifting <span class="math inline">\(t^2\)</span>.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="example-1-computing-a-convolution-directly" class="level3">
+<h3 class="anchored" data-anchor-id="example-1-computing-a-convolution-directly">Example 1: computing a convolution directly</h3>
+<p><strong>Find the convolution <span class="math inline">\(1 * t^2\)</span>.</strong></p>
+<p>Apply the definition with <span class="math inline">\(x(\tau) = 1\)</span> and <span class="math inline">\(y(t - \tau) = (t-\tau)^2\)</span>:</p>
+<p><span class="math display">\[
+1 * t^2 = \int_0^t 1 \cdot (t - \tau)^2\,d\tau
+= \int_0^t \bigl(t^2 - 2t\tau + \tau^2\bigr)\,d\tau
+= t^2 \cdot t - 2t\!\left(\frac{t^2}{2}\right) + \frac{t^3}{3} = \frac{t^3}{3}.
+\]</span></p>
+<p>Notice also that the convolution of <span class="math inline">\(t^2\)</span> and <span class="math inline">\(1\)</span> (shifting the simpler function) gives the same answer with less work:</p>
+<p><span class="math display">\[
+t^2 * 1 = \int_0^t \tau^2 \cdot 1\,d\tau = \frac{t^3}{3}. \qquad \square
+\]</span></p>
+<hr>
+</section>
+<section id="example-2-an-inverse-transform-by-convolution" class="level3">
+<h3 class="anchored" data-anchor-id="example-2-an-inverse-transform-by-convolution">Example 2: an inverse transform by convolution</h3>
+<p><strong>Find</strong> <span class="math inline">\(\mathcal{L}^{-1}\!\left[\dfrac{3}{s(s^2+9)}\right]\)</span>.</p>
+<p>Notes 6 does this kind of inverse by partial fractions; here is the convolution route. Write the expression as a product of recognizable transforms:</p>
+<p><span class="math display">\[
+\frac{3}{s(s^2+9)} = \frac{1}{s} \cdot \frac{3}{s^2+9}.
+\]</span></p>
+<p>From the table: <span class="math inline">\(\mathcal{L}^{-1}[1/s] = 1\)</span> and <span class="math inline">\(\mathcal{L}^{-1}[3/(s^2+9)] = \sin 3t\)</span>. Applying the convolution property:</p>
+<p><span class="math display">\[
+\mathcal{L}^{-1}\!\left[\frac{3}{s(s^2+9)}\right]
+= 1 * \sin 3t = \int_0^t \sin 3\tau\,d\tau
+= \frac{1}{3}(1 - \cos 3t). \qquad \square
+\]</span></p>
+<div class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>s_v <span class="op">=</span> sym.Symbol(<span class="st">'s'</span>, positive<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>t_v <span class="op">=</span> sym.Symbol(<span class="st">'t'</span>, positive<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>X_ex24 <span class="op">=</span> sym.Integer(<span class="dv">3</span>) <span class="op">/</span> (s_v <span class="op">*</span> (s_v<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> <span class="dv">9</span>))</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>x_sym  <span class="op">=</span> sym.inverse_laplace_transform(X_ex24, s_v, t_v)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>x_sym_simplified <span class="op">=</span> sym.simplify(x_sym)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"SymPy inverse transform of 3/[s(s²+9)]:"</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r"</span><span class="dv">\m</span><span class="vs">athcal{L}</span><span class="dv">^</span><span class="vs">{-1}</span><span class="ch">\!</span><span class="er">\</span><span class="vs">left</span><span class="pp">[</span><span class="ch">\f</span><span class="pp">rac{3}{s(s^2+9)}</span><span class="ch">\r</span><span class="pp">ight]</span><span class="vs"> = "</span> <span class="op">+</span> sym.latex(x_sym_simplified)))</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>t_plot <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">4</span>, <span class="dv">400</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>x_conv <span class="op">=</span> (<span class="dv">1</span><span class="op">/</span><span class="dv">3</span>) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> np.cos(<span class="dv">3</span><span class="op">*</span>t_plot))</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>ax.plot(t_plot, x_conv, <span class="op">**</span>EXACT,</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="ch">\f</span><span class="vs">rac</span><span class="op">{1}{3}</span><span class="kw">(</span><span class="vs">1-</span><span class="er">\</span><span class="vs">cos 3t</span><span class="kw">)</span><span class="dv">$</span><span class="vs"> from convolution'</span>)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'0.6'</span>, lw<span class="op">=</span><span class="fl">0.6</span>)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">'$t$'</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">'$x(t)$'</span>)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>SymPy inverse transform of 3/[s(s²+9)]:</code></pre>
+</div>
+<div id="fig-convolution-check" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="2">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-convolution-check-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div id="fig-convolution-check-1" class="cell-output cell-output-display cell-output-markdown quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-convolution-check-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<p><span class="math inline">\(\displaystyle \mathcal{L}^{-1}\!\left[\frac{3}{s(s^2+9)}\right] = \frac{1}{3} - \frac{\cos{\left(3 t \right)}}{3}\)</span></p>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-convolution-check-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(a) Example 2: <span class="math inline">\(\mathcal{L}^{-1}[3/(s(s^2+9))] = \frac{1}{3}(1 - \cos 3t)\)</span>, from the convolution <span class="math inline">\(1 * \sin 3t\)</span>; SymPy’s inverse transform (printed above) agrees.
+</figcaption>
+</figure>
+</div>
+<div class="cell-output cell-output-display">
+<div id="fig-convolution-check-2" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A curve oscillating between 0 and two thirds, starting at zero." width="1183" height="584">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-convolution-check-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="topics_06_r01_files/figure-html/fig-convolution-check-output-3.png" id="fig-convolution-check-2" data-ref-parent="fig-convolution-check" alt="A curve oscillating between 0 and two thirds, starting at zero." width="1183" height="584" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-convolution-check-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(b)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-convolution-check-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1
+</figcaption>
+</figure>
+</div>
+</div>
+<hr>
+</section>
+<section id="example-3-a-solution-formula-for-any-forcing" class="level3">
+<h3 class="anchored" data-anchor-id="example-3-a-solution-formula-for-any-forcing">Example 3: a solution formula for any forcing</h3>
+<p><strong>Solve</strong> <span class="math inline">\(x'' + k^2 x = f(t)\)</span>, <span class="math inline">\(x(0) = x_0\)</span>, <span class="math inline">\(x'(0) = x_1\)</span>, where <span class="math inline">\(f\)</span> is any given input function.</p>
+<p><strong>Step 1 — Transform:</strong> Using <span class="math inline">\(\mathcal{L}[x''] = s^2 X(s) - s\,x(0) - x'(0)\)</span>:</p>
+<p><span class="math display">\[
+s^2 X(s) - s\,x_0 - x_1 + k^2 X(s) = F(s).
+\]</span></p>
+<p><strong>Step 2 — Solve for <span class="math inline">\(X(s)\)</span>:</strong></p>
+<p><span class="math display">\[
+X(s) = x_0\,\frac{s}{s^2 + k^2} + x_1\,\frac{1}{s^2 + k^2} + \frac{F(s)}{s^2 + k^2}.
+\]</span></p>
+<p><strong>Step 3 — Invert.</strong> Use the table for the first two terms, and the convolution property on the last term (since <span class="math inline">\(\mathcal{L}^{-1}[1/(s^2+k^2)] = (1/k)\sin kt\)</span>):</p>
+<p><span class="math display">\[
+\boxed{x(t) = x_0 \cos kt + \frac{x_1}{k}\sin kt + \frac{1}{k}\int_0^t f(\tau)\sin k(t-\tau)\,d\tau.}
+\]</span></p>
+<p>Use of the convolution is a convenient way to find the solution to a differential equation with arbitrary source term. <span class="math inline">\(\square\)</span></p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key Insight
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The boxed formula holds for <strong>any</strong> forcing function <span class="math inline">\(f(t)\)</span> — we never need to know the explicit form of <span class="math inline">\(f\)</span> to write the solution. The convolution integral absorbs all the complexity of the forcing into a single expression.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="integral-equations" class="level3">
+<h3 class="anchored" data-anchor-id="integral-equations">Integral Equations</h3>
+<p>The convolution property also applies to <strong>integral equations</strong> — equations in which the unknown function <span class="math inline">\(x(t)\)</span> appears under an integral sign. An important class takes the form</p>
+<p><span class="math display">\[
+x(t) = f(t) + \int_0^t k(t - \tau)\,x(\tau)\,d\tau,
+\]</span></p>
+<p>where <span class="math inline">\(f\)</span> and <span class="math inline">\(k\)</span> (called the <em>kernel</em>) are given. These are called <strong>equations with a convolution kernel</strong>. Taking the Laplace transform and recognizing the integral as a convolution:</p>
+<p><span class="math display">\[
+X(s) = F(s) + K(s)\,X(s) \implies X(s)\bigl(1 - K(s)\bigr) = F(s) \implies X(s) = \frac{F(s)}{1 - K(s)}.
+\]</span></p>
+<p>Inverting <span class="math inline">\(X(s)\)</span> then gives the solution <span class="math inline">\(x(t)\)</span>. (Logan, Section 3.3, Exercises 14-17.)</p>
+<hr>
+</section>
+<section id="sec-transfer" class="level3">
+<h3 class="anchored" data-anchor-id="sec-transfer">Convolution and the transfer function</h3>
+<p>In <a href="./notes_08.html#sec-transfer">Notes 8</a>, a system at rest, <span class="math inline">\(ax'' + bx' + cx = f(t)\)</span> with <span class="math inline">\(x(0) = x'(0) = 0\)</span>, has output <span class="math inline">\(X(s) = K(s)F(s)\)</span>, where <span class="math inline">\(K(s) = 1/(as^2+bs+c)\)</span> is the transfer function. By the convolution property, the output in the time domain is <span class="math display">\[
+x(t) = (k * f)(t) = \int_0^t k(t-\tau)\,f(\tau)\,d\tau, \qquad k = \mathcal{L}^{-1}[K].
+\]</span> Read it as a running sum: the input during a short time <span class="math inline">\(d\tau\)</span> around <span class="math inline">\(\tau\)</span> is a small impulse <span class="math inline">\(f(\tau)\,d\tau\)</span>, which produces the response <span class="math inline">\(k(t-\tau)f(\tau)\,d\tau\)</span> at time <span class="math inline">\(t\)</span>; adding up all of them gives the output. For a unit impulse at <span class="math inline">\(t_0\)</span>, the sifting property collapses the integral to <span class="math inline">\(H(t-t_0)\,k(t-t_0)\)</span>, the impulse response found in Notes 8 with the switching property.</p>
+<hr>
+</section>
+<section id="practice" class="level3">
+<h3 class="anchored" data-anchor-id="practice">Practice</h3>
+<p>Optional practice: Logan, Section 3.3, Exercises 1-5 and 14-17.</p>
+<div id="39dfb13b" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Check by computation</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>t, s, tau, k <span class="op">=</span> sym.symbols(<span class="st">'t s tau k'</span>, positive<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"1 * t^2 ="</span>, sym.integrate((t <span class="op">-</span> tau)<span class="op">**</span><span class="dv">2</span>, (tau, <span class="dv">0</span>, t)))</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"1 * sin 3t ="</span>, sym.simplify(sym.integrate(sym.sin(<span class="dv">3</span><span class="op">*</span>tau), (tau, <span class="dv">0</span>, t))))</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"L[t*t] ="</span>, sym.laplace_transform(t<span class="op">*</span>t, t, s, noconds<span class="op">=</span><span class="va">True</span>), <span class="st">" vs  L[t]^2 ="</span>, sym.laplace_transform(t, t, s, noconds<span class="op">=</span><span class="va">True</span>)<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>f <span class="op">=</span> sym.Function(<span class="st">'f'</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>xk <span class="op">=</span> sym.integrate(sym.cos(tau)<span class="op">*</span>sym.sin(k<span class="op">*</span>(t <span class="op">-</span> tau)), (tau, <span class="dv">0</span>, t))<span class="op">/</span>k   <span class="co"># Example 3 with f = cos t, zero ICs</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Example 3 with f = cos t, x0 = x1 = 0, k = 2:"</span>, sym.simplify(xk.subs(k, <span class="dv">2</span>)), <span class="st">"| residual:"</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>      sym.simplify(sym.diff(xk.subs(k, <span class="dv">2</span>), t, <span class="dv">2</span>) <span class="op">+</span> <span class="dv">4</span><span class="op">*</span>xk.subs(k, <span class="dv">2</span>) <span class="op">-</span> sym.cos(t)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>1 * t^2 = t**3/3
+1 * sin 3t = 1/3 - cos(3*t)/3
+L[t*t] = 2/s**3  vs  L[t]^2 = s**(-4)
+Example 3 with f = cos t, x0 = x1 = 0, k = 2: cos(t)/3 - cos(2*t)/3 | residual: 0</code></pre>
+</div>
+</div>
+<hr>
+</section>
+<section id="sec-worked" class="level2">
+<h2 class="anchored" data-anchor-id="sec-worked">Worked examples</h2>
+<div id="eec39c16" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>t, s <span class="op">=</span> sym.symbols(<span class="st">'t s'</span>, real<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> sym.Function(<span class="st">'x'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>If <span class="math inline">\(\mathcal{L}[f] = F(s)\)</span> and <span class="math inline">\(\mathcal{L}[g] = G(s)\)</span>, then <span class="math display">\[
+\mathcal{L}^{-1}[F(s)\,G(s)] = (f * g)(t) = \int_0^t f(\tau)\,g(t-\tau)\,d\tau.
+\]</span> This is particularly useful when inverting a product <span class="math inline">\(X(s) = K(s)\,F(s)\)</span>, where <span class="math inline">\(K(s)\)</span> is a system’s <strong>transfer function</strong> and <span class="math inline">\(F(s)\)</span> is the transform of the input.</p>
+<hr>
+<section id="example-4" class="level3">
+<h3 class="anchored" data-anchor-id="example-4">Example 4 — Inverting a Product via Convolution</h3>
+<blockquote class="blockquote">
+<p>Use the convolution theorem to compute <span class="math display">\[\mathcal{L}^{-1}\!\left[\frac{s}{(s^2+4)^2}\right].\]</span></p>
+</blockquote>
+<section id="ex4-by-hand" class="level4">
+<h4 class="anchored" data-anchor-id="ex4-by-hand">By Hand</h4>
+<p><strong>Step 1 — Factor the transform.</strong></p>
+<p>Write <span class="math display">\[
+\frac{s}{(s^2+4)^2} = \frac{s}{s^2+4} \cdot \frac{1}{s^2+4}
+= F(s)\,G(s),
+\]</span> where <span class="math display">\[
+F(s) = \frac{s}{s^2+4}, \qquad G(s) = \frac{1}{s^2+4}.
+\]</span></p>
+<p><strong>Step 2 — Identify the inverse transforms.</strong></p>
+<p>From standard tables, with <span class="math inline">\(\omega = 2\)</span>: <span class="math display">\[
+f(t) = \cos 2t, \qquad g(t) = \frac{1}{2}\sin 2t.
+\]</span></p>
+<p><strong>Step 3 — Evaluate the convolution integral.</strong></p>
+<p><span class="math display">\[
+(f * g)(t) = \int_0^t \cos(2\tau)\cdot \frac{1}{2}\sin 2(t-\tau)\,d\tau.
+\]</span></p>
+<p>Use the product-to-sum identity <span class="math inline">\(\cos A \sin B = \tfrac{1}{2}[\sin(A+B) - \sin(A-B)]\)</span> with <span class="math inline">\(A = 2\tau\)</span>, <span class="math inline">\(B = 2(t-\tau)\)</span>: <span class="math display">\[
+\cos(2\tau)\sin(2t-2\tau) = \frac{1}{2}\bigl[\sin(2t) - \sin(4\tau - 2t)\bigr].
+\]</span></p>
+<p>So <span class="math display">\[
+(f*g)(t)
+= \frac{1}{2}\int_0^t \frac{1}{2}\bigl[\sin(2t) - \sin(4\tau-2t)\bigr]d\tau
+= \frac{1}{4}\left[t\sin(2t) + \frac{1}{4}\cos(4\tau-2t)\Big|_0^t\right].
+\]</span></p>
+<p>Evaluating the boundary terms: <span class="math display">\[
+\cos(4t-2t) - \cos(-2t) = \cos(2t) - \cos(2t) = 0.
+\]</span></p>
+<p>Therefore <span class="math display">\[
+\boxed{\mathcal{L}^{-1}\!\left[\frac{s}{(s^2+4)^2}\right] = \frac{t}{4}\sin(2t).}
+\]</span></p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Alternative derivation.</strong> This result also follows from the transform formula <span class="math inline">\(\mathcal{L}[t\sin(\omega t)] = \dfrac{2\omega s}{(s^2+\omega^2)^2}\)</span> with <span class="math inline">\(\omega = 2\)</span>: <span class="math display">\[
+\mathcal{L}\!\left[\frac{t}{4}\sin 2t\right] = \frac{1}{4}\cdot\frac{4s}{(s^2+4)^2}
+= \frac{s}{(s^2+4)^2}. \checkmark
+\]</span></p>
+</div>
+</div>
+</section>
+<section id="ex4-sympy" class="level4">
+<h4 class="anchored" data-anchor-id="ex4-sympy">Using SymPy</h4>
+<div id="conv-ex4-sympy" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify via inverse Laplace transform</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>expr4 <span class="op">=</span> s <span class="op">/</span> (s<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> <span class="dv">4</span>)<span class="op">**</span><span class="dv">2</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>inv4  <span class="op">=</span> sym.inverse_laplace_transform(expr4, s, t)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'</span><span class="dv">\m</span><span class="vs">athcal{L}</span><span class="dv">^</span><span class="vs">{-1}</span><span class="ch">\!</span><span class="er">\</span><span class="vs">left</span><span class="pp">[</span><span class="ch">\f</span><span class="pp">rac{s}{(s^2+4)^2}</span><span class="ch">\r</span><span class="pp">ight]</span><span class="vs"> = '</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>            <span class="op">+</span> sym.latex(sym.simplify(inv4))))</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify via convolution</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>f4 <span class="op">=</span> sym.cos(<span class="dv">2</span><span class="op">*</span>t)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>g4 <span class="op">=</span> sym.sin(<span class="dv">2</span><span class="op">*</span>t) <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>conv4 <span class="op">=</span> sym.integrate(f4.subs(t, sym.Symbol(<span class="st">'tau'</span>))</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>                      <span class="op">*</span> g4.subs(t, t <span class="op">-</span> sym.Symbol(<span class="st">'tau'</span>)),</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>                      (sym.Symbol(<span class="st">'tau'</span>), <span class="dv">0</span>, t))</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'</span><span class="kw">(</span><span class="vs">f </span><span class="op">*</span><span class="vs"> g</span><span class="kw">)(</span><span class="vs">t</span><span class="kw">)</span><span class="vs"> = '</span> <span class="op">+</span> sym.latex(sym.simplify(conv4))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="conv-ex4-sympy-1" class="cell-output cell-output-display cell-output-markdown">
+<p><span class="math inline">\(\displaystyle \mathcal{L}^{-1}\!\left[\frac{s}{(s^2+4)^2}\right] = \frac{t \sin{\left(2 t \right)} \theta\left(t\right)}{4}\)</span></p>
+</div>
+<div id="conv-ex4-sympy-2" class="cell-output cell-output-display cell-output-markdown">
+<p><span class="math inline">\(\displaystyle (f * g)(t) = \frac{t \sin{\left(2 t \right)}}{4}\)</span></p>
+</div>
+</div>
+<div id="cell-fig-conv-ex4" class="cell" data-execution_count="6">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>t_vals <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">5</span><span class="op">*</span>np.pi, <span class="dv">800</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>x_sol  <span class="op">=</span> (t_vals<span class="op">/</span><span class="dv">4</span>)<span class="op">*</span>np.sin(<span class="dv">2</span><span class="op">*</span>t_vals)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>env    <span class="op">=</span> t_vals<span class="op">/</span><span class="dv">4</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals,  env, color<span class="op">=</span><span class="st">'0.4'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="er">\</span><span class="vs">pm t/4</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="vs">envelope</span><span class="kw">)</span><span class="vs">'</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, <span class="op">-</span>env, color<span class="op">=</span><span class="st">'0.4'</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, x_sol, color<span class="op">=</span><span class="st">'black'</span>, lw<span class="op">=</span><span class="dv">2</span>,</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="ch">\f</span><span class="vs">rac{t}</span><span class="op">{4}</span><span class="dv">\s</span><span class="vs">in 2t</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="vs">r''</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r"</span><span class="dv">$\m</span><span class="vs">athcal{L}</span><span class="dv">^</span><span class="vs">{-1}</span><span class="ch">\!</span><span class="er">\</span><span class="vs">left</span><span class="pp">[s/(s^2+4)^2</span><span class="ch">\r</span><span class="pp">ight]</span><span class="vs"> = </span><span class="kw">(</span><span class="vs">t/4</span><span class="kw">)</span><span class="dv">\s</span><span class="vs">in 2t</span><span class="dv">$</span><span class="vs">"</span>,</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>             fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-conv-ex4" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-conv-ex4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="topics_06_r01_files/figure-html/fig-conv-ex4-output-1.png" width="1184" height="582" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-conv-ex4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: The inverse transform <span class="math inline">\(x(t)=\tfrac{t}{4}\sin(2t)\)</span>. Like the resonance case, the amplitude envelope (dashed) grows linearly — this is the signature of a repeated pole on the imaginary axis.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<hr>
+</section>
+</section>
+<section id="example-5" class="level3">
+<h3 class="anchored" data-anchor-id="example-5">Example 5 — Solution Formula for an Arbitrary Input</h3>
+<blockquote class="blockquote">
+<p>Use the Laplace transform and the convolution property to express the solution of <span class="math display">\[x'' + 6x' + 10x = f(t), \qquad x(0) = 0,\quad x'(0) = 0,\]</span> as a convolution integral for any input <span class="math inline">\(f\)</span>. Then evaluate the solution for the specific case <span class="math inline">\(f(t) = e^{-3t}\)</span>.</p>
+</blockquote>
+<section id="ex5-by-hand" class="level4">
+<h4 class="anchored" data-anchor-id="ex5-by-hand">By Hand</h4>
+<p><strong>Step 1 — Transform and solve for <span class="math inline">\(X(s)\)</span>.</strong></p>
+<p>With zero initial conditions: <span class="math display">\[
+(s^2 + 6s + 10)\,X(s) = F(s),
+\qquad
+X(s) = \underbrace{\frac{1}{s^2+6s+10}}_{K(s)}\,F(s).
+\]</span></p>
+<p><span class="math inline">\(K(s)\)</span> is the <strong>transfer function</strong> of the system (the same letter as in <a href="./notes_08.html#sec-transfer">Notes 8</a>).</p>
+<p><strong>Step 2 — Invert the transfer function.</strong></p>
+<p>Complete the square: <span class="math inline">\(s^2+6s+10 = (s+3)^2 + 1\)</span>. By the shift property,</p>
+<p><span class="math display">\[
+k(t) = \mathcal{L}^{-1}\!\left[\frac{1}{(s+3)^2+1}\right] = e^{-3t}\sin t.
+\]</span></p>
+<p>This is the <strong>impulse response</strong> of the system.</p>
+<p><strong>Step 3 — Write the convolution formula.</strong></p>
+<p>By the convolution theorem, <span class="math display">\[
+\boxed{x(t) = (k * f)(t) = \int_0^t e^{-3\tau}\sin\tau\cdot f(t-\tau)\,d\tau.}
+\]</span></p>
+<p><strong>Step 4 — Specific case <span class="math inline">\(f(t) = e^{-3t}\)</span>.</strong></p>
+<p><span class="math display">\[
+x(t) = \int_0^t e^{-3\tau}\sin\tau\cdot e^{-3(t-\tau)}\,d\tau
+       = e^{-3t}\int_0^t \sin\tau\,d\tau
+       = e^{-3t}\bigl[-\cos\tau\bigr]_0^t
+       = e^{-3t}(1 - \cos t).
+\]</span></p>
+<p><span class="math display">\[
+\boxed{x(t) = e^{-3t}(1-\cos t).}
+\]</span></p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Verification.</strong> At <span class="math inline">\(t=0\)</span>: <span class="math inline">\(x(0) = e^0(1-1) = 0\)</span> ✓. Differentiating and evaluating at <span class="math inline">\(t=0\)</span> gives <span class="math inline">\(x'(0) = 0\)</span> ✓.</p>
+</div>
+</div>
+</section>
+<section id="ex5-sympy" class="level4">
+<h4 class="anchored" data-anchor-id="ex5-sympy">Using SymPy</h4>
+<div id="conv-ex5-sympy" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># General case: impulse response</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>H_expr <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> (s<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> <span class="dv">6</span><span class="op">*</span>s <span class="op">+</span> <span class="dv">10</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>h_t <span class="op">=</span> sym.inverse_laplace_transform(H_expr, s, t)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'k</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs"> = </span><span class="dv">\m</span><span class="vs">athcal{L}</span><span class="dv">^</span><span class="vs">{-1}</span><span class="pp">[K(s)]</span><span class="vs"> = '</span> <span class="op">+</span> sym.latex(sym.simplify(h_t))))</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Specific case f(t) = e^{-3t}</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>f5 <span class="op">=</span> sym.exp(<span class="op">-</span><span class="dv">3</span><span class="op">*</span>t)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>ode5 <span class="op">=</span> sym.Eq(x(t).diff(t, <span class="dv">2</span>) <span class="op">+</span> <span class="dv">6</span><span class="op">*</span>x(t).diff(t) <span class="op">+</span> <span class="dv">10</span><span class="op">*</span>x(t), f5)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>part5 <span class="op">=</span> sym.dsolve(ode5, x(t), ics<span class="op">=</span>{x(<span class="dv">0</span>): <span class="dv">0</span>, x(t).diff(t).subs(t, <span class="dv">0</span>): <span class="dv">0</span>})</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'</span><span class="ch">\t</span><span class="vs">ext{Solution for }f</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs">=e</span><span class="dv">^</span><span class="vs">{-3t}:</span><span class="er">\</span><span class="vs">quad'</span> <span class="op">+</span> sym.latex(part5)))</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify via convolution integral</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>tau <span class="op">=</span> sym.Symbol(<span class="st">'tau'</span>, positive<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>conv5 <span class="op">=</span> sym.integrate(</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    sym.exp(<span class="op">-</span><span class="dv">3</span><span class="op">*</span>tau)<span class="op">*</span>sym.sin(tau)<span class="op">*</span>sym.exp(<span class="op">-</span><span class="dv">3</span><span class="op">*</span>(t <span class="op">-</span> tau)),</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    (tau, <span class="dv">0</span>, t)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'</span><span class="ch">\t</span><span class="vs">ext{Via convolution: }x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs"> = '</span> <span class="op">+</span> sym.latex(sym.simplify(conv5))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="conv-ex5-sympy-1" class="cell-output cell-output-display cell-output-markdown">
+<p><span class="math inline">\(\displaystyle k(t) = \mathcal{L}^{-1}[K(s)] = e^{- 3 t} \sin{\left(t \right)} \theta\left(t\right)\)</span></p>
+</div>
+<div id="conv-ex5-sympy-2" class="cell-output cell-output-display cell-output-markdown">
+<p><span class="math inline">\(\displaystyle \text{Solution for }f(t)=e^{-3t}:\quadx{\left(t \right)} = \left(1 - \cos{\left(t \right)}\right) e^{- 3 t}\)</span></p>
+</div>
+<div id="conv-ex5-sympy-3" class="cell-output cell-output-display cell-output-markdown">
+<p><span class="math inline">\(\displaystyle \text{Via convolution: }x(t) = \left(1 - \cos{\left(t \right)}\right) e^{- 3 t}\)</span></p>
+</div>
+</div>
+<div id="cell-fig-conv-ex5" class="cell" data-execution_count="8">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>t_vals <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">5</span>, <span class="dv">600</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>x_sol  <span class="op">=</span> np.exp(<span class="op">-</span><span class="dv">3</span><span class="op">*</span>t_vals)<span class="op">*</span>(<span class="dv">1</span> <span class="op">-</span> np.cos(t_vals))</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>h_vals <span class="op">=</span> np.exp(<span class="op">-</span><span class="dv">3</span><span class="op">*</span>t_vals)<span class="op">*</span>np.sin(t_vals)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">4</span>))</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, h_vals, color<span class="op">=</span><span class="st">'0.4'</span>, lw<span class="op">=</span><span class="fl">1.4</span>, ls<span class="op">=</span><span class="st">'--'</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'Impulse response </span><span class="dv">$</span><span class="vs">k</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs"> = e</span><span class="dv">^</span><span class="vs">{-3t}</span><span class="dv">\s</span><span class="vs">in t</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>ax.plot(t_vals, x_sol, color<span class="op">=</span><span class="st">'black'</span>, lw<span class="op">=</span><span class="dv">2</span>,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs"> = e</span><span class="dv">^</span><span class="vs">{-3t}</span><span class="kw">(</span><span class="vs">1-</span><span class="er">\</span><span class="vs">cos t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="dv">0</span>, <span class="dv">0</span>, <span class="st">'ko'</span>, ms<span class="op">=</span><span class="dv">6</span>, zorder<span class="op">=</span><span class="dv">5</span>)</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x'' </span><span class="op">+</span><span class="vs"> 6x' </span><span class="op">+</span><span class="vs"> 10x = e</span><span class="dv">^</span><span class="vs">{-3t}</span><span class="dv">$</span><span class="vs">, </span><span class="dv">$</span><span class="ch">\;</span><span class="vs">x</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=x'</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=0</span><span class="dv">$</span><span class="vs">"</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-conv-ex5" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-conv-ex5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="topics_06_r01_files/figure-html/fig-conv-ex5-output-1.png" width="1034" height="582" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-conv-ex5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Solution of <span class="math inline">\(x''+6x'+10x = e^{-3t}\)</span> with zero initial conditions. The system is stable (characteristic roots <span class="math inline">\(-3\pm i\)</span> have negative real part), so the response decays to zero.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<hr>
+</section>
+</section>
+<section id="example-6" class="level3">
+<h3 class="anchored" data-anchor-id="example-6">Example 6 — Computing a Convolution Directly</h3>
+<blockquote class="blockquote">
+<p>Compute the convolution <span class="math inline">\(f * g\)</span> where <span class="math inline">\(f(t) = t\)</span> and <span class="math inline">\(g(t) = e^{2t}\)</span>.</p>
+</blockquote>
+<section id="ex6-by-hand" class="level4">
+<h4 class="anchored" data-anchor-id="ex6-by-hand">By Hand</h4>
+<p>By definition, <span class="math display">\[
+(f * g)(t) = \int_0^t \tau\, e^{2(t-\tau)}\,d\tau = e^{2t}\int_0^t \tau e^{-2\tau}\,d\tau.
+\]</span></p>
+<p>Integrate by parts with <span class="math inline">\(u = \tau\)</span>, <span class="math inline">\(dv = e^{-2\tau}d\tau\)</span>: <span class="math display">\[
+\int_0^t \tau e^{-2\tau}\,d\tau
+= \left[-\frac{\tau}{2}e^{-2\tau}\right]_0^t + \frac{1}{2}\int_0^t e^{-2\tau}\,d\tau
+= -\frac{t}{2}e^{-2t} + \frac{1}{2}\left[-\frac{1}{2}e^{-2\tau}\right]_0^t.
+\]</span> <span class="math display">\[
+= -\frac{t}{2}e^{-2t} - \frac{1}{4}e^{-2t} + \frac{1}{4}.
+\]</span></p>
+<p>Multiplying by <span class="math inline">\(e^{2t}\)</span>: <span class="math display">\[
+\boxed{(t * e^{2t})(t) = -\frac{t}{2} - \frac{1}{4} + \frac{1}{4}e^{2t}
+= \frac{e^{2t} - 2t - 1}{4}.}
+\]</span></p>
+<p><strong>Verification via transforms.</strong></p>
+<p><span class="math inline">\(\mathcal{L}[t] = \dfrac{1}{s^2}\)</span> and <span class="math inline">\(\mathcal{L}[e^{2t}] = \dfrac{1}{s-2}\)</span>, so <span class="math display">\[
+\mathcal{L}[f*g] = \frac{1}{s^2(s-2)}.
+\]</span></p>
+<p>Partial fractions:</p>
+<p><span class="math display">\[
+\frac{1}{s^2(s-2)} = \frac{A}{s} + \frac{B}{s^2} + \frac{C}{s-2}.
+\]</span> Multiply: <span class="math inline">\(1 = As(s-2) + B(s-2) + Cs^2\)</span>. - <span class="math inline">\(s=0\)</span>: <span class="math inline">\(1 = -2B \Rightarrow B = -\tfrac{1}{2}\)</span>. - <span class="math inline">\(s=2\)</span>: <span class="math inline">\(1 = 4C \Rightarrow C = \tfrac{1}{4}\)</span>. - <span class="math inline">\(s^2\)</span>-coefficient: <span class="math inline">\(0 = A + C \Rightarrow A = -\tfrac{1}{4}\)</span>.</p>
+<p><span class="math display">\[
+\mathcal{L}^{-1}\!\left[\frac{1}{s^2(s-2)}\right]
+= -\frac{1}{4} - \frac{t}{2} + \frac{1}{4}e^{2t}
+= \frac{e^{2t} - 2t - 1}{4}. \checkmark
+\]</span></p>
+</section>
+<section id="ex6-sympy" class="level4">
+<h4 class="anchored" data-anchor-id="ex6-sympy">Using SymPy</h4>
+<div id="conv-ex6-sympy" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>tau <span class="op">=</span> sym.Symbol(<span class="st">'tau'</span>, positive<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>f6  <span class="op">=</span> tau</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>g6  <span class="op">=</span> sym.exp(<span class="dv">2</span><span class="op">*</span>(t <span class="op">-</span> tau))</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>conv6 <span class="op">=</span> sym.integrate(f6 <span class="op">*</span> g6, (tau, <span class="dv">0</span>, t))</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>conv6 <span class="op">=</span> sym.simplify(conv6)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'</span><span class="kw">(</span><span class="vs">t </span><span class="op">*</span><span class="vs"> e</span><span class="dv">^</span><span class="vs">{2t}</span><span class="kw">)(</span><span class="vs">t</span><span class="kw">)</span><span class="vs"> = '</span> <span class="op">+</span> sym.latex(conv6)))</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Cross-check via Laplace</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>lap_check <span class="op">=</span> sym.laplace_transform(conv6, t, s, noconds<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'</span><span class="dv">\m</span><span class="vs">athcal{L}</span><span class="pp">[(f*g)(t)]</span><span class="vs"> = '</span> <span class="op">+</span> sym.latex(sym.simplify(lap_check))</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>            <span class="op">+</span> <span class="vs">r' </span><span class="er">\</span><span class="vs">quad </span><span class="ch">\t</span><span class="vs">ext{</span><span class="kw">(</span><span class="vs">should equal } 1/</span><span class="kw">(</span><span class="vs">s</span><span class="dv">^</span><span class="vs">2</span><span class="kw">(</span><span class="vs">s-2</span><span class="kw">))</span><span class="ch">\t</span><span class="vs">ext{</span><span class="kw">)</span><span class="vs">}'</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="conv-ex6-sympy-1" class="cell-output cell-output-display cell-output-markdown">
+<p><span class="math inline">\(\displaystyle (t * e^{2t})(t) = - \frac{t}{2} + \frac{e^{2 t}}{4} - \frac{1}{4}\)</span></p>
+</div>
+<div id="conv-ex6-sympy-2" class="cell-output cell-output-display cell-output-markdown">
+<p><span class="math inline">\(\displaystyle \mathcal{L}[(f*g)(t)] = \frac{1}{s^{2} \left(s - 2\right)} \quad \text{(should equal } 1/(s^2(s-2))\text{)}\)</span></p>
+</div>
+</div>
+<hr>
+<hr>
+</section>
+</section>
+</section>
+<section id="relevant-videos" class="level2">
+<h2 class="anchored" data-anchor-id="relevant-videos">Relevant Videos</h2>
+<section id="the-convolution-integral" class="level3">
+<h3 class="anchored" data-anchor-id="the-convolution-integral">The Convolution Integral:</h3>
+<iframe width="560" height="315" src="https://www.youtube.com/embed/IW4Reburjpc?rel=0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe>
+</section>
+<section id="convolution-again" class="level3">
+<h3 class="anchored" data-anchor-id="convolution-again">Convolution Again:</h3>
+<iframe width="560" height="315" src="https://www.youtube.com/embed/AgKQQtEc9dk?rel=0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe>
+<hr>
+</section>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-logan2015first" class="csl-entry" role="listitem">
+Logan, J David. 2015. <em>A First Course in Differential Equations, Third Edition</em>.
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

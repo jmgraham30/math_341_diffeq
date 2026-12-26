@@ -273,7 +273,7 @@ A = \begin{pmatrix} -(k_{1,env}+k_{12}) & k_{12} \\ k_{12} & -(k_{2,env}+k_{12})
 \quad
 \mathbf{b} = \begin{pmatrix} k_{1,env}T_{env} \\ k_{2,env}T_{env} \end{pmatrix}.
 $$
-This is precisely a **linear system of ODEs** (Chapter 3), with a
+This is precisely a **linear system of ODEs** (Notes 9–11), with a
 constant, nonhomogeneous forcing vector $\mathbf b$.
 
 ::: {.callout-important}
@@ -554,9 +554,7 @@ radiation simultaneously:
 $$
 mc\,\frac{dT}{dt} = -hA(T-T_{env}) - \varepsilon\sigma A\big(T^4-T_{env}^4\big). \tag{COMB}
 $$
-This equation has **no elementary closed-form solution** — not even an
-implicit one — because the linear and quartic terms cannot be combined
-under a single partial-fraction decomposition. This is exactly the
+This equation is still autonomous and separable, so an implicit solution exists in principle, but it needs the four roots of the quartic $\varepsilon\sigma T^4 + hT - (\varepsilon\sigma T_{env}^4 + hT_{env})$, and the resulting formula is too unwieldy to use. In practice it has **no usable closed-form solution**. This is exactly the
 situation numerical methods (Euler, Improved Euler/Heun, and
 Runge–Kutta) are designed for, and it gives a physically meaningful
 setting to compare their accuracy.
@@ -664,7 +662,7 @@ On a log–log plot, a method with global error $O(\Delta t^p)$ produces
 a straight line of slope $p$. The measured Euler, Heun, and RK4 curves
 closely track the slope-1, slope-2, and slope-4 reference lines,
 respectively — a direct numerical confirmation of the orders of
-accuracy proved in Notes on numerical methods. Note also the *practical*
+accuracy discussed in [Notes 2.5](notes_02_r01.qmd) and [Notes 12.5](notes_12_r01.qmd). Note also the *practical*
 payoff: to reach an error of about $10^{-4}$ K at $t=200$ s, Euler needs
 a step size around $\Delta t \approx 0.002$ s (extrapolating the trend),
 while RK4 achieves it with $\Delta t \approx 10$ s — several
@@ -705,9 +703,7 @@ $$
 \boxed{\frac{dT}{dt} + \left[\frac{hA}{m_gc_v} + \frac{R}{c_v}\frac{\dot V}{V(t)}\right]T = \frac{hA}{m_gc_v}T_{env}.} \tag{POLY}
 $$
 This is a **first-order linear ODE with a time-varying coefficient** —
-solvable in principle by the integrating factor method of Notes 2,
-though the integrating factor is most easily evaluated numerically here
-since $V(t)$ is itself time-dependent.
+solvable by the integrating factor method of Notes 2. The integrating factor is $e^{hAt/(m_gc_v)}\,V(t)^{R/c_v}$, but the remaining integral of $V^{R/c_v}e^{hAt/(m_gc_v)}$ usually has to be done numerically.
 
 ::: {.callout-important}
 ## Recovering the Adiabatic (Reversible) Limit
@@ -718,19 +714,15 @@ process** relation from thermodynamics:
 $$
 T V^{\gamma - 1} = \text{const}, \qquad \gamma = \frac{c_p}{c_v} = \frac{c_v+R}{c_v}.
 $$
-This is exactly the $n=\gamma$ polytropic process from the course
-catalog description. With heat loss present ($h>0$), the gas cools
-*faster* than the adiabatic prediction — the process becomes an
-"effective" polytropic process with an exponent between the isothermal
-($n=1$) and adiabatic ($n=\gamma$) limits, depending on how large $h$
-is relative to the piston speed.
+This is the $n=\gamma$ polytropic process. With heat exchange ($h>0$), the wall pulls $T$ toward $T_{env}$. In the example below the gas starts at 500 K, above the wall's 300 K, so it
+cools *faster* than the adiabatic prediction; for large $h$ it is drawn quickly to $T_{env}$ and then expands nearly isothermally at $T_{env}$. (If instead the gas started at $T_{env}$, expansion would cool it below the wall, heat would flow in, and the process would be an effective polytropic process with an exponent between the isothermal ($n=1$) and adiabatic ($n=\gamma$) limits.)
 :::
 
 ```{python}
 #| code-fold: true
 #| code-summary: "Show the code"
 #| label: fig-piston-cylinder
-#| fig-cap: "Piston–cylinder gas expansion with simultaneous heat loss to the cylinder wall. The gas expands at a fixed rate while losing heat according to Newton's law with coefficient $h$. As $h\\to 0$ the numerical solution converges exactly to the reversible adiabatic relation $TV^{\\gamma-1}=\\text{const}$ (black dashed); increasing $h$ pulls the process progressively toward the isothermal limit $T=T_{env}$."
+#| fig-cap: "Piston–cylinder gas expansion with simultaneous heat loss to the cylinder wall. The gas expands at a fixed rate while losing heat according to Newton's law with coefficient $h$. As $h\\to 0$ the numerical solution converges exactly to the reversible adiabatic relation $TV^{\\gamma-1}=\\text{const}$ (black dashed); increasing $h$ pulls the temperature toward the wall temperature $T_{env}$, after which the expansion is nearly isothermal at $T_{env}$."
 
 R_gas, cv_gas = 287.0, 718.0     # air, J/(kg K)
 m_gas = 0.002                    # kg
@@ -777,7 +769,7 @@ plt.show()
 
 | | Part 1: Cooling | Part 3: Networks | Part 4: Periodic forcing | Part 5: Radiative | Part 6: Combined | Part 7 (bonus): Piston |
 |---|---|---|---|---|---|---|
-| **ODE type** | 1st-order linear | Linear system | 1st-order linear, forced | 1st-order **nonlinear** | 1st-order, no closed form | 1st-order linear, variable coeff. |
+| **ODE type** | 1st-order linear | Linear system | 1st-order linear, forced | 1st-order **nonlinear** | 1st-order nonlinear, no usable closed form | 1st-order linear, variable coeff. |
 | **Course topic** | First-order equations | Linear systems | Laplace transforms | Nonlinear equations | Numerical methods | First-order equations |
 | **Key technique** | Separable / integrating factor | Eigenvalues, eigenvectors | Partial fractions in $s$ | Partial fractions in $T$ | Euler / Heun / RK4 | Integrating factor (numeric) |
 | **Electrical analogue** | RC step response | RC network | RC filter frequency response | — (no linear circuit analogue) | Nonlinear circuit elements | — |

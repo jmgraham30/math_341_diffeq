@@ -24,7 +24,7 @@ mpl.rcParams['axes.spines.top'] = False
 mpl.rcParams['axes.spines.right'] = False
 ```
 
-Fluid mechanics at the center of engineering
+Fluid mechanics sits at the center of many engineering
 applications (fluid mechanics, thermo-fluids, hydraulics, HVAC, and process
 control for MEs; sensors, actuators, and process instrumentation for EEs).
 It turns out that **fluid systems reuse essentially every ODE technique in
@@ -37,13 +37,13 @@ capstone, each keyed to a specific part of the syllabus.
    *nonlinear* separable ODE (Notes 2), and it behaves qualitatively
    differently from the linear decay models you have already seen.
 2. **Coupled tanks with laminar valves** — two interconnected reservoirs form
-   a first-order *linear system* (Chapter 3), and the flow is governed by the
+   a first-order *linear system* (Notes 9–11), and the flow is governed by the
    exact same mathematics as an RC/RLC network — the hydraulic–electrical
    analogy made explicit.
 3. **Coupled tanks with turbulent valves** — the same two tanks, but with a
    nonlinear (square-root) interconnection, giving a genuine *nonlinear
    system*: equilibria, linearization/stability, and a hands-on comparison of
-   Euler's method against RK4 (Numerical Methods).
+   Euler's method against an adaptive Runge–Kutta solver (`solve_ivp`, Notes 12.5).
 4. **Motion through a fluid** — a falling object experiences either **linear**
    (Stokes) or **quadratic** (form) drag depending on the Reynolds number,
    giving a clean side-by-side example of a linear vs. a nonlinear first-order
@@ -243,7 +243,7 @@ A_2\frac{dh_2}{dt} = \frac{h_1-h_2}{R_{12}} - \frac{h_2}{R_2}.
 } \tag{Tanks–Linear}
 $$
 This is a **first-order linear system** $\mathbf{h}' = A\mathbf{h} + \mathbf{b}$
-— exactly the Chapter 3 material — with
+— exactly the material of Notes 9–11 — with
 $$
 A =
 \begin{pmatrix}
@@ -355,8 +355,8 @@ plt.show()
 
 ::: {.callout-tip}
 ## Looking Ahead: Systems Theory
-This is a direct, physically transparent illustration of everything Chapter
-3 teaches about linear systems: eigenvalues determine stability and the type
+This is a direct, physically transparent illustration of everything Notes 10–11
+teach about linear systems: eigenvalues determine stability and the type
 of equilibrium (here, a stable node because both eigenvalues are real and
 negative); eigenvectors determine the geometry of the approach (the "slow"
 and "fast" directions visible in the phase portrait); and the
@@ -434,7 +434,7 @@ procedure from the nonlinear-systems unit: near an equilibrium, a nonlinear
 system behaves (to first order) like the linear system defined by its
 Jacobian.
 
-### Numerical Methods: Euler vs. RK4
+### Numerical Methods: Euler vs. an Adaptive Solver
 
 Because (Tanks–Nonlinear) has no closed-form solution, we must integrate it
 numerically — and this system is a good stress-test for numerical methods,
@@ -560,11 +560,8 @@ $$
 x(t) = \frac{v_{term}^2}{g}\ln\!\left[\cosh\!\left(\frac{gt}{v_{term}}\right)\right].
 $$
 
-Both models describe an object approaching a terminal velocity, but the
-*shape* of the approach differs: $1-e^{-t/\tau}$ has a constant relative
-decay rate, while $\tanh$ approaches its asymptote with the same qualitative
-S-shaped saturation but arises from an entirely different (nonlinear)
-mechanism.
+Both models describe an object approaching a terminal velocity, and both curves rise and level off, but the
+*details* of the approach differ. Early on, quadratic drag is negligible, so $v \approx gt$ (free fall); with Stokes drag the slowing starts at once. Late in the fall, the gap $v_{term} - v$ shrinks like $e^{-t/\tau}$ for Stokes drag and like $2v_{term}e^{-2gt/v_{term}}$ for quadratic drag.
 
 ```{python}
 #| code-fold: true
@@ -650,8 +647,7 @@ $$
 \quad\Longrightarrow\quad
 Z(s) = \frac{\omega_n^2\,z_{ss}}{s\left(s^2+2\zeta\omega_n s+\omega_n^2\right)}.
 $$
-Inverting (by partial fractions, exactly the underdamped case worked out for
-the RLC circuit and the DC motor) gives the classical **underdamped step
+Inverting (by partial fractions and completing the square, as in Notes 7, the underdamped case) gives the classical **underdamped step
 response**:
 $$
 \boxed{z(t) = z_{ss}\left[1 - \frac{e^{-\zeta\omega_n t}}{\sqrt{1-\zeta^2}}\sin(\omega_d t + \phi)\right]},
@@ -723,7 +719,7 @@ physical meaning of $\omega_n$, $\zeta$, and $z_{ss}$ changes.
 | | Draining tank | Coupled tanks (linear) | Coupled tanks (nonlinear) | Drag | Surge tank |
 |---|:---:|:---:|:---:|:---:|:---:|
 | **ODE type** | 1st-order, nonlinear (separable) | 1st-order linear system | 1st-order nonlinear system | 1st-order, linear *or* nonlinear | 2nd-order linear |
-| **Course topic** | Notes 2 | Chapter 3 (systems) | Chapter 3 + Numerical Methods | Notes 2 | Laplace transforms |
+| **Course topic** | Notes 2 | Notes 9–11 (systems) | Notes 12 + Notes 12.5 (numerics) | Notes 2 | Notes 6–8 (Laplace) |
 | **Key parameter** | Drain time $T=2\sqrt{h_0}/k$ | Eigenvalues of $A$ | Eigenvalues of Jacobian | Time constant $\tau$ or $v_{term}$ | $\omega_n,\ \zeta$ |
 | **Long-term behavior** | Reaches 0 in *finite* time | Stable node (no oscillation) | Locally stable node | Approaches $v_{term}$ | Damped oscillation |
 | **Engineering relevance** | Tank sizing, batch processes | Reservoir/process networks | Realistic valve networks | Sedimentation, free fall, HVAC | Hydropower, water hammer |
@@ -737,7 +733,8 @@ tank networks here) is governed by the same handful of ODE structures:
 
 | Fluid | Electrical | Mechanical |
 |---|---|---|
-| Height $h$ | Voltage $V$ | Displacement $x$ |
+| Volume stored $Ah$ | Charge $Q$ | Displacement $x$ |
+| Height $h$ | Voltage $V$ | Spring force $kx$ |
 | Flow rate $Q$ | Current $I$ | Velocity $x'$ |
 | Tank area $A$ | Capacitance $C$ | $1/k$ (inverse spring constant) |
 | Valve resistance $R$ | Resistance $R$ | Damping $\gamma$ |

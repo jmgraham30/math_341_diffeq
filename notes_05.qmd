@@ -1,6 +1,9 @@
 ---
 title: "Notes 5"
 subtitle: "Variation of Parameters for Second-Order Linear ODEs"
+date: 2027-03-08
+date-format: "[Week of] MMM D"
+language: {title-block-published: "Taught"}
 jupyter: diffeq_py
 bibliography: diffeq_bib.bib
 execute:
@@ -18,9 +21,15 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
 from IPython.display import Math, display
-mpl.rcParams['figure.dpi'] = 150
-mpl.rcParams['axes.spines.top'] = False
-mpl.rcParams['axes.spines.right'] = False
+try:
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX, EQ_STYLE
+except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
+    import os, urllib.request
+    os.makedirs("styles", exist_ok=True)
+    for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX, EQ_STYLE
+use_style()
 ```
 
 ::: {.callout-note}
@@ -39,13 +48,15 @@ In this section we will:
 
 4. Use **SymPy** and **Python** to verify solutions and visualize particular solutions alongside their homogeneous counterparts.
 
+5. Study **forced oscillations**: the steady-state response of a damped spring pushed at frequency $\Omega$, the amplitude response curve, and **resonance**, in terms of the damping ratio $\zeta$ from Notes 3.6.
+
 ::: {.callout-note}
-This material corresponds to **Section 2.4.2** of [@logan2015first].
+This material corresponds to **Sections 2.4.2 and 2.3.2** of [@logan2015first].
 :::
 
 ::: {.callout-note}
 ## Connection to Notes 4
-In [Notes 4](https://math341diffeq.netlify.app/notes_04) we introduced variation of parameters as one of two methods for finding particular solutions of constant-coefficient equations, alongside undetermined coefficients.  Here we develop the method more fully: we derive the formula from scratch, prove when it applies, work through four detailed examples (including the Euler equation, which has **variable** coefficients), and clarify exactly when to prefer it over undetermined coefficients.  If you used variation of parameters in Notes 4, everything here will be familiar in structure — the new content is the generality and the examples.
+In [Notes 4](notes_04.qmd) we found particular solutions by **undetermined coefficients**, which works when the forcing is a polynomial, exponential, sine or cosine. Here we develop the second method, **variation of parameters**, which works for any continuous forcing and even for variable coefficients: we derive the formula, work through four examples (including an Euler equation, which has **variable** coefficients), and say when to prefer each method. The last part returns to the spring-mass model of Notes 3.6 and asks what happens when it is pushed periodically.
 :::
 
 ---
@@ -140,11 +151,11 @@ $$
 \begin{pmatrix} 0 \\ g(t) \end{pmatrix}.
 $$
 The coefficient matrix is the **[Wronskian matrix](https://en.wikipedia.org/wiki/Wronskian)**
-whose determinant
+whose determinant is the **Wronskian**
 $$
-W(x_1, x_2) = x_1 x_2' - x_2 x_1' 
+W(x_1, x_2) = x_1 x_2' - x_2 x_1'.
 $$
-If this is non-zero, we can solve the system by
+If $W \neq 0$, we can solve the system by
 Cramer's rule:
 $$
 u_1' = -\frac{x_2\,g}{W}, \qquad u_2' = \frac{x_1\,g}{W}.
@@ -221,7 +232,7 @@ $$x_p = \cos t\cdot\ln|\cos t| + t\sin t.$$
 $$\boxed{x(t) = C_1\cos t + C_2\sin t + \cos t\ln|\cos t| + t\sin t.}$$
 
 ::: {.callout-note}
-The solution exists on the interval $(-\pi/2,\,\pi/2)$ containing $t=0$, and more generally on any open interval between consecutive singularities of $\sec t$ (i.e., between adjacent odd multiples of $\pi/2$).  The $t\sin t$ term in $x_p$ causes the amplitude to grow **linearly** — behavior analogous to resonance, even though $\omega = 1$ and the forcing $\sec t$ is not a pure sinusoid.  Undetermined coefficients never produces this kind of growth.
+The solution exists on the interval $(-\pi/2,\,\pi/2)$ containing $t=0$, and more generally on any open interval between consecutive singularities of $\sec t$ (between adjacent odd multiples of $\pi/2$). Near the ends of that interval $\cos t\ln|\cos t| \to 0$, so the solution stays bounded even though the forcing $\sec t$ blows up. The $t\sin t$ term resembles the resonance term of Notes 4, Example 8, but here $t$ stays between $-\pi/2$ and $\pi/2$, so it cannot grow without bound.
 :::
 
 ```{python}
@@ -239,9 +250,9 @@ xh1 = np.cos(t_plot)          # C1=1, C2=0
 x1_full = xh1 + xp1
 
 fig, ax = plt.subplots(figsize=(8, 4.5))
-ax.plot(t_plot, x1_full, color='steelblue', lw=2.5, label='Full solution $x(t)$')
-ax.plot(t_plot, xh1,     color='darkorange', lw=1.8, ls='--', label='Homogeneous $x_h=\\cos t$')
-ax.plot(t_plot, xp1,     color='seagreen',   lw=1.8, ls='-.',
+ax.plot(t_plot, x1_full, **EXACT, label='Full solution $x(t)$')
+ax.plot(t_plot, xh1,     color='0.45', lw=1.8, ls='--', label='Homogeneous $x_h=\\cos t$')
+ax.plot(t_plot, xp1,     color='black', lw=1.5, ls='-.',
         label='Particular $x_p=\\cos t\\ln|\\cos t|+t\\sin t$')
 
 # Numerical check
@@ -249,7 +260,7 @@ def ode1(t, y):
     return [y[1], -y[0] + 1/np.cos(t)]
 sol1 = solve_ivp(ode1, (0, 1.4), [1.0, 0.0], dense_output=True, max_step=0.005)
 t_dots = np.linspace(0, 1.4, 18)
-ax.plot(t_dots, sol1.sol(t_dots)[0], 'ro', markersize=5, label='Numerical check')
+ax.plot(t_dots, sol1.sol(t_dots)[0], 'o', color='0.35', markerfacecolor='white', markersize=5, label='Numerical check (solve_ivp)')
 
 ax.axvline(np.pi/2, color='gray', ls=':', lw=1.2, label=r'Singularity $t=\pi/2$')
 ax.axhline(0, color='k', lw=0.5)
@@ -324,14 +335,14 @@ xh2  = C1_2*np.exp(t_plot2) + C2_2*t_plot2*np.exp(t_plot2)   # e^t
 x2_full = xh2 + xp2
 
 fig, ax = plt.subplots(figsize=(8, 4.5))
-ax.plot(t_plot2, x2_full, color='steelblue', lw=2.5, label='Full solution $x(t)$')
-ax.plot(t_plot2, xh2,     color='darkorange', lw=1.8, ls='--', label='$x_h = e^t$ (with $C_1=1$, $C_2=0$)')
-ax.plot(t_plot2, xp2,     color='seagreen',   lw=1.8, ls='-.', label='$x_p = te^t(\\ln t-1)$')
+ax.plot(t_plot2, x2_full, **EXACT, label='Full solution $x(t)$')
+ax.plot(t_plot2, xh2,     color='0.45', lw=1.8, ls='--', label='$x_h = e^t$ (with $C_1=1$, $C_2=0$)')
+ax.plot(t_plot2, xp2,     color='black', lw=1.5, ls='-.', label='$x_p = te^t(\\ln t-1)$')
 
 def ode2(t, y): return [y[1], 2*y[1] - y[0] + np.exp(t)/t]
 sol2n = solve_ivp(ode2, (1.0, 2.8), [0.0, 0.0], dense_output=True, max_step=0.005)
 t_dots2 = np.linspace(1.0, 2.8, 18)
-ax.plot(t_dots2, sol2n.sol(t_dots2)[0], 'ro', markersize=5, label='Numerical check')
+ax.plot(t_dots2, sol2n.sol(t_dots2)[0], 'o', color='0.35', markerfacecolor='white', markersize=5, label='Numerical check (solve_ivp)')
 
 ax.axhline(0, color='k', lw=0.5)
 ax.set_xlabel('$t$'); ax.set_ylabel('$x(t)$')
@@ -409,9 +420,9 @@ xh3   = np.pi * t_plot3                        # C1=pi, C2=0
 x3_full = xh3 + xp3
 
 fig, ax = plt.subplots(figsize=(8, 4.5))
-ax.plot(t_plot3, x3_full, color='steelblue', lw=2.5, label='Full solution $x(t)$')
-ax.plot(t_plot3, xh3,     color='darkorange', lw=1.8, ls='--', label='$x_h = \\pi t$ (with $C_1=\\pi$, $C_2=0$)')
-ax.plot(t_plot3, xp3,     color='seagreen',   lw=1.8, ls='-.', label='$x_p = -t\\sin t$')
+ax.plot(t_plot3, x3_full, **EXACT, label='Full solution $x(t)$')
+ax.plot(t_plot3, xh3,     color='0.45', lw=1.8, ls='--', label='$x_h = \\pi t$ (with $C_1=\\pi$, $C_2=0$)')
+ax.plot(t_plot3, xp3,     color='black', lw=1.5, ls='-.', label='$x_p = -t\\sin t$')
 
 def ode3(t, y):
     return [y[1], (2*t*y[1] - 2*y[0] + t**3*np.sin(t))/t**2]
@@ -419,7 +430,7 @@ x0_3  = np.pi**2
 xp0_3 = 2*np.pi
 sol3n = solve_ivp(ode3, (np.pi, 3*np.pi), [x0_3, xp0_3], dense_output=True, max_step=0.01)
 t_dots3 = np.linspace(np.pi, 3*np.pi, 20)
-ax.plot(t_dots3, sol3n.sol(t_dots3)[0], 'ro', markersize=5, label='Numerical check')
+ax.plot(t_dots3, sol3n.sol(t_dots3)[0], 'o', color='0.35', markerfacecolor='white', markersize=5, label='Numerical check (solve_ivp)')
 
 ax.axhline(0, color='k', lw=0.5)
 ax.set_xlabel('$t$'); ax.set_ylabel('$x(t)$')
@@ -481,16 +492,16 @@ xh4   = C1_4*np.cos(t_plot4) + C2_4*np.sin(t_plot4)
 x4_full = xh4 + xp4
 
 fig, ax = plt.subplots(figsize=(8, 4.5))
-ax.plot(t_plot4, x4_full, color='steelblue', lw=2.5, label='Full solution $x(t)$')
-ax.plot(t_plot4, xh4,     color='darkorange', lw=1.8, ls='--',
+ax.plot(t_plot4, x4_full, **EXACT, label='Full solution $x(t)$')
+ax.plot(t_plot4, xh4,     color='0.45', lw=1.8, ls='--',
         label=f'$x_h = \\frac{{\\pi}}{{2}}\\cos t + \\frac{{\\pi}}{{2}}\\sin t$')
-ax.plot(t_plot4, xp4,     color='seagreen',   lw=1.8, ls='-.', label='$x_p=-t\\cos t+\\sin t\\ln|\\sin t|$')
+ax.plot(t_plot4, xp4,     color='black', lw=1.5, ls='-.', label='$x_p=-t\\cos t+\\sin t\\ln|\\sin t|$')
 
 def ode4(t, y):
     return [y[1], -y[0] + 1/np.sin(t)]
 sol4n = solve_ivp(ode4, (np.pi/2, np.pi-0.05), [np.pi/2, 0.0], dense_output=True, max_step=0.005)
 t_dots4 = np.linspace(np.pi/2, np.pi-0.08, 10)
-ax.plot(t_dots4, sol4n.sol(t_dots4)[0], 'ro', markersize=5, label='Numerical check')
+ax.plot(t_dots4, sol4n.sol(t_dots4)[0], 'o', color='0.35', markerfacecolor='white', markersize=5, label='Numerical check (solve_ivp)')
 
 ax.axhline(0, color='k', lw=0.5)
 ax.axvline(np.pi, color='gray', ls=':', lw=1.2, label=r'Singularity at $t=\pi$')
@@ -537,10 +548,112 @@ for label, ode in examples.items():
 
 | Example | Homog. solutions | $W$ | Forcing | Key feature |
 |---|---|:---:|---|---|
-| $x''+x=\sec t$ | $\cos t$, $\sin t$ | $1$ | Outside UC table | $x_p$ grows like $t\sin t$ |
+| $x''+x=\sec t$ | $\cos t$, $\sin t$ | $1$ | Outside UC table | $t\sin t$ and a log term in $x_p$ |
 | $x''-2x'+x=e^t/t$ | $e^t$, $te^t$ | $e^{2t}$ | Repeated eigenvalue + $1/t$ | $x_p$ grows like $te^t\ln t$ |
 | $t^2x''-2tx'+2x=t^3\sin t$ | $t$, $t^2$ | $t^2$ | Variable coefficients | Power-law homog. solutions |
 | $x''+x=\csc t$ | $\cos t$, $\sin t$ | $1$ | Outside UC table | Log term in $x_p$ |
+
+---
+
+## Forced Oscillations and Resonance {#sec-forced}
+
+Back to the spring-mass model of Notes 3.6, now with an outside push: a motor, a bumpy road, a child's legs on a swing. Model the push as a periodic force $F_0\cos(\Omega t)$, where $F_0$ (N) is its strength and $\Omega$ (rad/s) its **forcing frequency**. Newton's law gives
+
+$$
+m x'' + b x' + k x = F_0\cos(\Omega t)
+\quad\Longrightarrow\quad
+x'' + 2\gamma x' + \omega_0^2 x = \frac{F_0}{m}\cos(\Omega t),
+$$
+
+with $\gamma = b/(2m)$ and $\omega_0 = \sqrt{k/m}$ as before. Now there are **two** frequencies: the spring's own natural frequency $\omega_0$ and the push's frequency $\Omega$.
+
+::: {.check-box}
+**Units check.** $F_0/m$ is in $\mathrm{N/kg} = \mathrm{m/s^2}$, the units of $x''$. $\Omega t$ has no units, as it must inside cosine.
+:::
+
+### Transient and steady state
+
+The general solution is $x = x_h + x_p$. With damping ($\gamma > 0$), every homogeneous solution decays (Notes 4: all three damping cases decay), so $x_h$ is a **transient**: it carries the memory of the initial conditions and fades. What remains is $x_p$, the **steady state**. The forcing is a cosine, so undetermined coefficients (Notes 4) gives it: try $x_p = a\cos\Omega t + b\sin\Omega t$, substitute, and match the $\cos$ and $\sin$ terms:
+
+$$
+a = \frac{F_0}{m}\,\frac{\omega_0^2 - \Omega^2}{(\omega_0^2 - \Omega^2)^2 + 4\gamma^2\Omega^2},
+\qquad
+b = \frac{F_0}{m}\,\frac{2\gamma\Omega}{(\omega_0^2 - \Omega^2)^2 + 4\gamma^2\Omega^2}.
+$$
+
+The steady state oscillates at the **push's** frequency $\Omega$, not the spring's, with amplitude $A = \sqrt{a^2 + b^2}$:
+
+$$
+\boxed{A(\Omega) = \frac{F_0/m}{\sqrt{(\omega_0^2 - \Omega^2)^2 + 4\gamma^2\Omega^2}}.}
+$$
+
+### The amplitude response curve
+
+How the amplitude depends on $\Omega$ is easiest to see in dimensionless form (Notes 3.6). Measure the forcing frequency in units of the natural frequency, $r = \Omega/\omega_0$, and the amplitude in units of the **static stretch** $F_0/k$ (how far a steady force $F_0$ would stretch the spring). Dividing numerator and denominator by $\omega_0^2$ and using $\gamma/\omega_0 = \zeta$:
+
+$$
+\frac{A}{F_0/k} = \frac{1}{\sqrt{(1 - r^2)^2 + (2\zeta r)^2}}.
+$$
+
+Once again only the damping ratio $\zeta$ matters.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-response
+#| fig-cap: "Amplitude response of a damped spring pushed at frequency $\\Omega$, for five damping ratios. Small damping gives a tall, sharp peak near $\\Omega = \\omega_0$ (resonance); for $\\zeta = 1$ there is no peak."
+#| fig-alt: "Five curves of amplitude ratio against frequency ratio from 0 to 3. All start at 1. The lightly damped curves rise to tall peaks near frequency ratio 1, the tallest reaching about 10; the heavily damped curves decrease without a peak. All fall toward 0 for large frequency ratio."
+
+r = np.linspace(0, 3, 1200)
+styles = {0.05: ("black", "-"), 0.1: ("0.35", "--"), 0.25: ("0.2", ":"), 0.5: ("0.45", "-."), 1.0: ("black", (0, (8, 2, 1, 2, 1, 2)))}
+fig, ax = plt.subplots(figsize=(8, 4.2))
+for z, (col, ls) in styles.items():
+    ax.plot(r, 1 / np.sqrt((1 - r**2)**2 + (2 * z * r)**2), color=col, linestyle=ls, lw=1.8, label=f"$\\zeta = {z}$")
+ax.axvline(1, color="0.75", lw=0.8)
+ax.set_ylim(0, 11); ax.set_xlim(0, 3)
+ax.set_xlabel(r"Frequency ratio $r = \Omega/\omega_0$")
+ax.set_ylabel(r"Amplitude ratio $A/(F_0/k)$")
+ax.legend(fontsize=9)
+plt.show()
+```
+
+Reading the curve:
+
+- **Slow pushing** ($r \to 0$): $A \approx F_0/k$. The spring just follows the push, as if the force were steady.
+- **Fast pushing** ($r$ large): $A \to 0$. The mass cannot keep up; the push averages out.
+- **Pushing near the natural frequency** ($r \approx 1$): for small $\zeta$, a tall peak. Setting the derivative of the denominator to zero shows the peak is at $r = \sqrt{1 - 2\zeta^2}$ (for $\zeta < 1/\sqrt2$), with height $\dfrac{1}{2\zeta\sqrt{1 - \zeta^2}} \approx \dfrac{1}{2\zeta}$. This is **resonance**: with $\zeta = 0.05$ the mass swings about 10 times as far as the static stretch.
+- **No damping** ($\zeta = 0$) and $\Omega = \omega_0$: the formula blows up. That is Example 8 of Notes 4, $x'' + 4x = \cos 2t$, where $x_p = \tfrac14 t\sin 2t$ grows without bound. With $\Omega$ close to but not equal to $\omega_0$ and no damping, the motion shows **beats**: a fast oscillation whose size swells and shrinks slowly, like $\cos 2t - \cos 3t$ in the last Notes 4 exam-style problem.
+
+**Example 5 — A lightly damped spring.** A 1 kg mass, $k = 4$ N/m, $b = 0.4$ kg/s, pushed by $F_0 = 1$ N. Then $\omega_0 = 2$ rad/s, $\gamma = 0.2$/s, $\zeta = 0.1$, and $A(\Omega) = 1/\sqrt{(4 - \Omega^2)^2 + 0.16\,\Omega^2}$ m:
+
+| Forcing frequency $\Omega$ (rad/s) | 1 | 2 | 3 |
+|---|---|---|---|
+| Steady-state amplitude $A$ (m) | 0.33 | 1.25 | 0.19 |
+
+Pushing at the natural frequency gives almost four times the response of pushing at half of it, and five times the static stretch $F_0/k = 0.25$ m.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-forced-time
+#| fig-cap: "Example 5 started from rest, pushed at $\\Omega = 2$ rad/s (the natural frequency, solid) and at $\\Omega = 1$ rad/s (dashed). After the transient dies out (a few multiples of $1/\\gamma = 5$ s), each settles into a steady oscillation of amplitude $A(\\Omega)$ (dotted lines at $\\pm 1.25$ m and $\\pm 0.33$ m)."
+#| fig-alt: "Two oscillating curves starting at zero. The solid one grows over about 20 seconds to a steady amplitude of 1.25; the dashed one settles quickly to a small steady amplitude of 0.33. Dotted horizontal lines mark the two steady amplitudes."
+
+t_f = np.linspace(0, 40, 2000)
+fig, ax = plt.subplots(figsize=(8.5, 3.8))
+for Om, ls, col in [(2.0, "-", "black"), (1.0, "--", "0.4")]:
+    sol = solve_ivp(lambda t, y: [y[1], -0.4 * y[1] - 4 * y[0] + np.cos(Om * t)], (0, 40), [0, 0], t_eval=t_f, rtol=1e-9)
+    ax.plot(t_f, sol.y[0], color=col, linestyle=ls, lw=1.5, label=f"$\\Omega = {Om:g}$ rad/s")
+    A = 1 / np.sqrt((4 - Om**2)**2 + 0.16 * Om**2)
+    ax.axhline(A, **EQ_STYLE); ax.axhline(-A, **EQ_STYLE)
+ax.set_xlabel("Time $t$ (s)"); ax.set_ylabel("Displacement $x$ (m)")
+ax.legend(fontsize=9, loc="upper left")
+plt.show()
+```
+
+::: {.interpret-box}
+**What does this mean?** A system responds most strongly when it is pushed at its own natural rhythm, and how strongly is set by the damping ratio: the peak response is about $1/(2\zeta)$ times the static response. This is why you pump a swing in time with its swinging, why a washing machine shakes hardest as its spin passes through one particular speed, and why a radio (an RLC circuit with small $\zeta$) picks out one station's frequency. Engineers either keep machines from running near $\omega_0$ or add damping to flatten the peak: doubling $b$ doubles $\zeta$ and roughly halves the peak.
+:::
 
 ---
 
@@ -557,6 +670,69 @@ Always try undetermined coefficients first when applicable — it is faster and 
 
 ---
 
+## Exam-Style Problems {#sec-exam-style}
+
+::: {.exam-style}
+**Exam-style** · S2.5 · about 7 min
+
+Use variation of parameters to find a particular solution of $x'' - 2x' + x = \dfrac{e^t}{t^2}$ for $t > 0$, then write the general solution. (The homogeneous solutions are $e^t$ and $te^t$.)
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+$x_1 = e^t$, $x_2 = te^t$, $W = e^t(e^t + te^t) - te^t\,e^t = e^{2t}$, $g = \dfrac{e^t}{t^2}$.
+
+$u_1' = -\dfrac{x_2 g}{W} = -\dfrac{1}{t}$, so $u_1 = -\ln t$. $\quad u_2' = \dfrac{x_1 g}{W} = \dfrac{1}{t^2}$, so $u_2 = -\dfrac{1}{t}$.
+
+$x_p = -e^t\ln t - \dfrac1t\cdot te^t = -e^t\ln t - e^t$. The last term is a homogeneous solution, so it can be absorbed into $C_1e^t$:
+$$
+x_p = -e^t\ln t,
+\qquad
+x = C_1e^t + C_2te^t - e^t\ln t \quad (t > 0).
+$$
+(Undetermined coefficients cannot be used: $1/t^2$ is not in its table.)
+:::
+
+::: {.exam-style}
+**Exam-style** · S2.5 · about 7 min
+
+A 2 kg mass on a spring with $k = 50$ N/m and a damper with $b = 4$ kg/s is pushed by a force $10\cos(\Omega t)$ N. The steady-state amplitude is
+$$
+A(\Omega) = \frac{F_0/m}{\sqrt{(\omega_0^2 - \Omega^2)^2 + 4\gamma^2\Omega^2}}.
+$$
+
+(a) Find $\omega_0$, $\gamma$ and $\zeta$, with units.
+
+(b) Find the steady-state amplitude when $\Omega = 3$ rad/s and when $\Omega = 5$ rad/s.
+
+(c) What does this mean? Which forcing frequency should be avoided, and what would doubling the damper's strength $b$ do to the amplitude at $\Omega = 5$?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+**(a)** $\omega_0 = \sqrt{50/2} = 5$ rad/s, $\gamma = 4/(2\cdot 2) = 1$ 1/s, $\zeta = \gamma/\omega_0 = 0.2$.
+
+**(b)** $F_0/m = 5\ \mathrm{m/s^2}$. $A(3) = \dfrac{5}{\sqrt{(25 - 9)^2 + 4\cdot 9}} = \dfrac{5}{\sqrt{292}} \approx 0.29$ m. $\quad A(5) = \dfrac{5}{\sqrt{0 + 4\cdot 25}} = 0.5$ m.
+
+**(c)** Pushing near the natural frequency, about 5 rad/s, gives the largest response (the exact peak, at $\sqrt{\omega_0^2 - 2\gamma^2} = \sqrt{23} \approx 4.8$ rad/s, is about 0.51 m), so frequencies near 5 rad/s should be avoided. Doubling $b$ doubles $\gamma$ to 2, and then $A(5) = 5/\sqrt{4\cdot 4\cdot 25} = 0.25$ m: the amplitude at resonance is halved.
+:::
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+
+ts = sym.Symbol('t', real=True)
+ts = sym.Symbol('t', positive=True)
+xpv = -sym.exp(ts)*sym.log(ts)
+print("VoP exam-style:", sym.simplify(sym.diff(xpv, ts, 2) - 2*sym.diff(xpv, ts) + xpv - sym.exp(ts)/ts**2))
+Amp = lambda Om, w0, g, F: F / np.sqrt((w0**2 - Om**2)**2 + 4 * g**2 * Om**2)
+print("Example 5:", [round(Amp(O, 2, 0.2, 1), 3) for O in (1, 2, 3)])
+print("Forced exam-style:", round(Amp(3, 5, 1, 5), 3), Amp(5, 5, 1, 5), "| peak at", round(np.sqrt(23), 2), round(Amp(np.sqrt(23), 5, 1, 5), 3), "| b doubled:", Amp(5, 5, 2, 5))
+z, rr = sym.symbols("zeta r", positive=True)
+Dn = (1 - rr**2)**2 + (2*z*rr)**2
+print("peak r:", sym.solve(sym.diff(Dn, rr), rr), "| height:", sym.simplify(1/sym.sqrt(Dn.subs(rr, sym.sqrt(1 - 2*z**2)))))
+```
+
+---
+
 ## Summary
 
 ### Key Takeaways
@@ -568,19 +744,21 @@ Always try undetermined coefficients first when applicable — it is faster and 
 
 - The **Wronskian** $W=x_1 x_2'-x_2 x_1'$ is the key quantity — it must be non-zero on the interval (guaranteed by linear independence of $x_1$, $x_2$).
 
-- Forcing functions outside the UC table ($\sec t$, $\csc t$, $1/t$, $\ln t$, etc.) lead to **non-elementary integrals** — but SymPy handles them automatically.
+- Forcing functions outside the UC table ($\sec t$, $\csc t$, $1/t$, $\ln t$, etc.) lead to integrals that are often harder (logarithms of trigonometric functions, inverse tangents); SymPy can check them.
 
 - For **Euler equations**, the homogeneous solutions are powers $t^r$ rather than exponentials; variation of parameters proceeds identically once $x_1$, $x_2$ are found.
 
-These notes are also viewable as a slide deck presentation: [Open slides in full screen](https://math341diffeq.netlify.app/notes_05_slides.html){target="_blank"}
+- A damped spring pushed at frequency $\Omega$ settles into a **steady state** at the push's frequency, with amplitude $A(\Omega) = \dfrac{F_0/m}{\sqrt{(\omega_0^2 - \Omega^2)^2 + 4\gamma^2\Omega^2}}$. When $\zeta$ is small the response peaks sharply near $\Omega = \omega_0$ (**resonance**), with height about $1/(2\zeta)$ times the static stretch.
+
+These notes are also viewable as a slide deck presentation: [Open slides in full screen](notes_05_slides.qmd){target="_blank"}
 
 ::: {.callout-tip}
 ## Looking Ahead
-With the method of variation of parameters, we now have a complete toolkit for second-order linear ODEs — constant or variable coefficients, any continuous forcing.  The next major step is to reframe everything in **matrix language**: a second-order ODE $x'' + px' + qx = 0$ is equivalent to the first-order system $\mathbf{y}' = A\mathbf{y}$, and the homogeneous solutions $x_1$, $x_2$ become columns of the **fundamental matrix**.  The Wronskian becomes the determinant of that matrix, Abel's identity becomes Liouville's theorem, and variation of parameters extends naturally to systems of any size.  This unification is the subject of Chapter 3 of @logan2015first.
+With the method of variation of parameters, we now have a complete toolkit for second-order linear ODEs — constant or variable coefficients, any continuous forcing.  The next major step is to reframe everything in **matrix language**: a second-order ODE $x'' + px' + qx = 0$ is equivalent to the first-order system $\mathbf{y}' = A\mathbf{y}$, and the homogeneous solutions $x_1$, $x_2$ become columns of the **fundamental matrix**.  The Wronskian becomes the determinant of that matrix, Abel's identity becomes Liouville's theorem, and variation of parameters extends naturally to systems of any size.  This unification is the subject of Notes 9 and 10 (Chapter 4 of @logan2015first).
 :::
 
 ::: {.callout-note}
-**Next:** Introduction to Laplace transforms — Logan §3.1.
+**Next:** Notes 6, the Laplace transform: a third way to solve forced equations, built for forcing that switches on and off.
 :::
 
 ---

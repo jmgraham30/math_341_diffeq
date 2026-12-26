@@ -2,10 +2,12 @@
 title: "One-Dimensional Dynamical Systems"
 subtitle: "MATH 341 — Notes 3"
 author: "University of Scranton"
-date: today
+date: 2027-02-08
+date-format: "[Week of] MMM D [(continues the following week)]"
 format:
   revealjs:
     theme: moon
+    css: slides.css
     slide-number: true
     smaller: true
     scrollable: true
@@ -31,9 +33,8 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
 from IPython.display import Math, display
-mpl.rcParams['figure.dpi'] = 150
-mpl.rcParams['axes.spines.top'] = False
-mpl.rcParams['axes.spines.right'] = False
+from styles.diffeq_plot import use_style
+use_style()
 ```
 
 
@@ -123,6 +124,14 @@ Equilibria are the **zeros of $f$** — where the slope field is horizontal.
 | Both point **away** from $x^*$ | Unstable |
 | One toward, one away | Semi-stable |
 
+
+## Sketching checklist
+
+1. **Equilibria:** solve $f(x) = 0$; draw the lines $x = x^*$.
+2. **Signs:** one test point per interval; up arrow where $f > 0$, down where $f < 0$.
+3. **Classify:** arrows in from both sides: stable; out on both sides: unstable; mixed: semi-stable.
+4. **Curves:** never cross equilibrium lines; rise or fall by the arrow; flatten near equilibria.
+5. **Concavity:** inflection points at critical points of $f$ (e.g. $x = K/2$).
 
 ## Stability Definitions
 
@@ -219,7 +228,7 @@ t_eval = np.linspace(0, 8, 300)
 f_ode  = lambda t, x: [r_val*x[0]*(1-x[0]/K_val)]
 for x0, color in zip([0.3,1.0,2.0,3.0,6.0,8.0], plt.cm.viridis(np.linspace(0.1,0.9,6))):
     sol = solve_ivp(f_ode, (0,8), [x0], t_eval=t_eval, max_step=0.05)
-    ax_t.plot(sol.t, sol.y[0], color=color, lw=1.8, label=f'$x_0={x0}$')
+    ax_t.plot(sol.t, sol.y[0], lw=1.8, label=f'$x_0={x0}$')
 ax_t.axhline(K_val, color='seagreen', ls='--', lw=1.5)
 ax_t.axhline(0,     color='crimson',  ls='--', lw=1.0)
 ax_t.set_xlabel('$t$'); ax_t.set_ylabel('$x(t)$'); ax_t.legend(fontsize=6, ncol=2)
@@ -267,12 +276,46 @@ ax2.set_xlim(-1.8,1.8); ax2.set_ylim(-0.5,0.5); ax2.set_yticks([]); ax2.set_xlab
 f_ode2 = lambda t, x: [x[0]**3-x[0]]
 for x0, color in zip([-1.3,-0.8,-0.3,0.3,0.8,1.3], plt.cm.coolwarm(np.linspace(0.05,0.95,6))):
     sol = solve_ivp(f_ode2,(0,3),[x0],t_eval=np.linspace(0,3,300),max_step=0.01,events=lambda t,y:abs(y[0])-8)
-    axes[2].plot(sol.t, np.clip(sol.y[0],-4,4), color=color, lw=1.8, label=f'$x_0={x0}$')
+    axes[2].plot(sol.t, np.clip(sol.y[0],-4,4), lw=1.8, label=f'$x_0={x0}$')
 for xe in [-1,0,1]: axes[2].axhline(xe,ls='--',lw=1.2,color='crimson' if xe!=0 else 'seagreen')
 axes[2].set_xlabel('$t$'); axes[2].set_ylabel('$x(t)$'); axes[2].set_title('Solutions'); axes[2].legend(fontsize=6); axes[2].set_ylim(-3,3)
 plt.suptitle(r"$x'=x^3-x$",fontsize=11); plt.tight_layout(); plt.show()
 ```
 
+
+## Exam-style problem
+
+::: {.exam-style}
+**Exam-style** · S1.5 · about 6 min
+
+$x' = x(x - 2)(x - 4)$.
+
+(a) Find the equilibria.
+
+(b) Draw the phase line; classify each equilibrium.
+
+(c) Sketch the solutions with $x(0) = 1, 3, 5$; give $\lim_{t\to\infty} x(t)$ for the first two.
+:::
+
+## Harvesting a fish population
+
+$$x' = 0.5\,x\left(1 - \frac{x}{4}\right) - h \qquad (x: \text{thousand fish}, \ t: \text{yr}, \ h: \text{thousand fish/yr})$$
+
+::: {.check-box}
+**Units check.** Every term is in thousand fish per year.
+:::
+
+## Exam-style problem
+
+::: {.exam-style}
+**Exam-style** · S1.5 · about 7 min
+
+Harvesting model with $h = 0.375$.
+
+(a) Find the equilibria. (b) Phase line and classification.
+
+(c) What does this mean? What happens to populations starting at $0.5$, $2$ and $5$ thousand fish?
+:::
 
 # Linearization {background-color="#2c3e50"}
 
@@ -346,7 +389,7 @@ axes[0].set_xlabel('$x$'); axes[0].set_ylabel('$f(x)$'); axes[0].set_title(r"$f(
 f_ode_nh = lambda t, x: [x[0]**2]
 for x0, color in zip([-1.2,-0.7,-0.3,0.3,0.7,1.2], plt.cm.RdBu(np.linspace(0.05,0.95,6))):
     sol = solve_ivp(f_ode_nh,(0,1.8),[x0],t_eval=np.linspace(0,1.8,300),max_step=0.005,events=lambda t,y:abs(y[0])-8)
-    axes[1].plot(sol.t, np.clip(sol.y[0],-5,5), color=color, lw=1.8, label=f'$x_0={x0}$')
+    axes[1].plot(sol.t, np.clip(sol.y[0],-5,5), lw=1.8, label=f'$x_0={x0}$')
 axes[1].axhline(0, color='k', ls='--', lw=1.5); axes[1].set_xlabel('$t$'); axes[1].set_ylabel('$x(t)$')
 axes[1].set_title('Semi-stable: below approaches 0, above blows up'); axes[1].legend(fontsize=6, ncol=2); axes[1].set_ylim(-4,4)
 plt.tight_layout(); plt.show()
@@ -380,6 +423,17 @@ A value $r=r_c$ is a **bifurcation point** if the number or stability of equilib
 Three classical bifurcations: **saddle-node**, **transcritical**, **pitchfork**.
 
 
+## Sketching a bifurcation diagram
+
+1. Solve $f(x; r) = 0$ for $x^*(r)$; plot in the $r$–$x$ plane.
+2. Stability of each branch: sign of $\partial f/\partial x$, or phase lines at a few $r$.
+3. Stable solid, unstable dashed.
+4. Mark $r_c$; say what changes for the system.
+
+::: {.callout-note}
+Spring 2027: taught after Exam 1, assessed on Exam 2 (S2.1).
+:::
+
 # Saddle-Node Bifurcation {background-color="#1a5276"}
 
 ## Saddle-Node: $x'=r-x^2$
@@ -411,13 +465,13 @@ A stable and unstable equilibrium **collide and annihilate** as $r$ decreases th
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
 x_arr = np.linspace(-2.2, 2.2, 400)
 for r_val, color, lbl in zip([-0.5, 0, 1.0], ['crimson','darkorange','steelblue'], ['$r=-0.5$','$r=0$','$r=1$']):
-    axes[0].plot(x_arr, r_val - x_arr**2, color=color, lw=2, label=lbl)
+    axes[0].plot(x_arr, r_val - x_arr**2, lw=2, label=lbl)
 axes[0].axhline(0, color='k', lw=0.8)
 axes[0].set_xlabel('$x$'); axes[0].set_ylabel('$f(x)=r-x^2$')
 axes[0].set_title('$f(x)$ for three values of $r$'); axes[0].legend(fontsize=9); axes[0].set_ylim(-2,2)
 
 r_bif = np.linspace(-0.05, 2.5, 400); r_pos = r_bif[r_bif>=0]
-axes[1].plot(r_pos,  np.sqrt(r_pos), color='steelblue', lw=2.5, label='Stable')
+axes[1].plot(r_pos,  np.sqrt(r_pos), color='steelblue', linestyle='-', lw=2.5, label='Stable')
 axes[1].plot(r_pos, -np.sqrt(r_pos), color='crimson',   lw=2.5, ls='--', label='Unstable')
 axes[1].plot(0, 0, 'ko', markersize=8, zorder=5, label='Bifurcation $r=0$')
 axes[1].axvline(0, color='k', lw=0.5, ls=':'); axes[1].axhline(0, color='k', lw=0.5)
@@ -460,16 +514,16 @@ fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
 x_arr = np.linspace(-1.5, 3.0, 400)
 for r_val, color, lbl in zip([-0.8, 0.0, 1.2], ['crimson','darkorange','steelblue'],
                                ['$r=-0.8$','$r=0$','$r=1.2$']):
-    axes[0].plot(x_arr, r_val*x_arr - x_arr**2, color=color, lw=2, label=lbl)
+    axes[0].plot(x_arr, r_val*x_arr - x_arr**2, lw=2, label=lbl)
 axes[0].axhline(0, color='k', lw=0.8)
 axes[0].set_xlabel('$x$'); axes[0].set_ylabel('$f(x)=rx-x^2$')
 axes[0].set_title('$f(x)$ for several $r$'); axes[0].legend(fontsize=9); axes[0].set_ylim(-2,1)
 
 r_bif = np.linspace(-1.5, 2.5, 400)
-axes[1].plot(r_bif[r_bif<=0], np.zeros(np.sum(r_bif<=0)), color='steelblue', lw=2.5, label='$x^*=0$ stable')
+axes[1].plot(r_bif[r_bif<=0], np.zeros(np.sum(r_bif<=0)), color='steelblue', linestyle='-', lw=2.5, label='$x^*=0$ stable')
 axes[1].plot(r_bif[r_bif>=0], np.zeros(np.sum(r_bif>=0)), color='steelblue', lw=2.5, ls='--', label='$x^*=0$ unstable')
 axes[1].plot(r_bif[r_bif<=0], r_bif[r_bif<=0], color='crimson', lw=2.5, ls='--', label='$x^*=r$ unstable')
-axes[1].plot(r_bif[r_bif>=0], r_bif[r_bif>=0], color='crimson', lw=2.5, label='$x^*=r$ stable')
+axes[1].plot(r_bif[r_bif>=0], r_bif[r_bif>=0], color='crimson', linestyle='-', lw=2.5, label='$x^*=r$ stable')
 axes[1].plot(0, 0, 'ko', markersize=8, zorder=5, label='Bifurcation $r=0$')
 axes[1].axvline(0, color='k', lw=0.5, ls=':'); axes[1].axhline(0, color='k', lw=0.5)
 axes[1].set_xlabel('$r$'); axes[1].set_ylabel('$x^*$')
@@ -499,7 +553,7 @@ As $r$ increases through zero, the origin **loses stability** and **two new symm
 ::: {.callout-tip}
 ## Supercritical vs. Subcritical
 - **Supercritical** $x'=rx-x^3$: smooth "soft" transition — new stable states appear gradually.
-- **Subcritical** $x'=rx+x^3$: "hard" dangerous transition — all equilibria disappear at once.
+- **Subcritical** $x'=rx+x^3$: "hard" dangerous transition — the unstable pair merges into the origin, which becomes unstable.
 :::
 
 
@@ -590,9 +644,9 @@ plt.tight_layout(); plt.show()
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
 r_bif = np.linspace(-1.5, 3.0, 400); r_pos = r_bif[r_bif>=0]
-axes[0].plot(r_bif[r_bif<=0], np.zeros(np.sum(r_bif<=0)), color='steelblue', lw=2.5, label='$x^*=0$ stable')
+axes[0].plot(r_bif[r_bif<=0], np.zeros(np.sum(r_bif<=0)), color='steelblue', linestyle='-', lw=2.5, label='$x^*=0$ stable')
 axes[0].plot(r_bif[r_bif>=0], np.zeros(np.sum(r_bif>=0)), color='steelblue', lw=2.5, ls='--', label='$x^*=0$ unstable')
-axes[0].plot(r_pos,  np.sqrt(r_pos), color='crimson', lw=2.5, label=r'$x^*=\pm\sqrt{r}$ stable')
+axes[0].plot(r_pos,  np.sqrt(r_pos), color='crimson', linestyle='-', lw=2.5, label=r'$x^*=\pm\sqrt{r}$ stable')
 axes[0].plot(r_pos, -np.sqrt(r_pos), color='crimson', lw=2.5)
 axes[0].plot(0, 0, 'ko', markersize=8, zorder=5)
 axes[0].axvline(0, color='k', lw=0.5, ls=':'); axes[0].axhline(0, color='k', lw=0.5)
@@ -605,7 +659,7 @@ t_eval = np.linspace(0, 6, 300)
 for x0, color in zip([-2.5,-1.5,-0.5,0.3,0.5,1.5,2.5,-0.1],
                       plt.cm.RdYlBu(np.linspace(0.05,0.95,8))):
     sol = solve_ivp(f_pf,(0,6),[x0],t_eval=t_eval,max_step=0.02)
-    axes[1].plot(sol.t, sol.y[0], color=color, lw=1.5, label=f'$x_0={x0}$')
+    axes[1].plot(sol.t, sol.y[0], lw=1.5, label=f'$x_0={x0}$')
 axes[1].axhline( xe_s, color='crimson',  ls='--', lw=1.5, label=f'$x^*=+{xe_s:.2f}$')
 axes[1].axhline(-xe_s, color='crimson',  ls='--', lw=1.5)
 axes[1].axhline(0,     color='steelblue', ls='--', lw=1.0)
@@ -627,7 +681,7 @@ fig, axes = plt.subplots(1, 3, figsize=(12, 3.3))
 
 # Saddle-node
 r = np.linspace(-0.2, 2.0, 300); r_pos = r[r>=0]
-axes[0].plot(r_pos,  np.sqrt(r_pos), color='steelblue', lw=2.5, label='Stable')
+axes[0].plot(r_pos,  np.sqrt(r_pos), color='steelblue', linestyle='-', lw=2.5, label='Stable')
 axes[0].plot(r_pos, -np.sqrt(r_pos), color='crimson',   lw=2.5, ls='--', label='Unstable')
 axes[0].plot(0, 0, 'ko', markersize=7)
 axes[0].axvline(0, color='k', lw=0.5, ls=':'); axes[0].axhline(0, color='k', lw=0.5)
@@ -650,7 +704,7 @@ r3 = np.linspace(-1.5, 2.5, 300); r3_pos = r3[r3>=0]
 axes[2].plot(r3[r3<=0], np.zeros(np.sum(r3<=0)), color='steelblue', lw=2.5)
 axes[2].plot(r3[r3>=0], np.zeros(np.sum(r3>=0)), color='steelblue', lw=2.5, ls='--')
 axes[2].plot(r3_pos,  np.sqrt(r3_pos), color='crimson', lw=2.5)
-axes[2].plot(r3_pos, -np.sqrt(r3_pos), color='crimson', lw=2.5, label='Stable')
+axes[2].plot(r3_pos, -np.sqrt(r3_pos), color='crimson', linestyle='-', lw=2.5, label='Stable')
 axes[2].plot(0, 0, 'ko', markersize=7)
 axes[2].axvline(0, color='k', lw=0.5, ls=':'); axes[2].axhline(0, color='k', lw=0.5)
 axes[2].set_xlabel('$r$'); axes[2].set_ylabel('$x^*$')
@@ -666,6 +720,30 @@ plt.tight_layout(); plt.show()
 | **Transcritical** | Two equilibria exchange stability |
 | **Pitchfork** | Origin loses stability; symmetric pair born **(supercritical)** or unstable pair annihilates origin **(subcritical — dangerous)** |
 
+
+## Exam-style problem
+
+::: {.exam-style}
+**Exam-style** · S2.1 · about 7 min
+
+Harvesting: $x' = 0.5x(1 - x/4) - h$.
+
+(a) Equilibria as functions of $h \ge 0$; the value $h_c$ where they merge.
+
+(b) Bifurcation diagram ($h$ horizontal), stable solid, unstable dashed. Which type?
+
+(c) What does this mean? What happens if the harvest rate exceeds $h_c$? (Units!)
+:::
+
+## Exam-style problem
+
+::: {.exam-style}
+**Exam-style** · S2.1 · about 7 min
+
+A disease people can catch again: infected fraction $I$, $t$ in days, $I' = \beta I(1 - I) - 0.2\,I$ (recovery rate 0.2/day, spread rate $\beta > 0$ per day).
+
+(a) Equilibria as functions of $\beta$, with stability. (b) Bifurcation diagram ($0 \le I^* \le 1$): where, and what type? (c) What does this mean? When does the disease die out; long-run infected fraction if $\beta = 0.5$/day?
+:::
 
 # Application: Spruce Budworm {background-color="#1a5276"}
 
@@ -704,7 +782,7 @@ for r_val, color, lbl in zip([0.3, r_bw, 0.85],
                                ['$r=0.30$ (one eq.)', f'$r={r_bw}$ (bistable)', '$r=0.85$ (outbreak)']):
     growth = r_val * x_arr * (1 - x_arr/K_bw)
     fvals = growth - pred
-    axes[0].plot(x_arr, fvals, color=color, lw=2, label=lbl)
+    axes[0].plot(x_arr, fvals, lw=2, label=lbl)
     if r_val == r_bw:
         # mark the three positive equilibria so bistability is visible, not just implied
         roots_x = np.linspace(0.01, 12, 200000)
@@ -722,7 +800,7 @@ t_eval = np.linspace(0, 40, 600)
 for x0, color in zip([0.3, 0.8, 1.5, 3.0, 5.0, 7.0, 9.0, 11.0],
                      plt.cm.viridis(np.linspace(0.1, 0.9, 8))):
     sol = solve_ivp(f_bw, (0, 40), [x0], t_eval=t_eval, max_step=0.05)
-    axes[1].plot(sol.t, sol.y[0], color=color, lw=1.8, label=f'$x_0={x0}$')
+    axes[1].plot(sol.t, sol.y[0], lw=1.8, label=f'$x_0={x0}$')
 axes[1].set_xlabel('$t$'); axes[1].set_ylabel('$x(t)$')
 axes[1].set_title(f'Bistable solutions ($r={r_bw}$, $K={K_bw}$)')
 axes[1].legend(fontsize=7, ncol=2)
@@ -758,11 +836,11 @@ The two stable states are clearly visible: initial populations below the unstabl
 . . .
 
 ::: {.callout-tip}
-**Next:** These ideas extend to **systems** of ODEs in 2D. The phase line becomes the phase plane, $f'(x^*)$ becomes the Jacobian matrix, and the pitchfork becomes the Hopf bifurcation — Chapter 3 of @logan2015first.
+**Next:** Notes 3.5, existence and uniqueness; then Notes 3.6, second-order models. Later (Notes 9-13), these ideas extend to **systems**: the phase line becomes the phase plane and $f'(x^*)$ becomes the Jacobian matrix.
 :::
 
 ::: {.callout-note}
-**Next:** Second-order linear equations — Logan §2.2.
+**Next:** Notes 3.5 (existence and uniqueness), then Notes 3.6 (second-order models).
 :::
 
 

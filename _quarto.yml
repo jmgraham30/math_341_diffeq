@@ -1,11 +1,15 @@
 project:
   type: website
+  render:            # labs in notebooks/ are opened in Colab, never rendered or executed by Quarto (R10.1)
+    - "*.qmd"
+    - "!notebooks/"
   resources:
     - apps/phaseplane.html
     - apps/numerical.html
     - apps/slopefield.html
     - apps/lorenz.html
     - apps/oscillator.html
+    - downloads/*
   
 execute:
   jupyter: diffeq_py
@@ -18,6 +22,8 @@ website:
     left:
       - href: index.qmd
         text: "Syllabus"
+      - href: calendar.qmd
+        text: "Calendar"
       - text: "Notes"
         href: notes.qmd
       - text: "Examples"
@@ -40,10 +46,16 @@ website:
         href: reviews.qmd
       - text: "Resources"
         menu:
+          - text: "Computing Labs"
+            href: labs.qmd
           - text: "Python Reference"
             href: py_tutorial.qmd
           - text: "Study Tips"
             href: study_tips.qmd
+          - text: "Key Examples"
+            href: key_examples.qmd
+          - text: "Videos"
+            href: videos.qmd
           - text: "Glossary"
             href: glossary.qmd
           - text: "Calc Review"
@@ -60,7 +72,10 @@ website:
         - notes.qmd
         - notes_01.qmd
         - notes_02.qmd
+        - notes_02_r01.qmd
         - notes_03.qmd
+        - notes_03_r01.qmd
+        - notes_03_r02.qmd
         - notes_04.qmd
         - notes_05.qmd
         - notes_06.qmd
@@ -70,8 +85,8 @@ website:
         - notes_10.qmd
         - notes_11.qmd
         - notes_12.qmd
+        - notes_12_r01.qmd
         - notes_13.qmd
-        - notes_14.qmd
     - title: "Examples"
       style: "docked"
       background: light
@@ -79,6 +94,7 @@ website:
         - examples.qmd
         - examples_01.qmd
         - examples_02.qmd
+        - examples_02_r01.qmd
         - examples_03.qmd
         - examples_04.qmd
         - examples_05.qmd
@@ -99,11 +115,13 @@ website:
         - topics_04.qmd
         - topics_05.qmd
         - topics_06.qmd
+        - topics_06_r01.qmd
         - topics_07.qmd
         - topics_08.qmd
         - topics_09.qmd
         - topics_10.qmd
         - topics_11.qmd
+        - topics_11_r01.qmd
         - topics_12.qmd
     - title: "Reviews"
       style: "docked"
@@ -112,7 +130,10 @@ website:
         - reviews.qmd
         - review_01.qmd
         - review_02.qmd
+        - laplace_summary.qmd
         - review_03.qmd
+        - systems_summary.qmd
+        - review_04.qmd
 
 format:
   html:
@@ -121,4 +142,6 @@ format:
       dark: cyborg
     css: styles.css
     toc: true
-  ipynb: default
+  ipynb:
+    filters:
+      - tools/ipynb_absolute_links.lua   # Colab copies of pages: relative links -> live-site addresses

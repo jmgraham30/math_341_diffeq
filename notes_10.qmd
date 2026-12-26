@@ -1,13 +1,15 @@
 ---
 title: "Notes 10"
-subtitle: "The Eigenvalue Problem and Solving Linear Systems"
+subtitle: "Solving Linear Systems with Eigenvalues"
+date: 2027-04-12
+date-format: "[Week of] MMM D [(continues the following week)]"
+language: {title-block-published: "Taught"}
 jupyter: diffeq_py
 bibliography: diffeq_bib.bib
 execute:
   warning: false
   error: false
 ---
-
 ```{python}
 #| code-fold: true
 #| code-summary: "Show the code"
@@ -18,810 +20,452 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
 from IPython.display import Math, display
-mpl.rcParams['figure.dpi'] = 150
-mpl.rcParams['axes.spines.top'] = False
-mpl.rcParams['axes.spines.right'] = False
+try:
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX, EQ_STYLE
+except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
+    import os, urllib.request
+    os.makedirs("styles", exist_ok=True)
+    for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX, EQ_STYLE
+use_style()
+lam = sym.Symbol('lambda')
+
+def portrait(ax, A, lim=3.0, starts=None, t_back=-3, t_fwd=3, eig_lines=True):
+    """Phase portrait of x' = Ax: gray arrows, orbits (thin black), eigenvector lines (dotted)."""
+    A = np.asarray(A, dtype=float)
+    xx, yy = np.meshgrid(np.linspace(-lim, lim, 17), np.linspace(-lim, lim, 17))
+    u, v = A[0, 0]*xx + A[0, 1]*yy, A[1, 0]*xx + A[1, 1]*yy
+    n = np.hypot(u, v) + 1e-12
+    ax.quiver(xx, yy, u/n, v/n, color="0.7", angles="xy", width=0.003, scale=30)
+    if starts is None:
+        th = np.linspace(0, 2*np.pi, 13)[:-1]
+        starts = [(0.9*lim*np.cos(a), 0.9*lim*np.sin(a)) for a in th]
+    for z0 in starts:
+        for t1 in (t_back, t_fwd):
+            sl = solve_ivp(lambda t, z: A @ z, (0, t1), z0, max_step=0.02, rtol=1e-8)
+            keep = np.all(np.abs(sl.y) < 1.5*lim, axis=0)
+            ax.plot(sl.y[0][keep], sl.y[1][keep], color="black", linestyle="-", lw=0.9)
+    if eig_lines:
+        vals, vecs = np.linalg.eig(A)
+        if np.all(np.isreal(vals)):
+            for k in range(2):
+                w = np.real(vecs[:, k])
+                ax.plot([-2*lim*w[0], 2*lim*w[0]], [-2*lim*w[1], 2*lim*w[1]], **EQ_STYLE)
+    ax.plot(0, 0, "o", color="black", markersize=5)
+    ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim); ax.set_aspect("equal")
+    ax.set_xlabel("$x$"); ax.set_ylabel("$y$")
 ```
 
 ::: {.callout-note}
-**Estimated reading time:** 80–100 minutes
+**Estimated reading time:** 70–90 minutes (three class days and a worked-problems session)
 :::
 
 ## Goals
 
-In this section, we will:
+1. Build the **general solution** of $\mathbf{x}' = A\mathbf{x}$ from eigenpairs, and solve **initial value problems** by finding the constants (a $2\times2$ linear system, as in Notes 9).
 
-1. Motivate the **eigenvalue ansatz** $\mathbf{x} = \mathbf{v}e^{\lambda t}$ by observing that exponential solutions cancel cleanly in the system $\mathbf{x}' = A\mathbf{x}$.
+2. Handle all three cases: **real distinct** eigenvalues, **complex** eigenvalues (real-valued solutions from one complex eigenpair), and a **repeated** eigenvalue (a second solution from a generalized eigenvector).
 
-2. Define **eigenvalues**, **eigenvectors**, and **eigenpairs** of a $2\times 2$ matrix $A$, and connect each eigenpair to a solution of $\mathbf{x}' = A\mathbf{x}$.
-
-3. Solve the **algebraic eigenvalue problem** via the characteristic equation $\lambda^2 - (\text{tr}\,A)\lambda + \det A = 0$ and the system $(A - \lambda I)\mathbf{v} = \mathbf{0}$.
-
-4. Classify and solve linear systems for the three cases of eigenvalues: **real and unequal**, **complex conjugates**, and **real and equal** (including the deficient case).
-
-5. Interpret each case geometrically through the **phase plane**, identifying saddle points, stable and unstable nodes, spiral points, and centers.
-
-6. Demonstrate the use of SymPy and `solve_ivp` to compute eigenpairs, write general solutions, and plot phase portraits.
+3. Read the **long-run behavior** of solutions from the eigenvalues, and **interpret** solutions of models in context, with units.
 
 ::: {.callout-note}
-This material corresponds to **Sections 4.3 and 4.4** of [@logan2015first].
+This material corresponds to **Section 4.4** of [@logan2015first]. The eigenvalue problem itself (Section 4.3) is in [Notes 9](notes_09.qmd). Drawing and classifying phase portraits (saddles, nodes, spirals, centers) is [Notes 11](notes_11.qmd); here the phase-plane pictures only illustrate the solutions.
 :::
 
 ---
 
-## Section 4.3 — The Eigenvalue Problem
+## Recap: The Eigenvalue Problem (Notes 9) {#sec-recap}
 
-### Motivation: Exponential Solutions
+[Notes 9](notes_09.qmd#sec-eigen) introduced eigenvalues and eigenvectors; here is what we use from it.
 
-We wish to solve the two-dimensional linear system
-
+- Trying $\mathbf{x}(t) = e^{\lambda t}\mathbf{v}$ in $\mathbf{x}' = A\mathbf{x}$ gives a solution exactly when $A\mathbf{v} = \lambda\mathbf{v}$ with $\mathbf{v} \neq \mathbf{0}$: **each eigenpair gives a solution.**
+- The eigenvalues solve the characteristic equation
 $$
-\mathbf{x}' = A\mathbf{x}, \tag{4.26}
+\lambda^2 - (\operatorname{tr}A)\,\lambda + \det A = 0,
 $$
+and each eigenvector solves $(A - \lambda I)\mathbf{v} = \mathbf{0}$ (one row is enough); check $A\mathbf{v} = \lambda\mathbf{v}$.
+- Any nonzero multiple of an eigenvector is again an eigenvector.
+- **Eigenvectors for unequal eigenvalues are independent.** (If $\mathbf{v}_2 = c\mathbf{v}_1$, applying $A$ gives $\lambda_2 c\mathbf{v}_1 = \lambda_1 c\mathbf{v}_1$, so $c(\lambda_1 - \lambda_2)\mathbf{v}_1 = \mathbf{0}$, impossible when $\lambda_1 \neq \lambda_2$.)
 
-where $A$ is a constant $2\times 2$ matrix and $\mathbf{x}(t) = (x(t),\, y(t))^T$. From our experience with scalar constant-coefficient ODEs, a solution $x(t)$, $y(t)$ and its derivatives must have the **same form** if all terms are to cancel when substituted into the equation. Exponential functions satisfy this criterion. We therefore attempt a solution of the form
+Two eigenvalue problems used below, worked as in Notes 9:
 
-$$
-\mathbf{x} = \mathbf{v}e^{\lambda t}, \tag{4.27}
-$$
+**Example 4.27 (real, unequal).** $A = \begin{pmatrix} 1 & 1 \\ 4 & 1 \end{pmatrix}$: $\operatorname{tr}A = 2$, $\det A = -3$, so $\lambda^2 - 2\lambda - 3 = (\lambda + 1)(\lambda - 3) = 0$. For $\lambda_1 = -1$, row 1 of $A + I$ gives $2v_1 + v_2 = 0$, so $\mathbf{v}_1 = (1, -2)$; for $\lambda_2 = 3$, row 1 of $A - 3I$ gives $-2v_1 + v_2 = 0$, so $\mathbf{v}_2 = (1, 2)$.
 
-where $\lambda$ is a constant scalar and $\mathbf{v}$ is a nonzero constant vector, both to be determined. Substituting $\mathbf{x} = \mathbf{v}e^{\lambda t}$ and $\mathbf{x}' = \lambda \mathbf{v}e^{\lambda t}$ into (4.26) gives
-
-$$
-\lambda \mathbf{v}e^{\lambda t} = A(\mathbf{v}e^{\lambda t}),
-$$
-
-and since $e^{\lambda t} \neq 0$ we may cancel it to obtain the purely algebraic condition
-
-$$
-A\mathbf{v} = \lambda\mathbf{v}. \tag{4.28}
-$$
-
-Therefore, if some $\lambda$ and $\mathbf{v}$ can be found satisfying (4.28), then $\mathbf{x}(t) = \mathbf{v}e^{\lambda t}$ is a solution of (4.26). We have reduced a differential equations problem to an algebraic one.
-
----
-
-### Eigenvalues, Eigenvectors, and Eigenpairs
-
-::: {.callout-important}
-## Remark 4.26 — Eigenvalue Problem
-A nonzero constant vector $\mathbf{v}$ is an **eigenvector** of $A$ if $A\mathbf{v} = \lambda\mathbf{v}$ for some scalar $\lambda$. The scalar $\lambda$ is called an **eigenvalue** of $A$. The pair $\lambda,\,\mathbf{v}$ is called an **eigenpair**. Every eigenpair of $A$ gives a solution $\mathbf{x}(t) = \mathbf{v}e^{\lambda t}$ of $\mathbf{x}' = A\mathbf{x}$.
-:::
-
-Geometrically, the eigenvalue problem (4.28) says: the matrix $A$ represents a linear transformation acting on vectors; an eigenvector is a special vector that $A$ transforms to a **scalar multiple of itself** — that multiple being the eigenvalue $\lambda$.
-
----
-
-### Solving the Eigenvalue Problem
-
-We rewrite $A\mathbf{v} = \lambda\mathbf{v}$ as a homogeneous linear system:
-
-$$
-(A - \lambda I)\mathbf{v} = \mathbf{0}. \tag{4.29}
-$$
-
-This system has nontrivial solutions if and only if the determinant of the coefficient matrix is zero:
-
-$$
-\det(A - \lambda I) = 0. \tag{4.30}
-$$
-
-Written out explicitly for $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$, equation (4.30) becomes
-
-$$
-\det\begin{pmatrix} a - \lambda & b \\ c & d - \lambda \end{pmatrix} = (a-\lambda)(d-\lambda) - cb = 0,
-$$
-
-or equivalently,
-
-$$
-\lambda^2 - (a+d)\lambda + (ad - bc) = 0. \tag{4.31}
-$$
-
-This is most elegantly written as
-
-$$
-\lambda^2 - (\text{tr}\,A)\lambda + \det A = 0, \tag{4.32}
-$$
-
-where $\text{tr}\,A = a + d$ is the **trace** of $A$, the sum of its diagonal elements. Equation (4.32) is called the **characteristic equation** of $A$. It is a quadratic in $\lambda$ whose roots — found by factoring or the quadratic formula — are the two eigenvalues of $A$. The eigenvalues may be real and unequal, real and equal, or complex conjugates.
-
-::: {.callout-important}
-## Algorithm: Solving the Eigenvalue Problem $A\mathbf{v} = \lambda\mathbf{v}$
-1. **Find eigenvalues.** Solve the characteristic equation $\det(A - \lambda I) = 0$, equivalently
-$$\lambda^2 - (\text{tr}\,A)\lambda + \det A = 0.$$
-
-2. **Find eigenvectors.** For each eigenvalue $\lambda$, substitute into the homogeneous system
-$$(A - \lambda I)\mathbf{v} = \mathbf{0}$$
-and solve for $\mathbf{v}$. Only one of the two (dependent) equations needs to be used.
-:::
-
-Two important facts hold before proceeding to examples:
-
-1. Any constant multiple of an eigenvector is again an eigenvector for the same eigenvalue, since $A(c\mathbf{v}) = cA\mathbf{v} = c(\lambda\mathbf{v}) = \lambda(c\mathbf{v})$. Thus an eigenvector is unique only up to a scalar multiple; we choose a convenient representative.
-
-2. If the eigenvalues are unequal, $\lambda_1 \neq \lambda_2$, then the corresponding eigenvectors $\mathbf{v}_1$ and $\mathbf{v}_2$ are **independent**. (This is proved by contradiction — assuming $\mathbf{v}_2 = c\mathbf{v}_1$ and applying $A$ leads to $\mathbf{0} = c(\lambda_1 - \lambda_2)\mathbf{v}_1$, a contradiction since all three factors are nonzero.)
-
----
-
-### Example 4.27 — Real Unequal Eigenvalues
-
-Consider the matrix
-
-$$
-A = \begin{pmatrix} 1 & 1 \\ 4 & 1 \end{pmatrix}.
-$$
-
-**Characteristic equation:** $\det(A - \lambda I) = 0$ gives
-
-$$
-(1 - \lambda)^2 - 4 = \lambda^2 - 2\lambda - 3 = (\lambda + 1)(\lambda - 3) = 0.
-$$
-
-Thus $\lambda_1 = -1$ and $\lambda_2 = 3$. Note: $\text{tr}\,A = 2$ and $\det A = -3$, confirming $\lambda^2 - 2\lambda - 3 = 0$.
-
-**Eigenvectors.** For $\lambda_1 = -1$: the system $(A + I)\mathbf{v} = \mathbf{0}$ becomes
-
-$$
-\begin{pmatrix} 2 & 1 \\ 4 & 2 \end{pmatrix}\begin{pmatrix} v_1 \\ v_2 \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \end{pmatrix}.
-$$
-
-Both equations reduce to $2v_1 + v_2 = 0$, so $v_2 = -2v_1$. Taking $v_1 = 1$ gives $\mathbf{v}_1 = (1,\,-2)^T$.
-
-For $\lambda_2 = 3$: the system $(A - 3I)\mathbf{v} = \mathbf{0}$ becomes
-
-$$
-\begin{pmatrix} -2 & 1 \\ 4 & -2 \end{pmatrix}\begin{pmatrix} v_1 \\ v_2 \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \end{pmatrix}.
-$$
-
-Taking $-2v_1 + v_2 = 0$, so $v_2 = 2v_1$. With $v_1 = 1$ we get $\mathbf{v}_2 = (1,\,2)^T$.
-
-The eigenpairs are therefore
-
-$$
-\lambda_1 = -1,\quad \mathbf{v}_1 = \begin{pmatrix}1\\-2\end{pmatrix}
-\qquad\text{and}\qquad
-\lambda_2 = 3,\quad \mathbf{v}_2 = \begin{pmatrix}1\\2\end{pmatrix}. \qquad\square
-$$
+**Example 4.28 (complex).** $A = \begin{pmatrix} -2 & -3 \\ 3 & -2 \end{pmatrix}$: $\lambda^2 + 4\lambda + 13 = 0$, so $\lambda = -2 \pm 3i$. For $\lambda = -2 + 3i$, row 1 of $A - \lambda I$ is $(-3i,\ -3)$, so $v_2 = -iv_1$ and $\mathbf{v} = (-1, i)$; for $-2 - 3i$ take the conjugate $(-1, -i)$.
 
 ```{python}
 #| code-fold: true
-#| code-summary: "Show the code"
-#| label: fig-eigenpair-verify
-#| fig-cap: "SymPy verification of the eigenvalues and eigenvectors for Example 4.27. The characteristic polynomial, eigenvalues, and eigenvectors all match the hand calculations."
+#| code-summary: "Check by computation"
 
-s = sym.Symbol('lam')
-A427 = sym.Matrix([[1, 1], [4, 1]])
-char_poly = A427.charpoly(s)
-print("Characteristic polynomial:", char_poly.as_expr())
-print("Eigenvalues:", sym.solve(char_poly.as_expr(), s))
-print("\nEigenvectors (SymPy):")
-for val, mult, vecs in A427.eigenvects():
-    for v in vecs:
-        display(Math(rf"\lambda = {val},\quad \mathbf{{v}} = {sym.latex(v)}"))
+for name, M in (("Example 4.27", [[1, 1], [4, 1]]), ("Example 4.28", [[-2, -3], [3, -2]])):
+    print(name, [(val, [list(v) for v in vecs]) for val, mult, vecs in sym.Matrix(M).eigenvects()])
 ```
 
 ---
 
-### Example 4.28 — Complex Eigenvalues
+## The General Solution and Initial Value Problems {#sec-general}
 
-**(Complex eigenvalues.)** Let
+::: {.callout-important}
+## The method
+1. Find the eigenvalues and eigenvectors of $A$ (Notes 9).
+2. Write two **independent** solutions $\mathbf{x}_1(t)$, $\mathbf{x}_2(t)$ (the form depends on the case; see below).
+3. The **general solution** is $\mathbf{x}(t) = c_1\mathbf{x}_1(t) + c_2\mathbf{x}_2(t)$ (superposition, Notes 9).
+4. For an **initial value problem** $\mathbf{x}(0) = \mathbf{x}_0$, solve $c_1\mathbf{x}_1(0) + c_2\mathbf{x}_2(0) = \mathbf{x}_0$ for $c_1, c_2$: a $2\times2$ linear system (Cramer's rule or the inverse).
+5. **Check** one component in the differential equation, and the initial condition.
+:::
 
+Two solutions are independent when the vectors $\mathbf{x}_1(0)$ and $\mathbf{x}_2(0)$ are independent ($\det\begin{pmatrix}\mathbf{x}_1(0) & \mathbf{x}_2(0)\end{pmatrix} \neq 0$). That is exactly what makes step 4 solvable for **every** initial condition, by the theorem on $A\mathbf{x} = \mathbf{b}$ in Notes 9.
+
+---
+
+## Real, Distinct Eigenvalues {#sec-real}
+
+If $\lambda_1 \neq \lambda_2$ are real with eigenvectors $\mathbf{v}_1$, $\mathbf{v}_2$ (independent, by the recap above), then
 $$
-A = \begin{pmatrix} -2 & -3 \\ 3 & -2 \end{pmatrix}.
+\mathbf{x}(t) = c_1 e^{\lambda_1 t}\mathbf{v}_1 + c_2 e^{\lambda_2 t}\mathbf{v}_2.
 $$
+Each term moves along the line of its eigenvector, growing if $\lambda > 0$ and decaying if $\lambda < 0$. For large $t$ the term with the **larger** eigenvalue dominates.
 
-**Characteristic equation:**
+### Example 1: two habitats with migration {#sec-ex1}
 
+From Notes 9, $x' = -0.1x + 0.2y$, $y' = 0.2x - 0.1y$ (thousands of animals, years), with eigenpairs $0.1, (1, 1)$ and $-0.3, (1, -1)$. Suppose there are 10 thousand animals in habitat 1 and 2 thousand in habitat 2 at $t = 0$.
+
+**General solution:** $\mathbf{x}(t) = c_1 e^{0.1t}\begin{pmatrix} 1 \\ 1 \end{pmatrix} + c_2 e^{-0.3t}\begin{pmatrix} 1 \\ -1 \end{pmatrix}$.
+
+**Constants:** $c_1 + c_2 = 10$ and $c_1 - c_2 = 2$, so $c_1 = 6$, $c_2 = 4$:
 $$
-\det(A - \lambda I) = (-2-\lambda)^2 + 9 = \lambda^2 + 4\lambda + 13 = 0.
+x(t) = 6e^{0.1t} + 4e^{-0.3t}, \qquad y(t) = 6e^{0.1t} - 4e^{-0.3t}.
 $$
+**Check:** $x' = 0.6e^{0.1t} - 1.2e^{-0.3t}$ and $-0.1x + 0.2y = -0.6e^{0.1t} - 0.4e^{-0.3t} + 1.2e^{0.1t} - 0.8e^{-0.3t} = 0.6e^{0.1t} - 1.2e^{-0.3t}$. $\checkmark$
 
-Using the quadratic formula: $\lambda = -2 \pm 3i$.
-
-**Eigenvectors for $\lambda = -2 + 3i$:** The system $(A - \lambda I)\mathbf{v} = \mathbf{0}$ in component form gives
-
-$$
--3iv_1 - 3v_2 = 0, \qquad 3v_1 - 3iv_2 = 0.
-$$
-
-These two equations are proportional (the second is $i$ times the first), as expected. From the first: $v_2 = -iv_1$. Taking $v_2 = i$ gives $v_1 = -1$, so
-
-$$
-\mathbf{v}_1 = \begin{pmatrix}-1\\i\end{pmatrix}.
-$$
-
-The eigenvector for $\lambda = -2 - 3i$ is the complex conjugate $\mathbf{v}_2 = (-1,\,-i)^T$. The eigenpairs are
-
-$$
--2 \pm 3i, \quad \begin{pmatrix}-1\\\pm i\end{pmatrix}. \qquad\square
-$$
+::: {.interpret-box}
+**What does this mean?** The total $x + y = 12e^{0.1t}$ grows 10% per year, and the difference $x - y = 8e^{-0.3t}$ shrinks by a factor of $e$ every $1/0.3 \approx 3.3$ years. Within about 10 years the two habitats hold nearly equal numbers, both growing at 10% per year: the orbit bends toward the line $y = x$, the eigenvector of the larger eigenvalue.
+:::
 
 ```{python}
 #| code-fold: true
 #| code-summary: "Show the code"
+#| label: fig-migration
+#| fig-cap: "Example 1. Left: the two populations; the imbalance dies out and both grow at 10% per year. Right: the orbit from $(10, 2)$ (dot) in the phase plane bends toward the eigenvector line $y = x$ (dotted); the other eigenvector line is $y = -x$."
+#| fig-alt: "Left: a solid curve dipping slightly then rising and a dashed curve rising, merging after about 10 years. Right: a curve from the point (10, 2) curving toward the diagonal line y = x."
 
-A428 = sym.Matrix([[-2, -3], [3, -2]])
-print("Eigenvalues of Example 4.28:")
-for val, mult, vecs in A428.eigenvects():
-    display(Math(rf"\lambda = {sym.latex(val)},\quad \mathbf{{v}} = {sym.latex(vecs[0])}"))
+tt = np.linspace(0, 15, 400)
+xm, ym = 6*np.exp(0.1*tt) + 4*np.exp(-0.3*tt), 6*np.exp(0.1*tt) - 4*np.exp(-0.3*tt)
+fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+axes[0].plot(tt, xm, color="black", linestyle="-", lw=2, label="habitat 1, $x(t)$")
+axes[0].plot(tt, ym, color="0.4", linestyle="--", lw=2, label="habitat 2, $y(t)$")
+axes[0].set_xlabel("Time $t$ (years)"); axes[0].set_ylabel("Population (thousands)"); axes[0].legend(fontsize=9)
+axes[1].plot(xm, ym, color="black", linestyle="-", lw=2)
+axes[1].plot(10, 2, "o", color="black", markersize=7)
+s = np.linspace(0, 30, 2)
+axes[1].plot(s, s, **EQ_STYLE); axes[1].plot(s, -s, **EQ_STYLE)
+axes[1].set_xlim(0, 28); axes[1].set_ylim(0, 28); axes[1].set_aspect("equal")
+axes[1].set_xlabel("$x$ (thousands)"); axes[1].set_ylabel("$y$ (thousands)")
+plt.tight_layout(); plt.show()
 ```
 
----
+### Example 2: eigenvalues of opposite sign {#sec-ex2}
 
-## Section 4.4 — Solving Linear Systems
+Solve $x' = x + y$, $y' = 4x + y$ with $x(0) = 0$, $y(0) = 4$.
 
-We now classify and solve $\mathbf{x}' = A\mathbf{x}$ depending on the nature of the eigenvalues of $A$. There are multiple cases because the eigenvalues may be real and unequal, real and equal, complex, or purely imaginary. The key idea throughout is that **each eigenpair $\lambda,\,\mathbf{v}$ gives a solution $\mathbf{x}(t) = \mathbf{v}e^{\lambda t}$**.
-
----
-
-### Section 4.4.1 — Real Unequal Eigenvalues
-
-If the two eigenvalues of $\mathbf{x}' = A\mathbf{x}$ are **real and unequal**, say $\lambda_1 \neq \lambda_2$, then the corresponding eigenvectors $\mathbf{v}_1$ and $\mathbf{v}_2$ are independent, yielding two independent solutions $\mathbf{x}_1(t) = \mathbf{v}_1 e^{\lambda_1 t}$ and $\mathbf{x}_2(t) = \mathbf{v}_2 e^{\lambda_2 t}$. The **general solution** is their linear combination:
-
+The matrix is Example 4.27's: eigenpairs $-1, (1, -2)$ and $3, (1, 2)$. So
 $$
-\mathbf{x}(t) = c_1 \mathbf{v}_1 e^{\lambda_1 t} + c_2 \mathbf{v}_2 e^{\lambda_2 t}, \tag{4.34}
+\mathbf{x}(t) = c_1 e^{-t}\begin{pmatrix} 1 \\ -2 \end{pmatrix} + c_2 e^{3t}\begin{pmatrix} 1 \\ 2 \end{pmatrix}.
 $$
-
-where $c_1$ and $c_2$ are arbitrary constants.
-
-The structure of the phase plane depends on the signs of $\lambda_1$ and $\lambda_2$:
-
-- **(i) Opposite signs** — one positive, one negative.
-- **(ii) Both negative and unequal.**
-- **(iii) Both positive and unequal.**
-
-::: {.callout-important}
-## Linear Orbits (Remark 4.31)
-If $\lambda$ is a real eigenvalue of $\mathbf{x}' = A\mathbf{x}$ with real eigenvector $\mathbf{v}$, then the solution $\mathbf{x}(t) = \mathbf{v}e^{\lambda t}$ is called a **linear orbit**. In the phase plane it plots as a ray along the direction of $\mathbf{v}$: entering the origin if $\lambda < 0$, exiting if $\lambda > 0$. The solution $-\mathbf{v}e^{\lambda t}$ gives the opposing ray in the opposite quadrant. Thus every nonzero real eigenvalue gives rise to **two opposing rays** in the phase plane.
-:::
-
----
-
-#### Example 4.29 — Opposite Signs: Saddle Point
-
-**(Eigenvalues with opposite signs.)** Consider
-
+At $t = 0$: $c_1 + c_2 = 0$ and $-2c_1 + 2c_2 = 4$, so $c_2 = 1$, $c_1 = -1$:
 $$
-\mathbf{x}' = \begin{pmatrix}-1 & 0 \\ 0 & 1\end{pmatrix}\mathbf{x}.
+x(t) = -e^{-t} + e^{3t}, \qquad y(t) = 2e^{-t} + 2e^{3t}.
 $$
-
-The eigenpairs are $\lambda_1 = -1$, $\mathbf{v}_1 = (1,0)^T$ and $\lambda_2 = 1$, $\mathbf{v}_2 = (0,1)^T$. The general solution is
-
-$$
-\mathbf{x}(t) = c_1\begin{pmatrix}1\\0\end{pmatrix}e^{-t} + c_2\begin{pmatrix}0\\1\end{pmatrix}e^{t}.
-$$
-
-In component form $x = c_1 e^{-t}$, $y = c_2 e^t$, so $xy = c_1 c_2$ — the orbits are **hyperbolas** $y = C/x$. The solution along $\mathbf{v}_1$ (associated with $\lambda_1 = -1$) approaches the origin as $t \to +\infty$; the solution along $\mathbf{v}_2$ (associated with $\lambda_2 = 1$) moves away from the origin. This type of orbital structure is called a **saddle structure** and the origin is a **saddle point** — an unstable equilibrium.
-
----
-
-#### Example 4.30 — Saddle Point (General Case)
-
-Consider the system
-
-$$
-x' = x + y, \qquad y' = 4x + y, \qquad\text{i.e.,}\qquad \mathbf{x}' = \begin{pmatrix}1 & 1\\4 & 1\end{pmatrix}\mathbf{x}.
-$$
-
-This is the matrix from Example 4.27, with eigenpairs $\lambda_1 = -1$, $\mathbf{v}_1 = (1,-2)^T$ and $\lambda_2 = 3$, $\mathbf{v}_2 = (1,2)^T$. The general solution is
-
-$$
-\mathbf{x}(t) = c_1\begin{pmatrix}1\\-2\end{pmatrix}e^{-t} + c_2\begin{pmatrix}1\\2\end{pmatrix}e^{3t}. \tag{4.35}
-$$
-
-The solution $\mathbf{x}_1(t) = (1,-2)^T e^{-t}$ represents a **linear orbit** along $y = -2x$ entering the origin as $t \to +\infty$; $\mathbf{x}_2(t) = (1,2)^T e^{3t}$ is a linear orbit along $y = 2x$ exiting the origin. In the case of a saddle point the linear orbits are called **separatrices** because they separate different types of orbits in the phase plane.
-
-As $t \to +\infty$, the term $e^{-t} \to 0$ so all general orbits approach the direction of $\mathbf{v}_2$ (the positive eigenvalue's eigenvector). As $t \to -\infty$, $e^{3t} \to 0$ so orbits become parallel to $\mathbf{v}_1$. The resulting hyperbolic-shaped orbits give a saddle structure.
+As $t \to \infty$ the $e^{3t}$ term takes over and the solution runs off to infinity along the line $y = 2x$. Only solutions starting exactly on the line $y = -2x$ (where $c_2 = 0$) approach the origin. @fig-saddle shows many solutions at once; Notes 11 calls this picture a **saddle**.
 
 ```{python}
 #| code-fold: true
 #| code-summary: "Show the code"
 #| label: fig-saddle
-#| fig-cap: "Phase plane portraits for two saddle-point systems. Left: Example 4.29 — the decoupled system with eigenvectors along the coordinate axes; orbits are hyperbolas. Right: Example 4.30 — eigenvectors along $y=-2x$ and $y=2x$; separatrices (linear orbits) are shown in red and blue."
+#| fig-cap: "Solutions of Example 2 in the phase plane. Orbits come in along the eigenvector line $y = -2x$ (eigenvalue $-1$) and leave along $y = 2x$ (eigenvalue $3$), both dotted. The thick orbit is the solution with $\\mathbf{x}(0) = (0, 4)$."
+#| fig-alt: "Phase plane with hyperbola-like curves approaching along one dotted diagonal line and leaving along another, and one thicker curve starting at (0, 4)."
 
-fig, axes = plt.subplots(1, 2, figsize=(11, 5))
-
-def plot_phase(ax, A, title, lim=2.5, n_ic=12):
-    x_g, y_g = np.meshgrid(np.linspace(-lim, lim, 22), np.linspace(-lim, lim, 22))
-    dx = A[0,0]*x_g + A[0,1]*y_g
-    dy = A[1,0]*x_g + A[1,1]*y_g
-    nrm = np.sqrt(dx**2 + dy**2 + 1e-10)
-    ax.quiver(x_g, y_g, dx/nrm, dy/nrm, alpha=0.35, color='gray', scale=28)
-    evals, evecs = np.linalg.eig(A)
-    colors_ev = ['steelblue', 'crimson']
-    for i, (lam, color) in enumerate(zip(evals, colors_ev)):
-        v = evecs[:, i].real
-        v = v / np.linalg.norm(v)
-        for s in [1, -1]:
-            ax.annotate('', xy=(s*lim*0.85*v[0], s*lim*0.85*v[1]),
-                        xytext=(0, 0),
-                        arrowprops=dict(arrowstyle='->', color=color, lw=2))
-        ax.plot([0], [0], color=color, lw=2,
-                label=rf'$\lambda={lam:.1f}$, $\mathbf{{v}}=({v[0]:.2f},{v[1]:.2f})$')
-    np.random.seed(42)
-    for _ in range(n_ic):
-        r = lim * (0.4 + 0.6*np.random.rand())
-        theta = np.random.uniform(0, 2*np.pi)
-        x0 = [r*np.cos(theta), r*np.sin(theta)]
-        for sign in [1]:
-            sol = solve_ivp(lambda t, y: A @ y, (-3, 3), x0,
-                           dense_output=True, max_step=0.05)
-            t_f = sol.t; xy_f = sol.y
-            mask = np.all(np.abs(xy_f) < lim*1.5, axis=0)
-            ax.plot(xy_f[0, mask], xy_f[1, mask], 'k-', lw=0.8, alpha=0.55)
-    ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim)
-    ax.axhline(0, color='k', lw=0.5); ax.axvline(0, color='k', lw=0.5)
-    ax.plot(0, 0, 'ko', markersize=7, zorder=5)
-    ax.set_xlabel('$x$'); ax.set_ylabel('$y$')
-    ax.set_title(title); ax.legend(fontsize=8)
-
-A429 = np.array([[-1., 0.], [0., 1.]])
-A430 = np.array([[1., 1.], [4., 1.]])
-plot_phase(axes[0], A429, "Example 4.29: Saddle ($\\lambda=-1,1$)")
-plot_phase(axes[1], A430, "Example 4.30: Saddle ($\\lambda=-1,3$)")
-plt.suptitle("Saddle Points — Opposite-Sign Eigenvalues", fontsize=12)
-plt.tight_layout()
-plt.show()
+fig, ax = plt.subplots(figsize=(5.5, 5.5))
+portrait(ax, [[1, 1], [4, 1]], lim=6, t_back=-2, t_fwd=1.5)
+ts = np.linspace(-1.5, 0.5, 300)
+ax.plot(-np.exp(-ts) + np.exp(3*ts), 2*np.exp(-ts) + 2*np.exp(3*ts), color="black", lw=2.6)
+ax.plot(0, 4, "o", color="black", markersize=7)
+plt.tight_layout(); plt.show()
 ```
 
+### Example 3: a spring, as a system {#sec-ex3}
+
+The spring $x'' + 3x' + 2x = 0$ ($x$ in m, $t$ in s) released from $x(0) = 1$ at rest is the system $x' = y$, $y' = -2x - 3y$ with $\mathbf{x}(0) = (1, 0)$. From Notes 9, the eigenpairs are $-1, (1, -1)$ and $-2, (1, -2)$. Then $c_1 + c_2 = 1$ and $-c_1 - 2c_2 = 0$ give $c_1 = 2$, $c_2 = -1$:
+$$
+\mathbf{x}(t) = 2e^{-t}\begin{pmatrix} 1 \\ -1 \end{pmatrix} - e^{-2t}\begin{pmatrix} 1 \\ -2 \end{pmatrix}, \qquad x(t) = 2e^{-t} - e^{-2t}.
+$$
+This is the overdamped solution from Notes 4, and the second component is its velocity, $y = x' = -2e^{-t} + 2e^{-2t}$. Both eigenvalues are negative (in 1/s), so the mass returns to rest; after a second or two, the slower rate $e^{-t}$ is all that is left.
+
+### Example 4: a zero eigenvalue {#sec-ex4}
+
+From Notes 9 (exam-style problem 3): animals move between two areas, $x' = -0.3x + 0.1y$, $y' = 0.3x - 0.1y$ ($t$ in years), with eigenpairs $0, (1, 3)$ and $-0.4, (1, -1)$. Starting with $(400, 0)$:
+$$
+\mathbf{x}(t) = c_1\begin{pmatrix} 1 \\ 3 \end{pmatrix} + c_2 e^{-0.4t}\begin{pmatrix} 1 \\ -1 \end{pmatrix}, \qquad c_1 + c_2 = 400,\ 3c_1 - c_2 = 0,
+$$
+so $c_1 = 100$, $c_2 = 300$ and
+$$
+x(t) = 100 + 300e^{-0.4t}, \qquad y(t) = 300 - 300e^{-0.4t}.
+$$
+The eigenvalue $0$ gives a **constant** solution (a point of the line of equilibria). The total is always 400, and the split approaches 100 : 300 with time constant $1/0.4 = 2.5$ years.
+
 ---
 
-#### Example 4.32 — Both Eigenvalues Negative: Stable Node
+## Complex Eigenvalues {#sec-complex}
 
-**(Both eigenvalues negative.)** Consider the decoupled system
-
+If $A$ has complex eigenvalues $\alpha \pm i\beta$ ($\beta \neq 0$), the solution $e^{(\alpha + i\beta)t}\mathbf{v}$ is complex-valued. As in Notes 4, its real and imaginary parts are two real solutions. Split the eigenvector into real and imaginary parts, $\mathbf{v} = \mathbf{w} + i\mathbf{z}$, and use Euler's formula $e^{i\beta t} = \cos\beta t + i\sin\beta t$:
 $$
-x' = -x, \qquad y' = -2y.
-$$
-
-Solving directly: $x(t) = c_1 e^{-t}$, $y(t) = c_2 e^{-2t}$, with eigenpairs $\lambda_1 = -1$, $\mathbf{v}_1 = (1,0)^T$ and $\lambda_2 = -2$, $\mathbf{v}_2 = (0,1)^T$. The orbits are found by eliminating $t$: squaring $x = c_1 e^{-t}$ and dividing by $y = c_2 e^{-2t}$ gives $y = (c_2/c_1^2)\,x^2 = Cx^2$ — **parabolas**. Since both eigenvalues are negative, all solutions decay and all orbits enter the origin as $t \to +\infty$. This structure is called a **nodal structure** and the origin is an **asymptotically stable node**.
-
----
-
-#### Example 4.33 — Stable Node (General Case)
-
-Consider
-
-$$
-x' = -2x + 2y, \qquad y' = 2x - 5y.
+e^{(\alpha + i\beta)t}(\mathbf{w} + i\mathbf{z}) = e^{\alpha t}\bigl(\mathbf{w}\cos\beta t - \mathbf{z}\sin\beta t\bigr) + i\,e^{\alpha t}\bigl(\mathbf{w}\sin\beta t + \mathbf{z}\cos\beta t\bigr).
 $$
 
-The eigenpairs are
-
+::: {.callout-important}
+## Real solutions from one complex eigenpair
+For the eigenvalue $\alpha + i\beta$ with eigenvector $\mathbf{w} + i\mathbf{z}$:
 $$
-\lambda_1 = -1,\; \mathbf{v}_1 = \begin{pmatrix}2\\1\end{pmatrix} \qquad\text{and}\qquad \lambda_2 = -6,\; \mathbf{v}_2 = \begin{pmatrix}1\\-2\end{pmatrix}.
+\mathbf{x}_1(t) = e^{\alpha t}\bigl(\mathbf{w}\cos\beta t - \mathbf{z}\sin\beta t\bigr), \qquad
+\mathbf{x}_2(t) = e^{\alpha t}\bigl(\mathbf{w}\sin\beta t + \mathbf{z}\cos\beta t\bigr),
 $$
-
-The general solution in component form is
-
-$$
-x(t) = 2c_1 e^{-t} + c_2 e^{-6t}, \qquad y(t) = c_1 e^{-t} - 2c_2 e^{-6t}.
-$$
-
-For large $t$, the $e^{-6t}$ term decays far faster than $e^{-t}$, so all orbits approach the origin **tangent to the linear orbit along $\mathbf{v}_1$ (the slower eigenvalue)**:
-
-$$
-\mathbf{x}(t) \approx c_1\begin{pmatrix}2\\1\end{pmatrix}e^{-t} \quad\text{as } t \to +\infty.
-$$
-
-Backward in time, $e^{-t} \to 0$ much slower than $e^{-6t} \to \infty$, so all orbits become parallel to $\mathbf{v}_2$ (the faster eigenvalue) as $t \to -\infty$. The origin is an asymptotically stable node.
-
-::: {.callout-tip}
-## Nodal Tangency Rule for Real Unequal Eigenvalues
-For an asymptotically stable node ($\lambda_1 < \lambda_2 < 0$), all orbits enter the origin **tangent to the slow eigendirection** $\mathbf{v}_2$ (associated with the eigenvalue closer to zero, $\lambda_2$) and become parallel to the **fast eigendirection** $\mathbf{v}_1$ as $t \to -\infty$. For an unstable node ($0 < \lambda_1 < \lambda_2$), the directions are reversed in time.
+and $\mathbf{x}(t) = c_1\mathbf{x}_1(t) + c_2\mathbf{x}_2(t)$. Note $\mathbf{x}_1(0) = \mathbf{w}$ and $\mathbf{x}_2(0) = \mathbf{z}$, so for an initial value problem, solve $c_1\mathbf{w} + c_2\mathbf{z} = \mathbf{x}_0$. The conjugate eigenpair gives nothing new.
 :::
 
----
+The solutions rotate with angular frequency $\beta$ (period $2\pi/\beta$) while the factor $e^{\alpha t}$ shrinks them ($\alpha < 0$), grows them ($\alpha > 0$) or leaves them alone ($\alpha = 0$).
 
-#### Example 4.34 — Both Eigenvalues Positive: Unstable Node
+### Example 5: spiraling in {#sec-ex5}
 
-**(Both eigenvalues positive.)** When both eigenvalues are positive, the factors $e^{\lambda_1 t}$ and $e^{\lambda_2 t}$ grow without bound as $t \to +\infty$. All orbits exit the origin (the phase diagram looks like the stable node with all arrows reversed), and the origin is called an **unstable node**. Orbits leave the origin tangent to the **slow eigendirection** (the smallest positive eigenvalue) and approach the fast eigendirection for large $t$.
+Solve $\mathbf{x}' = \begin{pmatrix} -2 & -3 \\ 3 & -2 \end{pmatrix}\mathbf{x}$, $\mathbf{x}(0) = (1, 0)$.
 
----
-
-#### The Case $\det A = 0$
-
-When $\det A = 0$, the value $\lambda = 0$ is an eigenvalue and the equilibria are **non-isolated**, lying along an entire line $ax + by = 0$. Each point on this line is a constant (point-orbit) solution. Away from the equilibrium line the other differential equations are proportional, giving $dy/dx = m$ and orbits that are parallel straight lines $y = mx + C$ either all flowing toward or all flowing away from the equilibrium line.
-
-```{python}
-#| code-fold: true
-#| code-summary: "Show the code"
-#| label: fig-nodes
-#| fig-cap: "Phase plane portraits for nodal and degenerate cases. Left: asymptotically stable node (Example 4.33, $\\lambda=-1,-6$) — all orbits enter the origin tangent to the slow eigenvector $\\mathbf{v}_1=(2,1)^T$. Right: $\\det A=0$ case (Example 4.36) — line of equilibria along $x+2y=0$ with orbits exiting along parallel lines."
-
-fig, axes = plt.subplots(1, 2, figsize=(11, 5))
-
-# Stable node: Example 4.33
-A433 = np.array([[-2., 2.], [2., -5.]])
-lim = 3.0
-x_g, y_g = np.meshgrid(np.linspace(-lim, lim, 22), np.linspace(-lim, lim, 22))
-dx = A433[0,0]*x_g + A433[0,1]*y_g
-dy = A433[1,0]*x_g + A433[1,1]*y_g
-nrm = np.sqrt(dx**2 + dy**2 + 1e-10)
-axes[0].quiver(x_g, y_g, dx/nrm, dy/nrm, alpha=0.3, color='gray', scale=28)
-
-np.random.seed(7)
-for _ in range(16):
-    r = lim * (0.3 + 0.7*np.random.rand())
-    theta = np.random.uniform(0, 2*np.pi)
-    x0 = [r*np.cos(theta), r*np.sin(theta)]
-    sol = solve_ivp(lambda t, y: A433 @ y, (0, 4), x0,
-                   dense_output=True, max_step=0.05)
-    xy = sol.y; mask = np.all(np.abs(xy) < lim*1.4, axis=0)
-    axes[0].plot(xy[0, mask], xy[1, mask], 'steelblue', lw=1.2, alpha=0.7)
-
-# Mark eigenvectors
-evals433, evecs433 = np.linalg.eig(A433)
-for i, color in enumerate(['crimson', 'darkorange']):
-    v = evecs433[:, i].real; v /= np.linalg.norm(v)
-    lam = evals433[i].real
-    for s in [1, -1]:
-        axes[0].annotate('', xy=(s*lim*0.8*v[0], s*lim*0.8*v[1]),
-                         xytext=(0, 0),
-                         arrowprops=dict(arrowstyle='->', color=color, lw=2.5))
-    axes[0].plot([], [], color=color, lw=2,
-                 label=rf'$\lambda={lam:.0f}$, $\mathbf{{v}}=({v[0]:.2f},{v[1]:.2f})$')
-
-axes[0].axhline(0, color='k', lw=0.5); axes[0].axvline(0, color='k', lw=0.5)
-axes[0].plot(0, 0, 'ko', markersize=7, zorder=5)
-axes[0].set_xlim(-lim, lim); axes[0].set_ylim(-lim, lim)
-axes[0].set_xlabel('$x$'); axes[0].set_ylabel('$y$')
-axes[0].set_title("Example 4.33: Stable Node ($\\lambda=-1,-6$)")
-axes[0].legend(fontsize=8)
-
-# det A = 0 case: Example 4.36
-A436 = np.array([[1., 2.], [2., 4.]])
-lim2 = 3.0
-x_g2, y_g2 = np.meshgrid(np.linspace(-lim2, lim2, 22), np.linspace(-lim2, lim2, 22))
-dx2 = A436[0,0]*x_g2 + A436[0,1]*y_g2
-dy2 = A436[1,0]*x_g2 + A436[1,1]*y_g2
-nrm2 = np.sqrt(dx2**2 + dy2**2 + 1e-10)
-axes[1].quiver(x_g2, y_g2, dx2/nrm2, dy2/nrm2, alpha=0.3, color='gray', scale=28)
-
-# Equilibrium line: x + 2y = 0 => y = -x/2
-x_eq = np.linspace(-lim2, lim2, 200)
-axes[1].plot(x_eq, -x_eq/2, 'k--', lw=2, label='Equil. line $x+2y=0$')
-
-for x0_val in np.linspace(-lim2*0.9, lim2*0.9, 10):
-    for y0_val in [-lim2*0.6, lim2*0.6]:
-        sol = solve_ivp(lambda t, y: A436 @ y, (0, 0.4),
-                       [x0_val, y0_val], dense_output=True, max_step=0.02)
-        xy = sol.y; mask = np.all(np.abs(xy) < lim2*1.4, axis=0)
-        axes[1].plot(xy[0, mask], xy[1, mask], 'steelblue', lw=1.2, alpha=0.7)
-
-axes[1].axhline(0, color='k', lw=0.5); axes[1].axvline(0, color='k', lw=0.5)
-axes[1].set_xlim(-lim2, lim2); axes[1].set_ylim(-lim2, lim2)
-axes[1].set_xlabel('$x$'); axes[1].set_ylabel('$y$')
-axes[1].set_title(r"Example 4.36: $\det A=0$, line of equilibria")
-axes[1].legend(fontsize=9)
-
-plt.suptitle("Real Unequal Eigenvalues — Nodes and Degenerate Cases", fontsize=12)
-plt.tight_layout()
-plt.show()
-```
-
----
-
-#### Example 4.36 — The Case $\det A = 0$
-
-**(General solution.)** Consider
-
+From Example 4.28, $\lambda = -2 + 3i$ has eigenvector $(-1, i) = (-1, 0) + i(0, 1)$, so $\mathbf{w} = (-1, 0)$, $\mathbf{z} = (0, 1)$, $\alpha = -2$, $\beta = 3$:
 $$
-\mathbf{x}' = \begin{pmatrix}1 & 2\\2 & 4\end{pmatrix}\mathbf{x}. \tag{4.37}
+\mathbf{x}_1(t) = e^{-2t}\begin{pmatrix} -\cos 3t \\ -\sin 3t \end{pmatrix}, \qquad
+\mathbf{x}_2(t) = e^{-2t}\begin{pmatrix} -\sin 3t \\ \cos 3t \end{pmatrix}.
+$$
+From $c_1(-1, 0) + c_2(0, 1) = (1, 0)$: $c_1 = -1$, $c_2 = 0$, so
+$$
+\mathbf{x}(t) = e^{-2t}\begin{pmatrix} \cos 3t \\ \sin 3t \end{pmatrix}.
+$$
+The point circles counterclockwise once every $2\pi/3 \approx 2.1$ time units while its distance from the origin, $e^{-2t}$, shrinks.
+
+### Example 6: an underdamped spring {#sec-ex6}
+
+The spring $x'' + 2x' + 5x = 0$ ($x$ in m, $t$ in s) is $x' = y$, $y' = -5x - 2y$. The characteristic equation $\lambda^2 + 2\lambda + 5 = 0$ gives $\lambda = -1 \pm 2i$ (as in Notes 4). For $\lambda = -1 + 2i$, row 1 of $A - \lambda I$ is $(1 - 2i,\ 1)$, so $v_2 = -(1 - 2i)v_1$ and
+$$
+\mathbf{v} = \begin{pmatrix} 1 \\ -1 + 2i \end{pmatrix} = \begin{pmatrix} 1 \\ -1 \end{pmatrix} + i\begin{pmatrix} 0 \\ 2 \end{pmatrix}.
+$$
+(The companion-matrix shortcut from Examples 7 gives the same: $\mathbf{v} = (1, \lambda)$.) Then
+$$
+\mathbf{x}_1(t) = e^{-t}\begin{pmatrix} \cos 2t \\ -\cos 2t - 2\sin 2t \end{pmatrix}, \qquad
+\mathbf{x}_2(t) = e^{-t}\begin{pmatrix} \sin 2t \\ -\sin 2t + 2\cos 2t \end{pmatrix}.
+$$
+Released from $x(0) = 1$ at rest: $c_1(1, -1) + c_2(0, 2) = (1, 0)$ gives $c_1 = 1$, $c_2 = \tfrac12$, so
+$$
+x(t) = e^{-t}\left(\cos 2t + \tfrac12\sin 2t\right).
 $$
 
-The coefficient matrix has $\det A = 0$, so the characteristic equation is $\lambda^2 - 5\lambda = \lambda(\lambda-5) = 0$, giving $\lambda_1 = 0$ and $\lambda_2 = 5$.
-
-For $\lambda_1 = 0$: solve $A\mathbf{v} = \mathbf{0}$, giving $v_1 + 2v_2 = 0$, so $\mathbf{v}_1 = (-2,1)^T$.
-
-For $\lambda_2 = 5$: solving $(A - 5I)\mathbf{v} = \mathbf{0}$ gives $\mathbf{v}_2 = (1,2)^T$.
-
-The fundamental solutions are $\mathbf{x}_1(t) = (-2,1)^T$ (a constant!) and $\mathbf{x}_2(t) = (1,2)^T e^{5t}$, and the general solution is
-
-$$
-\mathbf{x}(t) = c_1\begin{pmatrix}-2\\1\end{pmatrix} + c_2\begin{pmatrix}1\\2\end{pmatrix}e^{5t}.
-$$
-
-The line of non-isolated critical points is in the direction of $\mathbf{v}_1$, i.e., $x + 2y = 0$.
-
----
-
-### Section 4.4.2 — Complex Eigenvalues
-
-If the eigenvalues of $A$ are complex conjugates $\lambda = a \pm bi$ (with $b \neq 0$), the corresponding eigenvectors are also complex conjugates $\mathbf{v} = \mathbf{w} \pm i\mathbf{z}$. Taking the eigenpair $a + bi$, $\mathbf{w} + i\mathbf{z}$ and expanding via Euler's formula:
-
-$$
-(\mathbf{w} + i\mathbf{z})e^{(a+bi)t} = e^{at}(\mathbf{w} + i\mathbf{z})(\cos bt + i\sin bt)
-= e^{at}(\mathbf{w}\cos bt - \mathbf{z}\sin bt) + i\,e^{at}(\mathbf{w}\sin bt + \mathbf{z}\cos bt).
-$$
-
-Since the real and imaginary parts of a complex solution are themselves real solutions, we obtain two real independent solutions:
-
-$$
-\mathbf{x}_1(t) = e^{at}(\mathbf{w}\cos bt - \mathbf{z}\sin bt), \qquad
-\mathbf{x}_2(t) = e^{at}(\mathbf{w}\sin bt + \mathbf{z}\cos bt),
-$$
-
-and the **general solution** is
-
-$$
-\mathbf{x}(t) = c_1 e^{at}(\mathbf{w}\cos bt - \mathbf{z}\sin bt) + c_2 e^{at}(\mathbf{w}\sin bt + \mathbf{z}\cos bt). \tag{4.38}
-$$
-
-We need only work with one eigenpair; both give the same pair of real solutions. The factor $e^{at}$ acts as an amplitude, and the trigonometric factors produce rotation:
-
-- If $a < 0$: the amplitude decays and orbits **spiral into the origin** — the origin is an **asymptotically stable spiral point**.
-- If $a > 0$: the amplitude grows and orbits **spiral away** — the origin is an **unstable spiral point**.
-- If $a = 0$ (**purely imaginary eigenvalues** $\lambda = \pm bi$): the amplitude factor is absent, solutions are periodic with period $2\pi/b$, and orbits are **closed ellipses or circles** — the origin is a **stable center**.
-
----
-
-#### Example 4.37 — Asymptotically Stable Spiral
-
-**(Complex eigenvalues.)** Let
-
-$$
-\mathbf{x}' = \begin{pmatrix}-2 & -3\\3 & -2\end{pmatrix}\mathbf{x}.
-$$
-
-From Example 4.28, the eigenvalues are $\lambda = -2 \pm 3i$ with eigenvector for $\lambda = -2+3i$ being $(-1,\,i)^T = (-1,0)^T + i(0,1)^T$, so $\mathbf{w} = (-1,0)^T$ and $\mathbf{z} = (0,1)^T$. Applying formula (4.38):
-
-$$
-\mathbf{x}_1(t) = e^{-2t}\begin{pmatrix}-\cos 3t\\-\sin 3t\end{pmatrix}, \qquad
-\mathbf{x}_2(t) = e^{-2t}\begin{pmatrix}-\sin 3t\\ \cos 3t\end{pmatrix}.
-$$
-
-The general solution is $\mathbf{x}(t) = c_1\mathbf{x}_1(t) + c_2\mathbf{x}_2(t)$. Since the real part of the eigenvalue is $a = -2 < 0$, orbits spiral into the origin as $t \to +\infty$. At the point $(1,1)$ the tangent vector is $(x',y') = (-5,1)$, so the spirals turn **counterclockwise**. The origin is an **asymptotically stable spiral point**. $\square$
-
-```{python}
-#| code-fold: true
-#| code-summary: "Show the code"
-#| label: fig-complex-eigs
-#| fig-cap: "Phase plane portraits for complex eigenvalue cases. Left: Example 4.37 — asymptotically stable spiral with $\\lambda=-2\\pm 3i$; orbits spiral into the origin counterclockwise. Right: purely imaginary case $\\lambda=\\pm 2i$ — closed elliptical orbits (stable center)."
-
-fig, axes = plt.subplots(1, 2, figsize=(11, 5))
-
-def phase_complex(ax, A, title, lim=2.5, t_span=(-0.1, 5)):
-    x_g, y_g = np.meshgrid(np.linspace(-lim, lim, 22), np.linspace(-lim, lim, 22))
-    dx = A[0,0]*x_g + A[0,1]*y_g
-    dy = A[1,0]*x_g + A[1,1]*y_g
-    nrm = np.sqrt(dx**2 + dy**2 + 1e-10)
-    ax.quiver(x_g, y_g, dx/nrm, dy/nrm, alpha=0.25, color='gray', scale=30)
-    np.random.seed(5)
-    angles = np.linspace(0, 2*np.pi, 8, endpoint=False)
-    for r_frac, color in zip([0.3, 0.7, 1.2], ['steelblue', 'seagreen', 'crimson']):
-        for theta in angles[:4]:
-            x0 = [r_frac*lim*np.cos(theta), r_frac*lim*np.sin(theta)]
-            sol = solve_ivp(lambda t, y: A @ y, t_span, x0,
-                           dense_output=True, max_step=0.02)
-            xy = sol.y; mask = np.all(np.abs(xy) < lim*1.4, axis=0)
-            ax.plot(xy[0, mask], xy[1, mask], color=color, lw=1.3, alpha=0.75)
-    ax.axhline(0, color='k', lw=0.5); ax.axvline(0, color='k', lw=0.5)
-    ax.plot(0, 0, 'ko', markersize=7, zorder=5)
-    ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim)
-    ax.set_xlabel('$x$'); ax.set_ylabel('$y$')
-    ax.set_title(title)
-
-# Example 4.37: stable spiral
-A437 = np.array([[-2., -3.], [3., -2.]])
-phase_complex(axes[0], A437, "Example 4.37: Stable Spiral ($\\lambda=-2\\pm 3i$)",
-              t_span=(0, 4))
-
-# Center: purely imaginary eigenvalues lambda = +/- 2i
-A_center = np.array([[0., -2.], [2., 0.]])
-phase_complex(axes[1], A_center, "Stable Center ($\\lambda=\\pm 2i$)",
-              t_span=(0, 2*np.pi + 0.1))
-
-plt.suptitle("Complex Eigenvalues — Spirals and Centers", fontsize=12)
-plt.tight_layout()
-plt.show()
-```
-
----
-
-### Section 4.4.3 — Real, Equal Eigenvalues
-
-Suppose the eigenvalues of $A$ are **real and equal**: $\lambda_1 = \lambda_2 \equiv \lambda \neq 0$. There are two subcases.
-
-**Case 1 (Non-deficient).** If $\lambda$ has two independent eigenvectors $\mathbf{v}_1$ and $\mathbf{v}_2$, then there are two independent solutions
-
-$$
-\mathbf{x}_1(t) = \mathbf{v}_1 e^{\lambda t}, \qquad \mathbf{x}_2(t) = \mathbf{v}_2 e^{\lambda t},
-$$
-
-and the general solution $\mathbf{x}(t) = c_1\mathbf{v}_1 e^{\lambda t} + c_2\mathbf{v}_2 e^{\lambda t}$ consists of a family of linear orbits along every direction through the origin — a **star node** (stable if $\lambda < 0$, unstable if $\lambda > 0$).
-
-**Case 2 (Deficient).** If $A$ has only a **single eigenvector** $\mathbf{v}$ for the repeated eigenvalue, we say the matrix is **deficient**. Then $\mathbf{x}_1(t) = \mathbf{v}e^{\lambda t}$ gives one solution. A natural guess of $t\mathbf{v}e^{\lambda t}$ for the second solution fails. Instead, the second independent solution takes the form
-
-$$
-\mathbf{x}_2(t) = e^{\lambda t}(t\mathbf{v} + \mathbf{w}),
-$$
-
-where $\mathbf{w}$ is a **generalized eigenvector** satisfying
-
-$$
-(A - \lambda I)\mathbf{w} = \mathbf{v}. \tag{4.39}
-$$
-
-This system always has solutions because $\det(A - \lambda I) = 0$. The general solution in the deficient case is
-
-$$
-\mathbf{x}(t) = c_1 \mathbf{v}e^{\lambda t} + c_2 e^{\lambda t}(t\mathbf{v} + \mathbf{w}).
-$$
-
-If $\lambda < 0$, all orbits enter the origin as $t \to +\infty$ (**asymptotically stable node**); if $\lambda > 0$, all orbits exit (**unstable node**). The term **degenerate node** is used to describe this structure, as it differs from the common node.
-
----
-
-#### Example 4.38 — Non-Deficient Equal Eigenvalues
-
-Consider
-
-$$
-\mathbf{x}' = \begin{pmatrix}-2 & 0\\0 & -2\end{pmatrix}\mathbf{x}.
-$$
-
-The characteristic polynomial is $(\lambda+2)^2 = 0$ giving $\lambda = -2,-2$. Substituting $\lambda = -2$ into $(A - \lambda I)\mathbf{v} = \mathbf{0}$ gives the zero system $\mathbf{0}\,\mathbf{v} = \mathbf{0}$, so any nonzero vector is an eigenvector. We choose $\mathbf{v}_1 = (1,0)^T$ and $\mathbf{v}_2 = (0,1)^T$. The general solution is
-
-$$
-\mathbf{x}(t) = c_1\begin{pmatrix}1\\0\end{pmatrix}e^{-2t} + c_2\begin{pmatrix}0\\1\end{pmatrix}e^{-2t},
-$$
-
-with components $x(t) = c_1 e^{-2t}$, $y(t) = c_2 e^{-2t}$. Their ratio $y/x = c_2/c_1$ is constant, so all orbits are **rays** entering the origin (a star node). $\square$
-
----
-
-#### Example 4.39 — Deficient Matrix
-
-**(Deficient matrix.)** Consider
-
-$$
-\mathbf{x}' = \begin{pmatrix}2 & 1\\-1 & 4\end{pmatrix}\mathbf{x}.
-$$
-
-The eigenvalues are $\lambda = 3, 3$ (repeated). Solving $(A - 3I)\mathbf{v} = \mathbf{0}$:
-
-$$
-\begin{pmatrix}-1 & 1\\-1 & 1\end{pmatrix}\mathbf{v} = \mathbf{0} \implies v_1 = v_2,
-$$
-
-giving the single eigenvector $\mathbf{v} = (1,1)^T$. One solution is $\mathbf{x}_1(t) = (1,1)^T e^{3t}$, a linear orbit along $y = x$.
-
-For the second solution, find $\mathbf{w}$ satisfying $(A - 3I)\mathbf{w} = \mathbf{v}$:
-
-$$
-\begin{pmatrix}-1 & 1\\-1 & 1\end{pmatrix}\mathbf{w} = \begin{pmatrix}1\\1\end{pmatrix}.
-$$
-
-Both equations give $-w_1 + w_2 = 1$. Choosing $w_1 = 0$ gives $w_2 = 1$, so $\mathbf{w} = (0,1)^T$. The second solution is
-
-$$
-\mathbf{x}_2(t) = e^{3t}\!\left[\begin{pmatrix}1\\1\end{pmatrix}t + \begin{pmatrix}0\\1\end{pmatrix}\right] = \begin{pmatrix}te^{3t}\\(t+1)e^{3t}\end{pmatrix}.
-$$
-
-The general solution is $\mathbf{x}(t) = c_1\mathbf{x}_1(t) + c_2\mathbf{x}_2(t)$. With initial condition $\mathbf{x}(0) = (1,0)^T$:
-
-$$
-c_1\begin{pmatrix}1\\1\end{pmatrix} + c_2\begin{pmatrix}0\\1\end{pmatrix} = \begin{pmatrix}1\\0\end{pmatrix} \implies c_1 = 1,\; c_2 = -1.
-$$
-
-So
-
-$$
-\mathbf{x}(t) = \begin{pmatrix}(1-t)e^{3t}\\-te^{3t}\end{pmatrix}.
-$$
-
-Since $\lambda = 3 > 0$, orbits exit the origin — the origin is an **unstable node** (degenerate). $\square$
-
-```{python}
-#| code-fold: true
-#| code-summary: "Show the code"
-#| label: fig-equal-eigs
-#| fig-cap: "Phase plane portraits for equal eigenvalue cases. Left: Example 4.38 — non-deficient stable star node ($\\lambda=-2,-2$); every ray through the origin is a linear orbit. Right: Example 4.39 — deficient unstable node ($\\lambda=3,3$); the single linear orbit is along $y=x$, and all other orbits curve away."
-
-fig, axes = plt.subplots(1, 2, figsize=(11, 5))
-
-# Example 4.38: star node
-A438 = np.array([[-2., 0.], [0., -2.]])
-lim = 2.0
-x_g, y_g = np.meshgrid(np.linspace(-lim, lim, 22), np.linspace(-lim, lim, 22))
-for ax, A, title, t_span in [
-    (axes[0], A438, "Example 4.38: Stable Star Node ($\\lambda=-2,-2$)", (0, 1.2)),
-    (axes[1], np.array([[2., 1.], [-1., 4.]]),
-     "Example 4.39: Unstable Deficient Node ($\\lambda=3,3$)", (-0.8, 0))]:
-
-    dx_q = A[0,0]*x_g + A[0,1]*y_g
-    dy_q = A[1,0]*x_g + A[1,1]*y_g
-    nrm_q = np.sqrt(dx_q**2 + dy_q**2 + 1e-10)
-    ax.quiver(x_g, y_g, dx_q/nrm_q, dy_q/nrm_q, alpha=0.25, color='gray', scale=30)
-
-    np.random.seed(99)
-    angles = np.linspace(0, 2*np.pi, 10, endpoint=False)
-    for theta in angles:
-        x0 = [1.5*np.cos(theta), 1.5*np.sin(theta)]
-        sol = solve_ivp(lambda t, y, M=A: M @ y, t_span, x0,
-                       dense_output=True, max_step=0.02)
-        xy = sol.y; mask = np.all(np.abs(xy) < lim*1.4, axis=0)
-        ax.plot(xy[0, mask], xy[1, mask], 'steelblue', lw=1.3, alpha=0.75)
-
-    ax.axhline(0, color='k', lw=0.5); ax.axvline(0, color='k', lw=0.5)
-    ax.plot(0, 0, 'ko', markersize=7, zorder=5)
-    ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim)
-    ax.set_xlabel('$x$'); ax.set_ylabel('$y$')
-    ax.set_title(title)
-
-# Highlight the eigenvector direction for deficient case
-ax = axes[1]
-v = np.array([1., 1.]) / np.sqrt(2)
-for s in [1, -1]:
-    ax.annotate('', xy=(s*lim*0.8*v[0], s*lim*0.8*v[1]),
-                xytext=(0, 0),
-                arrowprops=dict(arrowstyle='->', color='crimson', lw=2.5))
-ax.plot([], [], 'crimson', lw=2, label='Linear orbit $y=x$')
-ax.legend(fontsize=9)
-
-plt.suptitle("Real Equal Eigenvalues — Star and Degenerate Nodes", fontsize=12)
-plt.tight_layout()
-plt.show()
-```
-
-```{python}
-#| code-fold: true
-#| code-summary: "Show the code"
-#| label: fig-ex439-ivp
-#| fig-cap: "Solution of the IVP from Example 4.39 with $\\mathbf{x}(0)=(1,0)^T$. Both components grow without bound as $t\\to+\\infty$, confirming the unstable node. The numerical `solve_ivp` solution (dashed) exactly matches the analytical formula $x(t)=(1-t)e^{3t}$, $y(t)=-te^{3t}$."
-
-t_plot = np.linspace(-0.8, 0.4, 400)
-x_anal = (1 - t_plot) * np.exp(3*t_plot)
-y_anal = -t_plot * np.exp(3*t_plot)
-
-A439 = np.array([[2., 1.], [-1., 4.]])
-sol = solve_ivp(lambda t, y: A439 @ y, (-0.8, 0.4), [1., 0.],
-               dense_output=True, max_step=0.01)
-t_dots = np.linspace(-0.8, 0.4, 20)
-
-fig, ax = plt.subplots(figsize=(9, 4))
-ax.plot(t_plot, x_anal, color='steelblue', lw=2.5, label=r'$x(t)=(1-t)e^{3t}$')
-ax.plot(t_plot, y_anal, color='crimson',   lw=2.5, label=r'$y(t)=-te^{3t}$')
-ax.plot(t_dots, sol.sol(t_dots)[0], 'o', color='steelblue', markersize=5, label='Numerical $x(t)$')
-ax.plot(t_dots, sol.sol(t_dots)[1], 's', color='crimson',   markersize=5, label='Numerical $y(t)$')
-ax.axhline(0, color='k', lw=0.5); ax.axvline(0, color='k', lw=0.5, ls='--', alpha=0.5)
-ax.set_xlabel('$t$'); ax.set_ylabel('Solution components')
-ax.set_title(r"Example 4.39: IVP solution $\mathbf{x}(0)=(1,0)^T$, $\lambda=3$ (deficient)")
-ax.legend(fontsize=9)
-plt.tight_layout()
-plt.show()
-```
-
----
-
-## Summary
-
-| Eigenvalue type | General solution form | Phase portrait | Stability |
-|---|---|---|---|
-| Real, opposite signs $\lambda_1 < 0 < \lambda_2$ | $c_1\mathbf{v}_1 e^{\lambda_1 t} + c_2\mathbf{v}_2 e^{\lambda_2 t}$ | **Saddle** — hyperbolic orbits; linear orbits are separatrices | Unstable |
-| Both negative $\lambda_1 < \lambda_2 < 0$ | $c_1\mathbf{v}_1 e^{\lambda_1 t} + c_2\mathbf{v}_2 e^{\lambda_2 t}$ | **Stable node** — orbits enter origin tangent to slow eigenvector | Asymp. stable |
-| Both positive $0 < \lambda_1 < \lambda_2$ | $c_1\mathbf{v}_1 e^{\lambda_1 t} + c_2\mathbf{v}_2 e^{\lambda_2 t}$ | **Unstable node** — orbits exit origin tangent to slow eigenvector | Unstable |
-| Complex $\lambda = a \pm bi$, $a < 0$ | $c_1 e^{at}(\mathbf{w}\cos bt - \mathbf{z}\sin bt) + c_2 e^{at}(\mathbf{w}\sin bt + \mathbf{z}\cos bt)$ | **Stable spiral** — orbits spiral into origin | Asymp. stable |
-| Complex $\lambda = a \pm bi$, $a > 0$ | Same form as above | **Unstable spiral** — orbits spiral away from origin | Unstable |
-| Purely imaginary $\lambda = \pm bi$ | $c_1(\mathbf{w}\cos bt - \mathbf{z}\sin bt) + c_2(\mathbf{w}\sin bt + \mathbf{z}\cos bt)$ | **Center** — closed ellipses; periodic orbits | Stable (not asymp.) |
-| Repeated $\lambda$, non-deficient | $c_1\mathbf{v}_1 e^{\lambda t} + c_2\mathbf{v}_2 e^{\lambda t}$ | **Star node** — every ray is a linear orbit | Asymp. stable ($\lambda<0$) |
-| Repeated $\lambda$, deficient | $c_1\mathbf{v}e^{\lambda t} + c_2 e^{\lambda t}(t\mathbf{v}+\mathbf{w})$ | **Degenerate node** — one linear orbit, others curved | Asymp. stable ($\lambda<0$) |
-| $\det A = 0$, $\lambda=0$ | Constant solution along equil. line | **Line of equilibria** — orbits are parallel lines | Not isolated |
-
-::: {.callout-tip}
-## Looking Ahead
-The classification of equilibria by eigenvalue type developed here extends directly to **nonlinear systems** in Chapter 5, where the linearization (Jacobian matrix) at an equilibrium determines local stability. The phase plane for a nonlinear system looks like the linear phase plane near each equilibrium — a fact made precise by the **Hartman–Grobman theorem**. Centers are the one case where the linearization is inconclusive for the nonlinear system, and the actual behavior must be determined by other means.
+::: {.interpret-box}
+**What does this mean?** The first components are $e^{-t}\cos 2t$ and $e^{-t}\sin 2t$, the underdamped solutions of Notes 4. The mass oscillates with period $2\pi/2 = \pi \approx 3.1$ s, and the amplitude shrinks by a factor of $e$ each second ($\alpha = -1$ per second). In the phase plane (position, velocity) the state spirals into the rest state $(0, 0)$.
 :::
 
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-complex
+#| fig-cap: "Complex eigenvalues. Left: Example 5, the solution from $(1, 0)$ spirals counterclockwise into the origin. Right: Example 6, position (solid) and velocity (dashed) of the underdamped spring, oscillating with period $\\pi$ s inside the dotted envelope $\\pm\\tfrac{\\sqrt{5}}{2}e^{-t}$."
+#| fig-alt: "Left: a spiral winding inward to the origin from the point (1, 0). Right: two decaying oscillations, a solid one starting at 1 and a dashed one starting at 0."
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 4.2))
+ts = np.linspace(0, 3, 600)
+axes[0].plot(np.exp(-2*ts)*np.cos(3*ts), np.exp(-2*ts)*np.sin(3*ts), color="black", lw=2)
+axes[0].plot(1, 0, "o", color="black", markersize=7)
+axes[0].set_aspect("equal"); axes[0].set_xlabel("$x$"); axes[0].set_ylabel("$y$")
+axes[0].axhline(0, color="0.8", lw=0.7); axes[0].axvline(0, color="0.8", lw=0.7)
+tt = np.linspace(0, 6, 600)
+xs = np.exp(-tt)*(np.cos(2*tt) + 0.5*np.sin(2*tt))
+vs = np.exp(-tt)*(-np.cos(2*tt) - 2*np.sin(2*tt)) + 0.5*np.exp(-tt)*(-np.sin(2*tt) + 2*np.cos(2*tt))
+axes[1].plot(tt, xs, color="black", linestyle="-", lw=2, label="position $x$ (m)")
+axes[1].plot(tt, vs, color="0.4", linestyle="--", lw=2, label="velocity $y$ (m/s)")
+env = np.sqrt(1 + 0.25)*np.exp(-tt)
+axes[1].plot(tt, env, color="0.6", linestyle=":", lw=1.2); axes[1].plot(tt, -env, color="0.6", linestyle=":", lw=1.2)
+axes[1].set_xlabel("Time $t$ (s)"); axes[1].legend(fontsize=9)
+plt.tight_layout(); plt.show()
+```
+
+### Example 7: no damping {#sec-ex7}
+
+The undamped spring $x' = y$, $y' = -4x$ (Notes 9, Hamilton's equations) has $\lambda = \pm 2i$, so $\alpha = 0$. For $2i$: $\mathbf{v} = (1, 2i) = (1, 0) + i(0, 2)$, giving
+$$
+\mathbf{x}_1(t) = \begin{pmatrix} \cos 2t \\ -2\sin 2t \end{pmatrix}, \qquad \mathbf{x}_2(t) = \begin{pmatrix} \sin 2t \\ 2\cos 2t \end{pmatrix}.
+$$
+Every solution is periodic with period $\pi$, and every orbit is an ellipse $x^2 + y^2/4 = \text{constant}$: the energy is conserved. Notes 11 calls the origin a **center**.
+
 ---
 
-These notes are also viewable as a slide deck presentation: [Open slides in full screen](https://math341diffeq.netlify.app/notes_10_slides.html){target="_blank"}
+## A Repeated Eigenvalue {#sec-repeated}
+
+If $\lambda$ is a double root of the characteristic equation, there are two possibilities.
+
+- **Two independent eigenvectors.** This happens only when $A = \lambda I$; then $\mathbf{x}' = \lambda\mathbf{x}$, every vector is an eigenvector, and $\mathbf{x}(t) = e^{\lambda t}\mathbf{x}_0$.
+- **One eigenvector direction** $\mathbf{v}$ (every other $2\times2$ case). One solution is $e^{\lambda t}\mathbf{v}$. As in Notes 4, where a double root $r$ gave $e^{rt}$ and $te^{rt}$, a second solution involves $t e^{\lambda t}$, but $te^{\lambda t}\mathbf{v}$ alone does not work.
+
+::: {.callout-important}
+## Second solution for a repeated eigenvalue
+Find a vector $\mathbf{w}$ (a **generalized eigenvector**) with
+$$
+(A - \lambda I)\mathbf{w} = \mathbf{v}.
+$$
+Then $\mathbf{x}_2(t) = e^{\lambda t}\bigl(t\mathbf{v} + \mathbf{w}\bigr)$ is a second solution, and
+$$
+\mathbf{x}(t) = c_1 e^{\lambda t}\mathbf{v} + c_2 e^{\lambda t}\bigl(t\mathbf{v} + \mathbf{w}\bigr), \qquad \mathbf{x}(0) = c_1\mathbf{v} + c_2\mathbf{w}.
+$$
+:::
+
+*Why it works.* $\mathbf{x}_2' = \lambda e^{\lambda t}(t\mathbf{v} + \mathbf{w}) + e^{\lambda t}\mathbf{v}$, while $A\mathbf{x}_2 = e^{\lambda t}(tA\mathbf{v} + A\mathbf{w}) = e^{\lambda t}(t\lambda\mathbf{v} + \lambda\mathbf{w} + \mathbf{v})$, using $A\mathbf{v} = \lambda\mathbf{v}$ and $A\mathbf{w} = \lambda\mathbf{w} + \mathbf{v}$. They agree. The equation for $\mathbf{w}$ always has solutions (its two rows are multiples of each other, like those for $\mathbf{v}$); any one will do.
+
+### Example 8: a critically damped spring {#sec-ex8}
+
+The spring $x'' + 4x' + 4x = 0$ is $\mathbf{x}' = \begin{pmatrix} 0 & 1 \\ -4 & -4 \end{pmatrix}\mathbf{x}$, with $(\lambda + 2)^2 = 0$, so $\lambda = -2$ and $\mathbf{v} = (1, -2)$.
+
+**Generalized eigenvector:** $(A + 2I)\mathbf{w} = \mathbf{v}$ is $\begin{pmatrix} 2 & 1 \\ -4 & -2 \end{pmatrix}\mathbf{w} = \begin{pmatrix} 1 \\ -2 \end{pmatrix}$, that is, $2w_1 + w_2 = 1$. Take $\mathbf{w} = (0, 1)$. Then
+$$
+\mathbf{x}_2(t) = e^{-2t}\left[t\begin{pmatrix} 1 \\ -2 \end{pmatrix} + \begin{pmatrix} 0 \\ 1 \end{pmatrix}\right] = e^{-2t}\begin{pmatrix} t \\ 1 - 2t \end{pmatrix}.
+$$
+Released from $x(0) = 1$ at rest: $c_1(1, -2) + c_2(0, 1) = (1, 0)$ gives $c_1 = 1$, $c_2 = 2$, so
+$$
+\mathbf{x}(t) = e^{-2t}\begin{pmatrix} 1 + 2t \\ -4t \end{pmatrix}.
+$$
+The position $x = (1 + 2t)e^{-2t}$ is the critically damped solution of Notes 4, and $y = -4te^{-2t}$ is its velocity. (Check: $x' = -2(1 + 2t)e^{-2t} + 2e^{-2t} = -4te^{-2t}$. $\checkmark$)
+
+### Example 9: an initial value problem (Logan) {#sec-ex9}
+
+Solve $\mathbf{x}' = \begin{pmatrix} 2 & 1 \\ -1 & 4 \end{pmatrix}\mathbf{x}$, $\mathbf{x}(0) = (1, 0)$.
+
+$\operatorname{tr}A = 6$ and $\det A = 9$, so $(\lambda - 3)^2 = 0$. $A - 3I = \begin{pmatrix} -1 & 1 \\ -1 & 1 \end{pmatrix}$ gives $\mathbf{v} = (1, 1)$, and $-w_1 + w_2 = 1$ gives $\mathbf{w} = (0, 1)$. From $c_1(1, 1) + c_2(0, 1) = (1, 0)$: $c_1 = 1$, $c_2 = -1$, and
+$$
+\mathbf{x}(t) = e^{3t}\begin{pmatrix} 1 \\ 1 \end{pmatrix} - e^{3t}\begin{pmatrix} t \\ t + 1 \end{pmatrix} = e^{3t}\begin{pmatrix} 1 - t \\ -t \end{pmatrix}.
+$$
+Since $\lambda = 3 > 0$, solutions grow; for large $t$ they head out parallel to $\pm\mathbf{v}$ because the $t$ term dominates.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-repeated
+#| fig-cap: "A repeated eigenvalue. Left: solutions of Example 8 (critically damped spring) in the phase plane; all approach the rest state tangent to the single eigenvector line $y = -2x$ (dotted). Right: the solution of Example 8 from $(1, 0)$, position (solid) and velocity (dashed), returning to rest without oscillating."
+#| fig-alt: "Left: curves converging on the origin along one dotted line. Right: a solid curve decaying from 1 to 0 and a dashed curve dipping negative and returning to 0."
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 4.4))
+portrait(axes[0], [[0, 1], [-4, -4]], lim=3, t_back=-0.6, t_fwd=4)
+tt = np.linspace(0, 4, 400)
+axes[1].plot(tt, (1 + 2*tt)*np.exp(-2*tt), color="black", linestyle="-", lw=2, label="position $x$ (m)")
+axes[1].plot(tt, -4*tt*np.exp(-2*tt), color="0.4", linestyle="--", lw=2, label="velocity $y$ (m/s)")
+axes[1].axhline(0, color="0.8", lw=0.7)
+axes[1].set_xlabel("Time $t$ (s)"); axes[1].legend(fontsize=9)
+plt.tight_layout(); plt.show()
+```
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+
+def check(name, A, X, x0):
+    A, X = sym.Matrix(A), sym.Matrix(X)
+    ok = sym.simplify(X.diff(t) - A*X) == sym.zeros(2, 1) and sym.simplify(X.subs(t, 0) - sym.Matrix(x0)) == sym.zeros(2, 1)
+    print(f"{name}: {'solves the IVP' if ok else 'FAILS'}")
+t = sym.Symbol('t'); E, c, s = sym.exp, sym.cos, sym.sin; R = sym.Rational
+check("Example 1", [[-R(1, 10), R(1, 5)], [R(1, 5), -R(1, 10)]], [6*E(t/10) + 4*E(-3*t/10), 6*E(t/10) - 4*E(-3*t/10)], [10, 2])
+check("Example 2", [[1, 1], [4, 1]], [-E(-t) + E(3*t), 2*E(-t) + 2*E(3*t)], [0, 4])
+check("Example 3", [[0, 1], [-2, -3]], [2*E(-t) - E(-2*t), -2*E(-t) + 2*E(-2*t)], [1, 0])
+check("Example 4", [[-R(3, 10), R(1, 10)], [R(3, 10), -R(1, 10)]], [100 + 300*E(-2*t/5), 300 - 300*E(-2*t/5)], [400, 0])
+check("Example 5", [[-2, -3], [3, -2]], [E(-2*t)*c(3*t), E(-2*t)*s(3*t)], [1, 0])
+check("Example 6", [[0, 1], [-5, -2]], [E(-t)*(c(2*t) + s(2*t)/2), sym.diff(E(-t)*(c(2*t) + s(2*t)/2), t)], [1, 0])
+check("Example 8", [[0, 1], [-4, -4]], [(1 + 2*t)*E(-2*t), -4*t*E(-2*t)], [1, 0])
+check("Example 9", [[2, 1], [-1, 4]], [(1 - t)*E(3*t), -t*E(3*t)], [1, 0])
+```
+
+---
+
+## Summary {#sec-summary}
+
+| Eigenvalues of $A$ | Two independent solutions | For large $t$ |
+|---|---|---|
+| real, $\lambda_1 \neq \lambda_2$ | $e^{\lambda_1 t}\mathbf{v}_1$, $\;e^{\lambda_2 t}\mathbf{v}_2$ | the term with the larger $\lambda$ dominates |
+| complex, $\alpha \pm i\beta$, $\mathbf{v} = \mathbf{w} + i\mathbf{z}$ | $e^{\alpha t}(\mathbf{w}\cos\beta t - \mathbf{z}\sin\beta t)$, $\;e^{\alpha t}(\mathbf{w}\sin\beta t + \mathbf{z}\cos\beta t)$ | rotation with period $2\pi/\beta$; shrinks if $\alpha < 0$, grows if $\alpha > 0$ |
+| repeated $\lambda$, one eigenvector $\mathbf{v}$ | $e^{\lambda t}\mathbf{v}$, $\;e^{\lambda t}(t\mathbf{v} + \mathbf{w})$ with $(A - \lambda I)\mathbf{w} = \mathbf{v}$ | like $te^{\lambda t}$, along $\pm\mathbf{v}$ |
+| a zero eigenvalue | a constant solution $\mathbf{v}$ | a line of equilibria |
+
+::: {.callout-important}
+## Long-run behavior
+Every solution tends to $\mathbf{0}$ exactly when **both eigenvalues have negative real part**. If either has positive real part, most solutions grow without bound. For a second-order equation written as a system, the eigenvalues are the characteristic roots of Notes 4, so this is the same test as "every solution of the equation dies out".
+:::
+
+These notes are also viewable as a slide deck presentation: [Open slides in full screen](notes_10_slides.qmd){target="_blank"}
 
 ::: {.callout-note}
-**Next:** Phase Plane Analysis — Logan §4.5.
+**Next:** [Notes 11](notes_11.qmd) draws whole phase portraits of $\mathbf{x}' = A\mathbf{x}$ and classifies them with the trace and determinant.
 :::
+
+---
+
+## Exam-Style Problems {#sec-exam-style}
+
+::: {.exam-style}
+**Exam-style** · S4.1 · about 10 min
+
+A pollutant is spread between two connected lakes. With $x$ and $y$ the tons of pollutant in lakes 1 and 2 and $t$ in years,
+$$x' = -0.3x + 0.1y, \qquad y' = 0.2x - 0.2y, \qquad x(0) = 30,\ y(0) = 0.$$
+
+(a) Find the eigenvalues and eigenvectors, and solve the initial value problem.
+
+(b) What does this mean? Describe the amounts in each lake over time: when is the amount in lake 2 largest, how large is it, and in what ratio do the lakes hold the pollutant in the long run?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+**(a)** $\operatorname{tr}A = -0.5$, $\det A = 0.06 - 0.02 = 0.04$: $\lambda^2 + 0.5\lambda + 0.04 = (\lambda + 0.1)(\lambda + 0.4) = 0$. For $\lambda = -0.1$: row 1 of $A + 0.1I$ is $(-0.2,\ 0.1)$, so $\mathbf{v} = (1, 2)$. For $\lambda = -0.4$: row 1 of $A + 0.4I$ is $(0.1,\ 0.1)$, so $\mathbf{v} = (1, -1)$. From $c_1(1, 2) + c_2(1, -1) = (30, 0)$: $c_1 = 10$, $c_2 = 20$, and
+$$x(t) = 10e^{-0.1t} + 20e^{-0.4t}, \qquad y(t) = 20e^{-0.1t} - 20e^{-0.4t}.$$
+
+**(b)** Lake 1 starts with all 30 tons and loses pollutant; lake 2 gains at first, then both decline. $y' = -2e^{-0.1t} + 8e^{-0.4t} = 0$ when $e^{0.3t} = 4$, $t = \ln 4/0.3 \approx 4.6$ years, when $y = 15\cdot 4^{-1/3} \approx 9.4$ tons. The fast term ($e^{-0.4t}$, time constant 2.5 years) dies out first; after that both lakes decay at 10% per year (time constant 10 years) in the ratio of the slow eigenvector, $y : x = 2 : 1$.
+:::
+
+::: {.exam-style}
+**Exam-style** · S4.1 · about 8 min
+
+Solve $x' = -5y$, $y' = x + 2y$ with $x(0) = 1$, $y(0) = 1$. What happens to the solution as $t$ increases?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+$A = \begin{pmatrix} 0 & -5 \\ 1 & 2 \end{pmatrix}$, $\lambda^2 - 2\lambda + 5 = 0$, $\lambda = 1 \pm 2i$. For $1 + 2i$, row 2 of $A - \lambda I$ is $(1,\ 1 - 2i)$, so $\mathbf{v} = (-1 + 2i,\ 1) = (-1, 1) + i(2, 0)$: $\mathbf{w} = (-1, 1)$, $\mathbf{z} = (2, 0)$.
+$$\mathbf{x}_1 = e^{t}\begin{pmatrix} -\cos 2t - 2\sin 2t \\ \cos 2t \end{pmatrix}, \qquad \mathbf{x}_2 = e^{t}\begin{pmatrix} -\sin 2t + 2\cos 2t \\ \sin 2t \end{pmatrix}.$$
+$c_1\mathbf{w} + c_2\mathbf{z} = (1, 1)$: $c_1 = 1$, then $-1 + 2c_2 = 1$, $c_2 = 1$. So
+$$x(t) = e^{t}(\cos 2t - 3\sin 2t), \qquad y(t) = e^{t}(\cos 2t + \sin 2t).$$
+Check: $y' = e^t(\cos 2t + \sin 2t) + e^t(-2\sin 2t + 2\cos 2t) = e^t(3\cos 2t - \sin 2t)$ and $x + 2y = e^t(3\cos 2t - \sin 2t)$. $\checkmark$ Since $\alpha = 1 > 0$, the solution oscillates with period $\pi$ and growing amplitude: it spirals outward.
+:::
+
+::: {.exam-style}
+**Exam-style** · S4.1 · about 8 min
+
+Solve $x' = x - y$, $y' = x + 3y$ with $x(0) = 2$, $y(0) = 1$.
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+$\operatorname{tr}A = 4$, $\det A = 3 + 1 = 4$: $(\lambda - 2)^2 = 0$. $A - 2I = \begin{pmatrix} -1 & -1 \\ 1 & 1 \end{pmatrix}$, so $\mathbf{v} = (1, -1)$; $(A - 2I)\mathbf{w} = \mathbf{v}$ gives $-w_1 - w_2 = 1$, $\mathbf{w} = (-1, 0)$.
+$$\mathbf{x}(t) = c_1 e^{2t}\begin{pmatrix} 1 \\ -1 \end{pmatrix} + c_2 e^{2t}\begin{pmatrix} t - 1 \\ -t \end{pmatrix}.$$
+At $t = 0$: $c_1 - c_2 = 2$ and $-c_1 = 1$, so $c_1 = -1$, $c_2 = -3$:
+$$x(t) = (2 - 3t)e^{2t}, \qquad y(t) = (1 + 3t)e^{2t}.$$
+Check: $x' = -3e^{2t} + 2(2 - 3t)e^{2t} = (1 - 6t)e^{2t}$ and $x - y = (1 - 6t)e^{2t}$. $\checkmark$
+:::
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+
+check("Exam-style 1", [[-R(3, 10), R(1, 10)], [R(1, 5), -R(1, 5)]], [10*E(-t/10) + 20*E(-2*t/5), 20*E(-t/10) - 20*E(-2*t/5)], [30, 0])
+tp = sym.log(4)/R(3, 10); print("   peak of y at t =", round(float(tp), 2), "years, y =", round(float((20*E(-t/10) - 20*E(-2*t/5)).subs(t, tp)), 2), "tons")
+check("Exam-style 2", [[0, -5], [1, 2]], [E(t)*(c(2*t) - 3*s(2*t)), E(t)*(c(2*t) + s(2*t))], [1, 1])
+check("Exam-style 3", [[1, -1], [1, 3]], [(2 - 3*t)*E(2*t), (1 + 3*t)*E(2*t)], [2, 1])
+```
 
 ---
 

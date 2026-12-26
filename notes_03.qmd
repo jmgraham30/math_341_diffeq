@@ -1,6 +1,9 @@
 ---
 title: "Notes 3"
 subtitle: "One-Dimensional Dynamical Systems"
+date: 2027-02-08
+date-format: "[Week of] MMM D [(continues the following week)]"
+language: {title-block-published: "Taught"}
 jupyter: diffeq_py
 bibliography: diffeq_bib.bib
 execute:
@@ -16,11 +19,17 @@ import numpy as np
 import sympy as sym
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-from scipy.integrate import solve_ivp
+from scipy.integrate import solve_ivp     # numerical solver for the solution curves (Notes 2.5)
 from IPython.display import Math, display
-mpl.rcParams['figure.dpi'] = 150
-mpl.rcParams['axes.spines.top'] = False
-mpl.rcParams['axes.spines.right'] = False
+try:
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX
+except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
+    import os, urllib.request
+    os.makedirs("styles", exist_ok=True)
+    for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX
+use_style()
 ```
 
 ::: {.callout-note}
@@ -90,6 +99,15 @@ Since $f$ depends only on $x$, we can capture the entire qualitative behavior of
 :::
 
 The phase line immediately reveals the long-time behavior of every solution.
+
+::: {.callout-tip}
+## Sketching checklist: phase line and solution curves
+1. **Equilibria:** solve $f(x) = 0$; mark each $x^*$ on a vertical $x$-axis (and draw the horizontal line $x = x^*$ in the $t$–$x$ plane).
+2. **Signs:** pick one test point in each interval between equilibria and find the sign of $f$ there (or read it from the graph of $f$). Up arrow where $f > 0$, down arrow where $f < 0$.
+3. **Classify:** arrows toward $x^*$ from both sides: stable (sink, solid dot); away on both sides: unstable (source, open dot); toward on one side and away on the other: semi-stable.
+4. **Solution curves:** in the $t$–$x$ plane, draw the equilibrium lines first. Curves never cross them (uniqueness); between two equilibria a curve rises or falls (by the arrow) and flattens as it approaches an equilibrium.
+5. **Concavity (optional):** solutions bend where $f(x)$ has a maximum or minimum, so inflection points occur at the critical points of $f$, e.g. at $x = K/2$ for the logistic equation.
+:::
 
 ---
 
@@ -177,7 +195,7 @@ f_ode  = lambda t, x: [r_val * x[0] * (1 - x[0] / K_val)]
 colors_t = plt.cm.viridis(np.linspace(0.1, 0.9, 6))
 for x0, color in zip([0.3, 1.0, 2.0, 3.0, 6.0, 8.0], colors_t):
     sol = solve_ivp(f_ode, (0, 8), [x0], t_eval=t_eval, max_step=0.05)
-    ax_t.plot(sol.t, sol.y[0], color=color, lw=2, label=f'$x_0={x0}$')
+    ax_t.plot(sol.t, sol.y[0], lw=2, label=f'$x_0={x0}$')
 ax_t.axhline(K_val, color='seagreen', ls='--', lw=1.8, label=f'$K={K_val}$')
 ax_t.axhline(0,     color='crimson',  ls='--', lw=1.2)
 ax_t.set_xlabel('$t$'); ax_t.set_ylabel('$x(t)$')
@@ -263,7 +281,7 @@ for x0, color in zip([-1.3, -0.8, -0.3, 0.3, 0.8, 1.3],
                      plt.cm.coolwarm(np.linspace(0.05, 0.95, 6))):
     sol = solve_ivp(f_ode2, (0, 3), [x0], t_eval=np.linspace(0,3,400),
                     max_step=0.01, events=lambda t,y: abs(y[0])-8)
-    ax3.plot(sol.t, np.clip(sol.y[0], -5, 5), color=color, lw=2, label=f'$x_0={x0}$')
+    ax3.plot(sol.t, np.clip(sol.y[0], -5, 5), lw=2, label=f'$x_0={x0}$')
 for xe in [-1, 0, 1]:
     ax3.axhline(xe, ls='--', lw=1.2,
                 color='crimson' if xe != 0 else 'seagreen')
@@ -277,6 +295,26 @@ plt.show()
 ```
 
 ---
+
+::: {#ke-s1-5a .exam-style}
+**Exam-style** · S1.5 · about 6 min
+
+Consider $x' = x(x - 2)(x - 4)$.
+
+(a) Find the equilibria.
+
+(b) Draw the phase line and classify each equilibrium as stable or unstable.
+
+(c) Sketch the solutions with $x(0) = 1$, $x(0) = 3$ and $x(0) = 5$, and give $\lim_{t\to\infty} x(t)$ for the first two.
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+(a) $x^* = 0, 2, 4$.
+
+(b) Test points: $f(-1) = (-1)(-3)(-5) = -15 < 0$; $f(1) = (1)(-1)(-3) = 3 > 0$; $f(3) = (3)(1)(-1) = -3 < 0$; $f(5) = (5)(3)(1) = 15 > 0$. Arrows: below 0 down, between 0 and 2 up, between 2 and 4 down, above 4 up. So $0$ is unstable, $2$ is stable, $4$ is unstable. (Check with $f'(x) = 3x^2 - 12x + 8$: $f'(0) = 8 > 0$, $f'(2) = -4 < 0$, $f'(4) = 8 > 0$.)
+
+(c) From $x(0) = 1$ the solution rises toward 2; from $x(0) = 3$ it falls toward 2: both limits are 2. From $x(0) = 5$ it increases without bound (it actually blows up in finite time).
+:::
 
 ## Linearization
 
@@ -387,7 +425,7 @@ for x0, color in zip([-1.2, -0.7, -0.3, 0.3, 0.7, 1.2],
                      plt.cm.RdBu(np.linspace(0.05, 0.95, 6))):
     sol = solve_ivp(f_ode_nh, (0, 1.8), [x0], t_eval=np.linspace(0,1.8,400),
                     max_step=0.005, events=lambda t,y: abs(y[0])-8)
-    axes[1].plot(sol.t, np.clip(sol.y[0], -5, 5), color=color, lw=2, label=f'$x_0={x0}$')
+    axes[1].plot(sol.t, np.clip(sol.y[0], -5, 5), lw=2, label=f'$x_0={x0}$')
 axes[1].axhline(0, color='k', ls='--', lw=1.5, label='$x^*=0$')
 axes[1].set_xlabel('$t$'); axes[1].set_ylabel('$x(t)$')
 axes[1].set_title('Semi-stable: solutions below approach 0, solutions above blow up')
@@ -398,6 +436,43 @@ plt.show()
 ```
 
 ---
+
+### Application: Harvesting a Fish Population
+
+A lake's fish population $x$ (thousands of fish) grows logistically with $r = 0.5\,\mathrm{yr}^{-1}$ and $K = 4$ thousand fish, and is fished at a constant rate $h$ (thousands of fish per year):
+$$
+x' = 0.5\,x\left(1 - \frac{x}{4}\right) - h.
+$$
+
+| Symbol | Meaning | Units |
+|---|---|---|
+| $t$ | time | years |
+| $x$ | population | thousands of fish |
+| $h$ | harvest rate | thousands of fish per year |
+
+::: {.check-box}
+**Units check.** $[x'] = $ thousand fish/yr; $[0.5x(1 - x/4)] = \mathrm{yr}^{-1}\cdot$ thousand fish; $[h] = $ thousand fish/yr.
+:::
+
+::: {#ke-s1-5b .exam-style}
+**Exam-style** · S1.5 · about 7 min
+
+Take $h = 0.375$ thousand fish per year in the harvesting model above.
+
+(a) Find the equilibria.
+
+(b) Draw the phase line and classify the equilibria.
+
+(c) What does this mean? Describe what happens to populations that start at $0.5$, $2$ and $5$ thousand fish.
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+(a) $0.5x - 0.125x^2 - 0.375 = 0$; multiply by $-8$: $x^2 - 4x + 3 = 0$, so $x^* = 1$ and $x^* = 3$.
+
+(b) $f(0) = -0.375 < 0$, $f(2) = 0.5 - 0.375 = 0.125 > 0$, $f(4) = -0.375 < 0$. Arrows: down below 1, up between 1 and 3, down above 3. So $x^* = 1$ is unstable and $x^* = 3$ is stable. (Check: $f'(x) = 0.5 - 0.25x$; $f'(1) = 0.25 > 0$, $f'(3) = -0.25 < 0$.)
+
+(c) Starting at 2 or 5 thousand, the population approaches 3 thousand fish: the fishery is sustainable. Starting at 0.5 thousand (below the threshold of 1 thousand), the population keeps falling and the fish are wiped out: at this harvest rate a small population cannot recover.
+:::
 
 ## Bifurcations
 
@@ -413,6 +488,18 @@ A value $r = r_c$ is a **bifurcation point** of $x' = f(x; r)$ if the number or 
 A **bifurcation diagram** plots the equilibrium values $x^*$ as a function of $r$, using a solid curve for stable equilibria and a dashed curve for unstable ones.  It provides a complete summary of the system's parameter-dependent behavior in a single picture.
 
 We study three classical bifurcations: saddle-node, transcritical, and pitchfork.
+
+::: {.callout-note}
+In Spring 2027, bifurcations are taught in the first class after Exam 1 and are assessed on Exam 2 (skill S2.1).
+:::
+
+::: {.callout-tip}
+## Sketching checklist: bifurcation diagram
+1. Solve $f(x; r) = 0$ for the equilibria as functions of the parameter: $x^*(r)$. Plot these curves in the $r$–$x$ plane (parameter horizontal).
+2. Find each branch's stability, from the sign of $\partial f/\partial x$ at $x^*$ or from phase lines at a few values of $r$.
+3. Draw stable branches solid and unstable branches dashed.
+4. Mark the bifurcation values $r_c$ where branches meet, appear or disappear, and say what changes there for the system.
+:::
 
 ---
 
@@ -433,7 +520,6 @@ $$
 | $r = 0$ | $x^* = 0$ | One semi-stable equilibrium (bifurcation point; non-hyperbolic: $f'(0)=0$) |
 | $r > 0$ | $x^* = \pm\sqrt{r}$ | Two equilibria: stable ($+$) and unstable ($-$) |
 
-A stable and an unstable equilibrium collide and annihilate as $r$ decreases through zero.
 
 ::: {.callout-tip}
 A stable and unstable equilibrium **collide and annihilate** as $r$ decreases through zero.  This is the most generic way that equilibria are created or destroyed in one-dimensional systems — any smooth one-parameter family of ODEs will generically exhibit saddle-node bifurcations.
@@ -451,7 +537,7 @@ fig, axes = plt.subplots(1, 3, figsize=(13, 4.5))
 x_arr = np.linspace(-2.2, 2.2, 400)
 colors3 = ['crimson', 'darkorange', 'steelblue']
 for r_val, color, lbl in zip([-0.5, 0, 1.0], colors3, ['$r=-0.5$','$r=0$','$r=1$']):
-    axes[0].plot(x_arr, r_val - x_arr**2, color=color, lw=2, label=lbl)
+    axes[0].plot(x_arr, r_val - x_arr**2, lw=2, label=lbl)
 axes[0].axhline(0, color='k', lw=0.8)
 axes[0].set_xlabel('$x$'); axes[0].set_ylabel('$f(x) = r - x^2$')
 axes[0].set_title('$f(x)$ for three values of $r$')
@@ -497,7 +583,7 @@ ax_pl.set_title('Phase lines')
 # Bifurcation diagram
 r_bif  = np.linspace(-0.05, 2.5, 400)
 r_pos  = r_bif[r_bif >= 0]
-axes[2].plot(r_pos,  np.sqrt(r_pos),  color='steelblue', lw=2.5, label='Stable ($x^*=+\\sqrt{r}$)')
+axes[2].plot(r_pos,  np.sqrt(r_pos),  color='steelblue', linestyle='-', lw=2.5, label='Stable ($x^*=+\\sqrt{r}$)')
 axes[2].plot(r_pos, -np.sqrt(r_pos),  color='crimson',   lw=2.5, ls='--', label='Unstable ($x^*=-\\sqrt{r}$)')
 axes[2].plot(0, 0, 'ko', markersize=8, zorder=5, label='Bifurcation point')
 axes[2].set_xlabel('Parameter $r$'); axes[2].set_ylabel('Equilibrium $x^*$')
@@ -543,7 +629,7 @@ x_arr = np.linspace(-1.5, 3.0, 400)
 for r_val, color, lbl in zip([-0.8, 0.0, 1.2],
                               ['crimson', 'darkorange', 'steelblue'],
                               ['$r=-0.8$', '$r=0$', '$r=1.2$']):
-    axes[0].plot(x_arr, r_val*x_arr - x_arr**2, color=color, lw=2, label=lbl)
+    axes[0].plot(x_arr, r_val*x_arr - x_arr**2, lw=2, label=lbl)
 axes[0].axhline(0, color='k', lw=0.8)
 axes[0].set_xlabel('$x$'); axes[0].set_ylabel('$f(x)=rx-x^2$')
 axes[0].set_title('$f(x)$ for several $r$')
@@ -612,7 +698,7 @@ axes[0].plot(r_bif[r_bif >= 0], np.zeros(np.sum(r_bif >= 0)),
              color='steelblue', lw=2.5, ls='--', label='$x^*=0$ (unstable)')
 # x*=±sqrt(r) for r>0: stable
 r_pos = r_bif[r_bif >= 0]
-axes[0].plot(r_pos,  np.sqrt(r_pos), color='crimson', lw=2.5, label=r'$x^*=\pm\sqrt{r}$ (stable)')
+axes[0].plot(r_pos,  np.sqrt(r_pos), color='crimson', linestyle='-', lw=2.5, label=r'$x^*=\pm\sqrt{r}$ (stable)')
 axes[0].plot(r_pos, -np.sqrt(r_pos), color='crimson', lw=2.5)
 axes[0].plot(0, 0, 'ko', markersize=8, zorder=5, label='Bifurcation point $r=0$')
 axes[0].set_xlabel('Parameter $r$'); axes[0].set_ylabel('Equilibrium $x^*$')
@@ -628,7 +714,7 @@ colors_pf = plt.cm.RdYlBu(np.linspace(0.05, 0.95, 8))
 for x0, color in zip([-2.5,-1.5,-0.5, 0.3, 0.5, 1.5, 2.5, -0.1],
                       colors_pf):
     sol = solve_ivp(f_pf, (0,6), [x0], t_eval=t_eval, max_step=0.02)
-    axes[1].plot(sol.t, sol.y[0], color=color, lw=1.8, label=f'$x_0={x0}$')
+    axes[1].plot(sol.t, sol.y[0], lw=1.8, label=f'$x_0={x0}$')
 axes[1].axhline( xe_stable, color='crimson',  ls='--', lw=1.8, label=f'$x^*=+\\sqrt{{r}}={xe_stable:.2f}$')
 axes[1].axhline(-xe_stable, color='crimson',  ls='--', lw=1.8, label=f'$x^*=-\\sqrt{{r}}$')
 axes[1].axhline(0,          color='steelblue', ls='--', lw=1.2, label='$x^*=0$ (unstable)')
@@ -647,7 +733,7 @@ The **subcritical** pitchfork normal form is:
 $$
 x' = rx + x^3.
 $$
-Now for $r < 0$ there are three equilibria ($x^*=0$ stable, $x^*=\pm\sqrt{-r}$ unstable), and for $r \geq 0$ only $x^* = 0$ exists and is unstable.  The bifurcation is "dangerous" because when $r$ crosses zero from below, all equilibria disappear simultaneously and solutions blow up.
+Now for $r < 0$ there are three equilibria ($x^*=0$ stable, $x^*=\pm\sqrt{-r}$ unstable), and for $r \geq 0$ only $x^* = 0$ exists and is unstable.  The bifurcation is "dangerous" because when $r$ crosses zero from below, the two unstable equilibria merge into the origin, which becomes unstable: no stable state is left nearby, and solutions that start near the origin grow and blow up in finite time.
 
 ::: {.callout-tip}
 ## Supercritical vs. Subcritical
@@ -677,7 +763,7 @@ fig, axes = plt.subplots(1, 3, figsize=(13, 4))
 # Saddle-node: x' = r - x^2
 r = np.linspace(-0.2, 2.0, 300)
 r_pos = r[r >= 0]
-axes[0].plot(r_pos,  np.sqrt(r_pos), color='steelblue', lw=2.5, label='Stable')
+axes[0].plot(r_pos,  np.sqrt(r_pos), color='steelblue', linestyle='-', lw=2.5, label='Stable')
 axes[0].plot(r_pos, -np.sqrt(r_pos), color='crimson',   lw=2.5, ls='--', label='Unstable')
 axes[0].plot(0, 0, 'ko', markersize=8)
 axes[0].axvline(0, color='k', lw=0.5, ls=':')
@@ -702,7 +788,7 @@ r3_pos = r3[r3 >= 0]
 axes[2].plot(r3[r3<=0], np.zeros(np.sum(r3<=0)), color='steelblue', lw=2.5)
 axes[2].plot(r3[r3>=0], np.zeros(np.sum(r3>=0)), color='steelblue', lw=2.5, ls='--')
 axes[2].plot(r3_pos,  np.sqrt(r3_pos), color='crimson', lw=2.5)
-axes[2].plot(r3_pos, -np.sqrt(r3_pos), color='crimson', lw=2.5, label='Stable branches')
+axes[2].plot(r3_pos, -np.sqrt(r3_pos), color='crimson', linestyle='-', lw=2.5, label='Stable branches')
 axes[2].plot(0, 0, 'ko', markersize=8)
 axes[2].axvline(0, color='k', lw=0.5, ls=':')
 axes[2].set_xlabel('$r$'); axes[2].set_ylabel('$x^*$')
@@ -717,6 +803,65 @@ plt.show()
 ```
 
 ---
+
+### Application: The Maximum Sustainable Harvest
+
+::: {.exam-style}
+**Exam-style** · S2.1 · about 7 min
+
+For the harvesting model $x' = 0.5x(1 - x/4) - h$ (thousands of fish, years):
+
+(a) Find the equilibria as functions of $h \ge 0$, and the value $h_c$ at which they merge.
+
+(b) Sketch the bifurcation diagram ($h$ horizontal, $x^*$ vertical), with stable branches solid and unstable branches dashed. What type of bifurcation is it?
+
+(c) What does this mean? Explain what happens to the fish population if the harvest rate is raised above $h_c$, with units.
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+(a) $0.125x^2 - 0.5x + h = 0$, so $x^* = 2 \pm 2\sqrt{1 - 2h}$. Real equilibria exist only when $1 - 2h \ge 0$; they merge at $x^* = 2$ when $h_c = 0.5$.
+
+(b) Upper branch $x^* = 2 + 2\sqrt{1 - 2h}$ is stable (solid), lower branch $x^* = 2 - 2\sqrt{1 - 2h}$ unstable (dashed); at $h = 0$ they start at 4 and 0. They meet at $(0.5, 2)$ and vanish for $h > 0.5$: a saddle-node bifurcation.
+
+(c) Above $h_c = 0.5$ thousand fish per year (500 fish per year) there is no equilibrium: $x' < 0$ for every population, so any population declines to collapse. The largest harvest the lake can sustain is 500 fish per year, taken from a population held at 2 thousand fish, half the carrying capacity; fishing harder causes a sudden collapse.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+xx, hh = sym.symbols("x h")
+print(sym.solve(sym.Eq(0.5*xx*(1 - xx/4) - hh, 0), xx), sym.maximum(0.5*xx*(1 - xx/4), xx, sym.Interval(0, 4)))
+```
+:::
+
+::: {.exam-style}
+**Exam-style** · S2.1 · about 7 min
+
+In a disease that people can catch again after recovering, the fraction $I$ of a town that is infected satisfies $I' = \beta I(1 - I) - 0.2\,I$, with $t$ in days. Here $0.2$/day is the recovery rate and $\beta > 0$ (per day) measures how easily the disease spreads.
+
+(a) Find the equilibria as functions of $\beta$ and classify their stability.
+
+(b) Sketch the bifurcation diagram ($\beta$ horizontal, $I^*$ vertical, only $0 \le I^* \le 1$ is meaningful). At which $\beta$ is the bifurcation, and what type is it?
+
+(c) What does this mean? When does the disease die out, and what fraction of the town is infected in the long run if $\beta = 0.5$ per day?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+(a) $I' = I\bigl(\beta - 0.2 - \beta I\bigr)$, so $I^* = 0$ and $I^* = 1 - \dfrac{0.2}{\beta}$. With $f(I) = \beta I(1 - I) - 0.2I$, $f'(I) = \beta(1 - 2I) - 0.2$: $f'(0) = \beta - 0.2$ and $f'\bigl(1 - 0.2/\beta\bigr) = 0.2 - \beta$. So for $\beta < 0.2$, $I^* = 0$ is stable (and the other equilibrium is negative, not meaningful); for $\beta > 0.2$, $I^* = 0$ is unstable and $I^* = 1 - 0.2/\beta$ is stable.
+
+(b) The branch $I^* = 0$ is solid for $\beta < 0.2$ and dashed for $\beta > 0.2$; the branch $I^* = 1 - 0.2/\beta$ crosses it at $\beta = 0.2$ and is solid (stable) for $\beta > 0.2$, rising toward 1. The two branches cross and exchange stability at $\beta = 0.2$: a **transcritical** bifurcation.
+
+(c) If $\beta < 0.2$/day, people recover faster than they infect others and the disease dies out. If $\beta > 0.2$/day it persists at the level $1 - 0.2/\beta$; for $\beta = 0.5$ that is $1 - 0.4 = 0.6$, so 60% of the town is infected at any time. The threshold is $\beta/0.2 = 1$: epidemiologists call $\beta/\gamma$ the basic reproduction number $R_0$, the number of people one infected person infects, and the disease persists exactly when $R_0 > 1$.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+II = sym.Symbol("I", real=True); bb = sym.Symbol("beta", positive=True)
+fI = bb*II*(1 - II) - sym.Rational(1, 5)*II
+eqs = sym.solve(sym.Eq(fI, 0), II)
+print("equilibria:", eqs, "| f'(0) =", sym.diff(fI, II).subs(II, 0), "| f'(I*) =", sym.simplify(sym.diff(fI, II).subs(II, 1 - sym.Rational(1, 5)/bb)))
+print("beta = 0.5:", 1 - sym.Rational(1, 5)/sym.Rational(1, 2))
+```
+:::
 
 ### Application: The Spruce Budworm Model
 
@@ -749,7 +894,7 @@ for r_val, color, lbl in zip([0.3, r_bw, 0.85],
                                ['$r=0.30$ (one eq.)', f'$r={r_bw}$ (bistable)', '$r=0.85$ (outbreak)']):
     growth = r_val * x_arr * (1 - x_arr/K_bw)
     fvals = growth - pred
-    axes[0].plot(x_arr, fvals, color=color, lw=2, label=lbl)
+    axes[0].plot(x_arr, fvals, lw=2, label=lbl)
     if r_val == r_bw:
         # mark the three positive equilibria so bistability is visible, not just implied
         roots_x = np.linspace(0.01, 12, 200000)
@@ -767,7 +912,7 @@ t_eval = np.linspace(0, 40, 600)
 for x0, color in zip([0.3, 0.8, 1.5, 3.0, 5.0, 7.0, 9.0, 11.0],
                      plt.cm.viridis(np.linspace(0.1, 0.9, 8))):
     sol = solve_ivp(f_bw, (0, 40), [x0], t_eval=t_eval, max_step=0.05)
-    axes[1].plot(sol.t, sol.y[0], color=color, lw=1.8, label=f'$x_0={x0}$')
+    axes[1].plot(sol.t, sol.y[0], lw=1.8, label=f'$x_0={x0}$')
 axes[1].set_xlabel('$t$'); axes[1].set_ylabel('$x(t)$')
 axes[1].set_title(f'Bistable solutions ($r={r_bw}$, $K={K_bw}$)')
 axes[1].legend(fontsize=7, ncol=2)
@@ -801,15 +946,15 @@ The ideas introduced here — equilibria, stability, and bifurcations — extend
 classified by the eigenvalues of the Jacobian matrix (the analog of $f'(x^*)$), and the phase
 plane replaces the phase line.  Bifurcations in two dimensions include the **Hopf bifurcation**,
 where a stable equilibrium gives birth to a stable limit cycle (sustained oscillation).
-These topics are covered in Chapter 3 of @logan2015first.
+Notes 9-13 cover systems, the phase plane and linearization (Chapter 3 of @logan2015first); the Hopf bifurcation is beyond this course.
 :::
 
 ---
 
-These notes are also viewable as a slide deck presentation: [Open slides in full screen](https://math341diffeq.netlify.app/notes_03_slides.html){target="_blank"}
+These notes are also viewable as a slide deck presentation: [Open slides in full screen](notes_03_slides.qmd){target="_blank"}
 
 ::: {.callout-note}
-**Next:** Second-order linear equations — Logan §2.2.
+**Next:** Notes 3.5, existence and uniqueness; then Notes 3.6, second-order models.
 :::
 
 ---

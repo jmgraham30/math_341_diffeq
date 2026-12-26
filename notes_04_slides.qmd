@@ -2,10 +2,12 @@
 title: "Second-Order Linear Equations"
 subtitle: "MATH 341 — Notes 4"
 author: "University of Scranton"
-date: today
+date: 2027-02-22
+date-format: "[Week of] MMM D [(continues the week of Mar 8)]"
 format:
   revealjs:
     theme: moon
+    css: slides.css
     slide-number: true
     smaller: true
     scrollable: true
@@ -31,9 +33,8 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
 from IPython.display import Math, display
-mpl.rcParams['figure.dpi'] = 150
-mpl.rcParams['axes.spines.top'] = False
-mpl.rcParams['axes.spines.right'] = False
+from styles.diffeq_plot import use_style, EXACT, EQ_STYLE
+use_style()
 
 def dho(t, y, gamma, omega0):
     return [y[1], -2*gamma*y[1] - omega0**2*y[0]]
@@ -77,14 +78,7 @@ $p, q$ real constants; $f(t)$ the **forcing term**.  Homogeneous when $f\equiv 0
 
 . . .
 
-**Physical models encoded by this single equation:**
-
-| Application | Form |
-|---|---|
-| Simple harmonic oscillator | $x'' + \omega^2 x = 0$ |
-| Damped oscillator | $x'' + 2\gamma x' + \omega^2 x = 0$ |
-| Forced damped oscillator | $x'' + 2\gamma x' + \omega^2 x = F_0\cos(\Omega t)$ |
-| RLC circuit | $LQ'' + RQ' + Q/C = E(t)$ |
+**Seen in Notes 3.6:** damped spring ($p = b/m$, $q = k/m$), RLC circuit ($p = R/L$, $q = 1/(LC)$), drug by mouth ($p = a + e$, $q = ae$). Units: $p$ in 1/time, $q$ in 1/time².
 
 . . .
 
@@ -94,6 +88,13 @@ $$\boxed{x(t) = x_h(t) + x_p(t)}$$
 - $x_h$ = general solution of **homogeneous** equation ($f=0$)
 - $x_p$ = **any** particular solution of the full equation
 
+
+## Notation reminder
+
+- $x''$, $\ddot{x}$, $\dfrac{d^2x}{dt^2}$: all the second derivative
+- **Linear:** $x'' + p(t)x' + q(t)x = f(t)$ ($x$, $x'$, $x''$ to the first power, not multiplied together, not inside other functions)
+- Linear: $x'' + t^2x' - 3x = \cos t$. Nonlinear: $x'' + xx' = 0$, $x'' + (x')^2 = 0$, $\theta'' + \sin\theta = 0$
+- **Homogeneous:** $f = 0$ (no outside forcing). Here $p$, $q$ are **constants**
 
 ## The Characteristic Equation
 
@@ -147,6 +148,22 @@ $x(t) = C_1 e^t + C_2 e^{2t}$
 | Both positive | Unstable: solutions $\to\infty$ |
 | Opposite signs | Saddle: one mode grows, one decays (revisited in Chapter 3) |
 
+
+## Example 1b — A drug taken by mouth
+
+Notes 3.6: $B'' + (a + e)B' + aeB = 0$ (mg, hours). $a = 1$/h, $e = 0.2$/h, 500 mg pill: $B(0) = 0$, $B'(0) = 500$ mg/h.
+
+$$
+\lambda^2 + 1.2\lambda + 0.2 = (\lambda + 1)(\lambda + 0.2) = 0 \;\Rightarrow\; B = C_1e^{-t} + C_2e^{-0.2t}
+$$
+
+$C_1 + C_2 = 0$, $-C_1 - 0.2C_2 = 500$ $\Rightarrow$ $\boxed{B(t) = 625\left(e^{-0.2t} - e^{-t}\right)\ \text{mg}}$
+
+Peak: $e^{-0.8t} = 0.2$, $t = \ln 5/0.8 \approx 2.0$ h, $B \approx 334$ mg.
+
+::: {.interpret-box}
+**What does this mean?** Absorption (fast rate) controls the rise; elimination (slow rate, half-life $\ln 2/0.2 \approx 3.5$ h) controls the tail. Overdamped: no oscillation.
+:::
 
 ## Case II — Repeated Eigenvalue ($\Delta = 0$)
 
@@ -207,38 +224,17 @@ $x(t) = e^{-t}(C_1\cos 2t + C_2\sin 2t)$
 
 t_plot = np.linspace(0, 5, 400)
 fig, axes = plt.subplots(1, 3, figsize=(11, 3.3))
-
-# Case I
-C1, C2 = 2.0, -1.0
-axes[0].plot(t_plot, C1*np.exp(t_plot)+C2*np.exp(2*t_plot),
-             color='crimson', lw=2, label=r'$\lambda=1,2$ (unstable)')
-axes[0].plot(t_plot, C1*np.exp(-t_plot)+C2*np.exp(-2*t_plot),
-             color='steelblue', lw=2, label=r'$\lambda=-1,-2$ (stable)')
-axes[0].axhline(0, color='k', lw=0.5); axes[0].set_ylim(-2, 5)
-axes[0].set_xlabel('$t$'); axes[0].set_ylabel('$x(t)$')
-axes[0].set_title('Case I: Distinct real $\\lambda$'); axes[0].legend(fontsize=7)
-
-# Case II
-for gv, color, lbl in zip([0.5,1.0,2.0],['steelblue','darkorange','crimson'],
-                            [r'$\lambda=-0.5$',r'$\lambda=-1$',r'$\lambda=-2$']):
-    axes[1].plot(t_plot, (1+gv*t_plot)*np.exp(-gv*t_plot), color=color, lw=2, label=lbl)
-axes[1].axhline(0, color='k', lw=0.5)
-axes[1].set_xlabel('$t$'); axes[1].set_ylabel('$x(t)$')
-axes[1].set_title('Case II: Repeated $\\lambda$'); axes[1].legend(fontsize=7)
-
-# Case III
-beta = 2.0
-for gv, color, lbl in zip([0.0,0.3,0.8],['steelblue','darkorange','crimson'],
-                            ['$\\gamma=0$','$\\gamma=0.3$','$\\gamma=0.8$']):
-    x_c = np.exp(-gv*t_plot)*(np.cos(beta*t_plot)+(gv/beta)*np.sin(beta*t_plot))
-    axes[2].plot(t_plot, x_c, color=color, lw=2, label=lbl)
-axes[2].plot(t_plot,  np.exp(-0.3*t_plot), color='darkorange', lw=1, ls=':', alpha=0.8)
-axes[2].plot(t_plot, -np.exp(-0.3*t_plot), color='darkorange', lw=1, ls=':', alpha=0.8)
-axes[2].axhline(0, color='k', lw=0.5)
-axes[2].set_xlabel('$t$'); axes[2].set_ylabel('$x(t)$')
-axes[2].set_title('Case III: Complex $\\lambda=\\alpha\\pm i\\beta$'); axes[2].legend(fontsize=7)
-
-plt.suptitle('Three Cases of the Characteristic Equation', fontsize=10)
+axes[0].plot(t_plot, 2*np.exp(t_plot) - np.exp(2*t_plot), color="black", lw=2, linestyle="--", label=r"$\lambda = 1, 2$ (grows)")
+axes[0].plot(t_plot, 2*np.exp(-t_plot) - np.exp(-2*t_plot), color="black", lw=2, linestyle="-", label=r"$\lambda = -1, -2$ (decays)")
+axes[0].set_ylim(-2, 5); axes[0].set_title(r"Case I: distinct real $\lambda$")
+for g, ls in zip([0.5, 1.0, 2.0], ["-", "--", ":"]):
+    axes[1].plot(t_plot, (1 + g*t_plot)*np.exp(-g*t_plot), color="black", lw=2, linestyle=ls, label=fr"$\lambda = -{g}$")
+axes[1].set_title(r"Case II: repeated $\lambda$")
+for g, ls, col, lab in zip([0.0, 0.3, 0.8], ["-", "--", ":"], ["0.55", "black", "black"], [r"$\alpha = 0$ (undamped)", r"$\alpha = -0.3$", r"$\alpha = -0.8$"]):
+    axes[2].plot(t_plot, np.exp(-g*t_plot)*(np.cos(2*t_plot) + g/2*np.sin(2*t_plot)), color=col, lw=2, linestyle=ls, label=lab)
+axes[2].set_title(r"Case III: $\lambda = \alpha \pm 2i$")
+for ax in axes:
+    ax.axhline(0, color="0.7", lw=0.8); ax.set_xlabel("$t$"); ax.set_ylabel("$x(t)$"); ax.legend(fontsize=7)
 plt.tight_layout(); plt.show()
 ```
 
@@ -253,11 +249,11 @@ Characteristic equation: $\lambda^2 + 2\gamma\lambda + \omega_0^2 = 0 \;\Rightar
 
 . . .
 
-| Regime | Condition | Eigenvalues | Behavior |
-|---|:---:|---|---|
-| **Overdamped** | $\gamma > \omega_0$ | Two distinct negative reals | Exponential decay |
-| **Critically damped** | $\gamma = \omega_0$ | Repeated $\lambda=-\gamma$ | Fastest non-oscillatory decay |
-| **Underdamped** | $\gamma < \omega_0$ | $-\gamma\pm i\omega_d$ | Decaying oscillation |
+| Regime | Condition | $\zeta = \gamma/\omega_0$ | Eigenvalues | Behavior |
+|---|:---:|:---:|---|---|
+| **Overdamped** | $\gamma > \omega_0$ | $\zeta > 1$ | Two distinct negative reals | Exponential decay |
+| **Critically damped** | $\gamma = \omega_0$ | $\zeta = 1$ | Repeated $\lambda=-\gamma$ | Fastest non-oscillatory decay |
+| **Underdamped** | $\gamma < \omega_0$ | $\zeta < 1$ | $-\gamma\pm i\omega_d$ | Decaying oscillation |
 
 **Damped natural frequency:** $\omega_d = \sqrt{\omega_0^2 - \gamma^2}$
 
@@ -266,7 +262,7 @@ Characteristic equation: $\lambda^2 + 2\gamma\lambda + \omega_0^2 = 0 \;\Rightar
 **Underdamped solution:**
 $$x(t) = e^{-\gamma t}(C_1\cos\omega_d t + C_2\sin\omega_d t) = A\,e^{-\gamma t}\cos(\omega_d t - \phi)$$
 
-where amplitude $A = \sqrt{C_1^2+C_2^2}$ and phase $\phi = \arctan(C_2/C_1)$.
+where amplitude $A = \sqrt{C_1^2+C_2^2}$ and phase $\phi$ with $\cos\phi = C_1/A$, $\sin\phi = C_2/A$.
 
 
 ## Damped Oscillator: Time Series and Phase Portrait
@@ -278,32 +274,32 @@ where amplitude $A = \sqrt{C_1^2+C_2^2}$ and phase $\phi = \arctan(C_2/C_1)$.
 
 omega0 = 1.0
 t_plot = np.linspace(0, 12, 600)
-params = [(0.1,'steelblue','Underdamped $\\gamma=0.1$'),
-          (1.0,'darkorange','Critically damped $\\gamma=1.0$'),
-          (2.0,'crimson','Overdamped $\\gamma=2.0$')]
+params = [(0.1,"-",'Underdamped $\\gamma=0.1$'),
+          (1.0,"--",'Critically damped $\\gamma=1.0$'),
+          (2.0,":",'Overdamped $\\gamma=2.0$')]
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
 for gamma, color, lbl in params:
     sol = solve_ivp(dho,(0,12),[1.0,0.0],args=(gamma,omega0),t_eval=t_plot,max_step=0.02)
-    axes[0].plot(sol.t, sol.y[0], color=color, lw=2, label=lbl)
-    axes[1].plot(sol.y[0], sol.y[1], color=color, lw=2, label=lbl)
+    axes[0].plot(sol.t, sol.y[0], color="black", linestyle=color, lw=2, label=lbl)
+    axes[1].plot(sol.y[0], sol.y[1], color="black", linestyle=color, lw=2, label=lbl)
 
 axes[0].axhline(0,color='k',lw=0.5); axes[0].set_xlabel('$t$'); axes[0].set_ylabel('$x(t)$')
-axes[0].set_title(r'$x(0)=1$, $x\'(0)=0$, $\omega_0=1$'); axes[0].legend(fontsize=8)
+axes[0].set_title(r"$x(0)=1$, $x'(0)=0$, $\omega_0=1$"); axes[0].legend(fontsize=8)
 
 axes[1].plot(1,0,'ko',markersize=7,label='IC',zorder=5)
 axes[1].plot(0,0,'k*',markersize=10,label='Equilibrium',zorder=5)
 axes[1].set_xlabel('$x$'); axes[1].set_ylabel("$x'$")
 axes[1].set_title('Phase portrait'); axes[1].legend(fontsize=8); axes[1].set_aspect('equal')
 
-plt.suptitle('Damped Harmonic Oscillator $x\'\'+2\\gamma x\'+x=0$', fontsize=10)
+plt.suptitle(r"Damped Harmonic Oscillator $x''+2\gamma x'+x=0$", fontsize=10)
 plt.tight_layout(); plt.show()
 ```
 
 
 ## IVP Example — Complex Eigenvalues
 
-**Example 4.** Solve $x''+2x'+5x=0$, $x(0)=1$, $x'(0)=2$.
+**Example 4.** A 1 kg mass, $k = 5$ N/m, $b = 2$ kg/s: $x''+2x'+5x=0$ ($x$ in cm, $t$ in s), $x(0)=1$, $x'(0)=2$.
 
 . . .
 
@@ -344,12 +340,12 @@ sol_n  = solve_ivp(ode_n,(0,5),[1.0,2.0],dense_output=True,max_step=0.02)
 t_dots = np.linspace(0,5,20)
 
 fig, ax = plt.subplots(figsize=(9, 3.3))
-ax.plot(t_plot, x_sol, color='steelblue', lw=2.5, label=r'$e^{-t}(\cos 2t+\frac{3}{2}\sin 2t)$')
+ax.plot(t_plot, x_sol, **EXACT, label=r'$e^{-t}(\cos 2t+\frac{3}{2}\sin 2t)$')
 ax.plot(t_plot,  env, color='gray', lw=1.2, ls=':', label='Envelope $\\pm\\sqrt{C_1^2+C_2^2}\\,e^{-t}$')
 ax.plot(t_plot, -env, color='gray', lw=1.2, ls=':')
-ax.plot(t_dots, sol_n.sol(t_dots)[0], 'ro', markersize=5, label='Numerical check')
+ax.plot(t_dots, sol_n.sol(t_dots)[0], 'o', color="0.35", markerfacecolor="white", markersize=5, label='Numerical check')
 ax.axhline(0,color='k',lw=0.5)
-ax.set_xlabel('$t$'); ax.set_ylabel('$x(t)$')
+ax.set_xlabel('Time $t$ (s)'); ax.set_ylabel('$x$ (cm)')
 ax.set_title(r"IVP: $x''+2x'+5x=0$, $x(0)=1$, $x'(0)=2$")
 ax.legend(fontsize=8); plt.tight_layout(); plt.show()
 ```
@@ -452,13 +448,13 @@ t_plot = np.linspace(0, 20, 1000)
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
 
 sol_nr = solve_ivp(forced_osc,(0,20),[0,0],args=(1.0,),t_eval=t_plot,max_step=0.02)
-axes[0].plot(sol_nr.t, sol_nr.y[0], color='steelblue', lw=2)
+axes[0].plot(sol_nr.t, sol_nr.y[0], color="black", lw=2, linestyle="-")
 axes[0].axhline(0,color='k',lw=0.5); axes[0].set_ylim(-0.8,0.8)
 axes[0].set_xlabel('$t$'); axes[0].set_ylabel('$x(t)$')
 axes[0].set_title(r"Non-resonant: $\Omega=1$, $\omega_0=2$")
 
 sol_r = solve_ivp(forced_osc,(0,20),[0,0],args=(2.0,),t_eval=t_plot,max_step=0.02)
-axes[1].plot(sol_r.t, sol_r.y[0], color='crimson', lw=2, label='$x(t)$')
+axes[1].plot(sol_r.t, sol_r.y[0], color="black", lw=2, linestyle="-", label='$x(t)$')
 axes[1].plot(t_plot,  t_plot/4, color='gray', lw=1.5, ls='--', label='Envelope $\\pm t/4$')
 axes[1].plot(t_plot, -t_plot/4, color='gray', lw=1.5, ls='--')
 axes[1].axhline(0,color='k',lw=0.5)
@@ -471,7 +467,7 @@ plt.tight_layout(); plt.show()
 
 ::: {.callout-tip}
 ## Resonance in Practice
-The [Tacoma Narrows Bridge](https://en.wikipedia.org/wiki/Tacoma_Narrows_Bridge_(1940)) collapsed in 1940 when aerodynamic forcing matched the bridge's torsional natural frequency. Resonance is also *exploited*: MRI machines use RF pulses at the resonant frequency of nuclear spins; musical instrument design targets specific resonant frequencies.
+Forcing near the natural frequency is why soldiers break step on bridges. The [Tacoma Narrows Bridge](https://en.wikipedia.org/wiki/Tacoma_Narrows_Bridge_(1940)) collapse (1940) is often blamed on resonance, but it was *flutter*: the wind fed energy into each twist, like an oscillator with *negative* damping ($\alpha > 0$). Resonance is also *exploited*: MRI machines use RF pulses at the resonant frequency of nuclear spins; musical instrument design targets specific resonant frequencies.
 :::
 
 
@@ -504,6 +500,46 @@ $$x_p'' + 4x_p' + 4x_p = 2Ae^{-2t} = e^{-2t} \;\Rightarrow\; A = \tfrac{1}{2}$$
 Always try undetermined coefficients first — it is faster. Switch to variation of parameters when $f(t)$ contains $\ln t$, $\sec t$, $\tan t$, $1/t$, or any other function outside the UC table.
 :::
 
+
+# Exam-Style Problems {background-color="#2c3e50"}
+
+## Exam-style problem
+
+::: {.exam-style}
+**Exam-style** · S2.4 · about 6 min
+
+Solve $x'' + 6x' + 9x = 0$, $x(0) = 2$, $x'(0) = -1$. For a mass on a spring ($x$ in cm): underdamped, critically damped or overdamped? Does it pass through $x = 0$ for $t > 0$?
+:::
+
+## Exam-style problem
+
+::: {.exam-style}
+**Exam-style** · S2.4 · about 7 min
+
+A 1 kg mass, $k = 13$ N/m, $b = 4$ kg/s, pulled down 0.1 m and released from rest.
+
+(a) Write and solve the initial value problem. (b) Find $\zeta$ and classify. (c) What does this mean? Period of one oscillation; fraction of the amplitude left after 1 s?
+:::
+
+## Exam-style problem
+
+::: {.exam-style}
+**Exam-style** · S2.5 · about 6 min
+
+(a) General solution of $x'' - x' - 2x = 4e^{3t}$.
+
+(b) What would you guess for $x_p$ if the right side were $4e^{2t}$? Find it.
+:::
+
+## Exam-style problem
+
+::: {.exam-style}
+**Exam-style** · S2.5 · about 7 min
+
+$x'' + 9x = 5\cos 2t$, $x(0) = x'(0) = 0$ ($x$ in cm, $t$ in s).
+
+(a) Solve. (b) Largest displacement? (c) What does this mean? Which motor frequency would cause resonance?
+:::
 
 # Summary {background-color="#2c3e50"}
 

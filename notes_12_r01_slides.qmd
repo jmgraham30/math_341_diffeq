@@ -1,0 +1,150 @@
+---
+title: "Numerical Methods for Systems"
+subtitle: "MATH 341 — Notes 12.5"
+author: "University of Scranton"
+date: 2027-05-03
+date-format: "[Week of] MMM D"
+format:
+  revealjs:
+    theme: moon
+    css: slides.css
+    slide-number: true
+    smaller: true
+    scrollable: true
+    code-fold: true
+    code-summary: "Show code"
+    embed-resources: true
+    fig-align: center
+    footer: "MATH 341 Differential Equations — Notes 12.5"
+jupyter: diffeq_py
+bibliography: diffeq_bib.bib
+license: "CC BY-NC-SA 4.0"
+execute:
+  warning: false
+  error: false
+---
+
+```{python}
+#| echo: false
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+from styles.diffeq_plot import use_style
+use_style()
+```
+
+# Goals {background-color="#2c3e50"}
+
+## What We Will Cover
+
+1. Euler and RK4 for systems, in **vector form**; checking the order
+2. `solve_ivp`: tolerances, and **checking** a simulation
+3. **Stiff** systems: why explicit methods struggle, which solver to use
+
+::: {.callout-note}
+Section 6.3 of [@logan2015first]; single equations in Notes 2.5.
+:::
+
+# Methods for Systems {background-color="#1a5276"}
+
+## Vector Form
+
+$\mathbf{z} = (x, y)$, $\mathbf{z}' = \mathbf{F}(t, \mathbf{z})$:
+
+- Euler: $\mathbf{Z}_{n+1} = \mathbf{Z}_n + h\,\mathbf{F}(t_n, \mathbf{Z}_n)$ (order 1)
+- RK4: $\mathbf{Z}_{n+1} = \mathbf{Z}_n + \tfrac{h}{6}(\mathbf{K}_1 + 2\mathbf{K}_2 + 2\mathbf{K}_3 + \mathbf{K}_4)$ (order 4)
+
+Every component is updated from the **old values of all components**.
+
+**Check on** $x'' + 2x' + 5x = 0$: halving $h$ divides the error by about 2 (Euler) and 16 (RK4).
+
+# `solve_ivp` {background-color="#2c3e50"}
+
+## The Pattern
+
+```python
+def rhs(t, z):
+    x, y = z
+    return [x*(3 - x - 2*y), y*(2 - x - y)]
+
+sol = solve_ivp(rhs, (0, 30), [1.0, 0.9], rtol=1e-8, atol=1e-10, dense_output=True)
+sol.t, sol.y, sol.sol(t), sol.nfev
+```
+
+Adaptive steps meet `rtol` (default `1e-3`) and `atol` (default `1e-6`).
+
+## Checking a Simulation
+
+1. **Tighten the tolerance**; trust the digits that do not change
+2. **Conserved quantity** (Lotka-Volterra $V$): drift $\approx 3\times10^{-3}$ at `rtol=1e-3`, $3\times10^{-9}$ at `1e-9`
+3. **Compare with the analysis** (rabbits and sheep: starts on either side of the saddle go to different winners)
+
+::: {.callout-important}
+A simulation is one orbit; the analysis explains all of them.
+:::
+
+# Stiffness {background-color="#1a5276"}
+
+## Two Time Scales
+
+$\mathbf{z}' = \begin{pmatrix} -500.5 & 499.5 \\ 499.5 & -500.5 \end{pmatrix}\mathbf{z}$: eigenvalues $-1$ and $-1000$ (per second)
+
+$$\mathbf{z} = e^{-t}(1, 1) + e^{-1000t}(1, -1)$$
+
+Euler on $u' = -1000u$: $U_{n+1} = (1 - 1000h)U_n$, stable only if $h < 0.002$ s, **even after the fast part is gone**.
+
+```{python}
+#| fig-align: center
+A = np.array([[-500.5, 499.5], [499.5, -500.5]])
+fig, ax = plt.subplots(figsize=(6.5, 3.3))
+for m, sty in (("RK45", "-"), ("Radau", "--")):
+    s = solve_ivp(lambda t, z: A @ z, (0, 10), [2, 0], method=m, rtol=1e-6, atol=1e-9)
+    ax.semilogy(s.t[1:], np.diff(s.t), color="black", linestyle=sty, label=f"{m}: {len(s.t) - 1} steps")
+ax.set_xlabel("Time $t$ (s)"); ax.set_ylabel("Step size $h$ (s)"); ax.legend()
+plt.tight_layout(); plt.show()
+```
+
+## Choosing a Solver
+
+::: {.callout-important}
+**Stiff:** Jacobian eigenvalues of very different sizes. Explicit methods need $h \lesssim 2/|\lambda_{\text{fast}}|$; implicit `Radau`, `BDF` (and `LSODA`) do not.
+:::
+
+- Start with `RK45`; if it is slow with tiny steps on a smooth solution, switch to `Radau`/`BDF`/`LSODA`
+- Always check: tolerance, conserved quantity, analysis
+
+## Exam-style problem
+
+::: {.exam-style}
+**Exam-style** · S4.5 · about 6 min
+
+$x' = y$, $y' = -4x$, $(1, 0)$: two Euler steps with $h = 0.1$; show one step multiplies $E = x^2 + y^2/4$ by $1 + 4h^2$. What happens to the closed orbits?
+:::
+
+## Exam-style problem
+
+::: {.exam-style}
+**Exam-style** · S4.5 · about 6 min
+
+Jacobian eigenvalues $-0.5$ and $-2000$ per second; RK45 took 7400 steps, Radau 130. Stiff? Euler step limit? Which solver, and why does RK45 take so many steps?
+:::
+
+## Exam-style problem
+
+::: {.exam-style}
+**Exam-style** · S4.5 · about 4 min
+
+$y(50) = 1.4731$, $1.4826$, $1.4826$ for `rtol` $= 10^{-3}, 10^{-6}, 10^{-9}$ (hundreds). Which digits do you trust, and what do you report?
+:::
+
+**Next:** Notes 13, applications.
+
+## References
+
+::: {#refs}
+:::
+
+---
+
+[![](http://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-nc-sa.png?raw=1){width=12%}](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode)

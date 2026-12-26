@@ -12,38 +12,30 @@ execute:
 #| code-fold: true
 #| code-summary: "Show the code"
 
-# This is a code cell that imports the necessary libraries for our session.
-import numpy as np                        # NumPy for numerical computations
-import sympy as sym                       # SymPy for symbolic mathematics
-import matplotlib as mpl                  # Matplotlib for plotting
-import matplotlib.pyplot as plt           # Matplotlib pyplot interface
-from scipy.integrate import solve_ivp     # SciPy ODE solver
+import numpy as np
+import sympy as sym
+import matplotlib as mpl
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
 from IPython.display import Math, display
-mpl.rcParams['figure.dpi'] = 150
-mpl.rcParams['axes.spines.top'] = False
-mpl.rcParams['axes.spines.right'] = False
+try:
+    from styles.diffeq_plot import use_style
+except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
+    import os, urllib.request
+    os.makedirs("styles", exist_ok=True)
+    for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
+    from styles.diffeq_plot import use_style
+use_style()
 ```
 
-In this document we work through fully solved examples for the topics covered in
-Sections 5.1 and 5.2 of the text [@logan2015first]:
+These fully solved examples go with [Notes 12](notes_12.qmd) (nonlinear systems: equilibria, nullclines and linearization with the Jacobian), Section 5.1 of [@logan2015first], including a system with a parameter and exact orbit equations from $dy/dx$. Each example is worked by hand first and then checked with [NumPy](https://numpy.org/), [SymPy](https://www.sympy.org/) and [SciPy](https://scipy.org/).
 
-- **§5.1** — **Linearization of nonlinear systems**: finding equilibria of
-  $\mathbf{x}' = \mathbf{F}(\mathbf{x})$, classifying them via the **Jacobian
-  matrix** $J = D\mathbf{F}$, sketching nullclines and phase portraits, and
-  analyzing systems with a parameter.  We also illustrate finding exact orbit
-  equations via $dy/dx$.
-- **§5.2** — **Nonlinear mechanics**: converting second-order equations to
-  first-order systems, finding **potential energy** functions, writing
-  conservation-of-energy laws, plotting constant-energy orbits in the phase
-  plane, and the nonlinear pendulum.
-
-Each example is worked "by hand" first and then verified or illustrated using
-[NumPy](https://numpy.org/), [SymPy](https://www.sympy.org/), and
-[SciPy](https://scipy.org/).
+The last part, **nonlinear mechanics** (Section 5.2: potential energy and energy orbits), is extra material and is not examined in Spring 2027; the pendulum also appears in [Notes 13](notes_13.qmd).
 
 ---
 
-## §5.1 Linearization of Nonlinear Systems
+## Linearization of Nonlinear Systems (Notes 12)
 
 Given a nonlinear autonomous system $x' = F(x,y)$, $y' = G(x,y)$, an
 **equilibrium** (critical point) is a point $(x^*, y^*)$ where $F = G = 0$.  Near
@@ -187,7 +179,7 @@ for pt in equil1:
 
 ```{python}
 #| label: fig-ex1
-#| fig-cap: "Phase portrait for Example 1. The $x$-nullclines $x=0$ and $y=1$ (blue dashed) and the $y$-nullcline $y=x^2$ (orange dashed) are shown. Equilibria are marked: saddle at $(0,0)$ (square), stable spiral sinks at $(\\pm1,1)$ (circles). Trajectories are integrated numerically."
+#| fig-cap: "Phase portrait for Example 1. The $x$-nullclines $x=0$ and $y=1$ (black dashed) and the $y$-nullcline $y=x^2$ (light gray dashed) are shown. Equilibria are marked: saddle at $(0,0)$ (square), stable spiral sinks at $(\\pm1,1)$ (circles). Trajectories are integrated numerically."
 #| code-fold: true
 #| code-summary: "Show the code"
 
@@ -199,9 +191,9 @@ fig, ax = plt.subplots(figsize=(7, 6))
 
 # Nullclines
 xr = np.linspace(-2.5, 2.5, 400)
-ax.axvline(0,   color='steelblue',  lw=1.6, ls='--', label=r"$x'=0$: $x=0$")
-ax.axhline(1,   color='steelblue',  lw=1.6, ls='--', label=r"$x'=0$: $y=1$")
-ax.plot(xr, xr**2, color='darkorange', lw=1.6, ls='--', label=r"$y'=0$: $y=x^2$")
+ax.axvline(0,   color='black',  lw=1.6, ls='--', label=r"$x'=0$: $x=0$")
+ax.axhline(1,   color='black',  lw=1.6, ls='--', label=r"$x'=0$: $y=1$")
+ax.plot(xr, xr**2, color='0.6', lw=1.6, ls='--', label=r"$y'=0$: $y=x^2$")
 
 # Direction field
 X, Y = np.meshgrid(np.linspace(-2.5, 2.5, 20), np.linspace(-0.5, 3.0, 20))
@@ -225,12 +217,12 @@ for x0, y0 in ic_list:
     ts = np.linspace(0, 12, 1200)
     xs, ys = sol.sol(ts)
     mask = (np.abs(xs) < 2.6) & (np.abs(ys) < 3.1) & (ys > -0.6)
-    ax.plot(xs[mask], ys[mask], color='steelblue', lw=1.0, alpha=0.55)
+    ax.plot(xs[mask], ys[mask], color='black', ls='-', lw=1.0, alpha=0.55)
 
 # Equilibria
-ax.plot(0,  0, 's', color='tomato',    ms=9, zorder=6, label='Saddle $(0,0)$')
-ax.plot(1,  1, 'o', color='seagreen',  ms=9, zorder=6, label='Sink $(1,1)$')
-ax.plot(-1, 1, 'o', color='seagreen',  ms=9, zorder=6, label='Sink $(-1,1)$')
+ax.plot(0,  0, 's', color='0.45', ls='--',    ms=9, zorder=6, label='Saddle $(0,0)$')
+ax.plot(1,  1, 'o', color='0.3',  ms=9, zorder=6, label='Sink $(1,1)$')
+ax.plot(-1, 1, 'o', color='0.3',  ms=9, zorder=6, label='Sink $(-1,1)$')
 
 ax.set_xlim(-2.5, 2.5)
 ax.set_ylim(-0.5, 3.0)
@@ -318,13 +310,16 @@ k=3: \text{ no first-quadrant interior equilibrium.}
 }
 $$
 
+*The boundary equilibria.* $J(0,0) = \begin{pmatrix} 2 & 0 \\ 0 & 3 \end{pmatrix}$: an **unstable node** for every $k$. $J(2,0) = \begin{pmatrix} -2 & -2k \\ 0 & 1 \end{pmatrix}$ has eigenvalues $-2$ and $1$: a **saddle** for every $k$. $J(0, \tfrac32) = \begin{pmatrix} 2 - \tfrac32 k & 0 \\ -\tfrac32 & -3 \end{pmatrix}$ has eigenvalues $2 - \tfrac32 k$ and $-3$: a **saddle** for $k = 1$, and a **stable node** for $k = 2$ and $k = 3$.
+
 ::: {.callout-note}
 **Ecological interpretation.**  This system models two competing species with
 populations $x$ and $y$.  The parameter $k$ controls how strongly species $y$
 suppresses species $x$.  When $k=1$ (moderate competition) both species coexist
-at $(1,1)$.  For $k \geq 2$ the competition is strong enough that coexistence is
-impossible and one species excludes the other — a phenomenon known as the
-**competitive exclusion principle**.
+at $(1,1)$, the only stable equilibrium.  Once $k > \tfrac43$ the interior equilibrium leaves
+the first quadrant ($x^* = (4-3k)/(2-k) < 0$ for $\tfrac43 < k < 2$, none at $k = 2$, $y^* < 0$ for $k > 2$),
+and $(0, \tfrac32)$ becomes the stable node: species $y$ excludes species $x$ from every
+starting point with $y > 0$ — the **competitive exclusion principle**.
 :::
 
 #### Using SymPy {#ex2-sympy}
@@ -380,16 +375,16 @@ for ax, kval, title in [
     # Nullclines
     xr = np.linspace(0, 3, 300)
     # x-nullclines: x=0 and y=(2-x)/k
-    ax.axvline(0, color='steelblue', lw=1.5, ls='--')
+    ax.axvline(0, color='black', lw=1.5, ls='--')
     ync = (2 - xr)/kval
     mask_nc = ync >= 0
-    ax.plot(xr[mask_nc], ync[mask_nc], color='steelblue', lw=1.5, ls='--',
+    ax.plot(xr[mask_nc], ync[mask_nc], color='black', lw=1.5, ls='--',
             label=r"$x'=0$")
     # y-nullclines: y=0 and y=(3-x)/2
-    ax.axhline(0, color='darkorange', lw=1.5, ls='--')
+    ax.axhline(0, color='0.6', lw=1.5, ls='--')
     ync2 = (3 - xr)/2
     mask_nc2 = ync2 >= 0
-    ax.plot(xr[mask_nc2], ync2[mask_nc2], color='darkorange', lw=1.5, ls='--',
+    ax.plot(xr[mask_nc2], ync2[mask_nc2], color='0.6', lw=1.5, ls='--',
             label=r"$y'=0$")
 
     # Trajectories
@@ -402,16 +397,16 @@ for ax, kval, title in [
             ts = np.linspace(0, 20, 1000)
             xs, ys = sol.sol(ts)
             msk = (xs >= 0) & (ys >= 0) & (xs < 3.5) & (ys < 2.5)
-            ax.plot(xs[msk], ys[msk], color='steelblue', lw=1.0, alpha=0.55)
+            ax.plot(xs[msk], ys[msk], color='black', ls='-', lw=1.0, alpha=0.55)
         except Exception:
             pass
 
     # Equilibria
     ax.plot(0, 0,   's', color='gray',    ms=8, zorder=5)
-    ax.plot(2, 0,   'o', color='tomato',  ms=8, zorder=5)
-    ax.plot(0, 1.5, 'o', color='tomato',  ms=8, zorder=5)
+    ax.plot(2, 0,   'o', color='0.45',  ms=8, zorder=5)
+    ax.plot(0, 1.5, 'o', color='0.45',  ms=8, zorder=5)
     if kval == 1:
-        ax.plot(1, 1, 'o', color='seagreen', ms=10, zorder=6,
+        ax.plot(1, 1, 'o', color='0.3', ms=10, zorder=6,
                 label='Stable node $(1,1)$')
 
     ax.set_xlim(-0.1, 3.0)
@@ -524,7 +519,7 @@ display(Math(r'\text{Orbit equation: }' + sym.latex(orbit_eq)))
 
 ```{python}
 #| label: fig-ex3
-#| fig-cap: "Orbits of Example 3 defined by $y^2 = x^2 - x^4/2 + C$ for several values of $C$. The three equilibria are marked: saddle at $(0,0)$ (square) and centers at $(\\pm 1,0)$ (circles). The separatrix through the saddle (tomato) bounds the two families of closed orbits."
+#| fig-cap: "Orbits of Example 3 defined by $y^2 = x^2 - x^4/2 + C$ for several values of $C$. The three equilibria are marked: saddle at $(0,0)$ (square) and centers at $(\\pm 1,0)$ (circles). The separatrix through the saddle (gray dashed) bounds the two families of closed orbits."
 #| code-fold: true
 #| code-summary: "Show the code"
 
@@ -536,26 +531,26 @@ xr = np.linspace(-1.8, 1.8, 1200)
 # H(x,y) = y^2/2 - x^2/2 + x^4/4; orbit: y^2 = x^2 - x^4/2 + C
 # At saddle (0,0): H = 0 => C_saddle = 0 (separatrix)
 for C_val, col, lw, alpha in [
-    ( 0.00, 'tomato',    2.2, 0.9),   # separatrix
-    (-0.10, 'steelblue', 1.4, 0.8),   # inner closed orbits around (±1,0)
-    (-0.20, 'steelblue', 1.4, 0.8),
-    (-0.35, 'steelblue', 1.4, 0.8),
-    (-0.45, 'steelblue', 1.4, 0.8),
-    ( 0.20, 'seagreen',  1.4, 0.7),   # outer orbits
-    ( 0.50, 'seagreen',  1.4, 0.7),
-    ( 0.80, 'seagreen',  1.4, 0.7),
+    ( 0.00, '0.45',    2.2, 0.9),   # separatrix
+    (-0.10, 'black', 1.4, 0.8),   # inner closed orbits around (±1,0)
+    (-0.20, 'black', 1.4, 0.8),
+    (-0.35, 'black', 1.4, 0.8),
+    (-0.45, 'black', 1.4, 0.8),
+    ( 0.20, '0.3',  1.4, 0.7),   # outer orbits
+    ( 0.50, '0.3',  1.4, 0.7),
+    ( 0.80, '0.3',  1.4, 0.7),
 ]:
     rhs = xr**2 - 0.5*xr**4 + C_val
     valid = rhs >= 0
     y_pos =  np.where(valid, np.sqrt(np.maximum(rhs, 0)), np.nan)
     y_neg = -y_pos
-    ax.plot(xr, y_pos, color=col, lw=lw, alpha=alpha)
-    ax.plot(xr, y_neg, color=col, lw=lw, alpha=alpha)
+    ax.plot(xr, y_pos, color=col, ls="-", lw=lw, alpha=alpha)
+    ax.plot(xr, y_neg, color=col, ls="-", lw=lw, alpha=alpha)
 
 # Equilibria
-ax.plot( 0, 0, 's', color='tomato',   ms=10, zorder=6, label='Saddle $(0,0)$')
-ax.plot( 1, 0, 'o', color='seagreen', ms=10, zorder=6, label='Centers $(\\pm1,0)$')
-ax.plot(-1, 0, 'o', color='seagreen', ms=10, zorder=6)
+ax.plot( 0, 0, 's', color='0.45', ls='--',   ms=10, zorder=6, label='Saddle $(0,0)$')
+ax.plot( 1, 0, 'o', color='0.3', ms=10, zorder=6, label='Centers $(\\pm1,0)$')
+ax.plot(-1, 0, 'o', color='0.3', ms=10, zorder=6)
 
 ax.set_xlim(-1.8, 1.8)
 ax.set_ylim(-1.2, 1.2)
@@ -563,14 +558,18 @@ ax.set_aspect('equal')
 ax.set_xlabel(r'$x$', fontsize=13)
 ax.set_ylabel(r'$y$', fontsize=13)
 ax.set_title(r"Orbits: $y^2 = x^2 - x^4/2 + C$", fontsize=11)
-ax.legend(fontsize=9)
+ax.legend(fontsize=9, loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.32))
 plt.tight_layout()
 plt.show()
 ```
 
 ---
 
-## §5.2 Nonlinear Mechanics
+## Nonlinear Mechanics (extra material)
+
+::: {.callout-note}
+This part (Logan Section 5.2) is not examined in Spring 2027. It shows how energy conservation gives the orbits of $mx'' = F(x)$ exactly.
+:::
 
 A second-order autonomous equation $mx'' = F(x)$ (force depends only on position) is
 converted to a first-order system by setting $y = x'$ (velocity):
@@ -697,7 +696,7 @@ display(Math(r'E = \tfrac{1}{2}(2)^2 + V(0) = ' + sym.latex(E_val)))
 
 ```{python}
 #| label: fig-ex4
-#| fig-cap: "Example 4. Left: potential energy $V(x) = -x^3+3x$ with the two equilibria marked. Right: phase portrait showing energy-level orbits; the particular orbit with $E=2$ (tomato, the separatrix through the saddle at $(1,0)$) and the orbit through $(0,2)$ are highlighted."
+#| fig-cap: "Example 4. Left: potential energy $V(x) = -x^3+3x$ with the two equilibria marked. Right: phase portrait showing energy-level orbits; the particular orbit with $E=2$ (thick gray, the separatrix through the saddle at $(1,0)$) and the orbit through $(0,2)$ are highlighted."
 #| code-fold: true
 #| code-summary: "Show the code"
 
@@ -708,11 +707,11 @@ V_np = -xr**3 + 3*xr
 
 # Left: potential energy
 ax = axes[0]
-ax.plot(xr, V_np, color='steelblue', lw=2.2)
+ax.plot(xr, V_np, color='black', ls='-', lw=2.2)
 ax.axhline(0, color='gray', lw=0.7)
-ax.axhline(2, color='tomato', lw=1.2, ls='--', label=r'$E=2$ (saddle energy)')
-ax.plot( 1,  2, 's', color='tomato',   ms=9, zorder=5, label='Saddle $(1,0)$')
-ax.plot(-1, -2, 'o', color='seagreen', ms=9, zorder=5, label='Center $(-1,0)$')
+ax.axhline(2, color='0.45', lw=1.2, ls='--', label=r'$E=2$ (saddle energy)')
+ax.plot( 1,  2, 's', color='0.45', ls='--',   ms=9, zorder=5, label='Saddle $(1,0)$')
+ax.plot(-1, -2, 'o', color='0.3', ms=9, zorder=5, label='Center $(-1,0)$')
 ax.set_xlim(-2.2, 2.2)
 ax.set_ylim(-5, 6)
 ax.set_xlabel(r'$x$', fontsize=13)
@@ -726,29 +725,29 @@ ax.axhline(0, color='gray', lw=0.6)
 ax.axvline(0, color='gray', lw=0.6)
 
 for E_val_np, col, lw, alpha in [
-    ( 2.0, 'tomato',    2.2, 0.95),   # separatrix E = V(saddle) = 2
-    (-1.5, 'steelblue', 1.4, 0.8),   # closed orbits near center
-    (-1.0, 'steelblue', 1.4, 0.8),
-    ( 0.0, 'steelblue', 1.4, 0.7),
-    ( 1.0, 'steelblue', 1.4, 0.7),
-    ( 3.5, 'seagreen',  1.4, 0.7),   # unbounded orbit above separatrix
+    ( 2.0, '0.45',    2.2, 0.95),   # separatrix E = V(saddle) = 2
+    (-1.5, 'black', 1.4, 0.8),   # closed orbits near center
+    (-1.0, 'black', 1.4, 0.8),
+    ( 0.0, 'black', 1.4, 0.7),
+    ( 1.0, 'black', 1.4, 0.7),
+    ( 3.5, '0.3',  1.4, 0.7),   # unbounded orbit above separatrix
 ]:
     rhs = 2*(E_val_np - V_np)   # y^2 = 2(E - V(x))
     valid = rhs >= 0
     y_pos =  np.where(valid, np.sqrt(np.maximum(rhs, 0)), np.nan)
     y_neg = -y_pos
-    ax.plot(xr, y_pos, color=col, lw=lw, alpha=alpha)
-    ax.plot(xr, y_neg, color=col, lw=lw, alpha=alpha)
+    ax.plot(xr, y_pos, color=col, ls="-", lw=lw, alpha=alpha)
+    ax.plot(xr, y_neg, color=col, ls="-", lw=lw, alpha=alpha)
 
-ax.plot( 1, 0, 's', color='tomato',   ms=9, zorder=6, label='Saddle $(1,0)$')
-ax.plot(-1, 0, 'o', color='seagreen', ms=9, zorder=6, label='Center $(-1,0)$')
+ax.plot( 1, 0, 's', color='0.45', ls='--',   ms=9, zorder=6, label='Saddle $(1,0)$')
+ax.plot(-1, 0, 'o', color='0.3', ms=9, zorder=6, label='Center $(-1,0)$')
 ax.plot( 0, 2, 'D', color='black',    ms=7, zorder=6, label='IC $(0,2)$')
 ax.set_xlim(-2.2, 2.2)
 ax.set_ylim(-4, 4)
 ax.set_xlabel(r'$x$', fontsize=13)
 ax.set_ylabel("$y = x'$", fontsize=13)
 ax.set_title(r'Energy orbits: $y^2 = 2(E + x^3 - 3x)$', fontsize=11)
-ax.legend(fontsize=9)
+ax.legend(fontsize=9, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.32))
 plt.suptitle(r"Example 4: $x'' = 3x^2-3$, $m=1$", fontsize=11)
 plt.tight_layout()
 plt.show()
@@ -847,7 +846,7 @@ display(Math(r'J(0,0) = ' + sym.latex(J5_0)
 
 ```{python}
 #| label: fig-ex5
-#| fig-cap: "Phase portrait for Example 5 (hardening spring $x''=-4x-2x^3$). All orbits are closed, encircling the single equilibrium at the origin. The tomato orbit corresponds to $E=2$; steelblue orbits show smaller energies. Orbits become more tightly packed as amplitude grows, reflecting the increasing oscillation frequency."
+#| fig-cap: "Phase portrait for Example 5 (hardening spring $x''=-4x-2x^3$). All orbits are closed, encircling the single equilibrium at the origin. The gray dashed orbit corresponds to $E=2$; black orbits show smaller energies. Orbits become more tightly packed as amplitude grows, reflecting the increasing oscillation frequency."
 #| code-fold: true
 #| code-summary: "Show the code"
 
@@ -858,8 +857,8 @@ V5_np = 2*xr**2 + 0.5*xr**4
 
 # Left: potential energy
 ax = axes[0]
-ax.plot(xr, V5_np, color='steelblue', lw=2.2)
-ax.plot(0, 0, 'o', color='seagreen', ms=9, zorder=5, label='Center $(0,0)$')
+ax.plot(xr, V5_np, color='black', ls='-', lw=2.2)
+ax.plot(0, 0, 'o', color='0.3', ms=9, zorder=5, label='Center $(0,0)$')
 for E_lev in [0.5, 1.0, 2.0, 4.0]:
     ax.axhline(E_lev, color='gray', lw=0.8, ls='--', alpha=0.6)
     ax.text(2.1, E_lev, f'E={E_lev}', fontsize=7, va='center')
@@ -874,16 +873,17 @@ ax.legend(fontsize=9)
 ax = axes[1]
 ax.axhline(0, color='gray', lw=0.6)
 ax.axvline(0, color='gray', lw=0.6)
-colors_e = ['steelblue', 'steelblue', 'tomato', 'seagreen']
-for E_val_np, col in zip([0.5, 1.0, 2.0, 4.0], colors_e):
+colors_e = ['black', 'black', '0.45', '0.3']
+styles_e = ['-', '--', '-.', ':']
+for E_val_np, col, sty in zip([0.5, 1.0, 2.0, 4.0], colors_e, styles_e):
     rhs = 2*(E_val_np - V5_np)
     valid = rhs >= 0
     y_pos =  np.where(valid, np.sqrt(np.maximum(rhs, 0)), np.nan)
     y_neg = -y_pos
-    lw = 2.2 if col == 'tomato' else 1.4
-    ax.plot(xr, y_pos, color=col, lw=lw, alpha=0.85, label=f'E={E_val_np}')
-    ax.plot(xr, y_neg, color=col, lw=lw, alpha=0.85)
-ax.plot(0, 0, 'o', color='seagreen', ms=9, zorder=5)
+    lw = 2.2 if col == '0.45' else 1.4
+    ax.plot(xr, y_pos, color=col, ls=sty, lw=lw, alpha=0.85, label=f'E={E_val_np}')
+    ax.plot(xr, y_neg, color=col, ls=sty, lw=lw, alpha=0.85)
+ax.plot(0, 0, 'o', color='0.3', ms=9, zorder=5)
 ax.set_xlim(-2.2, 2.2)
 ax.set_ylim(-3.5, 3.5)
 ax.set_aspect('equal')
@@ -1020,7 +1020,7 @@ display(Math(r'E_{\rm saddle} = V(\pi) = ' + sym.latex(E_saddle)))
 
 ```{python}
 #| label: fig-ex6
-#| fig-cap: "Phase portrait for Example 6 (nonlinear pendulum $x''=-\\sin x$). Closed orbits inside the separatrix (tomato) correspond to oscillatory motion; open orbits outside correspond to continuous rotation. The IVP orbit with $E=1/2$ is highlighted in seagreen, starting at $(\\pi/3, 0)$. Saddle points at $x=\\pm\\pi$ and centers at $x=0, 2\\pi$ are marked."
+#| fig-cap: "Phase portrait for Example 6 (nonlinear pendulum $x''=-\\sin x$). Closed orbits inside the separatrix (thick gray) correspond to oscillatory motion; open orbits outside correspond to continuous rotation. The IVP orbit with $E=1/2$ is highlighted in dark gray, starting at $(\\pi/3, 0)$. Saddle points at $x=\\pm\\pi$ and centers at $x=0, 2\\pi$ are marked."
 #| code-fold: true
 #| code-summary: "Show the code"
 
@@ -1031,27 +1031,27 @@ xr = np.linspace(-np.pi - 0.05, 2*np.pi + 0.05, 1200)
 V6_np = 1 - np.cos(xr)
 
 for E_val_np, col, lw, alpha in [
-    (2.0,  'tomato',    2.2, 0.95),   # separatrix
-    (0.3,  'steelblue', 1.3, 0.8),
-    (0.5,  'seagreen',  2.0, 0.95),   # IVP orbit
-    (1.0,  'steelblue', 1.3, 0.7),
-    (1.6,  'steelblue', 1.3, 0.7),
-    (2.8,  'steelblue', 1.3, 0.65),   # rotational orbits
-    (4.0,  'steelblue', 1.3, 0.55),
+    (2.0,  '0.45',    2.2, 0.95),   # separatrix
+    (0.3,  'black', 1.3, 0.8),
+    (0.5,  '0.3',  2.0, 0.95),   # IVP orbit
+    (1.0,  'black', 1.3, 0.7),
+    (1.6,  'black', 1.3, 0.7),
+    (2.8,  'black', 1.3, 0.65),   # rotational orbits
+    (4.0,  'black', 1.3, 0.55),
 ]:
     rhs = 2*(E_val_np - V6_np)
     valid = rhs >= 0
     y_pos =  np.where(valid, np.sqrt(np.maximum(rhs, 0)), np.nan)
     y_neg = -y_pos
-    ax.plot(xr, y_pos, color=col, lw=lw, alpha=alpha)
-    ax.plot(xr, y_neg, color=col, lw=lw, alpha=alpha)
+    ax.plot(xr, y_pos, color=col, ls="-", lw=lw, alpha=alpha)
+    ax.plot(xr, y_neg, color=col, ls="-", lw=lw, alpha=alpha)
 
 # Equilibria
 for xeq, marker, col, label in [
-    (-np.pi, 's', 'tomato',   'Saddle'),
-    ( 0,     'o', 'seagreen', 'Center'),
-    ( np.pi, 's', 'tomato',   None),
-    (2*np.pi,'o', 'seagreen', None),
+    (-np.pi, 's', '0.45',   'Saddle'),
+    ( 0,     'o', '0.3', 'Center'),
+    ( np.pi, 's', '0.45',   None),
+    (2*np.pi,'o', '0.3', None),
 ]:
     ax.plot(xeq, 0, marker, color=col, ms=9, zorder=6,
             label=label if label else '')
@@ -1064,7 +1064,7 @@ ax.set_xlim(-np.pi - 0.1, 2*np.pi + 0.1)
 ax.set_ylim(-3.2, 3.2)
 ax.set_xlabel(r'$x$ (angle)', fontsize=13)
 ax.set_ylabel(r"$y = x'$ (angular velocity)", fontsize=13)
-ax.set_title('Nonlinear pendulum: separatrix (tomato) at $E=2$', fontsize=11)
+ax.set_title('Nonlinear pendulum: separatrix (thick gray) at $E=2$', fontsize=11)
 
 # x-axis tick labels at multiples of pi
 ax.set_xticks([-np.pi, 0, np.pi, 2*np.pi])
@@ -1072,11 +1072,11 @@ ax.set_xticklabels([r'$-\pi$', r'$0$', r'$\pi$', r'$2\pi$'])
 
 from matplotlib.lines import Line2D
 handles = [
-    Line2D([0],[0], color='tomato',    lw=2.2, label='Separatrix ($E=2$)'),
-    Line2D([0],[0], color='seagreen',  lw=2.0, label=r'IVP orbit ($E=1/2$)'),
-    Line2D([0],[0], color='steelblue', lw=1.3, label='Other orbits'),
-    Line2D([0],[0], marker='s', color='tomato',  lw=0, ms=8, label='Saddle'),
-    Line2D([0],[0], marker='o', color='seagreen',lw=0, ms=8, label='Center'),
+    Line2D([0],[0], color='0.45',    lw=2.2, label='Separatrix ($E=2$)'),
+    Line2D([0],[0], color='0.3',  lw=2.0, label=r'IVP orbit ($E=1/2$)'),
+    Line2D([0],[0], color='black', lw=1.3, label='Other orbits'),
+    Line2D([0],[0], marker='s', color='0.45',  lw=0, ms=8, label='Saddle'),
+    Line2D([0],[0], marker='o', color='0.3',lw=0, ms=8, label='Center'),
     Line2D([0],[0], marker='D', color='black',   lw=0, ms=7,
            label=r'IC $(\pi/3,0)$'),
 ]

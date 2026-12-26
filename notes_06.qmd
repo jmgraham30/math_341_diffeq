@@ -1,6 +1,9 @@
 ---
 title: "Notes 6"
-subtitle: "The Laplace Transform — Definition and Basic Properties"
+subtitle: "The Laplace Transform: Definition, Properties, and the Inverse"
+date: 2027-03-15
+date-format: "[Week of] MMM D [(continues the following week)]"
+language: {title-block-published: "Taught"}
 jupyter: diffeq_py
 bibliography: diffeq_bib.bib
 execute:
@@ -16,15 +19,25 @@ import numpy as np
 import sympy as sym
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-from scipy.integrate import solve_ivp, quad
 from IPython.display import Math, display
-mpl.rcParams['figure.dpi'] = 150
-mpl.rcParams['axes.spines.top'] = False
-mpl.rcParams['axes.spines.right'] = False
+try:
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX, EQ_STYLE
+except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
+    import os, urllib.request
+    os.makedirs("styles", exist_ok=True)
+    for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
+    from styles.diffeq_plot import use_style, label_line, EXACT, APPROX, EQ_STYLE
+use_style()
+
+t, s = sym.symbols('t s', positive=True)
+H = sym.Heaviside
+LT = lambda f: sym.simplify(sym.laplace_transform(f, t, s, noconds=True))
+ILT = lambda F: sym.simplify(sym.inverse_laplace_transform(F, s, t))
 ```
 
 ::: {.callout-note}
-**Estimated reading time:** 75-95 minutes
+**Estimated reading time:** 90–110 minutes (three class days)
 :::
 
 ## Goals
@@ -33,18 +46,23 @@ mpl.rcParams['axes.spines.right'] = False
 
 2. Learn the **definition** $\mathcal{L}[x(t)](s) = \int_0^\infty x(t)e^{-st}\,dt$ and compute transforms directly from it.
 
-3. Know the **linearity** of $\mathcal{L}$ and use it to build up transforms from a table.
+3. Use **linearity**, the **derivative formulas** and the **table** to find transforms without integrating.
 
-4. Understand the **inverse transform** $\mathcal{L}^{-1}$ and use partial fractions.
+4. Write piecewise functions with **Heaviside functions**, in both directions (cases to Heaviside form, and back).
 
-5. Work with the **Heaviside function** to represent piecewise-defined forcing.
+5. Use the **shift property** and the **switching property**, and decide which one a problem calls for.
 
-6. Apply the **shift property** and **switching property** as time-saving tools.
+6. Find **inverse transforms**: choose the right partial-fraction form, complete the square, and combine both properties.
 
-7. Use all of the above to solve constant-coefficient IVPs with discontinuous forcing.
+Solving initial value problems with these tools is the subject of [Notes 7](notes_07.qmd).
 
 ::: {.callout-note}
-This material corresponds to **Section 3.1** of [@logan2015first].
+This material corresponds to **Section 3.1** of [@logan2015first], with the derivative formulas from Section 3.2.
+:::
+
+::: {.callout-note}
+## Notation
+The unknown is $x(t)$ and its transform is $X(s)$; a forcing function $f(t)$ has transform $F(s)$. Lowercase letters live in the **time domain**, uppercase letters in the **transform domain**.
 :::
 
 ---
@@ -53,7 +71,7 @@ This material corresponds to **Section 3.1** of [@logan2015first].
 
 Before computing anything, it is worth pausing to appreciate *what* the Laplace transform accomplishes and *why* it is worth learning an entirely new technique.
 
-The methods we have developed — undetermined coefficients and variation of parameters — break down when the forcing function $f(t)$ is **discontinuous** (a switch being flipped, a pulse applied for a finite time, a sudden impact). These situations are not exotic mathematical curiosities; they are among the most common scenarios in electrical engineering, mechanical engineering, and control theory.
+The methods we have developed, undetermined coefficients and variation of parameters, become awkward when the forcing function $f(t)$ is **discontinuous**: a switch being flipped, a pulse applied for a finite time, a sudden impact. These situations are among the most common in circuits, mechanics, pharmacology (a drug infused for an hour, then stopped) and control.
 
 ::: {.callout-important}
 ## The Core Strategy
@@ -62,10 +80,10 @@ $$\underbrace{ax''+bx'+cx = f(t)}_{\text{ODE (hard to solve)}} \xrightarrow{\;\m
 \underbrace{(as^2+bs+c)X(s) = F(s) + \text{ICs}}_{\text{algebraic equation (easy to solve)}}
 \xrightarrow{\;\mathcal{L}^{-1}\;} \underbrace{x(t)}_{\text{solution}}$$
 
-The Laplace transform converts differentiation into multiplication by $s$. What was a differential equation becomes an algebraic equation for $X(s)$. We solve algebraically, then invert.
+The Laplace transform converts differentiation into multiplication by $s$. A differential equation becomes an algebraic equation for $X(s)$; we solve it algebraically, then invert.
 :::
 
-Think of it as translating a hard problem in one language (differential equations) into an easier problem in another language (algebra), solving there, then translating back. The same philosophy underlies logarithms (which convert multiplication into addition), the Fourier transform (which converts convolution into multiplication), and many other transforms throughout mathematics.
+Think of it as translating a hard problem in one language (differential equations) into an easier problem in another (algebra), solving there, then translating back. The same idea underlies logarithms, which turn multiplication into addition. This set of notes builds the dictionary in both directions; Notes 7 uses it to solve initial value problems.
 
 ---
 
@@ -80,612 +98,539 @@ $$
 provided the improper integral converges. We also write $\mathcal{L}[x] = X(s)$.
 :::
 
-**Unpacking the definition.** The integrand $x(t)e^{-st}$ is a function of both $t$ and $s$. We integrate over $t$ from $0$ to $\infty$, which eliminates the $t$ dependence and leaves a function of $s$ alone. The factor $e^{-st}$ is a **damping kernel** that forces the integrand to zero as $t\to\infty$ (provided $s$ is large enough), making the improper integral converge.
+**Unpacking the definition.** The integrand $x(t)e^{-st}$ depends on both $t$ and $s$. Integrating over $t$ from $0$ to $\infty$ removes the $t$ dependence and leaves a function of $s$ alone. The factor $e^{-st}$ is a **damping kernel**: it forces the integrand to zero as $t\to\infty$ (for $s$ large enough), so the improper integral converges.
 
-The variable $s$ lives in the **transform domain** (sometimes called the frequency domain or the $s$-domain), while $t$ lives in the **time domain**. We use uppercase letters for transform-domain functions: $x(t) \leftrightarrow X(s)$.
-
-::: {.callout-note}
-## Time Domain vs. Transform Domain
+::: {.check-box}
+**Units check.** The exponent $st$ must be dimensionless, so $s$ has units of 1/(units of $t$): if $t$ is in seconds, $s$ is in 1/s. Since $dt$ carries the units of $t$, $X(s)$ has the units of $x$ times the units of $t$. For example, if $f(t)$ is a flow rate in L/min, then $F(s)$ is in (L/min)·min $=$ L.
+:::
 
 | | Time domain | Transform domain |
 |---|:---:|:---:|
-| Variable | $t$ | $s$ |
+| Variable | $t$ | $s$ (units 1/time) |
 | Function | $x(t)$ (lowercase) | $X(s)$ (uppercase) |
-| Language | "what happens" | "how fast it oscillates/decays" |
-:::
 
 ---
 
 ## Computing Transforms from the Definition
 
-### Example 1 — $\mathcal{L}[e^{at}]$
+### Example 1: $\mathcal{L}[e^{at}]$ {#ex-exp}
 
 $$X(s) = \int_0^\infty e^{at}e^{-st}\,dt = \int_0^\infty e^{(a-s)t}\,dt = \frac{1}{a-s}e^{(a-s)t}\Bigg|_{t=0}^{t=\infty}.$$
 
-For the upper limit to vanish we need $a - s < 0$, i.e., $s > a$. Evaluating explicitly:
-$$\frac{1}{a-s}e^{(a-s)t}\Bigg|_{t=0}^{t=\infty} = \frac{1}{a-s}\bigl[0 - 1\bigr] = \frac{-1}{a-s} = \frac{1}{s-a}.$$
+For the upper limit to vanish we need $a - s < 0$, that is $s > a$. Then
+$$\frac{1}{a-s}e^{(a-s)t}\Bigg|_{t=0}^{t=\infty} = \frac{1}{a-s}\bigl[0 - 1\bigr] = \frac{1}{s-a}.$$
 
 $$\boxed{\mathcal{L}[e^{at}] = \frac{1}{s-a}, \quad s > a.}$$
 
-**Special case** $a=0$: $\mathcal{L}[1] = \frac{1}{s}$, $s > 0$.
+**Special case** $a=0$: $\mathcal{L}[1] = \dfrac{1}{s}$, $s > 0$.
 
-### Example 2 — $\mathcal{L}[t]$
+### Example 2: $\mathcal{L}[t]$ {#ex-t}
 
 Integration by parts with $u = t$, $dv = e^{-st}dt$:
-
 $$X(s) = \int_0^\infty t\,e^{-st}\,dt = \left[t\cdot\frac{e^{-st}}{-s}\right]_0^\infty + \frac{1}{s}\int_0^\infty e^{-st}\,dt = 0 + \frac{1}{s}\cdot\frac{1}{s} = \frac{1}{s^2}.$$
-
-The boundary term $\bigl[te^{-st}/(-s)\bigr]_0^\infty = 0$: at $t=0$ the term vanishes; as $t\to\infty$, $te^{-st}\to 0$ for $s>0$ (by L'Hôpital's rule, $\lim_{t\to\infty} t/e^{st} = \lim_{t\to\infty} 1/(se^{st}) = 0$).
+The boundary term vanishes at $t = 0$, and $te^{-st}\to 0$ as $t\to\infty$ for $s>0$ (exponential decay beats linear growth).
 
 $$\boxed{\mathcal{L}[t] = \frac{1}{s^2}, \quad s > 0.}$$
 
-The pattern continues: $\mathcal{L}[t^n] = n!/s^{n+1}$.
+### Example 3: $\mathcal{L}[\sin kt]$ and $\mathcal{L}[\cos kt]$ {#ex-trig}
 
-### Example 3 — $\mathcal{L}[\sin kt]$ and $\mathcal{L}[\cos kt]$
-
-Using $\sin kt = \frac{1}{2i}(e^{ikt}-e^{-ikt})$ and the formula for $\mathcal{L}[e^{at}]$:
-
+Using $\sin kt = \frac{1}{2i}(e^{ikt}-e^{-ikt})$ and Example 1:
 $$\mathcal{L}[\sin kt] = \frac{1}{2i}\left(\frac{1}{s-ik}-\frac{1}{s+ik}\right) = \frac{1}{2i}\cdot\frac{2ik}{s^2+k^2} = \frac{k}{s^2+k^2}.$$
+Similarly $\mathcal{L}[\cos kt] = \dfrac{s}{s^2+k^2}$. The cosine transform has $s$ in the numerator and the sine transform a constant; keep that difference in mind when inverting.
 
-Similarly $\mathcal{L}[\cos kt] = s/(s^2+k^2)$.
+### Example 4: a switch, $\mathcal{L}[H(t-a)]$ {#ex-heaviside-def}
 
-::: {.callout-tip}
-## A Pattern Worth Noting
-Compare $\mathcal{L}[\sin kt] = k/(s^2+k^2)$ and $\mathcal{L}[\cos kt] = s/(s^2+k^2)$. The numerator of the cosine transform involves $s$ (the transform variable), while the sine transform has a constant numerator $k$. This asymmetry reflects the fact that $\cos(0)=1$ and $\sin(0)=0$ — the cosine has a nonzero initial value.
-:::
+The **Heaviside function** $H(t-a)$ is $0$ for $t < a$ and $1$ for $t \ge a$: a switch turned on at time $a$. Only the part of the integral after $a$ survives:
+$$\mathcal{L}[H(t-a)] = \int_a^\infty e^{-st}\,dt = \left[\frac{e^{-st}}{-s}\right]_a^\infty = \frac{e^{-as}}{s}, \quad s > 0.$$
+A switch delayed by $a$ multiplies the transform of $1$ by $e^{-as}$. This is the first appearance of the switching property below.
+
+### Example 5: a pulse {#ex-pulse}
+
+A pump runs at 1 unit per minute for 2 minutes and then stops: $f(t) = 1$ for $0 \le t < 2$ and $f(t) = 0$ for $t \ge 2$. From the definition,
+$$F(s) = \int_0^2 e^{-st}\,dt = \frac{1 - e^{-2s}}{s}.$$
+The same answer comes from writing $f(t) = 1 - H(t-2)$ and using Examples 1 and 4.
+
+### Example 6: $\mathcal{L}[t\,e^{at}]$ {#ex-texp}
+
+$$\int_0^\infty t\,e^{at}e^{-st}\,dt = \int_0^\infty t\,e^{-(s-a)t}\,dt = \frac{1}{(s-a)^2}, \quad s > a,$$
+by Example 2 with $s$ replaced by $s - a$. Replacing $s$ by $s-a$ is the shift property below.
 
 ```{python}
 #| code-fold: true
 #| code-summary: "Show the code"
 #| label: fig-transform-intuition
-#| fig-cap: "Geometric picture of the Laplace transform. The integrand $x(t)e^{-st}$ is the original function multiplied by the exponential damping factor $e^{-st}$ (gray dashed). The integral of the damped product (shaded area) gives the value of $X(s)$ at that particular $s$. Left: $x(t)=\\sin(2t)$ at two values of $s$ — larger $s$ damps the function more aggressively, reducing the area. Right: $X(s) = 2/(s^2+4)$ as a function of $s$, showing how the transform encodes the entire function in one curve."
+#| fig-cap: "How the Laplace transform works. Left: the integrand $\\sin(2t)e^{-st}$ for $s = 0.5$ (solid) and $s = 2$ (dashed); larger $s$ damps the function more, so the signed area is smaller. The undamped $\\sin 2t$ is dotted. Right: the transform $X(s) = 2/(s^2+4)$; each marked point is the signed area under one curve on the left."
+#| fig-alt: "Left panel: a dotted sine wave and two damped versions, the dashed one decaying faster. Right panel: a decreasing curve X(s) with two marked points at s = 0.5 and s = 2."
 
 t_plot = np.linspace(0, 5, 400)
-fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
-
-# Left: damped integrand for two values of s
-x_func = np.sin(2*t_plot)
-for s_val, color, lbl in [(0.5, 'steelblue', '$s=0.5$'), (2.0, 'crimson', '$s=2.0$')]:
-    damp = np.exp(-s_val*t_plot)
-    integrand = x_func * damp
-    axes[0].plot(t_plot, integrand, color=color, lw=2, label=f'$\\sin(2t)e^{{-{s_val}t}}$ ({lbl})')
-    axes[0].fill_between(t_plot, 0, integrand, where=(integrand>0), alpha=0.12, color=color)
-    axes[0].fill_between(t_plot, 0, integrand, where=(integrand<0), alpha=0.12, color=color)
-
-axes[0].plot(t_plot, x_func, 'k--', lw=1.2, alpha=0.5, label='$\\sin(2t)$ (undamped)')
-axes[0].axhline(0, color='k', lw=0.5)
-axes[0].set_xlabel('$t$'); axes[0].set_ylabel('integrand')
-axes[0].set_title(r'Integrand $\sin(2t)\,e^{-st}$ for two values of $s$')
-axes[0].legend(fontsize=8.5)
-
-# Right: X(s) = 2/(s^2+4)
+fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+axes[0].plot(t_plot, np.sin(2*t_plot), color="0.55", linestyle=":", lw=1.2, label=r"$\sin 2t$")
+for s_val, ls in [(0.5, "-"), (2.0, "--")]:
+    axes[0].plot(t_plot, np.sin(2*t_plot)*np.exp(-s_val*t_plot), color="black", linestyle=ls, lw=1.8, label=f"$s = {s_val:g}$")
+axes[0].axhline(0, color="0.6", lw=0.6)
+axes[0].set_xlabel("Time $t$"); axes[0].set_ylabel(r"$\sin(2t)\,e^{-st}$")
+axes[0].legend(fontsize=9)
 s_arr = np.linspace(0.01, 6, 400)
-X_s   = 2/(s_arr**2 + 4)
-axes[1].plot(s_arr, X_s, color='seagreen', lw=2.5, label=r'$X(s)=\frac{2}{s^2+4}$')
-for s_val, color in [(0.5, 'steelblue'), (2.0, 'crimson')]:
-    val = 2/(s_val**2+4)
-    axes[1].plot(s_val, val, 'o', color=color, markersize=9,
-                 label=f'$X({s_val})={val:.3f}$ (area under left plot)')
-axes[1].set_xlabel('$s$'); axes[1].set_ylabel('$X(s)$')
-axes[1].set_title(r'$\mathcal{L}[\sin 2t](s) = 2/(s^2+4)$')
-axes[1].legend(fontsize=8.5); axes[1].set_ylim(0, 0.55)
+axes[1].plot(s_arr, 2/(s_arr**2 + 4), **EXACT)
+for s_val, mk in [(0.5, "o"), (2.0, "s")]:
+    axes[1].plot(s_val, 2/(s_val**2+4), mk, color="black", markersize=7, label=f"$X({s_val:g}) = {2/(s_val**2+4):.3f}$")
+axes[1].set_xlabel("$s$ (1/time)"); axes[1].set_ylabel("$X(s)$")
+axes[1].legend(fontsize=9); axes[1].set_ylim(0, 0.55)
+plt.tight_layout(); plt.show()
+```
 
-plt.suptitle('How the Laplace transform works', fontsize=12)
-plt.tight_layout()
-plt.show()
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+
+a = sym.Symbol('a', positive=True)
+print("L[H(t-2)]  =", LT(H(t - 2)))
+print("pulse      =", LT(1 - H(t - 2)))
+print("L[t e^{3t}] =", LT(t*sym.exp(3*t)))
 ```
 
 ---
 
-## Linearity
+## Linearity, Existence and the Table
 
 ::: {.callout-important}
 ## Theorem: Linearity
-For any constants $\alpha$, $\beta$ and functions $x(t)$, $y(t)$:
+For any constants $\alpha$, $\beta$ and functions $x(t)$, $y(t)$ with transforms:
 $$\mathcal{L}[\alpha x + \beta y] = \alpha\mathcal{L}[x] + \beta\mathcal{L}[y].$$
 :::
 
-This follows immediately from the linearity of the integral and means we can build up transforms of complicated functions from the table, one term at a time.
+This follows from the linearity of the integral, and it lets us build transforms of complicated functions from the table one term at a time:
+$$\mathcal{L}[3e^{-2t} + 5\sin 4t] = \frac{3}{s+2} + \frac{20}{s^2+16}.$$
 
-**Example.**
-$$\mathcal{L}[3e^{-2t} + 5\sin 4t] = 3\cdot\frac{1}{s+2} + 5\cdot\frac{4}{s^2+16} = \frac{3}{s+2} + \frac{20}{s^2+16}.$$
+**Existence.** Not every function has a Laplace transform. Two conditions together guarantee that it exists:
 
----
+1. **Piecewise continuity:** on every bounded interval $[0,b]$, $x(t)$ has at most finitely many jumps, with finite one-sided limits at each.
+2. **Exponential order:** there are constants $M > 0$ and $r$ with $|x(t)| \leq Me^{rt}$ for all large $t$.
 
-## Existence of the Transform
+Then $X(s)$ exists for $s > r$, and $X(s) \to 0$ as $s \to \infty$. So $e^{t^2}$ (grows too fast) and $1/t$ (blows up at $0$) have no transform, and a function such as $X(s) = e^{s}/s$, which does not tend to $0$, is not the transform of any such function. Every function in this course passes both tests.
 
-Not every function has a Laplace transform. Two sufficient conditions guarantee existence:
-
-1. **Piecewise continuity (PWC)**: on any bounded subinterval $[0,b]$, $x(t)$ has only finitely many jump discontinuities, and at each jump the one-sided limits exist (are finite).
-
-2. **Exponential order**: there exist constants $M > 0$ and $r$ such that $|x(t)| \leq Me^{rt}$ for all $t > t_0$.
-
-If both conditions hold, then $X(s)$ exists for all $s > r$.
-
-**Functions that fail:**
-- $x(t) = e^{t^2}$: grows faster than any exponential, so not of exponential order.
-- $x(t) = 1/t$: not PWC on $[0,b]$ (blows up at $t=0$).
-- $X(s) = (1/s)e^s$: grows without bound as $s\to\infty$ (whereas every valid Laplace transform of a piecewise-continuous, exponentially-ordered function satisfies $X(s)\to 0$ as $s\to\infty$), so $(1/s)e^s$ cannot correspond to any such function.
+The full **table** is at the end of these notes. With linearity, the derivative formulas and the two properties below, it covers every transform we need.
 
 ---
 
-## The Inverse Transform
+## The Derivative Formulas {#sec-derivatives}
 
-Given $X(s)$, we want the function $x(t)$ whose transform is $X(s)$. We write:
-$$x(t) = \mathcal{L}^{-1}[X(s)].$$
-
-The inverse transform is also linear: $\mathcal{L}^{-1}[\alpha X + \beta Y] = \alpha\mathcal{L}^{-1}[X] + \beta\mathcal{L}^{-1}[Y]$.
-
-**In practice**, we find inverse transforms by:
-1. Looking up the form in the table, OR
-2. Using **partial fractions** to decompose $X(s)$ into table-recognizable pieces.
-
-### Partial Fractions — The Key Algebraic Skill
-
-Most $X(s)$ arising from ODEs are rational functions. The partial fractions decomposition rewrites them as sums of simpler fractions, each of which appears in the table.
-
-**Type 1 — Distinct real poles.** If $X(s) = P(s)/[(s-a)(s-b)]$:
-$$X(s) = \frac{A}{s-a} + \frac{B}{s-b} \;\Longrightarrow\; x(t) = Ae^{at} + Be^{bt}.$$
-
-**Type 2 — Repeated real pole.** If $X(s) = P(s)/(s-a)^2$:
-$$X(s) = \frac{A}{s-a} + \frac{B}{(s-a)^2} \;\Longrightarrow\; x(t) = Ae^{at} + Bte^{at}.$$
-
-**Type 3 — Complex conjugate poles.** If $X(s) = P(s)/[(s-\alpha)^2+\beta^2]$:
-
-Complete the square in the denominator, then match to $\mathcal{L}[e^{\alpha t}\sin\beta t]$ and $\mathcal{L}[e^{\alpha t}\cos\beta t]$.
-
-**Worked example.** Find $\mathcal{L}^{-1}\!\left[\dfrac{2s+3}{s^2+2s+5}\right]$.
-
-Complete the square: $s^2+2s+5 = (s+1)^2+4$.  Write the numerator to match the shifted cosine and sine forms:
-$$\frac{2s+3}{(s+1)^2+4} = \frac{2(s+1)-2+3}{(s+1)^2+4} = \frac{2(s+1)}{(s+1)^2+4} + \frac{1}{(s+1)^2+4}.$$
-
-The second fraction needs a factor of $\beta = 2$ in the numerator: $\dfrac{1}{(s+1)^2+4} = \dfrac{1}{2}\cdot\dfrac{2}{(s+1)^2+4}$.
-
-Reading off from the table with $\alpha=-1$, $\beta=2$:
-$$x(t) = 2e^{-t}\cos(2t) + \tfrac{1}{2}e^{-t}\sin(2t).$$
-
-**Example.** Find $\mathcal{L}^{-1}\!\left[\frac{2s+9}{(s+1)(s+3)}\right]$.
-
-$$\frac{2s+9}{(s+1)(s+3)} = \frac{A}{s+1}+\frac{B}{s+3}.$$
-
-Cover-up rule: $A = (2(-1)+9)/(-1+3) = 7/2$; $B = (2(-3)+9)/(-3+1) = -3/2$.
-
-$$x(t) = \frac{7}{2}e^{-t} - \frac{3}{2}e^{-3t}.$$
-
-```{python}
-#| code-fold: true
-#| code-summary: "Show the code"
-
-s_v = sym.Symbol('s')
-t_v = sym.Symbol('t', positive=True)
-
-# Demonstrate partial fractions with SymPy
-examples_inv = [
-    (r"\frac{2s+9}{(s+1)(s+3)}",          (2*s_v+9)/((s_v+1)*(s_v+3))),
-    (r"\frac{3}{s^2-4}",                    3/(s_v**2-4)),
-    (r"\frac{2s+3}{s^2+2s+5}",             (2*s_v+3)/(s_v**2+2*s_v+5)),
-    (r"\frac{1}{s(s+2)}",                   1/(s_v*(s_v+2))),
-]
-
-for label, expr in examples_inv:
-    pf = sym.apart(expr, s_v)
-    inv = sym.inverse_laplace_transform(expr, s_v, t_v)
-    print(f"$X(s) = {label}$")
-    display(Math(r"\text{PF: } " + sym.latex(pf)))
-    display(Math(r"x(t) = " + sym.latex(sym.simplify(inv))))
-    print()
-```
-
----
-
-## The Transform of a Derivative — The ODE Connection
-
-The single most important property for solving ODEs is:
+These formulas are why the transform turns a differential equation into algebra.
 
 ::: {.callout-important}
-## Transform of Derivatives
-$$\mathcal{L}[x'(t)] = s\,X(s) - x(0)$$
-$$\mathcal{L}[x''(t)] = s^2 X(s) - s\,x(0) - x'(0)$$
-
-More generally: $\mathcal{L}[x^{(n)}] = s^n X(s) - s^{n-1}x(0) - \cdots - x^{(n-1)}(0)$.
+## Theorem: Transforms of Derivatives (Logan, Theorem 3.11)
+If $x$ and $x'$ have transforms, then
+$$\mathcal{L}[x'] = sX(s) - x(0), \qquad \mathcal{L}[x''] = s^2X(s) - sx(0) - x'(0).$$
+More generally, $\mathcal{L}[x^{(n)}] = s^n X(s) - s^{n-1}x(0) - \cdots - x^{(n-1)}(0)$.
 :::
 
-**Derivation** (for $x'$): integrate by parts with $u = e^{-st}$, $dv = x'(t)dt$:
-$$\mathcal{L}[x'] = \int_0^\infty x'(t)e^{-st}dt = \left[x(t)e^{-st}\right]_0^\infty + s\int_0^\infty x(t)e^{-st}dt = -x(0) + sX(s).$$
+**Proof of the first formula.** Integrate by parts with $u = e^{-st}$, $dv = x'(t)\,dt$:
+$$\mathcal{L}[x'] = \int_0^\infty x'(t)e^{-st}\,dt = \left[x(t)e^{-st}\right]_{t=0}^{t=\infty} + s\int_0^\infty x(t)e^{-st}\,dt = -x(0) + sX(s).$$
+
+**Proof of the second.** Apply the first formula to $x'' = (x')'$:
+$$\mathcal{L}[x''] = s\mathcal{L}[x'] - x'(0) = s\bigl(sX(s)-x(0)\bigr) - x'(0) = s^2X(s) - sx(0) - x'(0). \;\square$$
 
 ::: {.callout-tip}
-## Why This Transforms an ODE Into Algebra
-
-Applying $\mathcal{L}$ to $ax''+bx'+cx = f(t)$ and using linearity:
-$$a\mathcal{L}[x''] + b\mathcal{L}[x'] + c\mathcal{L}[x] = \mathcal{L}[f].$$
-Substituting the derivative formulas:
-$$\bigl(as^2+bs+c\bigr)X(s) = F(s) + a\bigl(sx(0)+x'(0)\bigr) + b\,x(0).$$
-The initial conditions are **automatically incorporated** — no separate step needed. Solving for $X(s)$ is pure algebra.
+## How to read the derivative formulas
+Each derivative brings one factor of $s$ and one initial condition. For $x''$: two factors of $s$, two initial conditions, with the powers of $s$ decreasing. In Notes 7 this is how initial conditions enter an initial value problem automatically.
 :::
 
-::: {.callout-note}
-**Connection to Notes 7.** These derivative formulas are restated and proved formally as **Theorem 3.11** in Notes 7 (equations (3.6) and (3.7) of Logan). Notes 7 also shows how the same formulas can be used in reverse — as a *bootstrapping* technique for finding transforms of new functions such as $\mathcal{L}[t^n]$ and $\mathcal{L}[\cosh t]$ without evaluating the defining integral.
-:::
+The formulas also give new transforms without computing an integral.
 
-### Full ODE Example
+**Example 7 (Logan, Example 3.12): $\mathcal{L}[t^2]$.** Since $(t^2)' = 2t$ and $t^2 = 0$ at $t = 0$, the first formula gives $s\,\mathcal{L}[t^2] - 0 = \mathcal{L}[2t] = 2/s^2$, so $\mathcal{L}[t^2] = 2/s^3$. Repeating the argument, $\mathcal{L}[t^n] = n!/s^{n+1}$.
 
-**Solve** $x'' + 4x' + 3x = 0$, $x(0) = 2$, $x'(0) = 1$.
-
-**Step 1.** Apply $\mathcal{L}$:
-$$[s^2X - 2s - 1] + 4[sX - 2] + 3X = 0$$
-Collecting the $X$ terms on the left and moving IC terms to the right:
-$$(s^2+4s+3)X = 2s + 1 + 8 = 2s+9.$$
-
-**Step 2.** Solve for $X(s)$:
-$$X(s) = \frac{2s+9}{(s+1)(s+3)}.$$
-
-**Step 3.** Partial fractions:
-$$X(s) = \frac{7/2}{s+1} + \frac{-3/2}{s+3}.$$
-
-**Step 4.** Invert term by term:
-$$\boxed{x(t) = \frac{7}{2}e^{-t} - \frac{3}{2}e^{-3t}.}$$
-
-```{python}
-#| code-fold: true
-#| code-summary: "Show the code"
-#| label: fig-ode-example1
-#| fig-cap: "Solution of $x''+4x'+3x=0$, $x(0)=2$, $x'(0)=1$ via Laplace transform (solid blue) confirmed by `solve_ivp` (red dots). The overdamped solution decays monotonically to zero — both eigenvalues $\\lambda=-1,-3$ are negative real."
-
-t_plot = np.linspace(0, 4, 300)
-x_exact = 3.5*np.exp(-t_plot) - 1.5*np.exp(-3*t_plot)
-
-def ode_ex1(t, y): return [y[1], -4*y[1] - 3*y[0]]
-sol = solve_ivp(ode_ex1, (0, 4), [2.0, 1.0], dense_output=True, max_step=0.02)
-t_dots = np.linspace(0, 4, 20)
-
-fig, ax = plt.subplots(figsize=(8, 4))
-ax.plot(t_plot, x_exact, color='steelblue', lw=2.5, label=r'$\frac{7}{2}e^{-t}-\frac{3}{2}e^{-3t}$')
-ax.plot(t_dots, sol.sol(t_dots)[0], 'ro', markersize=6, label='Numerical (solve_ivp)')
-ax.axhline(0, color='k', lw=0.5)
-ax.set_xlabel('$t$'); ax.set_ylabel('$x(t)$')
-ax.set_title(r"$x''+4x'+3x=0$, $x(0)=2$, $x'(0)=1$")
-ax.legend(fontsize=9)
-plt.tight_layout()
-plt.show()
-```
+**Example 8 (Logan, Example 3.13): $\mathcal{L}[\cosh t]$.** Let $x = \cosh t$, so $x'' = x$, $x(0) = 1$, $x'(0) = 0$. The second formula gives $\mathcal{L}[x] = s^2\mathcal{L}[x] - s$, so $(s^2 - 1)\mathcal{L}[\cosh t] = s$ and
+$$\mathcal{L}[\cosh t] = \frac{s}{s^2-1}, \quad s > 1.$$
 
 ---
 
-## The Heaviside Function — Modeling Switches
-
-Many real forcing functions are **piecewise defined**: a voltage switched on at $t=3$, a force applied for exactly $2$ seconds, a pump turned off at $t=5$. The **[Heaviside function](https://en.wikipedia.org/wiki/Heaviside_step_function)** is the mathematical on/off switch:
-
-$$H(t-a) = \begin{cases} 0, & t < a \\ 1, & t \geq a. \end{cases}$$
-
-Its Laplace transform is:
-$$\mathcal{L}[H(t-a)] = \int_a^\infty e^{-st}\,dt = \frac{e^{-as}}{s}, \quad s > 0.$$
-
-### Building Piecewise Functions from Heaviside Steps
-
-Any piecewise-constant function can be written as a sum of Heaviside steps. The key insight is that $H(t-a) - H(t-b)$ equals $1$ only on the interval $[a,b)$ and $0$ elsewhere — it is a **pulse**.
-
-**Example** (Logan §3.1, Example 3.8). The function
-$$f(t) = \begin{cases} 3, & 0 \leq t < 2 \\ 4, & 2 \leq t < 3 \\ 2, & 3 \leq t < 6 \\ 0, & t > 6 \end{cases}$$
-can be written as:
-$$f(t) = 3H(t) + 1\cdot H(t-2) - 2\cdot H(t-3) - 2\cdot H(t-6).$$
-
-Each term "adjusts" the running value at the moment of the jump:
-
-| Term | What it does | At $t=$ |
-|---|---|---|
-| $3H(t)$ | Switches on value $3$ | $0$ |
-| $+1\cdot H(t-2)$ | Adds $1$ (making value $4$) | $2$ |
-| $-2\cdot H(t-3)$ | Subtracts $2$ (making value $2$) | $3$ |
-| $-2\cdot H(t-6)$ | Subtracts $2$ (making value $0$) | $6$ |
-
-::: {.callout-tip}
-Think of this as a **running adjustment**: start at $3$, add $1$ at $t=2$, subtract $2$ at $t=3$, subtract $2$ at $t=6$.  Each Heaviside term corrects the running value by exactly the size of the jump at that moment.  The coefficients are always the *differences* between adjacent constant values, not the values themselves.
-:::
-
-By linearity:
-$$F(s) = \frac{3}{s} + \frac{e^{-2s}}{s} - \frac{2e^{-3s}}{s} - \frac{2e^{-6s}}{s} = \frac{1}{s}\!\left(3 + e^{-2s} - 2e^{-3s} - 2e^{-6s}\right).$$
-
-```{python}
-#| code-fold: true
-#| code-summary: "Show the code"
-#| label: fig-heaviside
-#| fig-cap: "Top: the piecewise function $f(t)$ decomposed as a sum of Heaviside steps (each colored step is one term). Bottom: its Laplace transform $F(s)$ as a function of $s$, showing how the exponential factors $e^{-as}$ create oscillatory decay."
-
-t_plot = np.linspace(-0.3, 8, 600)
-fig, axes = plt.subplots(2, 1, figsize=(10, 7))
-
-# Piecewise function
-def f_piece(tv):
-    return np.where(tv<0, 0,
-           np.where(tv<2, 3,
-           np.where(tv<3, 4,
-           np.where(tv<6, 2, 0))))
-
-axes[0].step(t_plot, f_piece(t_plot), where='post', color='k', lw=2.5,
-             label='$f(t)$', zorder=5)
-
-# Individual Heaviside contributions
-H = lambda tv, a: np.where(tv >= a, 1.0, 0.0)
-contribs = [
-    (3*H(t_plot,0),      'steelblue',  '+3$H(t)$'),
-    (1*H(t_plot,2),      'darkorange', '+1$H(t-2)$'),
-    (-2*H(t_plot,3),     'seagreen',   '-2$H(t-3)$'),
-    (-2*H(t_plot,6),     'crimson',    '-2$H(t-6)$'),
-]
-running = np.zeros_like(t_plot)
-for contrib, color, lbl in contribs:
-    axes[0].fill_between(t_plot, running, running+contrib, alpha=0.25, color=color)
-    running += contrib
-
-for _, color, lbl in contribs:
-    axes[0].plot([], [], color=color, linewidth=8, alpha=0.4, label=lbl)
-
-axes[0].set_xlabel('$t$'); axes[0].set_ylabel('$f(t)$')
-axes[0].set_title('Piecewise function as Heaviside steps')
-axes[0].legend(fontsize=9, ncol=4)
-axes[0].set_xlim(-0.3, 8); axes[0].set_ylim(-0.5, 5)
-
-# Laplace transform F(s)
-s_arr = np.linspace(0.01, 4, 400)
-F_s = (3 + np.exp(-2*s_arr) - 2*np.exp(-3*s_arr) - 2*np.exp(-6*s_arr))/s_arr
-axes[1].plot(s_arr, F_s, color='seagreen', lw=2.5)
-axes[1].axhline(0, color='k', lw=0.5)
-axes[1].set_xlabel('$s$'); axes[1].set_ylabel('$F(s)$')
-axes[1].set_title(r'Laplace transform $F(s) = \frac{1}{s}(3+e^{-2s}-2e^{-3s}-2e^{-6s})$')
-
-plt.tight_layout()
-plt.show()
-```
-
----
-
-## Two Key Operational Properties
-
-### The Shift Property
+## The Shift Property {#sec-shift}
 
 ::: {.callout-important}
 ## Shift Property
-$$\mathcal{L}[f(t)e^{at}] = F(s-a),$$
-where $F(s) = \mathcal{L}[f(t)]$.
-
-Multiplying a time-domain function by $e^{at}$ **shifts its transform** $a$ units to the right in the $s$-domain.
+If $\mathcal{L}[f(t)] = F(s)$, then
+$$\mathcal{L}[e^{at}f(t)] = F(s-a), \qquad\text{equivalently}\qquad \mathcal{L}^{-1}[F(s-a)] = e^{at}f(t).$$
+Multiplying by $e^{at}$ in time **replaces $s$ by $s - a$** in the transform.
 :::
 
-This is proved directly from the definition: $\int_0^\infty f(t)e^{at}e^{-st}dt = \int_0^\infty f(t)e^{-(s-a)t}dt = F(s-a)$.
+*Proof.* $\int_0^\infty e^{at}f(t)e^{-st}\,dt = \int_0^\infty f(t)e^{-(s-a)t}\,dt = F(s-a)$. (Some books call this the *first shifting theorem*; these notes say "shift property" throughout.)
 
-**Examples.**
-
-| $f(t)$ | $F(s)$ | $f(t)e^{at}$ | $\mathcal{L}[f(t)e^{at}]$ |
+| $f(t)$ | $F(s)$ | $e^{at}f(t)$ | $F(s-a)$ |
 |---|---|---|---|
 | $t$ | $1/s^2$ | $te^{-2t}$ | $1/(s+2)^2$ |
 | $\sin 3t$ | $3/(s^2+9)$ | $e^{-t}\sin 3t$ | $3/((s+1)^2+9)$ |
 | $\cos 3t$ | $s/(s^2+9)$ | $e^{2t}\cos 3t$ | $(s-2)/((s-2)^2+9)$ |
 | $t^2$ | $2/s^3$ | $t^2 e^{5t}$ | $2/(s-5)^3$ |
 
-The shift property is essential for inverting transforms with **completed-square denominators** like $(s+1)^2+4$.
+**Inverse direction.** Look for $s$ appearing only as $s - a$:
 
-### The Switching Property
+- $\mathcal{L}^{-1}\!\left[\dfrac{3}{(s+2)^4}\right]$: this is $F(s+2)$ with $F(s) = 3/s^4 = \tfrac12\cdot 3!/s^4$, so the answer is $\tfrac12 t^3e^{-2t}$.
+- $\mathcal{L}^{-1}\!\left[\dfrac{s-1}{(s-1)^2+9}\right]$: this is $F(s-1)$ with $F(s) = s/(s^2+9)$, so the answer is $e^{t}\cos 3t$.
 
-::: {.callout-important}
-## Switching Property
-$$\mathcal{L}[H(t-a)f(t-a)] = e^{-as}F(s).$$
-Equivalently (inverse form):
-$$\mathcal{L}^{-1}[e^{-as}F(s)] = H(t-a)f(t-a).$$
-
-A factor of $e^{-as}$ in the transform domain corresponds to a **time delay of $a$** in the time domain.
-:::
-
-**Intuition:** $H(t-a)f(t-a)$ is the function $f(t)$ "switched on" at $t=a$ (it is zero before $a$ and equals $f(t-a)$ after $a$). The factor $e^{-as}$ encodes this delay.
-
-::: {.callout-tip}
-**How to apply the switching property in reverse.** When inverting $X(s)$, if you see an $e^{-as}$ factor multiplying some $F(s)$:
-1. **Strip** the $e^{-as}$ factor and identify $F(s)$.
-2. **Invert** $F(s)$ alone to get $f(t) = \mathcal{L}^{-1}[F(s)]$.
-3. **Replace** $t$ with $t-a$ in $f(t)$.
-4. **Multiply** by $H(t-a)$.
-
-The result is $H(t-a)f(t-a)$.
-:::
-
-**Example.** Find $\mathcal{L}^{-1}\!\left[\frac{e^{-3s}}{s-2}\right]$.
-
-We know $\mathcal{L}^{-1}[1/(s-2)] = e^{2t}$, so $F(s) = 1/(s-2)$, $f(t) = e^{2t}$. By the switching property:
-$$\mathcal{L}^{-1}\!\left[\frac{e^{-3s}}{s-2}\right] = H(t-3)\,e^{2(t-3)}.$$
-The exponential grows from $t=3$ onward (not from $t=0$).
-
-```{python}
-#| code-fold: true
-#| code-summary: "Show the code"
-
-s_v = sym.Symbol('s')
-t_v = sym.Symbol('t', positive=True)
-
-print("=== Shift property examples (SymPy verification) ===")
-for f_t, lbl in [(t_v*sym.exp(-2*t_v), 'te^{-2t}'),
-                  (sym.exp(-t_v)*sym.sin(3*t_v), 'e^{-t}sin(3t)'),
-                  (sym.exp(2*t_v)*sym.cos(3*t_v), 'e^{2t}cos(3t)')]:
-    F = sym.laplace_transform(f_t, t_v, s_v, noconds=True)
-    display(Math(r"\mathcal{L}[" + lbl + r"] = " + sym.latex(sym.simplify(F))))
-```
+The shift property is what makes **completed squares** such as $(s+1)^2+4$ invertible; see the partial-fraction section below.
 
 ---
 
-## Application: Discontinuous Forcing
+## Heaviside Functions and Piecewise Functions {#sec-heaviside}
 
-The true power of the Laplace transform appears when $f(t)$ is discontinuous. Methods from Chapter 2 are helpless here; the Laplace transform handles it in stride.
+Many forcing functions are **piecewise defined**: a voltage switched on at $t=3$, a force applied for exactly 2 seconds, an infusion stopped after an hour. The Heaviside function is the on/off switch:
+$$H(t-a) = \begin{cases} 0, & t < a, \\ 1, & t \geq a, \end{cases} \qquad \mathcal{L}[H(t-a)] = \frac{e^{-as}}{s}.$$
 
-**Example.** Solve the RC circuit equation
-$$x' + 2x = f(t), \quad x(0) = 0,$$
-where $f(t) = 1$ for $0 \leq t < 3$ and $f(t) = 0$ for $t \geq 3$ (voltage switched off at $t = 3$).
+::: {.callout-important}
+## Rule: switch off the old piece, switch on the new one
+If $f(t) = f_1(t)$ on $[0, a)$, $f_2(t)$ on $[a, b)$ and $f_3(t)$ for $t \ge b$, then
+$$f(t) = f_1(t) + \bigl[f_2(t) - f_1(t)\bigr]H(t-a) + \bigl[f_3(t) - f_2(t)\bigr]H(t-b).$$
+At each break time, add the **new piece minus the old piece**, times the switch. This works for any pieces, not only constants.
+:::
 
-**Step 1.** Write $f(t) = H(t) - H(t-3)$, so $F(s) = 1/s - e^{-3s}/s$.
+*Why it works:* for $t < a$ both switches are off and $f = f_1$; for $a \le t < b$ the first switch is on and $f_1 + (f_2 - f_1) = f_2$; for $t \ge b$ both are on and the sum telescopes to $f_3$.
 
-**Step 2.** Transform the ODE:
-$$(s+2)X(s) = \frac{1}{s} - \frac{e^{-3s}}{s} \;\Longrightarrow\; X(s) = \frac{1}{s(s+2)} - \frac{e^{-3s}}{s(s+2)}.$$
+::: {.callout-note}
+**Endpoints do not matter.** Whether a piece holds on $[a, b)$ or on $(a, b]$ changes $f$ at a single point, which does not change the integral, so the transform is the same. Write the endpoints any consistent way.
+:::
 
-**Step 3.** Partial fractions: $\dfrac{1}{s(s+2)} = \dfrac{1/2}{s} - \dfrac{1/2}{s+2}$, so
-
-$$\mathcal{L}^{-1}\!\left[\frac{1}{s(s+2)}\right] = \frac{1}{2}(1 - e^{-2t}).$$
-
-**Step 4.** Apply the switching property to the second term:
-
-$$\mathcal{L}^{-1}\!\left[\frac{e^{-3s}}{s(s+2)}\right] = H(t-3)\cdot\frac{1}{2}(1-e^{-2(t-3)}).$$
-
-**Solution:**
-$$\boxed{x(t) = \frac{1}{2}(1-e^{-2t}) - \frac{1}{2}H(t-3)(1-e^{-2(t-3)}).}$$
+**Example 9 (Logan, Example 3.8): constant pieces.** Let $f(t) = 3$ on $[0,2)$, $4$ on $[2,3)$, $2$ on $[3,6)$ and $0$ for $t \ge 6$. By the rule (new minus old at each break),
+$$f(t) = 3 + 1\cdot H(t-2) - 2\cdot H(t-3) - 2\cdot H(t-6), \qquad F(s) = \frac{1}{s}\left(3 + e^{-2s} - 2e^{-3s} - 2e^{-6s}\right).$$
 
 ```{python}
 #| code-fold: true
 #| code-summary: "Show the code"
-#| label: fig-discontinuous
-#| fig-cap: "RC circuit $x'+2x=f(t)$, $x(0)=0$ with a voltage pulse $f(t)=H(t)-H(t-3)$. The solution charges toward the steady state $x=1/2$ while the forcing is on, then decays back to zero after the switch-off at $t=3$. The solution $x(t)$ is **continuous** even though the forcing is discontinuous — $x(t)$ is an integral of a bounded forcing, so no jump can appear. However, $x'(t)$ has a jump discontinuity at $t=3$ (visible as a kink in the slope), since $x' = f(t) - 2x(t)$ inherits the jump from $f$."
+#| label: fig-heaviside
+#| fig-cap: "Example 9: the piecewise function $f(t)$ built from switches. It starts at $3$; each arrow is one Heaviside term, changing the value by the jump at that time: $+1$ at $t = 2$, $-2$ at $t = 3$, $-2$ at $t = 6$."
+#| fig-alt: "A staircase function at heights 3, 4, 2 and 0. Vertical arrows at t = 2, 3 and 6 show the jumps, labeled +H(t-2), -2H(t-3) and -2H(t-6)."
 
-t_plot = np.linspace(0, 8, 600)
-H = lambda tv, a: np.where(tv >= a, 1.0, 0.0)
-
-x_exact = 0.5*(1 - np.exp(-2*t_plot)) - 0.5*H(t_plot, 3)*(1 - np.exp(-2*(t_plot-3)))
-f_plot  = H(t_plot, 0) - H(t_plot, 3)
-
-fig, axes = plt.subplots(2, 1, figsize=(9, 6), sharex=True)
-
-axes[0].step(t_plot, f_plot, where='post', color='crimson', lw=2.5)
-axes[0].set_ylabel('$f(t)$'); axes[0].set_ylim(-0.2, 1.4)
-axes[0].set_title('Forcing $f(t) = H(t)-H(t-3)$')
-axes[0].fill_between(t_plot, 0, f_plot, alpha=0.2, color='crimson')
-
-axes[1].plot(t_plot, x_exact, color='steelblue', lw=2.5, label='Analytical (Laplace)')
-def rhs(tv, y): return [(-H(tv,0)-H(tv,3))*0 + (1 if tv<3 else 0) - 2*y[0]]
-sol_num = solve_ivp(lambda tv, y: [(1 if tv<3 else 0) - 2*y[0]],
-                   (0, 8), [0.0], dense_output=True, max_step=0.02)
-t_dots = np.linspace(0, 8, 25)
-axes[1].plot(t_dots, sol_num.sol(t_dots)[0], 'ro', markersize=6, label='Numerical')
-axes[1].axhline(0.5, color='gray', ls=':', lw=1.2, label='Steady state $x=0.5$')
-axes[1].axvline(3, color='gray', ls='--', lw=1.2, alpha=0.7)
-axes[1].set_xlabel('$t$'); axes[1].set_ylabel('$x(t)$')
-axes[1].set_title("Solution via Laplace transform")
-axes[1].legend(fontsize=9)
-
-plt.tight_layout()
+t_plot = np.linspace(-0.3, 8, 800)
+f9 = np.select([t_plot < 0, t_plot < 2, t_plot < 3, t_plot < 6], [0, 3, 4, 2], 0)
+fig, ax = plt.subplots(figsize=(8.5, 3.6))
+ax.step(t_plot, f9, where="post", color="black", lw=2.4)
+for a_, lo, hi, lab in [(0, 0, 3, "$3$"), (2, 3, 4, "$+H(t-2)$"), (3, 4, 2, "$-2H(t-3)$"), (6, 2, 0, "$-2H(t-6)$")]:
+    ax.annotate("", xy=(a_ + 0.12, hi), xytext=(a_ + 0.12, lo), arrowprops=dict(arrowstyle="->", color="0.35", lw=1.4))
+    ax.text(a_ - 0.08 if a_ == 2 else a_ + 0.22, (lo + hi)/2, lab, fontsize=10, va="center", ha="right" if a_ == 2 else "left")
+ax.set_xlabel("Time $t$"); ax.set_ylabel("$f(t)$"); ax.set_ylim(-0.5, 5)
 plt.show()
 ```
 
-::: {.callout-note}
-**This example is a first taste of discontinuous forcing** — the forcing is piecewise-constant and the ODE is first-order. **Notes 7** takes up substantially harder cases: non-constant piecewise pieces (e.g., $f(t)=t$ on one interval then $f(t)=2$ on another), second-order oscillator equations, and RC circuits driven by square pulses. The Heaviside and switching tools developed here carry over directly; only the algebra becomes more involved.
+**Example 10: a ramp that levels off.** Let $f(t) = t$ for $0 \le t < 2$ and $f(t) = 2$ for $t \ge 2$. The rule gives
+$$f(t) = t + (2 - t)H(t-2) = t - (t-2)H(t-2).$$
+Writing the new term as a function of $t - 2$ is deliberate: it is ready for the switching property.
+
+**Example 11: a ramp that starts late, and a trap.** A ramp that is $0$ before $t = 2$ and then rises with slope 1 is $(t-2)H(t-2)$. Compare $t\,H(t-2)$, which is $0$ before $t = 2$ and then equals $t$, so it **jumps** to $2$ at $t = 2$:
+$$t\,H(t-2) = (t-2)H(t-2) + 2H(t-2).$$
+The two are different functions with different transforms; see @fig-ramps.
+
+**Example 12: a single hump of a sine wave.** Let $f(t) = \sin t$ for $0 \le t < \pi$ and $0$ afterwards. Then $f(t) = \sin t - \sin t\,H(t-\pi)$. Since $\sin(t - \pi) = -\sin t$, this is
+$$f(t) = \sin t + \sin(t-\pi)\,H(t-\pi).$$
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-ramps
+#| fig-cap: "Examples 10 and 11. Left: the ramp that levels off, $t - (t-2)H(t-2)$. Right: the late ramp $(t-2)H(t-2)$ (solid) starts from $0$ at $t = 2$, while $tH(t-2)$ (dashed) jumps to $2$ there."
+#| fig-alt: "Left: a line rising from 0 to 2 at t = 2 and then flat. Right: a solid line starting at zero at t = 2 and rising, and a dashed line that is zero until t = 2, jumps to 2, then rises parallel to the solid line."
+
+t_plot = np.linspace(0, 5, 1001)
+Hn = lambda tv, a: np.where(tv >= a, 1.0, 0.0)
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.4), sharey=True)
+axes[0].plot(t_plot, t_plot - (t_plot - 2)*Hn(t_plot, 2), **EXACT)
+axes[0].set_title("$t - (t-2)H(t-2)$", fontsize=11)
+late = (t_plot - 2)*Hn(t_plot, 2)
+axes[1].plot(t_plot, late, color="black", lw=2, linestyle="-", label="$(t-2)H(t-2)$")
+axes[1].plot(t_plot[t_plot < 2], 0*t_plot[t_plot < 2], color="0.4", lw=2, linestyle="--")
+axes[1].plot(t_plot[t_plot >= 2], t_plot[t_plot >= 2], color="0.4", lw=2, linestyle="--", label="$tH(t-2)$")
+axes[1].legend(fontsize=9, loc="upper left")
+for ax in axes: ax.set_xlabel("Time $t$")
+axes[0].set_ylabel("$f(t)$")
+plt.tight_layout(); plt.show()
+```
+
+**Example 13: the reverse direction (check your work).** What function is $g(t) = 2 + (t - 2)H(t-1) - t\,H(t-3)$? Read it interval by interval, turning switches on as you pass their times:
+
+- $0 \le t < 1$: no switch is on, so $g = 2$.
+- $1 \le t < 3$: the first switch is on, so $g = 2 + (t - 2) = t$.
+- $t \ge 3$: both are on, so $g = 2 + (t-2) - t = 0$.
+
+So $g$ is $2$, then the ramp $t$ (starting at height $1$, a jump down from $2$), then $0$ (a jump down from $3$). Reading a Heaviside expression back into cases like this is the quickest way to check one you have written.
+
+---
+
+## The Switching Property {#sec-switching}
+
+::: {.callout-important}
+## Switching Property
+If $\mathcal{L}[f(t)] = F(s)$ and $a \ge 0$, then
+$$\mathcal{L}[H(t-a)f(t-a)] = e^{-as}F(s), \qquad\text{equivalently}\qquad \mathcal{L}^{-1}[e^{-as}F(s)] = H(t-a)f(t-a).$$
+A factor $e^{-as}$ in the transform is a **delay of $a$** in time: the graph of $f$ moved $a$ units to the right and switched on at $t = a$.
+:::
+
+*Proof.* $\int_a^\infty f(t-a)e^{-st}\,dt$; substitute $u = t - a$: $\int_0^\infty f(u)e^{-s(u+a)}\,du = e^{-as}F(s)$. (Some books call this the *second shifting theorem*; these notes say "switching property".)
+
+**Inverse form, a recipe.** When $X(s)$ contains $e^{-as}F(s)$:
+
+1. **Strip** the factor $e^{-as}$.
+2. **Invert** $F(s)$ to get $f(t)$.
+3. **Replace** $t$ by $t - a$.
+4. **Multiply** by $H(t-a)$.
+
+*Example.* $\mathcal{L}^{-1}\!\left[\dfrac{e^{-3s}}{s-2}\right]$: $f(t) = e^{2t}$, so the answer is $H(t-3)\,e^{2(t-3)}$, zero until $t = 3$ and then growing.
+
+**Forward form 1: the piece is already written in $t - a$.** $\mathcal{L}[(t-2)H(t-2)] = e^{-2s}\mathcal{L}[t] = \dfrac{e^{-2s}}{s^2}$. For Example 10,
+$$\mathcal{L}\bigl[t - (t-2)H(t-2)\bigr] = \frac{1}{s^2} - \frac{e^{-2s}}{s^2} = \frac{1 - e^{-2s}}{s^2},$$
+and for the sine hump of Example 12, $\mathcal{L}[\sin t + \sin(t-\pi)H(t-\pi)] = \dfrac{1 + e^{-\pi s}}{s^2 + 1}$.
+
+**Forward form 2: the piece is not written in $t - a$.** Replacing $f(t)$ by $f(t+a)$ in the switching property gives
+$$\mathcal{L}[f(t)H(t-a)] = e^{-as}\mathcal{L}[f(t+a)].$$
+*Example.* $\mathcal{L}[t^2H(t-1)]$: here $f(t+1) = (t+1)^2 = t^2 + 2t + 1$, so
+$$\mathcal{L}[t^2H(t-1)] = e^{-s}\left(\frac{2}{s^3} + \frac{2}{s^2} + \frac{1}{s}\right).$$
+Either rewrite the piece in $t - a$ and use the first form, or use this one; both give the same result.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+
+print("Example 9:", LT(3 + H(t-2) - 2*H(t-3) - 2*H(t-6)))
+print("Example 10:", LT(t - (t-2)*H(t-2)))
+print("Example 12:", LT(sym.sin(t) + sym.sin(t - sym.pi)*H(t - sym.pi)))
+print("L[t^2 H(t-1)]:", sym.simplify(LT(t**2*H(t-1)) - sym.exp(-s)*(2/s**3 + 2/s**2 + 1/s)), "(difference from the answer above)")
+g13 = 2 + (t-2)*H(t-1) - t*H(t-3)
+print("Example 13 at t = 0.5, 2, 4:", [g13.subs(t, v) for v in (0.5, 2, 4)])
+```
+
+---
+
+## Which Property? {#sec-which}
+
+The shift and switching properties look alike, and mixing them up is the most common Laplace mistake. They answer different questions:
+
+| | Shift property | Switching property |
+|---|---|---|
+| Time domain | multiply by $e^{at}$: $\;e^{at}f(t)$ | delay and switch on: $\;H(t-a)f(t-a)$ |
+| Transform domain | **$s$ replaced by $s - a$**: $\;F(s-a)$ | **multiplied by $e^{-as}$**: $\;e^{-as}F(s)$ |
+| Cue in $X(s)$ | $(s+2)^2$, $(s-1)^2 + 9$, $s+3$ appearing together | an exponential $e^{-as}$ factor |
+
+::: {.callout-tip}
+## Decision rule for inverting
+1. Is there a factor $e^{-as}$? Then **switching**: set it aside, invert the rest, then replace $t$ by $t - a$ and multiply by $H(t-a)$.
+2. In what is left, does $s$ appear only as $s - a$ (often after completing the square)? Then **shift**: invert with $s$ in place of $s-a$, then multiply by $e^{at}$.
+3. Both can happen in one problem: do the shift inside, the switch outside.
+:::
+
+**Paired examples.**
+
+- $\mathcal{L}^{-1}\!\left[\dfrac{1}{(s-3)^2}\right] = te^{3t}$ (shift: $1/s^2$ with $s \to s-3$), but $\mathcal{L}^{-1}\!\left[\dfrac{e^{-3s}}{s^2}\right] = (t-3)H(t-3)$ (switch: $1/s^2$ delayed by 3).
+- $\mathcal{L}^{-1}\!\left[\dfrac{s+2}{(s+2)^2+1}\right] = e^{-2t}\cos t$ (shift), but $\mathcal{L}^{-1}\!\left[e^{-2s}\dfrac{s}{s^2+1}\right] = H(t-2)\cos(t-2)$ (switch).
+
+**Both in one inverse.**
+
+- $\mathcal{L}^{-1}\!\left[\dfrac{e^{-s}}{(s+3)^2}\right]$: inside, $1/(s+3)^2 \to te^{-3t}$ (shift); outside, delay by 1: $\;H(t-1)\,(t-1)e^{-3(t-1)}$.
+- $\mathcal{L}^{-1}\!\left[e^{-2s}\dfrac{s+1}{(s+1)^2+4}\right]$: inside, $e^{-t}\cos 2t$; outside, delay by 2: $\;H(t-2)\,e^{-(t-2)}\cos\bigl(2(t-2)\bigr)$.
+- $\mathcal{L}^{-1}\!\left[e^{-s}\dfrac{2s+5}{s^2+2s+5}\right]$: complete the square, $s^2 + 2s + 5 = (s+1)^2 + 4$, and split the numerator, $2s + 5 = 2(s+1) + 3$:
+$$\frac{2(s+1)}{(s+1)^2+4} + \frac{3}{2}\cdot\frac{2}{(s+1)^2+4} \;\longrightarrow\; e^{-t}\Bigl(2\cos 2t + \tfrac32\sin 2t\Bigr).$$
+Then delay by 1: $\;H(t-1)\,e^{-(t-1)}\Bigl(2\cos 2(t-1) + \tfrac32\sin 2(t-1)\Bigr)$. Every $t$ in the inner answer becomes $t - 1$, including the one in the exponential.
+
+---
+
+## Inverse Transforms and Partial Fractions {#sec-partial-fractions}
+
+Given $X(s)$, we want the $x(t)$ with $\mathcal{L}[x] = X(s)$; we write $x = \mathcal{L}^{-1}[X]$. The inverse is linear too. Most transforms in this course are **rational functions** of $s$ (after any $e^{-as}$ factors are set aside), and partial fractions break them into pieces from the table.
+
+::: {.callout-important}
+## Choosing the form
+First make sure the degree of the numerator is less than the degree of the denominator, and factor the denominator into linear factors and **irreducible** quadratics (those with $p^2 - 4q < 0$). Then each factor contributes:
+
+| Factor in the denominator | Terms in the decomposition | Inverts to |
+|---|---|---|
+| $s - a$ | $\dfrac{A}{s-a}$ | $Ae^{at}$ |
+| $(s-a)^m$ (repeated) | $\dfrac{A_1}{s-a} + \dfrac{A_2}{(s-a)^2} + \cdots + \dfrac{A_m}{(s-a)^m}$ | $e^{at}\left(A_1 + A_2t + \cdots + A_m\dfrac{t^{m-1}}{(m-1)!}\right)$ |
+| $s^2 + ps + q$ (irreducible) | $\dfrac{Bs + C}{s^2 + ps + q}$ | complete the square, then shifted $\cos$ and $\sin$ |
+| $(s^2 + k^2)^2$ (repeated) | $\dfrac{Bs + C}{s^2 + k^2} + \dfrac{Ds + E}{(s^2+k^2)^2}$ | table rows for $t\sin kt$ and $\sin kt - kt\cos kt$ |
+
+An irreducible quadratic always gets a **linear** numerator $Bs + C$, even if $B$ turns out to be $0$.
+:::
+
+**Finding the coefficients.**
+
+- **Cover-up** (distinct linear factors, and the highest power of a repeated one): to find $A$ for the factor $s - a$, cover that factor and evaluate the rest at $s = a$.
+- **Equating coefficients** (always works): multiply through by the denominator, expand, and match the coefficients of each power of $s$.
+- **Convenient values:** after multiplying through, substitute values of $s$ that make terms vanish (the roots), then a few others.
+
+In practice: cover-up for what it can find, then equate one or two coefficients for the rest.
+
+**Completing the square for a single quadratic.** For an irreducible $s^2 + ps + q$, write $s^2 + ps + q = (s - \alpha)^2 + \beta^2$ with $\alpha = -p/2$, $\beta^2 = q - p^2/4$. Rewrite the numerator in terms of $s - \alpha$, and match $\dfrac{s-\alpha}{(s-\alpha)^2+\beta^2} \to e^{\alpha t}\cos\beta t$ and $\dfrac{\beta}{(s-\alpha)^2+\beta^2} \to e^{\alpha t}\sin\beta t$.
+
+*Example.* $\mathcal{L}^{-1}\!\left[\dfrac{2s+3}{s^2+2s+5}\right]$: $s^2+2s+5 = (s+1)^2+4$ and $2s + 3 = 2(s+1) + 1$, so
+$$\frac{2(s+1)}{(s+1)^2+4} + \frac12\cdot\frac{2}{(s+1)^2+4} \;\longrightarrow\; x(t) = 2e^{-t}\cos 2t + \tfrac12 e^{-t}\sin 2t.$$
+
+### Worked examples {#sec-pf-examples}
+
+**Example 14: distinct linear factors.** $\dfrac{2s+9}{(s+1)(s+3)} = \dfrac{A}{s+1} + \dfrac{B}{s+3}$. Cover-up: $A = \dfrac{-2+9}{-1+3} = \dfrac72$, $B = \dfrac{-6+9}{-3+1} = -\dfrac32$. So $x(t) = \tfrac72 e^{-t} - \tfrac32 e^{-3t}$.
+
+**Example 15: a repeated linear factor.** $\dfrac{3s+1}{(s-1)(s+1)^2} = \dfrac{A}{s-1} + \dfrac{B}{s+1} + \dfrac{C}{(s+1)^2}$.
+Cover-up at $s = 1$: $A = \dfrac{4}{4} = 1$. Cover-up of $(s+1)^2$ at $s = -1$: $C = \dfrac{-2}{-2} = 1$. For $B$, multiply through: $3s + 1 = A(s+1)^2 + B(s-1)(s+1) + C(s-1)$; the $s^2$ coefficients give $0 = A + B$, so $B = -1$. Then
+$$x(t) = e^{t} - e^{-t} + te^{-t}.$$
+Cover-up cannot find $B$; that is the usual pattern with repeated factors.
+
+**Example 16: a linear factor times a quadratic (the forced-oscillator case).** $\dfrac{5}{(s+1)(s^2+4)} = \dfrac{A}{s+1} + \dfrac{Bs + C}{s^2+4}$.
+Cover-up at $s = -1$: $A = \dfrac{5}{5} = 1$. Multiply through: $5 = (s^2 + 4) + (Bs + C)(s + 1)$. The $s^2$ coefficients give $0 = 1 + B$, so $B = -1$; the constants give $5 = 4 + C$, so $C = 1$. Then
+$$\frac{1}{s+1} - \frac{s}{s^2+4} + \frac12\cdot\frac{2}{s^2+4} \;\longrightarrow\; x(t) = e^{-t} - \cos 2t + \tfrac12\sin 2t.$$
+This shape, a decaying exponential plus a steady oscillation, is the transient plus steady state of a forced system (Notes 7).
+
+**Example 17: two different quadratics.** $\dfrac{3}{(s^2+1)(s^2+4)} = \dfrac{As + B}{s^2+1} + \dfrac{Cs + D}{s^2+4}$.
+Multiply through: $3 = (As+B)(s^2+4) + (Cs+D)(s^2+1)$. Matching powers: $s^3$: $A + C = 0$; $s^2$: $B + D = 0$; $s$: $4A + C = 0$; constant: $4B + D = 3$. The first and third give $A = C = 0$; the others give $B = 1$, $D = -1$. So
+$$\frac{1}{s^2+1} - \frac{1}{s^2+4} \;\longrightarrow\; x(t) = \sin t - \tfrac12\sin 2t.$$
+The $s$ terms vanish here because the numerator and denominator contain only even powers of $s$. Start with the full form $As + B$ anyway; you cannot know in advance.
+
+**Example 18: a repeated quadratic.** $\mathcal{L}^{-1}\!\left[\dfrac{2}{(s^2+1)^2}\right]$. This is already in the form $\dfrac{Ds+E}{(s^2+k^2)^2}$ with $k = 1$, and the table row $\dfrac{1}{(s^2+k^2)^2} \leftrightarrow \dfrac{\sin kt - kt\cos kt}{2k^3}$ gives
+$$x(t) = \sin t - t\cos t.$$
+The $t\cos t$ term grows: this is the resonance of an undamped spring pushed at its natural frequency.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+
+for name, F in [("Ex 14", (2*s+9)/((s+1)*(s+3))), ("Ex 15", (3*s+1)/((s-1)*(s+1)**2)),
+                ("Ex 16", 5/((s+1)*(s**2+4))), ("Ex 17", 3/((s**2+1)*(s**2+4))),
+                ("Ex 18", 2/(s**2+1)**2), ("completed square", (2*s+3)/(s**2+2*s+5))]:
+    display(Math(name + r":\quad " + sym.latex(sym.apart(F, s)) + r"\;\longrightarrow\;" + sym.latex(ILT(F))))
+k = sym.Symbol('k', positive=True)
+print("new table row:", sym.simplify(LT((sym.sin(k*t) - k*t*sym.cos(k*t))/(2*k**3)) - 1/(s**2 + k**2)**2) == 0)
+print("both properties, third example:", ILT(sym.exp(-s)*(2*s+5)/(s**2+2*s+5)))
+```
+
+### Practice: write the form only {#sec-pf-forms}
+
+Choosing the form is where most partial-fraction errors start, so practice it on its own. For each $X(s)$, write the form of the decomposition with unknown constants; **do not** solve for them.
+
+(a) $\dfrac{s+4}{(s-2)(s+5)}$ &nbsp; (b) $\dfrac{1}{s^3(s+1)}$ &nbsp; (c) $\dfrac{2s-1}{(s+3)(s^2+9)}$ &nbsp; (d) $\dfrac{s}{(s^2+2s+2)(s-1)}$ &nbsp; (e) $\dfrac{1}{s^2-9}$ &nbsp; (f) $\dfrac{s^2+1}{s(s^2+4)^2}$
+
+::: {.callout-tip collapse="true" title="Show the forms"}
+(a) $\dfrac{A}{s-2} + \dfrac{B}{s+5}$.
+(b) $\dfrac{A}{s} + \dfrac{B}{s^2} + \dfrac{C}{s^3} + \dfrac{D}{s+1}$ (a repeated factor $s^3$ needs three terms).
+(c) $\dfrac{A}{s+3} + \dfrac{Bs + C}{s^2+9}$.
+(d) $\dfrac{A}{s-1} + \dfrac{Bs + C}{s^2 + 2s + 2}$ ($s^2 + 2s + 2 = (s+1)^2 + 1$ is irreducible).
+(e) $\dfrac{A}{s-3} + \dfrac{B}{s+3}$: $s^2 - 9$ **factors**, so it is not a quadratic term ($\sinh$ would also work, but partial fractions is safer).
+(f) $\dfrac{A}{s} + \dfrac{Bs + C}{s^2+4} + \dfrac{Ds + E}{(s^2+4)^2}$.
 :::
 
 ---
 
-## The Short Table of Laplace Transforms
+## The Table of Laplace Transforms {#sec-table}
 
-The following table (from @logan2015first, Table 3.1) collects the transforms needed throughout this chapter. The left column lists time-domain functions $x(t)$ and the right column lists their transforms $X(s) = \mathcal{L}[x]$.
+The table below (adapted from @logan2015first, Table 3.1) collects the transforms used in Notes 6-8. A copy is on the Exam 3 formula sheet.
 
 | $x(t)$ | $X(s) = \mathcal{L}[x]$ | Notes |
 |---|---|---|
-| $e^{at}$ | $\dfrac{1}{s-a}$, $\;s>a$ | |
-| $t^n$, $n=0,1,2,\ldots$ | $\dfrac{n!}{s^{n+1}}$, $\;s>0$ | $n=0$: $\mathcal{L}[1]=1/s$ |
-| $f(t)e^{at}$ | $F(s-a)$ | Shift property |
-| $H(t-a)$ | $\dfrac{1}{s}e^{-as}$, $\;s>0$ | |
-| $H(t-a)f(t-a)$ | $e^{-as}F(s)$ | Switching property |
-| $f(t)H(t-a)$ | $e^{-as}\mathcal{L}[f(t+a)]$ | Use when $f$ is *not* shifted (see note below) |
+| $e^{at}$ | $\dfrac{1}{s-a}$, $\;s>a$ | $a = 0$: $\mathcal{L}[1] = 1/s$ |
+| $t^n$, $n=0,1,2,\ldots$ | $\dfrac{n!}{s^{n+1}}$, $\;s>0$ | |
 | $\sin kt$ | $\dfrac{k}{s^2+k^2}$ | |
 | $\cos kt$ | $\dfrac{s}{s^2+k^2}$ | |
 | $\sinh kt$ | $\dfrac{k}{s^2-k^2}$ | |
 | $\cosh kt$ | $\dfrac{s}{s^2-k^2}$ | |
-| $e^{at}\sin kt$ | $\dfrac{k}{(s-a)^2+k^2}$ | Shift applied to $\sin$ |
-| $e^{at}\cos kt$ | $\dfrac{s-a}{(s-a)^2+k^2}$ | Shift applied to $\cos$ |
+| $e^{at}\sin kt$ | $\dfrac{k}{(s-a)^2+k^2}$ | shift applied to $\sin$ |
+| $e^{at}\cos kt$ | $\dfrac{s-a}{(s-a)^2+k^2}$ | shift applied to $\cos$ |
+| $t^ne^{at}$ | $\dfrac{n!}{(s-a)^{n+1}}$ | shift applied to $t^n$ |
 | $t\sin kt$ | $\dfrac{2ks}{(s^2+k^2)^2}$ | |
 | $t\cos kt$ | $\dfrac{s^2-k^2}{(s^2+k^2)^2}$ | |
-| $\dfrac{1}{a-b}(e^{at}-e^{bt})$ | $\dfrac{1}{(s-a)(s-b)}$ | $a\neq b$; covers PF |
-| $x^{(n)}(t)$ | $s^n X(s) - s^{n-1}x(0) - \cdots - x^{(n-1)}(0)$ | Key ODE formula |
-| $f(at)$ | $\dfrac{1}{a}F\!\left(\dfrac{s}{a}\right)$, $\;a>0$ | Scaling |
-| $t^a$ | $\dfrac{\Gamma(a+1)}{s^{a+1}}$, $\;s>0$ | Non-integer powers |
-| $\delta_a(t)$ | $e^{-as}$ | Dirac delta at $t=a$ |
-| $\delta_0(t)$ | $1$ | Unit impulse |
-| $\displaystyle\int_0^t f(\tau)g(t-\tau)\,d\tau$ | $F(s)G(s)$ | Convolution theorem |
-| $\displaystyle\int_0^t f(\tau)\,d\tau$ | $\dfrac{1}{s}F(s)$ | |
-| $t\,f(t)$ | $-F'(s)$ | |
-| $t^n f(t)$ | $(-1)^n F^{(n)}(s)$ | |
-
-::: {.callout-note}
-**Two Heaviside entries: which to use?**  The switching property $H(t-a)f(t-a)\leftrightarrow e^{-as}F(s)$ is the standard form — use it whenever the function is already written in the shifted form $f(t-a)$.  The second entry $f(t)H(t-a)\leftrightarrow e^{-as}\mathcal{L}[f(t+a)]$ arises when $f(t)$ is *not* shifted (e.g., $t^2 H(t-3)$ rather than $(t-3)^2 H(t-3)$) — you must first evaluate $\mathcal{L}[f(t+a)]$ and attach $e^{-as}$.  In most problems, rewriting $f(t)$ in shifted form and using the standard entry is cleaner.
-:::
+| $\dfrac{\sin kt - kt\cos kt}{2k^3}$ | $\dfrac{1}{(s^2+k^2)^2}$ | repeated quadratic; resonance |
+| $e^{at}f(t)$ | $F(s-a)$ | **shift property** |
+| $H(t-a)$ | $\dfrac{e^{-as}}{s}$, $\;s>0$ | |
+| $H(t-a)f(t-a)$ | $e^{-as}F(s)$ | **switching property** |
+| $f(t)H(t-a)$ | $e^{-as}\mathcal{L}[f(t+a)]$ | switching, piece not written in $t-a$ |
+| $x'(t)$ | $sX(s) - x(0)$ | derivative formulas |
+| $x''(t)$ | $s^2X(s) - sx(0) - x'(0)$ | |
+| $\delta(t-a)$ | $e^{-as}$ | impulse at $t = a$ (Notes 8) |
 
 ```{python}
 #| code-fold: true
-#| code-summary: "Show the code"
+#| code-summary: "Check by computation"
 
-# Verify a selection of table entries with SymPy
-s_v = sym.Symbol('s', positive=True)
-t_v = sym.Symbol('t', positive=True)
-k_v = sym.Symbol('k', positive=True)
-a_v = sym.Symbol('a', positive=True)
-
-entries = [
-    (sym.sin(k_v*t_v), f'sin(kt)',     k_v/(s_v**2+k_v**2)),
-    (sym.cos(k_v*t_v), f'cos(kt)',     s_v/(s_v**2+k_v**2)),
-    (sym.exp(a_v*t_v)*sym.sin(k_v*t_v), 'e^{at}sin(kt)',
-     k_v/((s_v-a_v)**2+k_v**2)),
-    (t_v*sym.sin(k_v*t_v), 't*sin(kt)',
-     2*k_v*s_v/(s_v**2+k_v**2)**2),
-]
-
-print("Spot-checking table entries via SymPy:")
-for f_t, name, F_expected in entries:
-    F_computed = sym.laplace_transform(f_t, t_v, s_v, noconds=True)
-    F_diff = sym.simplify(F_computed - F_expected)
-    status = "✓" if F_diff == 0 else f"Diff={F_diff}"
-    print(f"  {name}: {status}")
+k, a = sym.symbols('k a', positive=True)
+rows = [(sym.sin(k*t), k/(s**2+k**2)), (sym.cos(k*t), s/(s**2+k**2)),
+        (sym.exp(a*t)*sym.sin(k*t), k/((s-a)**2+k**2)), (sym.exp(a*t)*sym.cos(k*t), (s-a)/((s-a)**2+k**2)),
+        (t**2*sym.exp(a*t), 2/(s-a)**3), (t*sym.sin(k*t), 2*k*s/(s**2+k**2)**2),
+        (t*sym.cos(k*t), (s**2-k**2)/(s**2+k**2)**2), (sym.cosh(k*t), s/(s**2-k**2))]
+print("table rows verified:", all(sym.simplify(LT(f) - F) == 0 for f, F in rows))
 ```
 
 ---
 
-## Summary of the Method
-
-The complete workflow for solving $ax''+bx'+cx = f(t)$, $x(0)=x_0$, $x'(0)=x_1$ via Laplace transforms:
-
-::: {.callout-note}
-**Relationship to Notes 7.** Notes 7 presents the same procedure as the **Three-Step Method** (following Logan's Figure 3.2): transform → solve algebraically → invert. The five-item checklist below is the same algorithm with each stage broken into more explicit sub-steps. The two descriptions are complementary: the three-step framing names the logical stages; this checklist gives the implementation details within each stage.
-:::
+## Summary: The Inverse Transform Toolkit {#sec-summary}
 
 ::: {.callout-important}
-## The Five Steps
-1. **Transform both sides**: apply $\mathcal{L}$ to the ODE. Use the derivative formula to handle $\mathcal{L}[x'']$ and $\mathcal{L}[x']$. Rewrite $f(t)$ using Heaviside steps if piecewise.
-
-2. **Incorporate ICs**: the derivative formula automatically brings in $x(0)$ and $x'(0)$.
-
-3. **Solve for $X(s)$**: this is pure algebra — no differential equations.
-
-4. **Partial fractions**: decompose $X(s)$ into standard forms from the table.
-
-5. **Invert**: apply $\mathcal{L}^{-1}$ term by term; use the switching property for any $e^{-as}$ factors.
+## To find $\mathcal{L}^{-1}[X(s)]$
+1. **Switching first.** Group the terms by their $e^{-as}$ factors and set each factor aside.
+2. **Choose the partial-fraction form** for each rational piece (the form table above), then find the constants.
+3. **Complete the square** in each irreducible quadratic and split the numerator into $s - \alpha$ and $\beta$ parts.
+4. **Invert** with the table; use the **shift property** for every $s - \alpha$.
+5. **Restore each switch:** replace $t$ by $t - a$ everywhere in that piece and multiply by $H(t-a)$.
 :::
-
-| Step | What you do | Mathematics involved |
-|---|---|---|
-| 1 | $\mathcal{L}[\text{ODE}]$ | Integral transforms, linearity |
-| 2 | Plug in ICs | The formula $\mathcal{L}[x''] = s^2X - sx_0 - x_1$ |
-| 3 | Solve for $X(s)$ | Algebra |
-| 4 | Partial fractions | Algebra (factoring, cover-up rule) |
-| 5 | $\mathcal{L}^{-1}$, switching | Table lookup |
 
 ::: {.callout-tip}
-## Common Traps
-- **Time delays:** every $e^{-as}$ factor in $X(s)$ signals a time delay.  Strip it, invert the remaining $F(s)$ to get $f(t)$, then replace $t\to t-a$ and multiply by $H(t-a)$.
-- **Complex poles:** when the denominator has the form $(s-\alpha)^2+\beta^2$, complete the square first.  Then split the numerator to match the $e^{\alpha t}\cos\beta t$ and $e^{\alpha t}\sin\beta t$ table entries (see the Type 3 example in the Partial Fractions section above).
-- **Repeated poles:** a factor $(s-a)^2$ in the denominator corresponds to $Ae^{at}+Bte^{at}$ in the time domain, not just $Ae^{at}$.  Use both the $1/(s-a)$ and $1/(s-a)^2$ terms in the partial fractions decomposition.
+## Common traps
+- **Shift versus switch.** $s$ replaced by $s - a$ means the shift property ($e^{at}$); a factor $e^{-as}$ means switching (delay). See the decision rule in "Which Property?".
+- **Linear numerators.** An irreducible quadratic needs $Bs + C$ on top, never just a constant.
+- **Repeated factors** need one term for each power.
+- **Shifting everything.** When switching, every $t$ in the piece becomes $t - a$, including the $t$ in $e^{-t}$ and $\cos 2t$.
+- **$tH(t-a)$ is not a late ramp.** The late ramp is $(t-a)H(t-a)$.
 :::
 
-
-These notes are also viewable as a slide deck presentation: [Open slides in full screen](https://math341diffeq.netlify.app/notes_06_slides.html){target="_blank"}
-
-::: {.callout-tip}
-## Looking Ahead
-The transforms and properties developed here are the foundation, but the real payoff comes in §3.2 and beyond.  The **convolution theorem** ($\mathcal{L}[f*g] = F(s)G(s)$, already in the table) will allow us to express solutions as integrals — a powerful tool for systems with arbitrary forcing.  The **Dirac delta** $\delta_a(t)$ (also in the table, with $\mathcal{L}[\delta_a] = e^{-as}$) models instantaneous impulses — hammer blows, lightning strikes, and analogous events in circuits — that no classical function can describe.  These two tools complete the Laplace transform toolkit.
-:::
+These notes are also viewable as a slide deck presentation: [Open slides in full screen](notes_06_slides.qmd){target="_blank"}
 
 ::: {.callout-note}
-**Next:** Applying Laplace Transforms to Differential Equations — Logan §3.2.
+**Next:** [Notes 7](notes_07.qmd) uses the derivative formulas, partial fractions and both properties to solve initial value problems, including ones with switched and pulsed forcing.
 :::
+
+---
+
+## Exam-Style Problems {#sec-exam-style}
+
+::: {.exam-style}
+**Exam-style** · S3.1 · about 6 min
+
+A pump feeds a tank at a rate $r(t)$ (L/min): $2$ L/min for the first 10 minutes, then increasing by $0.5$ L/min each minute until $t = 20$, when it shuts off.
+
+(a) Write $r(t)$ in cases and with Heaviside functions.
+
+(b) Find $R(s) = \mathcal{L}[r(t)]$. What are the units of $s$ and of $R(s)$?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+**(a)** $r(t) = 2$ for $0 \le t < 10$, $\;2 + 0.5(t - 10)$ for $10 \le t < 20$, $\;0$ for $t \ge 20$. New minus old at each break:
+$$r(t) = 2 + 0.5(t-10)H(t-10) - \bigl[2 + 0.5(t-10)\bigr]H(t-20).$$
+For the switching property, write the last piece in $t - 20$: $2 + 0.5(t-10) = 7 + 0.5(t - 20)$, so
+$$r(t) = 2 + 0.5(t-10)H(t-10) - \bigl[7 + 0.5(t-20)\bigr]H(t-20).$$
+
+**(b)** $R(s) = \dfrac{2}{s} + \dfrac{0.5\,e^{-10s}}{s^2} - e^{-20s}\left(\dfrac{7}{s} + \dfrac{0.5}{s^2}\right)$.
+$s$ is in 1/min and $R(s)$ in (L/min)·min $=$ L.
+:::
+
+::: {.exam-style}
+**Exam-style** · S3.2 · about 7 min
+
+Find the inverse transforms.
+
+(a) $\mathcal{L}^{-1}\!\left[\dfrac{2s + 18}{s(s^2 + 9)}\right]$ &nbsp;&nbsp; (b) $\mathcal{L}^{-1}\!\left[e^{-2s}\,\dfrac{3s + 7}{s^2 + 4s + 13}\right]$
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+**(a)** Form $\dfrac{A}{s} + \dfrac{Bs + C}{s^2 + 9}$. Cover-up at $s = 0$: $A = 18/9 = 2$. Multiply through: $2s + 18 = 2(s^2 + 9) + (Bs + C)s$; $s^2$: $0 = 2 + B$, so $B = -2$; $s$: $2 = C$. So
+$$\frac{2}{s} - \frac{2s}{s^2+9} + \frac23\cdot\frac{3}{s^2+9} \;\longrightarrow\; 2 - 2\cos 3t + \tfrac23\sin 3t.$$
+
+**(b)** Switching outside, shift inside. Set $e^{-2s}$ aside. $s^2 + 4s + 13 = (s+2)^2 + 9$ and $3s + 7 = 3(s+2) + 1$:
+$$\frac{3(s+2)}{(s+2)^2+9} + \frac13\cdot\frac{3}{(s+2)^2+9} \;\longrightarrow\; e^{-2t}\Bigl(3\cos 3t + \tfrac13\sin 3t\Bigr).$$
+Restore the switch (every $t$ becomes $t - 2$):
+$$H(t-2)\,e^{-2(t-2)}\Bigl(3\cos 3(t-2) + \tfrac13\sin 3(t-2)\Bigr).$$
+:::
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+
+r = 2 + sym.Rational(1, 2)*(t-10)*H(t-10) - (7 + sym.Rational(1, 2)*(t-20))*H(t-20)
+print("r at t = 5, 15, 25:", [r.subs(t, v) for v in (5, 15, 25)])
+print("R(s) check:", sym.simplify(LT(r) - (2/s + sym.exp(-10*s)/(2*s**2) - sym.exp(-20*s)*(7/s + 1/(2*s**2)))) == 0)
+print("(a):", ILT((2*s + 18)/(s*(s**2 + 9))))
+print("(b):", ILT(sym.exp(-2*s)*(3*s + 7)/(s**2 + 4*s + 13)))
+```
 
 ---
 

@@ -2,10 +2,12 @@
 title: "First-Order Equations"
 subtitle: "MATH 341 — Notes 2"
 author: "University of Scranton"
-date: today
+date: 2027-02-01
+date-format: "[Week of] MMM D"
 format:
   revealjs:
     theme: moon
+    css: slides.css
     slide-number: true
     smaller: true
     scrollable: true
@@ -25,13 +27,11 @@ license: "CC BY-NC-SA 4.0"
 import numpy as np
 import scipy as sp
 import sympy as sym
-import matplotlib as mpl
 import matplotlib.pyplot as plt
-from scipy.integrate import solve_ivp, quad
+from scipy.integrate import solve_ivp, quad   # solve_ivp: numerical solver (Notes 2.5)
 from IPython.display import Math, display
-mpl.rcParams['figure.dpi'] = 150
-mpl.rcParams['axes.spines.top'] = False
-mpl.rcParams['axes.spines.right'] = False
+from styles.diffeq_plot import use_style
+use_style()
 
 def slope_field(f, t_range, x_range, n=20, ax=None, color='steelblue', alpha=0.7):
     if ax is None:
@@ -200,6 +200,14 @@ Sign of $f(x)$: solutions **increase** where $f>0$, **decrease** where $f<0$. Th
 :::
 
 
+## Exam-style problem
+
+::: {.exam-style}
+**Exam-style** · S1.2 · about 5 min
+
+$x' = 2 - x$. (a) Curves where the slope is $0$, $1$, $-1$. (b) Why is $x = 2$ a solution? (c) Sketch the solutions through $(0,0)$ and $(0,3)$; limits as $t \to \infty$.
+:::
+
 ## Example 3 — Nonlinear: $x' = x(x-t)$
 
 **Two nullclines:** $x=0$ (equilibrium solution) and $x=t$ (not a solution).
@@ -229,6 +237,22 @@ ax.set_title(r"Slope field: $x' = x(x-t)$"); ax.legend(fontsize=9)
 plt.tight_layout(); plt.show()
 ```
 
+
+## Exam-style problem
+
+::: {.exam-style}
+**Exam-style** · S1.2 · about 6 min
+
+Consider $x' = x - t$.
+
+(a) Compute the slope at $(0,0)$, $(0,1)$, $(1,0)$, $(1,2)$, $(2,1)$, $(2,3)$.
+
+(b) Find the curves where the slope is $0$ and where it is $1$. Why is the second one a solution?
+
+(c) Sketch the solution through $(0,0)$; what happens to it as $t$ increases?
+:::
+
+Explore: [slope field app](slopefield.qmd) · Lab 1 (with HW1)
 
 # Separable Equations {background-color="#2c3e50"}
 
@@ -337,13 +361,27 @@ x_plot = np.array([x_formula(tv) for tv in t_plot])
 f_ode = lambda t, x: 2*np.sqrt(max(x[0],0))*np.exp(-t)/t
 sol_check = solve_ivp(f_ode, (1,5), [4.0], t_eval=t_plot, max_step=0.02)
 fig, ax = plt.subplots(figsize=(7, 2.6))
-ax.plot(t_plot, x_plot, color='steelblue', lw=2.5, label='Integral formula')
-ax.plot(sol_check.t[::15], sol_check.y[0][::15], 'ro', markersize=5, label='Numerical check')
+ax.plot(t_plot, x_plot, color='black', lw=2.5, linestyle='-', label='Integral formula')
+ax.plot(sol_check.t[::15], sol_check.y[0][::15], 'o', color='0.4', markersize=5, label='Numerical check')
 ax.plot(1, 4, 'k*', markersize=10, label='IC $(1,4)$')
 ax.set_xlabel('$t$'); ax.set_ylabel('$x(t)$'); ax.legend(fontsize=8)
 plt.tight_layout(); plt.show()
 ```
 
+
+## A separable IVP: interval of existence
+
+$x' = t(1 + x^2)$, $x(0) = 0$: $\arctan x = t^2/2$, so $x = \tan(t^2/2)$.
+
+Blows up at $t^2 = \pi$: the solution exists only for $|t| < \sqrt{\pi} \approx 1.77$.
+
+## Exam-style problem
+
+::: {.exam-style}
+**Exam-style** · S1.3 · about 6 min
+
+Solve $x' = 2t\,x^2$, $x(0) = 1$, and state the largest interval containing $t = 0$ on which the solution exists.
+:::
 
 ## Singular Solutions
 
@@ -368,6 +406,20 @@ No choice of $C$ recovers $x=1$: setting $1+(t^2+C)^3=1$ requires $(t^2+C)^3=0$ 
 Always check whether setting $f(x)=0$ produces additional constant solutions when using separation of variables.
 :::
 
+
+## Exam-style problem
+
+::: {.exam-style}
+**Exam-style** · S1.3 · about 7 min
+
+A $200$ mg dose of a drug is eliminated at a rate proportional to the amount present; half-life $4$ h.
+
+(a) Write and solve the IVP for $x(t)$ (mg, $t$ in h). Give $k$ with units.
+
+(b) How much remains after $10$ h?
+
+(c) What does this mean? The drug is ineffective below $25$ mg. When should the next dose be given?
+:::
 
 # Linear Equations {background-color="#2c3e50"}
 
@@ -436,9 +488,9 @@ With $x(1)=3$: $\;\tfrac{1}{2}+C=3 \;\Rightarrow\; C=\tfrac{5}{2}$, so $\;x(t)=\
 t_plot = np.linspace(0.2, 5, 400)
 fig, ax = plt.subplots(figsize=(7, 2.6))
 for C_val in np.linspace(-6, 6, 13):
-    ax.plot(t_plot, t_plot/2 + C_val/t_plot, color='lightsteelblue', lw=0.9, alpha=0.8)
-ax.plot(t_plot, t_plot/2 + 2.5/t_plot, color='steelblue', lw=2.5, label=r'$C=5/2$, $x(1)=3$')
-ax.plot(1, 3, 'ro', markersize=8, zorder=5, label='IC $(1,3)$')
+    ax.plot(t_plot, t_plot/2 + C_val/t_plot, color='0.7', lw=0.9, linestyle='-')
+ax.plot(t_plot, t_plot/2 + 2.5/t_plot, color='black', lw=2.5, linestyle='-', label=r'$C=5/2$, $x(1)=3$')
+ax.plot(1, 3, 'ko', markersize=8, markerfacecolor='white', zorder=5, label='IC $(1,3)$')
 ax.set_ylim(-4, 8); ax.set_xlabel('$t$'); ax.set_ylabel('$x(t)$')
 ax.set_title(r"$x' + x/t = 1$: solution family"); ax.legend(fontsize=8)
 plt.tight_layout(); plt.show()
@@ -474,6 +526,20 @@ ax.set_title(r"$x' + 2x = \sin t$: transient decay to steady state"); ax.legend(
 plt.tight_layout(); plt.show()
 ```
 
+
+## Exam-style problem
+
+::: {.exam-style}
+**Exam-style** · S1.3 · about 7 min
+
+Savings: $B' = 0.04B + 600$ (dollars, $t$ in years), $B(0) = 0$.
+
+(a) Check the units of each term.
+
+(b) Solve with an integrating factor.
+
+(c) What does this mean? Balance after 10 years, and how much of it is interest?
+:::
 
 # Applications {background-color="#2c3e50"}
 
@@ -659,7 +725,7 @@ ax.legend(fontsize=8); plt.tight_layout(); plt.show()
 
 - An ODE is **separable** if $x' = f(x)g(t)$. Write $\frac{dx}{f(x)} = g(t)\,dt$ and integrate. Watch for **singular solutions** at roots of $f$.
 
-- A **first-order linear ODE** $x'+p(t)x=q(t)$ is solved by the **integrating factor** $\mu=e^{\int p\,dt}$. The solution always decomposes as **transient** ($x_h$) + **steady state** ($x_p$).
+- A **first-order linear ODE** $x'+p(t)x=q(t)$ is solved by the **integrating factor** $\mu=e^{\int p\,dt}$. The solution decomposes as $x_h + x_p$; when $x_h$ decays (e.g. constant $p > 0$), these are the **transient** and the **steady state**.
 
 - **Newton's cooling**, **RC circuits**, and **chemostats** are all governed by the same first-order linear ODE — same structure, same solution formula, different physical interpretations.
 :::
@@ -667,7 +733,7 @@ ax.legend(fontsize=8); plt.tight_layout(); plt.show()
 . . .
 
 ::: {.callout-note}
-**Next:** One-dimensional dynamical systems, equilibria and stability — Logan §1.5.
+**Next:** Notes 2.5, numerical methods (Logan §6.2); then Notes 3, phase lines (Logan §1.5).
 :::
 
 

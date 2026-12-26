@@ -1,0 +1,374 @@
+---
+title: "Notes 3.6"
+subtitle: "Second-Order Models: Oscillators and Their Parameters"
+date: 2027-02-22
+date-format: "[Week of] MMM D"
+language: {title-block-published: "Taught"}
+jupyter: diffeq_py
+license: "CC BY-NC-SA 4.0"
+bibliography: diffeq_bib.bib
+execute:
+  warning: false
+  error: false
+---
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+
+import numpy as np
+import sympy as sym
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp     # numerical solver (Notes 2.5), used only for figures
+try:
+    from styles.diffeq_plot import use_style, label_line, EXACT, EQ_STYLE
+except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
+    import os, urllib.request
+    os.makedirs("styles", exist_ok=True)
+    for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
+    from styles.diffeq_plot import use_style, label_line, EXACT, EQ_STYLE
+use_style()
+```
+
+::: {.callout-note}
+**Estimated reading time:** 45--60 minutes. This material corresponds to **Section 2.1** of [@logan2015first]. It comes right after existence and uniqueness (Notes 3.5) and sets up Notes 4, where we solve these equations. **No physics background is assumed:** the physics enters as a recipe, and the work is in understanding what the parameters mean.
+:::
+
+## Goals
+
+In these notes, we will:
+
+1. See why some models need a **second** derivative, and why their initial value problems need **two** initial conditions.
+2. Build the spring-mass equation $m x'' + b x' + k x = 0$ from Newton's law (as a recipe), and say what $m$, $b$ and $k$ are, with their units.
+3. Rewrite it as $x'' + 2\gamma x' + \omega_0^2 x = 0$ and interpret $\omega_0$ (natural frequency) and $\gamma$ (damping rate).
+4. **Nondimensionalize** the damped oscillator to $u'' + 2\zeta u' + u = 0$, and explain why one number, the damping ratio $\zeta$, decides how every oscillator behaves.
+5. Recognize the same equation in two other settings: an electric circuit and a drug taken by mouth.
+
+---
+
+## Start With the Phenomenon {#sec-phenomenon}
+
+Open the [oscillator tool](oscillator.qmd) and play with it before reading on. A mass hangs on a spring; pull it down and let go. Try a heavier mass, a stiffer spring, more friction. Three things are visible right away:
+
+- With no friction, the mass bounces forever, with a fixed rhythm.
+- A **heavier** mass bounces more **slowly**; a **stiffer** spring bounces more **quickly**.
+- With friction the bounces die out, and with a lot of friction the mass just creeps back to rest without bouncing.
+
+These notes build the equation behind the tool and explain each observation.
+
+## Why a Second Derivative? {#sec-why-second}
+
+For a first-order model such as $x' = f(t, x)$, knowing the state $x$ now tells us the rate of change now. A moving mass is different: knowing **where** it is does not tell us where it is going. A mass passing through the middle of its swing could be moving up or down, fast or slow. What the forces determine is the **acceleration**, the rate of change of the velocity:
+
+$$
+x(t) = \text{position}, \qquad x'(t) = \text{velocity}, \qquad x''(t) = \text{acceleration}.
+$$
+
+So the model is a second-order equation, and an initial value problem needs **two** initial conditions: the starting position $x(0)$ and the starting velocity $x'(0)$.
+
+::: {.callout-tip}
+**Notation.** Physics books often write time derivatives with dots: $\dot{x} = dx/dt$ and $\ddot{x} = d^2x/dt^2$. We use primes, $x'$ and $x''$. They mean the same thing.
+:::
+
+## Newton's Law as a Recipe {#sec-newton}
+
+Newton's second law says: **mass times acceleration equals the total force**,
+
+$$
+m\,x'' = F_{\text{total}}.
+$$
+
+For a mass $m$ (kg) on a spring, with $x$ (m) the displacement from the resting position (positive = stretched) and $t$ in seconds, two forces act:
+
+| Force | Formula | Meaning of the parameter |
+|---|---|---|
+| Spring (Hooke's law) | $-k\,x$ | $k > 0$ is the **stiffness** (N/m): the force per meter of stretch. The minus sign: the spring pulls back toward rest. |
+| Friction (damping) | $-b\,x'$ | $b \ge 0$ is the **damping coefficient** (kg/s): resistance proportional to speed, as in a shock absorber. The minus sign: it opposes the motion. |
+
+(A newton is $1\ \mathrm{N} = 1\ \mathrm{kg\cdot m/s^2}$. For a hanging spring, gravity only shifts the resting position; measuring $x$ from that position removes it from the equation.)
+
+Adding the forces:
+
+$$
+m\,x'' = -k\,x - b\,x' \qquad\Longrightarrow\qquad \boxed{m\,x'' + b\,x' + k\,x = 0.}
+$$
+
+::: {.check-box}
+**Units check.** Every term must be a force, in newtons $= \mathrm{kg\cdot m/s^2}$. $m x''$: kg times $\mathrm{m/s^2}$. $b x'$: (kg/s) times (m/s) $= \mathrm{kg\cdot m/s^2}$. $k x$: (N/m) times m $=$ N. All three agree.
+:::
+
+## The Simple Harmonic Oscillator {#sec-sho}
+
+With no friction ($b = 0$), divide by $m$:
+
+$$
+x'' + \omega_0^2\,x = 0, \qquad \omega_0 = \sqrt{\frac{k}{m}}.
+$$
+
+This is the **simple harmonic oscillator**. You can check (as in Notes 1) that $x = \cos(\omega_0 t)$ and $x = \sin(\omega_0 t)$ both solve it: for example $(\cos\omega_0 t)'' = -\omega_0^2\cos\omega_0 t$. Every combination $x(t) = A\cos(\omega_0 t) + B\sin(\omega_0 t)$ solves it too (Notes 4 shows these are all the solutions). The two constants $A$ and $B$ are fixed by the two initial conditions: $x(0) = A$ and $x'(0) = \omega_0 B$.
+
+The solutions repeat every **period** $T = 2\pi/\omega_0$.
+
+::: {.check-box}
+**Units check.** $k/m$ has units $(\mathrm{N/m})/\mathrm{kg} = (\mathrm{kg/s^2})/\mathrm{kg} = 1/\mathrm{s^2}$, so $\omega_0$ is in 1/s (often written rad/s), $\omega_0 t$ has no units (as it must, inside cosine), and $T = 2\pi/\omega_0$ is in seconds.
+:::
+
+**Example 1.** A 0.5 kg mass on a spring with $k = 18$ N/m: $\omega_0 = \sqrt{18/0.5} = 6$ rad/s and $T = 2\pi/6 \approx 1.05$ s. Pulled down 0.1 m and released from rest ($x(0) = 0.1$, $x'(0) = 0$): $x(t) = 0.1\cos(6t)$ m. With a 2 kg mass on the same spring, $\omega_0 = 3$ rad/s and $T \approx 2.09$ s.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-sho
+#| fig-cap: "The same spring ($k = 18$ N/m) with a 0.5 kg mass (solid, period about 1.05 s) and a 2 kg mass (dashed, period about 2.09 s), both released from rest at 0.1 m."
+#| fig-alt: "Two cosine curves of amplitude 0.1 m; the solid one completes about four cycles in 4 seconds, the dashed one about two."
+
+t = np.linspace(0, 4, 800)
+fig, ax = plt.subplots(figsize=(8, 3.6))
+ax.plot(t, 0.1 * np.cos(6 * t), color="black", lw=2, linestyle="-", label="$m = 0.5$ kg")
+ax.plot(t, 0.1 * np.cos(3 * t), color="0.35", lw=2, linestyle="--", label="$m = 2$ kg")
+ax.axhline(0, color="0.7", lw=0.8)
+ax.set_xlabel("Time $t$ (s)"); ax.set_ylabel("Displacement $x$ (m)")
+ax.legend(loc="upper right", fontsize=9)
+plt.show()
+```
+
+::: {.interpret-box}
+**What does this mean?** $\omega_0 = \sqrt{k/m}$ explains the tool: a stiffer spring (larger $k$) bounces faster, a heavier mass (larger $m$) bounces slower, and quadrupling the mass doubles the period. The amplitude does not affect the period: a big bounce and a small bounce take the same time. That is why a spring (or a pendulum, for small swings) can keep time.
+:::
+
+## Another Route: Energy and the Euler--Lagrange Equation {#sec-lagrange}
+
+Newton's law works with forces. An equivalent route, due to Lagrange, works with **energy**, which is often easier for complicated systems. For the frictionless spring:
+
+- kinetic energy (energy of motion): $T = \tfrac12 m (x')^2$,
+- potential energy (energy stored in the stretched spring): $V = \tfrac12 k x^2$.
+
+The **Lagrangian** is $L = T - V$, and the **Euler--Lagrange equation** (a recipe, from the calculus of variations) is
+
+$$
+\frac{d}{dt}\left(\frac{\partial L}{\partial x'}\right) - \frac{\partial L}{\partial x} = 0.
+$$
+
+Treating $x$ and $x'$ as separate variables when taking the partial derivatives: $\partial L/\partial x' = m x'$ and $\partial L/\partial x = -k x$. So
+
+$$
+\frac{d}{dt}(m x') + k x = 0 \qquad\Longrightarrow\qquad m x'' + k x = 0,
+$$
+
+the same equation as Newton's law gives. Friction, which removes energy, is added to this route separately; we will not need that. The point to keep: different routes lead to the same differential equation, and the equation is the object we study.
+
+## Adding Damping {#sec-damped}
+
+With friction, divide $m x'' + b x' + k x = 0$ by $m$:
+
+$$
+\boxed{x'' + 2\gamma\,x' + \omega_0^2\,x = 0, \qquad \gamma = \frac{b}{2m}, \quad \omega_0 = \sqrt{\frac{k}{m}}.}
+$$
+
+This is the form used in Notes 4 and in the oscillator tool. (The factor 2 makes later formulas tidier.)
+
+| Parameter | Units | What it controls |
+|---|---|---|
+| $\omega_0 = \sqrt{k/m}$ | 1/s | **Natural frequency**: how fast the system would oscillate without friction. Time scale $1/\omega_0$. |
+| $\gamma = b/(2m)$ | 1/s | **Damping rate**: how fast friction drains the motion. Time scale $1/\gamma$. |
+
+Two parameters with the same units means two competing time scales: the oscillation time $1/\omega_0$ and the damping time $1/\gamma$. Which one is shorter decides what we see.
+
+- If $\gamma$ is small compared with $\omega_0$, the mass completes many bounces before friction matters: **decaying oscillations**.
+- If $\gamma$ is large compared with $\omega_0$, friction wins before even one bounce: the mass **creeps back** to rest.
+
+The next section turns this comparison into a single number.
+
+## Nondimensionalization {#sec-nondim}
+
+A **dimensionless** version of a model measures each variable in a natural unit taken from the problem itself. It shows how many parameters really matter.
+
+**Step 1: choose scales.** Measure time in units of $1/\omega_0$ and displacement in units of the starting displacement $X = x(0)$:
+
+$$
+\tau = \omega_0\,t \quad(\text{no units}), \qquad u = \frac{x}{X} \quad(\text{no units}).
+$$
+
+**Step 2: change variables.** By the chain rule, $\dfrac{d}{dt} = \omega_0\dfrac{d}{d\tau}$, so $x' = X\omega_0\,\dfrac{du}{d\tau}$ and $x'' = X\omega_0^2\,\dfrac{d^2u}{d\tau^2}$. Substituting into $x'' + 2\gamma x' + \omega_0^2 x = 0$:
+
+$$
+X\omega_0^2\,\frac{d^2u}{d\tau^2} + 2\gamma X\omega_0\,\frac{du}{d\tau} + \omega_0^2 X u = 0.
+$$
+
+**Step 3: divide** by $X\omega_0^2$:
+
+$$
+\boxed{\frac{d^2u}{d\tau^2} + 2\zeta\,\frac{du}{d\tau} + u = 0, \qquad \zeta = \frac{\gamma}{\omega_0} = \frac{b}{2\sqrt{mk}}.}
+$$
+
+The three parameters $m$, $b$, $k$ have collapsed into **one**, the **damping ratio** $\zeta$ (Greek "zeta").
+
+::: {.check-box}
+**Units check.** $\zeta = \gamma/\omega_0$ is (1/s)/(1/s): no units. From the original parameters, $\sqrt{mk}$ has units $\sqrt{\mathrm{kg}\cdot\mathrm{kg/s^2}} = \mathrm{kg/s}$, the same as $b$. A number without units is the same in every system of units, which is why it can classify behavior.
+:::
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-zeta
+#| fig-cap: "Solutions of the dimensionless oscillator $u'' + 2\\zeta u' + u = 0$, $u(0) = 1$, $u'(0) = 0$, for five damping ratios. Small $\\zeta$: many slowly decaying bounces. $\\zeta \\ge 1$: no bounces at all. (Computed numerically with solve_ivp, Notes 2.5; Notes 4 finds the formulas.)"
+#| fig-alt: "Five curves starting at 1: zeta 0 oscillates without decay, zeta 0.1 oscillates with slow decay, zeta 0.5 dips below zero once or twice and settles, zeta 1 and zeta 2 decrease to zero without crossing it, zeta 2 most slowly."
+
+tau = np.linspace(0, 20, 1000)
+fig, ax = plt.subplots(figsize=(8, 4))
+styles = {0: ("black", "-"), 0.1: ("0.35", "--"), 0.5: ("0.2", ":"), 1: ("0.45", "-."), 2: ("black", (0, (8, 2, 1, 2, 1, 2)))}
+for zeta in [0, 0.1, 0.5, 1, 2]:
+    sol = solve_ivp(lambda s, y: [y[1], -2 * zeta * y[1] - y[0]], (0, 20), [1, 0], t_eval=tau, rtol=1e-9)
+    col, ls = styles[zeta]
+    line, = ax.plot(tau, sol.y[0], lw=1.8, color=col, linestyle=ls, label=f"$\\zeta = {zeta}$")
+ax.axhline(0, color="0.7", lw=0.8)
+ax.set_xlabel(r"Dimensionless time $\tau = \omega_0 t$"); ax.set_ylabel("$u = x/X$")
+ax.legend(ncol=5, fontsize=9, loc="upper center", bbox_to_anchor=(0.5, 1.13))
+plt.show()
+```
+
+::: {.interpret-box}
+**What does this mean?** Every spring-mass system with the same damping ratio $\zeta$ moves the **same way**: only the time unit $1/\omega_0$ and the length unit $X$ differ. A car suspension and a bathroom scale with equal $\zeta$ have the same-shaped response. Notes 4 shows that $\zeta < 1$ gives decaying oscillations (**underdamped**), $\zeta = 1$ is the borderline (**critically damped**, the fastest return without overshoot, which is what car shock absorbers aim for), and $\zeta > 1$ creeps back without oscillating (**overdamped**).
+:::
+
+## One Equation, Other Disguises {#sec-disguises}
+
+**An electric circuit.** A resistor ($R$, ohms), a coil ($L$, henries) and a capacitor ($C$, farads) in a single loop with no source. The charge $Q(t)$ on the capacitor (coulombs) satisfies (Kirchhoff's law, a recipe)
+
+$$
+L\,Q'' + R\,Q' + \frac{1}{C}\,Q = 0.
+$$
+
+This is the spring-mass equation with new names:
+
+| Spring-mass | Circuit | Role |
+|---|---|---|
+| mass $m$ | coil $L$ | resists changes in motion / current |
+| damping $b$ | resistance $R$ | drains energy |
+| stiffness $k$ | $1/C$ | stores energy and pushes back |
+| displacement $x$ | charge $Q$ | the state |
+
+So $\omega_0 = 1/\sqrt{LC}$ and $\zeta = \dfrac{R}{2}\sqrt{\dfrac{C}{L}}$. A radio tuner is an underdamped circuit with small $\zeta$, built to respond strongly at one frequency $\omega_0$. (Switch the oscillator tool to the electrical version to see this.)
+
+**A drug taken by mouth.** A pill dissolves in the gut and the drug passes into the blood, from which the body removes it. With $G(t)$ and $B(t)$ the amounts (mg) in the gut and the blood, $t$ in hours, a standard model is
+
+$$
+G' = -a\,G, \qquad B' = a\,G - e\,B,
+$$
+
+where $a$ (1/h) is the absorption rate and $e$ (1/h) the elimination rate. Differentiate the second equation and use the first, $G' = -aG$, together with $aG = B' + eB$:
+
+$$
+B'' = aG' - eB' = -a(aG) - eB' = -a(B' + eB) - eB'
+\quad\Longrightarrow\quad
+\boxed{B'' + (a + e)\,B' + a e\,B = 0.}
+$$
+
+The same form again, with $2\gamma = a + e$ and $\omega_0^2 = ae$, so
+
+$$
+\zeta = \frac{a + e}{2\sqrt{ae}} \ \ge\ 1,
+$$
+
+since the average of two positive numbers is at least their geometric mean ($\tfrac{a+e}{2} \ge \sqrt{ae}$).
+
+::: {.interpret-box}
+**What does this mean?** The drug level in the blood can never oscillate: it rises after the pill is taken, peaks, and then falls, which is what is observed. The model's structure guarantees this, whatever the values of $a$ and $e$. Not every second-order model bounces; the damping ratio tells us which ones do.
+:::
+
+## Exam-Style Problems {#sec-exam-style}
+
+::: {.exam-style}
+**Exam-style** · S2.3 · about 6 min
+
+A 2 kg mass hangs on a spring of stiffness $k = 50$ N/m, and a damper exerts a force $-8\,x'$ newtons, where $x$ is the displacement (m) from rest and $t$ is in seconds.
+
+(a) Use Newton's law to write the differential equation for $x$, and check its units.
+
+(b) Find $\omega_0$, $\gamma$ and $\zeta$, with units.
+
+(c) What does this mean? Will the mass oscillate? Roughly how long until the motion has mostly died out?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+**(a)** $2x'' = -50x - 8x'$, so $2x'' + 8x' + 50x = 0$. Each term is in newtons: kg·m/s², (kg/s)(m/s), (N/m)(m). So the damper constant 8 is in kg/s.
+
+**(b)** Dividing by 2: $x'' + 4x' + 25x = 0$, so $\omega_0 = \sqrt{25} = 5$ rad/s (1/s), $\gamma = 4/2 = 2$ 1/s, and $\zeta = \gamma/\omega_0 = 0.4$ (no units). Check: $\zeta = b/(2\sqrt{mk}) = 8/(2\sqrt{100}) = 0.4$.
+
+**(c)** $\zeta = 0.4 < 1$, so the mass oscillates with decaying bounces (underdamped). The bounces repeat a little less often than $2\pi/\omega_0 \approx 1.3$ s (Notes 4 gives $2\pi/\sqrt{21} \approx 1.37$ s), and the damping time is $1/\gamma = 0.5$ s, so the motion shrinks by a factor of $e$ every half second and has mostly died out within a few seconds (about 2 s, four damping times).
+:::
+
+::: {.exam-style}
+**Exam-style** · S2.3 · about 7 min
+
+A damped oscillator satisfies $x'' + 0.6\,x' + 9\,x = 0$, with $x$ in cm and $t$ in seconds, $x(0) = 2$ cm and $x'(0) = 0$.
+
+(a) Nondimensionalize: with $\tau = 3t$ and $u = x/2$, show that $u'' + 0.2\,u' + u = 0$ (primes now mean $d/d\tau$), and give $u(0)$ and $u'(0)$.
+
+(b) What are the damping ratio $\zeta$ and the natural frequency $\omega_0$? What does this mean?
+
+(c) If the mass were doubled (same spring and damper), how would $\zeta$ change?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+**(a)** $d/dt = 3\,d/d\tau$, so $x' = 2\cdot 3\,u'$ and $x'' = 2\cdot 9\,u''$. Substituting: $18u'' + 0.6\cdot 6u' + 9\cdot 2u = 0$, that is $18u'' + 3.6u' + 18u = 0$; divide by 18: $u'' + 0.2u' + u = 0$. Initial conditions: $u(0) = 2/2 = 1$ and $u'(0) = x'(0)/6 = 0$.
+
+**(b)** $2\zeta = 0.2$, so $\zeta = 0.1$; $\omega_0 = 3$ rad/s. A small damping ratio: the oscillator bounces many times (with period about $2\pi/3 \approx 2.1$ s) while the amplitude slowly decays.
+
+**(c)** $\zeta = b/(2\sqrt{mk})$, so doubling $m$ divides $\zeta$ by $\sqrt2$: $\zeta \approx 0.071$. A heavier mass is damped less (relative to its oscillation) and bounces longer.
+:::
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+
+t, w, A, B, a, e = sym.symbols("t omega A B a e", positive=True)
+x = A * sym.cos(w * t) + B * sym.sin(w * t)
+print("SHO:", sym.simplify(sym.diff(x, t, 2) + w**2 * x))
+print("Example 1: omega0 =", sym.sqrt(sym.Rational(18) / sym.Rational(1, 2)), " period =", float(2 * sym.pi / 6))
+# nondimensionalization of x'' + 2 g x' + w^2 x = 0 with tau = w t, u = x/X
+g, X, tau = sym.symbols("gamma X tau", positive=True)
+u = sym.Function("u")
+xx = X * u(w * t)
+expr = sym.diff(xx, t, 2) + 2 * g * sym.diff(xx, t) + w**2 * xx
+print("scaled:", sym.simplify((expr / (X * w**2)).subs(w * t, tau)))
+# drug model: B'' + (a+e) B' + a e B = 0 follows from G' = -aG, B' = aG - eB
+G, Bf = sym.Function("G"), sym.Function("B")
+Bpp = sym.diff(a * G(t) - e * Bf(t), t).subs(sym.Derivative(G(t), t), -a * G(t)).subs(sym.Derivative(Bf(t), t), a * G(t) - e * Bf(t))
+print("drug:", sym.simplify(Bpp + (a + e) * (a * G(t) - e * Bf(t)) + a * e * Bf(t)))
+print("drug zeta >= 1:", sym.simplify((a + e)**2 - 4 * a * e), "= (a - e)^2 >= 0")
+# exam-style 1 and 2
+print("ES1: omega0, gamma, zeta =", sym.sqrt(25), sym.Rational(4, 2), sym.Rational(2, 5), "| b/(2 sqrt(mk)) =", sym.Rational(8) / (2 * sym.sqrt(100)))
+print("ES2: zeta =", sym.Rational(1, 10), "| scaled coefficients:", [sym.Rational(18), sym.Rational(36, 10) / 18, sym.Rational(18) / 18], "| zeta/sqrt(2) =", round(0.1 / np.sqrt(2), 3))
+```
+
+---
+
+## Summary
+
+- A moving mass needs a **second-order** model, and its initial value problems need **two** initial conditions (position and velocity).
+- Newton's law (a recipe) gives $m x'' + b x' + k x = 0$: mass, damping coefficient, stiffness. Every term is a force.
+- Dividing by $m$: $x'' + 2\gamma x' + \omega_0^2 x = 0$, with natural frequency $\omega_0 = \sqrt{k/m}$ and damping rate $\gamma = b/(2m)$, both in 1/s.
+- Without damping (simple harmonic oscillator) the period is $2\pi/\omega_0$, independent of the amplitude.
+- Nondimensionalizing ($\tau = \omega_0 t$, $u = x/X$) leaves $u'' + 2\zeta u' + u = 0$: one number, the damping ratio $\zeta = b/(2\sqrt{mk})$, decides the behavior.
+- The same equation describes an electric circuit ($L$, $R$, $1/C$ in place of $m$, $b$, $k$) and the blood level of a drug taken by mouth ($\zeta \ge 1$: never oscillates).
+
+These notes are also viewable as a slide deck presentation: [Open slides in full screen](notes_03_r02_slides.qmd){target="_blank"}
+
+::: {.callout-note}
+**Next:** Notes 4, second-order linear equations with constant coefficients: solving these equations, and why $\zeta = 1$ is the dividing line.
+:::
+
+---
+
+## References
+
+::: {#refs}
+:::
+
+## Reuse
+
+[![](http://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-nc-sa.png?raw=1){fig-align="left" width=15%}](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode)
+
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)

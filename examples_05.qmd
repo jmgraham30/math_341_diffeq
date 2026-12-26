@@ -12,15 +12,20 @@ execute:
 #| code-fold: true
 #| code-summary: "Show the code"
 
-# This is a code cell that imports the necessary libraries for our session.
-import sympy as sym                       # SymPy for symbolic mathematics
-import numpy as np                        # NumPy for numerical computations
-import matplotlib as mpl                  # Matplotlib for plotting
-import matplotlib.pyplot as plt           # Matplotlib pyplot interface
+import sympy as sym
+import numpy as np
+import matplotlib as mpl
+import matplotlib.pyplot as plt
 from IPython.display import Math, display
-mpl.rcParams['figure.dpi'] = 150
-mpl.rcParams['axes.spines.top'] = False
-mpl.rcParams['axes.spines.right'] = False
+try:
+    from styles.diffeq_plot import use_style
+except ImportError:  # e.g. in Colab: fetch the course plotting style from the repo
+    import os, urllib.request
+    os.makedirs("styles", exist_ok=True)
+    for _f in ["diffeq_plot.py", "diffeq_gray.mplstyle"]:
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/jmgraham30/math_341_diffeq/main/styles/" + _f, "styles/" + _f)
+    from styles.diffeq_plot import use_style
+use_style()
 
 # Declare the symbolic variables used throughout
 t, s = sym.symbols('t s', real=True)
@@ -30,7 +35,7 @@ In this document we work through fully solved examples for the topics covered in
 Section 3.1 of the text [@logan2015first]: the **definition** of the Laplace transform, the basic
 **operational properties** (linearity, the shift property, the switching property),
 and techniques for finding **inverse transforms** (table look-up, partial fractions,
-and completing the square).
+and completing the square). They go with [Notes 6](notes_06.qmd), which also has the form-selection table for partial fractions and the "Which property?" guide. The names follow Notes 6: **shift property** for $e^{at}f(t)$ and **switching property** for $H(t-a)f(t-a)$ (some books say first and second shifting theorems).
 
 ---
 
@@ -65,12 +70,12 @@ $$
 \mathcal{L}[\alpha f(t) + \beta g(t)] = \alpha F(s) + \beta G(s).
 $$
 
-**First Shift (Exponential Shift) Property.**  If $\mathcal{L}[f(t)] = F(s)$, then
+**Shift Property.**  If $\mathcal{L}[f(t)] = F(s)$, then
 $$
 \mathcal{L}[e^{at}f(t)] = F(s - a).
 $$
 
-**Second Shift (Switching) Property.**  If $\mathcal{L}[f(t)] = F(s)$, then
+**Switching Property.**  If $\mathcal{L}[f(t)] = F(s)$, then
 $$
 \mathcal{L}[H(t-a)\,f(t-a)] = e^{-as}F(s),
 $$
@@ -245,13 +250,13 @@ display(Math(
 
 ---
 
-### Example 5 — First Shift Property with Hyperbolic Sine: $5e^{2t}\sinh 3t$ {#example-5}
+### Example 5 — Shift Property with Hyperbolic Sine: $5e^{2t}\sinh 3t$ {#example-5}
 
 > Find $\mathcal{L}[5e^{2t}\sinh 3t]$.
 
 #### By Hand {#ex5-by-hand}
 
-Use the **first shift property**: $\mathcal{L}[e^{at}f(t)] = F(s-a)$.
+Use the **shift property**: $\mathcal{L}[e^{at}f(t)] = F(s-a)$.
 
 Here $a = 2$ and $f(t) = 5\sinh 3t$.
 
@@ -733,11 +738,11 @@ env_pos =  np.sqrt(10)*np.exp(-3*t_vals)   # amplitude = sqrt(3^2 + 1^2)
 env_neg = -env_pos
 
 fig, ax = plt.subplots(figsize=(7, 4))
-ax.plot(t_vals, f_vals,  color='tomato',    lw=2.2,
+ax.plot(t_vals, f_vals,  color='black',    lw=2.2,
         label=r'$e^{-3t}[3\cos(2t)-\sin(2t)]$')
-ax.plot(t_vals, env_pos, color='steelblue', lw=1.2, ls='--',
+ax.plot(t_vals, env_pos, color='0.4', lw=1.2, ls='--',
         label=r'$\pm\sqrt{10}\,e^{-3t}$ (envelope)')
-ax.plot(t_vals, env_neg, color='steelblue', lw=1.2, ls='--')
+ax.plot(t_vals, env_neg, color='0.4', lw=1.2, ls='--')
 ax.axhline(0, color='gray', lw=0.8)
 ax.set_xlabel(r'$t$', fontsize=13)
 ax.set_ylabel(r'$f(t)$', fontsize=13)
@@ -801,9 +806,9 @@ f_delayed  = 5*(t_vals - 1)*np.where(t_vals >= 1, 1, 0)
 f_undelayed = 5*t_vals
 
 fig, ax = plt.subplots(figsize=(7, 4))
-ax.plot(t_vals, f_delayed,   color='tomato',    lw=2.2,
+ax.plot(t_vals, f_delayed,   color='black',    lw=2.2,
         label=r'$5(t-1)H(t-1)$')
-ax.plot(t_vals, f_undelayed, color='steelblue', lw=1.4, ls='--',
+ax.plot(t_vals, f_undelayed, color='0.4', lw=1.4, ls='--',
         label=r'$5t$ (undelayed)')
 ax.axvline(1, color='gray', lw=1, ls=':')
 ax.annotate(r'$t = 1$', xy=(1, 0.15), xytext=(1.1, 0.5),
