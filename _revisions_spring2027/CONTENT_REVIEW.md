@@ -61,3 +61,17 @@ All worked numbers in Notes 4 (drug-by-mouth peak 334 mg at 2.0 h, every undeter
 - **examples_05_initial.qmd** is an orphan: the same title as examples_05.qmd, not linked anywhere, but Quarto still renders it into the public site. It looks like an earlier draft of the Laplace examples page. Remove it, or add it to the render exclusions?
 - Examples 3 and 4 use y(t) (stated in a note at the top of each page). With Notes 1 now in x(t), these are the main places students see y. Converting them is mechanical; worth it only if you want one notation everywhere.
 - Additional topics for Units 1-2 (topics_01-05, 10) are left for a separate pass at the end, since they are not examined.
+
+## Unit 3 (Notes 6, 7, 8, 9; Examples 5, 6, 7; slides)
+
+The Laplace notes (rewritten this cycle, R06) and Notes 9 (rewritten, R08) are in very good shape: every worked transform, inverse transform, partial-fraction decomposition, IVP and exam-style answer was rechecked and is correct (including the pump, drug-infusion, switched-force, sine-hump, square-pulse, impulse and two-pill problems in Notes 6-8, and every matrix product, inverse, Cramer's-rule solution, equilibrium and eigenpair in Notes 9). Examples 5 and 7 also check out; Example 6's IVP answers were verified with SymPy.
+
+Housekeeping: the orphan examples_05_initial.qmd was moved to `_revisions_spring2027/moved_content/` and its rendered output and freeze files were taken out of the repo (8f9d16f); the files themselves sit in the untracked `_to_delete/examples_05_initial/` folder for you to delete.
+
+### Fixed
+
+- **Examples 6, Example 5** (x'' + pi^2 x = delta(t-1) + delta(t-2)): the note said the second impulse arrives "exactly one period later"; the period is 2, so it arrives half a period later, when the velocity is -1 and the kick of +1 stops the mass. Explanation corrected, and the heading "Repeated impulses and resonance" changed to "... and cancellation" (the example shows the opposite of resonance).
+
+### For the instructor
+
+Nothing to decide for Unit 3.
