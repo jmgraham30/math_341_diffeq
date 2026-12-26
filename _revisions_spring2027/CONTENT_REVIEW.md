@@ -75,3 +75,21 @@ Housekeeping: the orphan examples_05_initial.qmd was moved to `_revisions_spring
 ### For the instructor
 
 Nothing to decide for Unit 3.
+
+## Unit 4 (Notes 10, 11, 12, 12.5, 13; Examples 8, 9, 10, 11; slides)
+
+Notes 10, 11 and 12.5 (all revised this cycle) are correct throughout: every general solution, constant, check, classification and exam-style answer was rechecked, and the printed numbers in Notes 12.5 (error ratios, tolerance study, stiff-solver step counts) match a fresh render. Notes 14 is the "moved" stub and is fine.
+
+### Fixed
+
+- **Notes 13, Lotka-Volterra conserved quantity:** the separated differential form had the wrong sign, (-c + dx)/x dx **+** (a - by)/y dy = 0; it is **minus**. (The resulting H = dx - c ln x + by - a ln y was already right, so the error was only in the intermediate line.)
+- Notes 13: the two van der Pol video headings said "The Nonlinear Pendulum and Limit Cycles"; the videos are about the van der Pol oscillator. Renamed.
+- **Notes 12:** four references to "Chapter 1" and "Chapter 4" (the textbook's numbering) now point to the course notes (Notes 3, Notes 10-11).
+- Notes 11: typo "Phase Portaits" in a heading.
+- **Examples 8:** two headings misclassified their systems. Example 2, A = [[2, 3], [1, 4]] (eigenvalues 1 and 5), was labelled "Saddle Point" though the text correctly calls it an unstable node; Example 3, A = [[-1, 4], [1, -4]] (eigenvalues 0 and -5, a line of equilibria), was also labelled "Saddle Point". Both headings corrected.
+- **Examples 9, Example 4(b):** wrote x* = A^{-1}b and then computed A^{-1}(1, -1), which is -A^{-1}b (b = (-1, 1)). Now written x* = -A^{-1}b = A^{-1}(1, -1).
+- **Examples 10, Example 2** (competition with parameter k): the problem asks to classify the first-quadrant equilibria for k = 1, 2, 3, but only the interior one was classified, and the interpretation said coexistence fails "for k >= 2". Added the boundary equilibria ((0,0) unstable node; (2,0) saddle; (0, 3/2) saddle for k = 1, stable node for k = 2, 3) and corrected the threshold: coexistence is lost once k > 4/3, after which species y wins.
+
+### For the instructor
+
+- The "Relevant Videos" sections at the bottom of Notes 2-13 still embed the videos. The videos page now exists, so R15.7 (replace each with a one-line pointer to the videos page) can go ahead whenever you like.
