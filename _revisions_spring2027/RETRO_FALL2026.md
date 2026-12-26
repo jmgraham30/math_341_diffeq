@@ -71,6 +71,6 @@ numbers are left out). Paraphrased; no student is identifiable. 23 responses.
 
 ## Still pending
 
-- Item analysis, HW/lab data, downstream-course feedback and the AI-tools policy (F07); evaluations done 2026-12-26.
+- F07 closed 2026-12-26: evaluations recorded above; AI-tools policy decided (DECISIONS); item analysis, homework data and downstream feedback parked as BL-14 to BL-16.
 - Q24: completion vs correctness grading of homework; lab scoring.
 - Q17: exam-style example label details (not blocking).

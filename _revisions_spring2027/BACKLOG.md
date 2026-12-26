@@ -58,6 +58,9 @@ Template: `BL-nn | idea | why | rough size (S/M/L) | related task | status (new/
 | BL-11 | Sketching practice set: short, ungraded or low-stakes phase-line and nullcline sketching drills (hand sketch, then check with the app or lab) | Students are not confident sketching graphs | M | R13.10 | new |
 | BL-12 | Late-arrival-tolerant class opening: first five minutes hold a low-stakes warm-up, with key announcements repeated or posted, so lateness costs little; check how the A&P lateness deduction is worded | 9:00 a.m. lateness and absence problem | S | R11, R02 | new |
 | BL-13 | Lab 6: a DE model-project lab or Laplace transforms with SymPy (dropped from Spring 2027, 2026-12-21) | R10.1 decision | M | R10 | deferred |
+| BL-14 | Fall 2026 exam item analysis (parked by F07, 2026-12-26): no per-problem scores exist, and Spring's exams are new. For next cycle, write per-problem class means (no student data) into each Spring exam kit while grading | Makes item analysis free next cycle; fits R12.6 | S | R05, R12.6 | parked |
+| BL-15 | Homework data review (parked by F07): Fall has no per-set scores. Spring's Brightspace has HW1-HW10 as separate items, so review completion and late use per set in summer 2027 | Shows which sets are too long | S | D02, D09 | parked |
+| BL-16 | Downstream-course feedback (parked by F07): none received for Fall 2026. Ask the instructors of follow-on courses in summer 2027 | Checks what later courses need | S | - | parked |
 
 ## C. Rejected / deferred ideas (keep so they are not re-proposed)
 
