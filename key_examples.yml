@@ -8,9 +8,52 @@ units:
     title: "First-order equations"
     exam: "Exam 1, Wed Feb 17"
     skills:
+      - id: S1.1
+        title: "Classify, verify, and set up models with units"
+        textbook: "Logan 1.1"
+        notes: [notes_01.qmd]
+        result: |
+          **Classify** by order (the highest derivative); linear or nonlinear (the unknown and its derivatives appear only to the first power, multiplied by functions of $t$); homogeneous or not; constant or variable coefficients; autonomous (no explicit $t$) or not.
+          **Verify** a proposed solution by substituting it into both sides of the equation, and into the initial conditions.
+          **Model:** rate of change = rate in $-$ rate out, and every term has the same units.
+        examples:
+          - level: A
+            link: notes_01.qmd#ke-s1-1a
+            label: "Notes 1, exam-style example"
+            statement: 'Classify $y'''' + 4y = 8t$. Verify that $y_1 = 2t + \sin 2t$ and $y_2 = 2t + 3\cos 2t$ are solutions, and find the initial conditions that $y_2$ satisfies.'
+            answer: "Second order, linear, nonhomogeneous, constant coefficients, not autonomous; $y_2(0) = 3$, $y_2'(0) = 2$"
+            check_answer: false   # solution is in the collapsible callout after the box; checked in R14.3
+          - level: B
+            link: notes_01.qmd#ke-s1-1b
+            label: "Notes 1, exam-style example"
+            statement: "A 100 L tank of pure water receives brine with 0.2 kg of salt per liter at 5 L/min; the mixture leaves at the same rate. Write the model for the salt $x(t)$ (kg, $t$ in min), check the units, and find the amount at which $x$ stops changing."
+            answer: "$x' = 1 - 0.05x$, $x(0) = 0$; every term is in kg/min; $x$ stops changing at 20 kg, when the tank's concentration matches the incoming 0.2 kg/L"
+            check_answer: false
+        watch_for: 'Nonlinear means $x$ or its derivatives appear in a nonlinear way ($x^2$, $\sin x$, $x x''$); $t^2$ or $\sin t$ multiplying them does not make an equation nonlinear. Check units before verifying: a formula with mismatched units cannot be a solution.'
+      - id: S1.2
+        title: "Slope fields"
+        textbook: "Logan 1.1.3"
+        notes: [notes_02.qmd]
+        result: |
+          A **slope field** draws, at each point $(t, x)$, a short segment of slope $f(t, x)$. **Isoclines** $f(t, x) = c$ are the curves of equal slope; the **nullcline** $f(t, x) = 0$ is where solutions are momentarily flat.
+          Solution curves follow the segments. For an autonomous equation $x' = f(x)$ the isoclines are horizontal lines, and each zero of $f$ is a constant solution.
+        examples:
+          - level: A
+            link: notes_02.qmd#ke-s1-2a
+            label: "Notes 2, exam-style example"
+            statement: "For $x' = 2 - x$, find the curves of slope $0$, $1$ and $-1$; explain why $x = 2$ is a solution; sketch the solutions through $(0, 0)$ and $(0, 3)$ and give their limits."
+            answer: "Slope 0 on $x = 2$, 1 on $x = 1$, $-1$ on $x = 3$; both solutions approach 2"
+            check_answer: false
+          - level: B
+            link: notes_02.qmd#ke-s1-2b
+            label: "Notes 2, exam-style example"
+            statement: "For $x' = x - t$, find the nullcline and the curve of slope 1, explain why the second is a solution, and describe the solution through $(0, 0)$."
+            answer: 'Nullcline $x = t$; $x = t + 1$ has slope 1 everywhere, so it is a solution; the solution through $(0, 0)$ falls away from it, $x = t + 1 - e^{t} \to -\infty$'
+            check_answer: false
+        watch_for: "A nullcline is where solutions are flat; it is usually not itself a solution. Sketch curves that follow the segments and never cross one another."
       - id: S1.3
         title: "Separable and linear first-order equations"
-        textbook: "Logan 1.2, 1.3"
+        textbook: "Logan 1.3, 1.4"
         notes: [notes_02.qmd]
         result: |
           **Separable:** $x' = g(t)f(x)$ gives $\int dx/f(x) = \int g(t)\,dt + C$; each root of $f$ is a constant solution.
@@ -25,8 +68,50 @@ units:
             link: examples_02.qmd#example-2
             label: "Examples 2, Example 2"
             statement: "Solve $x' = t^2/(1 - x^2)$, $x(0) = 0$, and find where the solution exists."
-            answer: "$3x - x^3 = t^3$, for $|t| < \\sqrt[3]{2}$"
+            answer: '$3x - x^3 = t^3$, for $|t| < \sqrt[3]{2}$'
         watch_for: "Dividing by $f(x)$ loses the constant solutions; state the interval where the solution exists."
+      - id: S1.4
+        title: "Numerical methods: Euler, error and order"
+        textbook: "Logan 6.2"
+        notes: [notes_02_r01.qmd]
+        result: |
+          **Euler:** $x_{n+1} = x_n + h\,f(t_n, x_n)$, $t_{n+1} = t_n + h$: follow the slope at the start of each step for a time $h$.
+          A method has **order** $p$ when its error at a fixed time is about $Ch^p$: halving $h$ divides the error by about $2^p$ (Euler 1, modified Euler 2, RK4 4).
+        examples:
+          - level: A
+            link: notes_02_r01.qmd#ke-s1-4a
+            label: "Notes 2.5, exam-style example"
+            statement: 'Coffee cools by $T'' = -0.1(T - 20)$ (${}^\circ$C, minutes), $T(0) = 90$. Estimate $T(4)$ by Euler''s method with $h = 2$, find the error using $T = 20 + 70e^{-0.1t}$, and say whether the estimate is too high or too low.'
+            answer: '$T(4) \approx 64.8\,{}^\circ$C; exact $66.92\,{}^\circ$C, error about $2.12\,{}^\circ$C; too low, because Euler uses the fastest cooling rate of each step for the whole step'
+            check_answer: false
+          - level: B
+            link: notes_02_r01.qmd#ke-s1-4b
+            label: "Notes 2.5, exam-style example"
+            statement: "A method's errors at $h = 0.2, 0.1, 0.05$ are $0.0410, 0.0208, 0.0105$. Estimate its order and identify it, predict the error for $h = 0.025$, and find how small $h$ must be for an error below $0.001$."
+            answer: "Order 1 (ratios about 2): Euler; about $0.0053$; $h < 0.0048$, about $h = 0.005$"
+            check_answer: false
+        watch_for: "Use the slope at the start of each step, and keep units on $h$. To find the order, divide successive errors when $h$ is halved: about 2 means order 1, about 4 order 2, about 16 order 4."
+      - id: S1.5
+        title: "Equilibria, phase lines and stability"
+        textbook: "Logan 1.5"
+        notes: [notes_03.qmd]
+        result: |
+          **Equilibria** of $x' = f(x)$ solve $f(x^*) = 0$. **Phase line:** mark the equilibria, find the sign of $f$ on each interval, and draw arrows (up where $f > 0$, down where $f < 0$).
+          An equilibrium is **stable** if the arrows point toward it from both sides and **unstable** otherwise. If $f'(x^*) \ne 0$: $f'(x^*) < 0$ means stable, $f'(x^*) > 0$ unstable.
+        examples:
+          - level: A
+            link: notes_03.qmd#ke-s1-5a
+            label: "Notes 3, exam-style example"
+            statement: "For $x' = x(x - 2)(x - 4)$, find the equilibria, draw the phase line, and describe the solutions with $x(0) = 1$, $3$ and $5$."
+            answer: 'Equilibria 0 (unstable), 2 (stable), 4 (unstable); from 1 and from 3, $x \to 2$; from 5, $x$ grows without bound'
+            check_answer: false
+          - level: B
+            link: notes_03.qmd#ke-s1-5b
+            label: "Notes 3, exam-style example"
+            statement: "A harvested fish population satisfies $x' = 0.5x - 0.125x^2 - 0.375$ ($x$ in thousands of fish, $t$ in years). Find and classify the equilibria, and describe what happens to populations starting at 0.5, 2 and 5 thousand fish."
+            answer: "$x^* = 1$ (unstable) and $x^* = 3$ (stable); from 2 or 5 thousand the population approaches 3 thousand; from 0.5 thousand, below the threshold of 1 thousand, it dies out"
+            check_answer: false
+        watch_for: "Test the sign of $f$ between the equilibria, not at them. An unstable equilibrium is a threshold: which side a population starts on decides its fate."
   - unit: 2
     title: "Bifurcation, existence and uniqueness, second-order equations"
     exam: "Exam 2, Tue Mar 16"

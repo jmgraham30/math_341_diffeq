@@ -236,8 +236,8 @@ def unit_tex(u):
             path, anchor = ex["link"].split("#", 1)
             url = f"{SITE}/{os.path.splitext(path)[0]}.html\\#{anchor}"
             L += ["", f"\\textbf{{Example {ex['level']} ({lvl}).}} {md2tex(ex['statement'])}", "",
-                  f"\\textbf{{Answer:}} {md2tex(ex['answer'])}\\hfill{{\\small Full solution: {md2tex(ex['label'])}}}\\\\",
-                  f"{{\\footnotesize\\url{{{url}}}}}"]
+                  f"\\textbf{{Answer:}} {md2tex(ex['answer'])}\\\\",
+                  f"{{\\small Full solution: {md2tex(ex['label'])} \\textperiodcentered{{}} {{\\footnotesize\\url{{{url}}}}}}}"]
         if s.get("watch_for"):
             L += ["", f"\\emph{{Watch for:}} {md2tex(s['watch_for'])}"]
     L.append(r"\end{document}")
