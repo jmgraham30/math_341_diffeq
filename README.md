@@ -72,7 +72,10 @@ Click any badge below to open that notebook directly in Google Colab — no inst
 |---|---|
 | Notes 1 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/notes_01.ipynb) |
 | Notes 2 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/notes_02.ipynb) |
+| Notes 2.5 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/notes_02_r01.ipynb) |
 | Notes 3 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/notes_03.ipynb) |
+| Notes 3.5 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/notes_03_r01.ipynb) |
+| Notes 3.6 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/notes_03_r02.ipynb) |
 | Notes 4 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/notes_04.ipynb) |
 | Notes 5 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/notes_05.ipynb) |
 | Notes 6 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/notes_06.ipynb) |
@@ -82,8 +85,8 @@ Click any badge below to open that notebook directly in Google Colab — no inst
 | Notes 10 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/notes_10.ipynb) |
 | Notes 11 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/notes_11.ipynb) |
 | Notes 12 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/notes_12.ipynb) |
+| Notes 12.5 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/notes_12_r01.ipynb) |
 | Notes 13 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/notes_13.ipynb) |
-| Notes 14 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/notes_14.ipynb) |
 
 ### Examples
 
@@ -91,6 +94,7 @@ Click any badge below to open that notebook directly in Google Colab — no inst
 |---|---|
 | Examples 1 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/examples_01.ipynb) |
 | Examples 2 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/examples_02.ipynb) |
+| Examples 2.5 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/examples_02_r01.ipynb) |
 | Examples 3 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/examples_03.ipynb) |
 | Examples 4 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/examples_04.ipynb) |
 | Examples 5 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/examples_05.ipynb) |
@@ -111,11 +115,13 @@ Click any badge below to open that notebook directly in Google Colab — no inst
 | Topics 4 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/topics_04.ipynb) |
 | Topics 5 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/topics_05.ipynb) |
 | Topics 6 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/topics_06.ipynb) |
+| Topics 6.5 (Convolution) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/topics_06_r01.ipynb) |
 | Topics 7 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/topics_07.ipynb) |
 | Topics 8 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/topics_08.ipynb) |
 | Topics 9 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/topics_09.ipynb) |
 | Topics 10 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/topics_10.ipynb) |
 | Topics 11 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/topics_11.ipynb) |
+| Topics 11.5 (Nonhomogeneous systems) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/topics_11_r01.ipynb) |
 | Topics 12 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/_site/topics_12.ipynb) |
 
 ### Review

@@ -1,6 +1,6 @@
 # MATH 341 Differential Equations (Spring 2027): course notes
 
-Instructor: Jason M. Graham, University of Scranton. This file records the conventions, deliberate choices and known quirks behind the two MATH 341 repos, so that new work (a note page, a lab, an exam) stays consistent without asking. Read it first, then the repo itself. Decisions and their reasons live in `_revisions_spring2027/DECISIONS.md`; the day-by-day map is `_revisions_spring2027/SEQUENCE.md`.
+Instructor: Jason M. Graham, University of Scranton. This file records the conventions, deliberate choices and known quirks behind the two MATH 341 repos, so that new work (a note page, a lab, an exam) stays consistent without asking. Read it first, then the repo itself. The planning folder `_revisions_spring2027/` lives in the private tex repo (moved from the web repo on 2026-12-26). Decisions and their reasons live in `_revisions_spring2027/DECISIONS.md`; the day-by-day map is `_revisions_spring2027/SEQUENCE.md`.
 
 This file is kept **identical in both repos** (`math_341_diffeq/_COURSE-NOTES.md` and `math_341_diffeq_tex/_COURSE-NOTES.md`). When you edit one, copy it to the other.
 
@@ -47,9 +47,9 @@ This file is kept **identical in both repos** (`math_341_diffeq/_COURSE-NOTES.md
 - `solutions_NN.qmd`: public selected homework solutions. Answer-key notebooks and exam solutions **never** go in this repo (they live in the private tex repo).
 - `apps/*.html` with wrapper pages (`slopefield.qmd`, `oscillator.qmd`, `viz_numerical.qmd`, `phaseplane.qmd`, `lorenz.qmd`), listed under `project: resources` in `_quarto.yml`.
 - `notes.qmd`, `examples.qmd`, `topics.qmd`: index pages; the sidebars in `_quarto.yml` list every page, so add new pages there too.
-- `python_scripts/` holds code extracted from the pages by `extract_python.py`.
+- `python_scripts/` holds code extracted from the pages by `tools/extract_python.py`.
 - `_site/` is committed and deployed by Netlify; `_freeze/` is created by `freeze: auto`.
-- `_revisions_spring2027/` is the planning system (tracker, specs, decisions); Quarto ignores it.
+- The planning system (tracker, specs, decisions) is `_revisions_spring2027/` in the private tex repo, not here; `.gitignore` keeps it out of this repo. The videos page data is `tools/videos_inventory.csv`.
 - `calendar.qmd` (navbar "Calendar") includes `_calendar-body.md`, which `schedule/build_calendar.py` generates from `schedule/calendar.yml` together with `downloads/MATH341_Spring2027_Calendar.{ics,pdf}` and the tex copy `Calendar/Spring2027/` in the tex repo. Edit only `calendar.yml`, then run `python3 schedule/build_calendar.py --pdf` (needs PyYAML and xelatex) and re-render. Each day names its notes file (`notes:`) and the homework set that covers it (`hw:`); the build warns if a set includes a topic taught less than two days before it is due (Q36). Snow day: add the date under `cancelled` and rebuild.
 - Planned: `notebooks/` (labs, Q13), `videos.qmd` (R15), key-examples pages (R14).
 
@@ -86,7 +86,7 @@ This file is kept **identical in both repos** (`math_341_diffeq/_COURSE-NOTES.md
 - **Site:** `quarto render`, then commit `_site/` to deploy. `freeze: auto` is set, but the first full render that creates `_freeze/` has not been done yet. A page loads MathJax only if it has markdown math.
 - **Colab link pattern:** `https://colab.research.google.com/github/jmgraham30/math_341_diffeq/blob/main/notebooks/<file>.ipynb` (students use Save a copy). Test every lab in a fresh Colab runtime.
 - **Branches (Q33, Q34):** web repo work goes on `spring2027-revisions`, merged to `main` at release (D11). Tex repo work goes on `main`, locally and on Overleaf (Overleaf syncs only with `main`): pull before, push after, and never edit the same file in both places on the same day. Both repos are tagged `fall2026-final`.
-- **Planning tools:** `python3 _revisions_spring2027/status.py ready|show ID|files TEXT|done ID "note"|validate`. Run `bash _revisions_spring2027/scan_stale.sh` for leftover Fall/three-exam/extra-credit strings. Commit messages start with the task ID.
+- **Planning tools** (run from the tex repo root): `python3 _revisions_spring2027/status.py ready|show ID|files TEXT|done ID "note"|validate`. Run `bash _revisions_spring2027/scan_stale.sh` for leftover Fall/three-exam/extra-credit strings. Commit messages start with the task ID.
 - **Files whose names start with `_` are ignored by Quarto** (this file is one).
 
 ## 7. Open items (2026-12-21)

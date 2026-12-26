@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate videos.qmd from _revisions_spring2027/videos_inventory.csv (R15.2).
+"""Generate videos.qmd from tools/videos_inventory.csv (R15.2).
 
 Run from the repo root:  python3 tools/make_videos_page.py [--check]
 --check  regenerate in memory and report drift and problems without writing.
@@ -9,7 +9,7 @@ import csv, sys, re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-INV = ROOT / "_revisions_spring2027" / "videos_inventory.csv"
+INV = ROOT / "tools" / "videos_inventory.csv"
 OUT = ROOT / "videos.qmd"
 TOP = "p_di4Zn4wz4"   # embedded at the top of the page
 
