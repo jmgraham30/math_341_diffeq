@@ -420,6 +420,10 @@ window.Quarto = {
  <span class="dropdown-text">Computing Labs</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="./de_model_project.html">
+ <span class="dropdown-text">DE Model Project</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="./py_tutorial.html">
  <span class="dropdown-text">Python Reference</span></a>
   </li>  
@@ -599,7 +603,7 @@ window.Quarto = {
 </header>
 
 
-<div id="setup" class="cell" data-execution_count="1">
+<div id="setup" class="cell setup-cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Imports for the entire session</span></span>
@@ -1238,21 +1242,21 @@ Tip
 </section>
 <section id="impulse" class="level2">
 <h2 class="anchored" data-anchor-id="impulse">B.7 — Impulsive Sources and the Delta Function</h2>
-<p>The <strong>unit impulse</strong> (delta function) <span class="math inline">\(\delta_a(t)\)</span> at time <span class="math inline">\(t = a\)</span> is the idealized limit of a rectangular pulse of height <span class="math inline">\(1/\varepsilon\)</span> and width <span class="math inline">\(\varepsilon\)</span> as <span class="math inline">\(\varepsilon \to 0\)</span>. It satisfies the <strong>sifting property</strong>: <span class="math display">\[
-\int_0^\infty \delta_a(t)\,\phi(t)\,dt = \phi(a).
+<p>The <strong>unit impulse</strong> (delta function) <span class="math inline">\(\delta(t - a)\)</span> at time <span class="math inline">\(t = a\)</span> is the idealized limit of a rectangular pulse of height <span class="math inline">\(1/\varepsilon\)</span> and width <span class="math inline">\(\varepsilon\)</span> as <span class="math inline">\(\varepsilon \to 0\)</span>. It satisfies the <strong>sifting property</strong>: <span class="math display">\[
+\int_0^\infty \delta(t - a)\,\phi(t)\,dt = \phi(a).
 \]</span> Its Laplace transform is <span class="math display">\[
-\mathcal{L}[\delta_a(t)] = e^{-as}, \qquad \mathcal{L}[\delta_0(t)] = 1.
+\mathcal{L}[\delta(t - a)] = e^{-as}, \qquad \mathcal{L}[\delta(t)] = 1.
 \]</span></p>
 <section id="by-hand-6" class="level3">
 <h3 class="anchored" data-anchor-id="by-hand-6">By Hand</h3>
-<p><strong>Example.</strong> Solve <span class="math inline">\(x'' + x' = \delta_2(t)\)</span>, <span class="math inline">\(x(0) = x'(0) = 0\)</span> (Logan, Example 3.26).</p>
+<p><strong>Example.</strong> Solve <span class="math inline">\(x'' + x' = \delta(t - 2)\)</span>, <span class="math inline">\(x(0) = x'(0) = 0\)</span> (Logan, Example 3.26).</p>
 <p><strong>Step 1.</strong> <span class="math inline">\(s^2 X + sX = e^{-2s}\)</span>.</p>
 <p><strong>Step 2.</strong> <span class="math inline">\(X(s) = \dfrac{e^{-2s}}{s(s+1)}\)</span>.</p>
 <p><strong>Step 3.</strong> <span class="math inline">\(\mathcal{L}^{-1}[1/(s(s+1))] = 1 - e^{-t}\)</span> (partial fractions).</p>
 <p>By the switching property: <span class="math display">\[
 \boxed{x(t) = H(t-2)(1 - e^{-(t-2)}).}
 \]</span></p>
-<p><strong>Example.</strong> Find the impulse response for <span class="math inline">\(x'' + 2x' + 5x = \delta_{t_0}(t)\)</span>, <span class="math inline">\(x(0) = x'(0) = 0\)</span> (Logan, Example 3.28).</p>
+<p><strong>Example.</strong> Find the impulse response for <span class="math inline">\(x'' + 2x' + 5x = \delta(t - t_0)\)</span>, <span class="math inline">\(x(0) = x'(0) = 0\)</span> (Logan, Example 3.28).</p>
 <p>Transfer function: <span class="math inline">\(K(s) = 1/(s^2+2s+5) = \tfrac{1}{2} \cdot \dfrac{2}{(s+1)^2+4}\)</span>.</p>
 <p>Time-domain impulse response: <span class="math display">\[
 \boxed{x(t) = \tfrac{1}{2}\,H(t-t_0)\,e^{-(t-t_0)}\sin 2(t-t_0).}
@@ -1264,13 +1268,13 @@ Tip
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>t, s <span class="op">=</span> sym.symbols(<span class="st">'t s'</span>, positive<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>x    <span class="op">=</span> sym.Function(<span class="st">'x'</span>)</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Example 3.26: x'' + x' = delta_2(t), x(0)=x'(0)=0</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Example 3.26: x'' + x' = delta(t - 2), x(0)=x'(0)=0</span></span>
 <span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Build X(s) directly and invert</span></span>
 <span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>X_imp <span class="op">=</span> sym.exp(<span class="op">-</span><span class="dv">2</span><span class="op">*</span>s) <span class="op">/</span> (s<span class="op">*</span>(s<span class="op">+</span><span class="dv">1</span>))</span>
 <span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>x_imp <span class="op">=</span> sym.inverse_laplace_transform(X_imp, s, t)</span>
 <span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'</span><span class="ch">\t</span><span class="vs">ext{Ex 3</span><span class="dv">.</span><span class="vs">26: }x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs"> = '</span> <span class="op">+</span> sym.latex(sym.simplify(x_imp))))</span>
 <span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Transfer function for x'' + 2x' + 5x = delta_{t0}(t)</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Transfer function for x'' + 2x' + 5x = delta(t - t0)</span></span>
 <span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>t0 <span class="op">=</span> sym.Symbol(<span class="st">'t_0'</span>, positive<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>K_s <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> (s<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>s <span class="op">+</span> <span class="dv">5</span>)</span>
 <span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>display(Math(<span class="vs">r'K</span><span class="kw">(</span><span class="vs">s</span><span class="kw">)</span><span class="vs"> = '</span> <span class="op">+</span> sym.latex(sym.simplify(K_s))</span>
@@ -1310,7 +1314,7 @@ Tip
 <span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.6</span>)</span>
 <span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
 <span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r"Impulse response: </span><span class="dv">$</span><span class="vs">x''</span><span class="op">+</span><span class="vs">2x'</span><span class="op">+</span><span class="vs">5x=</span><span class="dv">\d</span><span class="vs">elta_2</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r"Impulse response: </span><span class="dv">$</span><span class="vs">x''</span><span class="op">+</span><span class="vs">2x'</span><span class="op">+</span><span class="vs">5x=</span><span class="dv">\d</span><span class="vs">elta</span><span class="kw">(</span><span class="vs">t - 2</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
 <span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">10</span>)</span>
 <span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
 <span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1322,7 +1326,7 @@ Tip
 <img src="laplace_summary_files/figure-html/fig-impulse-response-output-1.png" width="1032" height="508" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-impulse-response-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: Impulse response of <span class="math inline">\(x''+2x'+5x=\delta_{t_0}(t)\)</span> for <span class="math inline">\(t_0=2\)</span> (Logan, Example 3.28). The system is at rest until <span class="math inline">\(t=2\)</span>, then undergoes a decaying oscillation.
+Figure&nbsp;4: Impulse response of <span class="math inline">\(x''+2x'+5x=\delta(t - t_0)\)</span> for <span class="math inline">\(t_0=2\)</span> (Logan, Example 3.28). The system is at rest until <span class="math inline">\(t=2\)</span>, then undergoes a decaying oscillation.
 </figcaption>
 </figure>
 </div>
@@ -1338,7 +1342,7 @@ Tip
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>Pattern.</strong> An impulsive source <span class="math inline">\(\delta_a(t)\)</span> contributes <span class="math inline">\(e^{-as}\)</span> to the right-hand side of the transformed equation. After solving for <span class="math inline">\(X(s)\)</span>, invert using the switching property; the result is zero for <span class="math inline">\(t &lt; a\)</span> and a decaying (or oscillating) response for <span class="math inline">\(t &gt; a\)</span>.</p>
+<p><strong>Pattern.</strong> An impulsive source <span class="math inline">\(\delta(t - a)\)</span> contributes <span class="math inline">\(e^{-as}\)</span> to the right-hand side of the transformed equation. After solving for <span class="math inline">\(X(s)\)</span>, invert using the switching property; the result is zero for <span class="math inline">\(t &lt; a\)</span> and a decaying (or oscillating) response for <span class="math inline">\(t &gt; a\)</span>.</p>
 </div>
 </div>
 <hr>
@@ -1412,7 +1416,7 @@ x(t) = \frac{1}{2}\int_0^t e^{-(t-\tau)}\sin 2(t-\tau)\,f(\tau)\,d\tau.
 <img src="laplace_summary_files/figure-html/fig-transfer-output-1.png" width="1783" height="521" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-transfer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5: Responses of <span class="math inline">\(x''+2x'+5x=f(t)\)</span>, <span class="math inline">\(x(0)=x'(0)=0\)</span> to three canonical inputs: an impulse <span class="math inline">\(\delta_0(t)\)</span>, a unit step <span class="math inline">\(H(t)\)</span>, and a sinusoidal input <span class="math inline">\(\sin(2t)\)</span>. All solved numerically with <code>scipy.integrate.solve_ivp</code>.
+Figure&nbsp;5: Responses of <span class="math inline">\(x''+2x'+5x=f(t)\)</span>, <span class="math inline">\(x(0)=x'(0)=0\)</span> to three canonical inputs: an impulse <span class="math inline">\(\delta(t)\)</span>, a unit step <span class="math inline">\(H(t)\)</span>, and a sinusoidal input <span class="math inline">\(\sin(2t)\)</span>. All solved numerically with <code>scipy.integrate.solve_ivp</code>.
 </figcaption>
 </figure>
 </div>
@@ -1615,7 +1619,7 @@ Figure&nbsp;6: Solutions to three IVPs from Logan §3.2, Exercise 6. Panel (g) s
 </section>
 <section id="ex-3-4" class="level3">
 <h3 class="anchored" data-anchor-id="ex-3-4">Exercise 3.4 — Impulse Problems with Visualization</h3>
-<p><strong>Problem.</strong> Solve <span class="math inline">\(x'' + 4x = \delta_2(t) - \delta_5(t)\)</span>, <span class="math inline">\(x(0) = x'(0) = 0\)</span> (Logan, §3.4 Exercise 6).</p>
+<p><strong>Problem.</strong> Solve <span class="math inline">\(x'' + 4x = \delta(t - 2) - \delta(t - 5)\)</span>, <span class="math inline">\(x(0) = x'(0) = 0\)</span> (Logan, §3.4 Exercise 6).</p>
 <p><strong>By Hand.</strong></p>
 <p>Transform: <span class="math inline">\((s^2+4)X = e^{-2s} - e^{-5s}\)</span>.</p>
 <p><span class="math inline">\(X(s) = \dfrac{e^{-2s} - e^{-5s}}{s^2+4} = \dfrac{1}{2}\cdot\dfrac{2}{s^2+4}(e^{-2s} - e^{-5s})\)</span>.</p>
@@ -1653,7 +1657,7 @@ Figure&nbsp;6: Solutions to three IVPs from Logan §3.2, Exercise 6. Panel (g) s
 <span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.5</span>)</span>
 <span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
 <span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
-<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x''</span><span class="op">+</span><span class="vs">4x = </span><span class="dv">\d</span><span class="vs">elta_2</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs">-</span><span class="dv">\d</span><span class="vs">elta_5</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">, </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=x'</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=0</span><span class="dv">$</span><span class="vs">"</span>,</span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x''</span><span class="op">+</span><span class="vs">4x = </span><span class="dv">\d</span><span class="vs">elta</span><span class="kw">(</span><span class="vs">t - 2</span><span class="kw">)</span><span class="vs">-</span><span class="dv">\d</span><span class="vs">elta</span><span class="kw">(</span><span class="vs">t - 5</span><span class="kw">)</span><span class="dv">$</span><span class="vs">, </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=x'</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=0</span><span class="dv">$</span><span class="vs">"</span>,</span>
 <span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a>             fontsize<span class="op">=</span><span class="dv">12</span>)</span>
 <span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">10</span>)</span>
 <span id="cb18-32"><a href="#cb18-32" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
@@ -1666,7 +1670,7 @@ Figure&nbsp;6: Solutions to three IVPs from Logan §3.2, Exercise 6. Panel (g) s
 <img src="laplace_summary_files/figure-html/fig-double-impulse-output-1.png" width="1182" height="508" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-double-impulse-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7: Response of <span class="math inline">\(x''+4x = \delta_2(t)-\delta_5(t)\)</span>, <span class="math inline">\(x(0)=x'(0)=0\)</span> (Logan §3.4, Ex. 6). The first impulse at <span class="math inline">\(t=2\)</span> starts oscillation; the second at <span class="math inline">\(t=5\)</span> modifies it. Compare the analytic solution (solid) with <code>solve_ivp</code> using a narrow rectangular pulse (dashed).
+Figure&nbsp;7: Response of <span class="math inline">\(x''+4x = \delta(t - 2)-\delta(t - 5)\)</span>, <span class="math inline">\(x(0)=x'(0)=0\)</span> (Logan §3.4, Ex. 6). The first impulse at <span class="math inline">\(t=2\)</span> starts oscillation; the second at <span class="math inline">\(t=5\)</span> modifies it. Compare the analytic solution (solid) with <code>solve_ivp</code> using a narrow rectangular pulse (dashed).
 </figcaption>
 </figure>
 </div>
@@ -1693,7 +1697,7 @@ Figure&nbsp;7: Response of <span class="math inline">\(x''+4x = \delta_2(t)-\del
 <span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    (<span class="vs">r'e</span><span class="dv">^</span><span class="vs">{at}</span><span class="dv">\s</span><span class="vs">in kt'</span>,    sym.exp(a<span class="op">*</span>t)<span class="op">*</span>sym.sin(k<span class="op">*</span>t)),</span>
 <span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    (<span class="vs">r'e</span><span class="dv">^</span><span class="vs">{at}</span><span class="er">\</span><span class="vs">cos kt'</span>,    sym.exp(a<span class="op">*</span>t)<span class="op">*</span>sym.cos(k<span class="op">*</span>t)),</span>
 <span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>    (<span class="vs">r'H</span><span class="kw">(</span><span class="vs">t-a</span><span class="kw">)</span><span class="vs">'</span>,           sym.Heaviside(t<span class="op">-</span>a)),</span>
-<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>    (<span class="vs">r'</span><span class="dv">\d</span><span class="vs">elta_a</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs">'</span>,       sym.DiracDelta(t<span class="op">-</span>a)),</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>    (<span class="vs">r'</span><span class="dv">\d</span><span class="vs">elta</span><span class="kw">(</span><span class="vs">t - a</span><span class="kw">)</span><span class="vs">'</span>,       sym.DiracDelta(t<span class="op">-</span>a)),</span>
 <span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>]</span>
 <span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="st">'x(t)'</span><span class="sc">:&lt;25}</span><span class="ss">  X(s)"</span>)</span>
@@ -1714,7 +1718,7 @@ Figure&nbsp;7: Response of <span class="math inline">\(x''+4x = \delta_2(t)-\del
   e^{at}\sin kt            k/(k**2 + (a - s)**2)
   e^{at}\cos kt            (-a + s)/(k**2 + (a - s)**2)
   H(t-a)                   exp(-a*s)/s
-  \delta_a(t)              exp(-a*s)</code></pre>
+  \delta(t - a)            exp(-a*s)</code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">

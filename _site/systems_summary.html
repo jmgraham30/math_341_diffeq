@@ -420,6 +420,10 @@ window.Quarto = {
  <span class="dropdown-text">Computing Labs</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="./de_model_project.html">
+ <span class="dropdown-text">DE Model Project</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="./py_tutorial.html">
  <span class="dropdown-text">Python Reference</span></a>
   </li>  
@@ -551,7 +555,7 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#classification-diagram" id="toc-classification-diagram" class="nav-link" data-scroll-target="#classification-diagram">Classification Diagram</a></li>
   </ul></li>
-  <li><a href="#nonhomogeneous-systems" id="toc-nonhomogeneous-systems" class="nav-link" data-scroll-target="#nonhomogeneous-systems">C.7 — Nonhomogeneous Linear Systems</a>
+  <li><a href="#nonhomogeneous-systems" id="toc-nonhomogeneous-systems" class="nav-link" data-scroll-target="#nonhomogeneous-systems">C.7 — Nonhomogeneous Linear Systems (additional topic)</a>
   <ul class="collapse">
   <li><a href="#by-hand-5" id="toc-by-hand-5" class="nav-link" data-scroll-target="#by-hand-5">By Hand</a></li>
   </ul></li>
@@ -582,7 +586,7 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#ex-linear" id="toc-ex-linear" class="nav-link" data-scroll-target="#ex-linear">Exercise C.1 — Full Analysis of a Linear System</a></li>
   <li><a href="#ex-nonlinear" id="toc-ex-nonlinear" class="nav-link" data-scroll-target="#ex-nonlinear">Exercise C.2 — Nonlinear System: Full Analysis</a></li>
-  <li><a href="#ex-lorenz" id="toc-ex-lorenz" class="nav-link" data-scroll-target="#ex-lorenz">Exercise C.3 — Numerical Exploration: Chaos in the Lorenz System</a></li>
+  <li><a href="#ex-lorenz" id="toc-ex-lorenz" class="nav-link" data-scroll-target="#ex-lorenz">Exercise C.3 — Numerical Exploration: Chaos in the Lorenz System (additional topic)</a></li>
   </ul></li>
   <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary">C.14 — Summary: Systems Analysis Toolkit</a></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
@@ -613,7 +617,7 @@ window.Quarto = {
 </header>
 
 
-<div id="setup" class="cell" data-execution_count="1">
+<div id="setup" class="cell setup-cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Imports for the entire session</span></span>
@@ -631,6 +635,7 @@ window.Quarto = {
 </div>
 <p>This document reviews <strong>Chapters 4 and 5</strong> of <span class="citation" data-cites="logan2015first">(<a href="#ref-logan2015first" role="doc-biblioref">Logan 2015</a>)</span>: <strong>Linear Systems</strong> (Chapter 4) and <strong>Nonlinear Systems</strong> (Chapter 5). It is structured as a companion to <a href="./laplace_summary.html">Laplace transform summary</a> (Chapter 3): each section states the key idea, works through a representative example by hand, and demonstrates the same calculation or visualization in Python.</p>
 <p>The central thread of both chapters is the <strong>phase plane</strong>: once we write a system of two first-order ODEs as <span class="math inline">\(\mathbf{x}' = \mathbf{f}(\mathbf{x})\)</span>, the geometry of solution curves in the <span class="math inline">\((x_1, x_2)\)</span>-plane reveals stability, oscillation, and long-term behavior without solving explicitly.</p>
+<p>Sections marked <strong>additional topic</strong> (nonhomogeneous systems, C.7, and the Lorenz system, Exercise C.3) are not on the exams this semester; see <a href="./topics_11_r01.html">Nonhomogeneous Linear Systems</a> and the <a href="./lorenz.html">Lorenz Attractor Explorer</a>.</p>
 <hr>
 <section id="systems-intro" class="level2">
 <h2 class="anchored" data-anchor-id="systems-intro">C.1 — First-Order Systems and the Phase Plane</h2>
@@ -1132,40 +1137,40 @@ Tip
 </section>
 <section id="phase-plane" class="level2">
 <h2 class="anchored" data-anchor-id="phase-plane">C.6 — Phase Plane Analysis and Equilibrium Classification</h2>
-<p>For a <span class="math inline">\(2\times2\)</span> linear system <span class="math inline">\(\mathbf{x}' = A\mathbf{x}\)</span>, the complete classification of the equilibrium at the origin depends on the <strong>trace</strong> <span class="math inline">\(\tau = \text{tr}\,A\)</span> and <strong>determinant</strong> <span class="math inline">\(\Delta = \det A\)</span> (Logan, §4.5):</p>
+<p>For a <span class="math inline">\(2\times2\)</span> linear system <span class="math inline">\(\mathbf{x}' = A\mathbf{x}\)</span>, the complete classification of the equilibrium at the origin depends on the <strong>trace</strong> <span class="math inline">\(T = \text{tr}\,A\)</span> and <strong>determinant</strong> <span class="math inline">\(D = \det A\)</span> (Logan, §4.5):</p>
 <p><span class="math display">\[
-\lambda_{1,2} = \frac{\tau \pm \sqrt{\tau^2 - 4\Delta}}{2}.
+\lambda_{1,2} = \frac{T \pm \sqrt{\Delta}}{2}, \qquad \Delta = T^2 - 4D.
 \]</span></p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
-<th>Region in <span class="math inline">\((\Delta, \tau)\)</span>-plane</th>
+<th>Region in the trace-determinant plane</th>
 <th>Equilibrium type</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><span class="math inline">\(\Delta &lt; 0\)</span></td>
+<td><span class="math inline">\(D &lt; 0\)</span></td>
 <td>Saddle</td>
 </tr>
 <tr class="even">
-<td><span class="math inline">\(\Delta &gt; 0\)</span>, <span class="math inline">\(\tau^2 - 4\Delta &gt; 0\)</span>, <span class="math inline">\(\tau &lt; 0\)</span></td>
+<td><span class="math inline">\(D &gt; 0\)</span>, <span class="math inline">\(T^2 - 4D &gt; 0\)</span>, <span class="math inline">\(T &lt; 0\)</span></td>
 <td>Stable node</td>
 </tr>
 <tr class="odd">
-<td><span class="math inline">\(\Delta &gt; 0\)</span>, <span class="math inline">\(\tau^2 - 4\Delta &gt; 0\)</span>, <span class="math inline">\(\tau &gt; 0\)</span></td>
+<td><span class="math inline">\(D &gt; 0\)</span>, <span class="math inline">\(T^2 - 4D &gt; 0\)</span>, <span class="math inline">\(T &gt; 0\)</span></td>
 <td>Unstable node</td>
 </tr>
 <tr class="even">
-<td><span class="math inline">\(\Delta &gt; 0\)</span>, <span class="math inline">\(\tau^2 - 4\Delta &lt; 0\)</span>, <span class="math inline">\(\tau &lt; 0\)</span></td>
+<td><span class="math inline">\(D &gt; 0\)</span>, <span class="math inline">\(T^2 - 4D &lt; 0\)</span>, <span class="math inline">\(T &lt; 0\)</span></td>
 <td>Stable spiral</td>
 </tr>
 <tr class="odd">
-<td><span class="math inline">\(\Delta &gt; 0\)</span>, <span class="math inline">\(\tau^2 - 4\Delta &lt; 0\)</span>, <span class="math inline">\(\tau &gt; 0\)</span></td>
+<td><span class="math inline">\(D &gt; 0\)</span>, <span class="math inline">\(T^2 - 4D &lt; 0\)</span>, <span class="math inline">\(T &gt; 0\)</span></td>
 <td>Unstable spiral</td>
 </tr>
 <tr class="even">
-<td><span class="math inline">\(\Delta &gt; 0\)</span>, <span class="math inline">\(\tau = 0\)</span></td>
+<td><span class="math inline">\(D &gt; 0\)</span>, <span class="math inline">\(T = 0\)</span></td>
 <td>Center</td>
 </tr>
 </tbody>
@@ -1179,21 +1184,21 @@ Tip
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>tau_arr <span class="op">=</span> np.linspace(<span class="op">-</span><span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">400</span>)</span>
 <span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Parabola tau^2 = 4*Delta</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Parabola T^2 = 4D</span></span>
 <span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>ax.fill_between(tau_arr, tau_arr<span class="op">**</span><span class="dv">2</span><span class="op">/</span><span class="dv">4</span>, <span class="dv">6</span>,</span>
 <span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>                alpha<span class="op">=</span><span class="fl">0.12</span>, color<span class="op">=</span><span class="st">'steelblue'</span>, label<span class="op">=</span><span class="st">'Complex eigenvalues'</span>)</span>
 <span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>ax.fill_between(tau_arr, <span class="dv">0</span>, tau_arr<span class="op">**</span><span class="dv">2</span><span class="op">/</span><span class="dv">4</span>,</span>
 <span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>                alpha<span class="op">=</span><span class="fl">0.10</span>, color<span class="op">=</span><span class="st">'tomato'</span>,    label<span class="op">=</span><span class="st">'Real eigenvalues'</span>)</span>
 <span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>ax.fill_between(tau_arr, <span class="op">-</span><span class="dv">4</span>, <span class="dv">0</span>,</span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>                alpha<span class="op">=</span><span class="fl">0.08</span>, color<span class="op">=</span><span class="st">'gray'</span>,      label<span class="op">=</span><span class="st">'Saddle ($</span><span class="ch">\\</span><span class="st">Delta&lt;0$)'</span>)</span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>ax.plot(tau_arr, tau_arr<span class="op">**</span><span class="dv">2</span><span class="op">/</span><span class="dv">4</span>, <span class="st">'k--'</span>, lw<span class="op">=</span><span class="fl">1.2</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="ch">\t</span><span class="vs">au</span><span class="dv">^</span><span class="vs">2 = 4</span><span class="dv">\D</span><span class="vs">elta</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>                alpha<span class="op">=</span><span class="fl">0.08</span>, color<span class="op">=</span><span class="st">'gray'</span>,      label<span class="op">=</span><span class="st">'Saddle ($D&lt;0$)'</span>)</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>ax.plot(tau_arr, tau_arr<span class="op">**</span><span class="dv">2</span><span class="op">/</span><span class="dv">4</span>, <span class="st">'k--'</span>, lw<span class="op">=</span><span class="fl">1.2</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="vs">T</span><span class="dv">^</span><span class="vs">2 = 4D</span><span class="dv">$</span><span class="vs">'</span>)</span>
 <span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'k'</span>, lw<span class="op">=</span><span class="fl">0.6</span>)</span>
 <span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'k'</span>, lw<span class="op">=</span><span class="fl">0.6</span>)</span>
 <span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> {</span>
 <span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    (<span class="op">-</span><span class="fl">2.5</span>, <span class="fl">4.5</span>): <span class="st">'Stable</span><span class="ch">\n</span><span class="st">spiral'</span>,</span>
 <span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    ( <span class="fl">2.5</span>, <span class="fl">4.5</span>): <span class="st">'Unstable</span><span class="ch">\n</span><span class="st">spiral'</span>,</span>
-<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    ( <span class="fl">0.0</span>, <span class="fl">5.5</span>): <span class="st">'Centers</span><span class="ch">\n</span><span class="st">($</span><span class="ch">\\</span><span class="st">tau=0$)'</span>,</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    ( <span class="fl">0.0</span>, <span class="fl">5.5</span>): <span class="st">'Centers</span><span class="ch">\n</span><span class="st">($T=0$)'</span>,</span>
 <span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    (<span class="op">-</span><span class="fl">2.5</span>, <span class="fl">1.0</span>): <span class="st">'Stable</span><span class="ch">\n</span><span class="st">node'</span>,</span>
 <span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>    ( <span class="fl">2.5</span>, <span class="fl">1.0</span>): <span class="st">'Unstable</span><span class="ch">\n</span><span class="st">node'</span>,</span>
 <span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>    ( <span class="fl">0.0</span>,<span class="op">-</span><span class="fl">2.0</span>): <span class="st">'Saddle'</span>,</span>
@@ -1203,8 +1208,8 @@ Tip
 <span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>            bbox<span class="op">=</span><span class="bu">dict</span>(boxstyle<span class="op">=</span><span class="st">'round,pad=0.3'</span>, fc<span class="op">=</span><span class="st">'white'</span>, alpha<span class="op">=</span><span class="fl">0.7</span>))</span>
 <span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>ax.set_xlim(<span class="op">-</span><span class="dv">4</span>, <span class="dv">4</span>)<span class="op">;</span> ax.set_ylim(<span class="op">-</span><span class="dv">4</span>, <span class="dv">6</span>)</span>
-<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'trace </span><span class="dv">$</span><span class="ch">\t</span><span class="vs">au</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
-<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="vs">r'determinant </span><span class="dv">$\D</span><span class="vs">elta</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'trace </span><span class="dv">$</span><span class="vs">T</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="vs">r'determinant </span><span class="dv">$</span><span class="vs">D</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
 <span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">'Trace–determinant classification of equilibria'</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
 <span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">9</span>, loc<span class="op">=</span><span class="st">'upper left'</span>)</span>
 <span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
@@ -1217,7 +1222,7 @@ Tip
 <img src="systems_summary_files/figure-html/fig-trace-det-output-1.png" width="1034" height="735" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-trace-det-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: The trace–determinant plane classifying equilibria of <span class="math inline">\(\mathbf{x}'=A\mathbf{x}\)</span>. The parabola <span class="math inline">\(\tau^2 = 4\Delta\)</span> separates real (outside) from complex (inside) eigenvalues. The vertical axis <span class="math inline">\(\tau=0\)</span> separates stable (left) from unstable (right).
+Figure&nbsp;4: The trace–determinant plane classifying equilibria of <span class="math inline">\(\mathbf{x}'=A\mathbf{x}\)</span>. The parabola <span class="math inline">\(T^2 = 4D\)</span> separates real (outside) from complex (inside) eigenvalues. The vertical axis <span class="math inline">\(T=0\)</span> separates stable (left) from unstable (right).
 </figcaption>
 </figure>
 </div>
@@ -1262,7 +1267,7 @@ A = [[-2, 0], [0, -3]]  →  Stable node   (eigenvalues: ['-2', '-3'])</code></p
 </section>
 </section>
 <section id="nonhomogeneous-systems" class="level2">
-<h2 class="anchored" data-anchor-id="nonhomogeneous-systems">C.7 — Nonhomogeneous Linear Systems</h2>
+<h2 class="anchored" data-anchor-id="nonhomogeneous-systems">C.7 — Nonhomogeneous Linear Systems (additional topic)</h2>
 <p>The system <span class="math inline">\(\mathbf{x}' = A\mathbf{x} + \mathbf{f}(t)\)</span> with a forcing term <span class="math inline">\(\mathbf{f}(t)\)</span> has general solution (Logan, §4.6) <span class="math display">\[
 \mathbf{x}(t) = \mathbf{x}_h(t) + \mathbf{x}_p(t),
 \]</span> where <span class="math inline">\(\mathbf{x}_h\)</span> solves the homogeneous system and <span class="math inline">\(\mathbf{x}_p\)</span> is any particular solution. The <strong>variation of parameters</strong> formula gives <span class="math display">\[
@@ -1888,7 +1893,7 @@ Figure&nbsp;10: Phase portrait for the competition model in Exercise C.2. The co
 </div>
 </section>
 <section id="ex-lorenz" class="level3">
-<h3 class="anchored" data-anchor-id="ex-lorenz">Exercise C.3 — Numerical Exploration: Chaos in the Lorenz System</h3>
+<h3 class="anchored" data-anchor-id="ex-lorenz">Exercise C.3 — Numerical Exploration: Chaos in the Lorenz System (additional topic)</h3>
 <p>As a capstone, we explore the <strong>Lorenz system</strong> (a famous nonlinear 3D system), which exhibits <strong>sensitive dependence on initial conditions</strong> — the hallmark of chaos. While beyond Logan’s scope, it illustrates the power of <code>solve_ivp</code> for nonlinear systems: <span class="math display">\[
 x' = \sigma(y - x), \quad y' = x(\rho - z) - y, \quad z' = xy - \beta z,
 \]</span> with <span class="math inline">\(\sigma = 10\)</span>, <span class="math inline">\(\rho = 28\)</span>, <span class="math inline">\(\beta = 8/3\)</span>.</p>
@@ -1971,7 +1976,7 @@ Figure&nbsp;11: The Lorenz attractor (<span class="math inline">\(\sigma=10, \rh
 </tr>
 <tr class="odd">
 <td><strong>3. Classify</strong></td>
-<td>Table from <span class="math inline">\(\tau, \Delta\)</span></td>
+<td>Table from <span class="math inline">\(T, D\)</span></td>
 <td>Same table (if hyperbolic)</td>
 </tr>
 <tr class="even">
@@ -1996,8 +2001,8 @@ Figure&nbsp;11: The Lorenz attractor (<span class="math inline">\(\sigma=10, \rh
 <span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>    et  <span class="op">=</span> classify_equilibrium(A_mat)</span>
 <span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>    display(Math((label <span class="op">+</span> <span class="vs">r': '</span> <span class="cf">if</span> label <span class="cf">else</span> <span class="st">''</span>)</span>
 <span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>                 <span class="op">+</span> <span class="vs">r'A='</span> <span class="op">+</span> sym.latex(A_mat)</span>
-<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>                 <span class="op">+</span> <span class="vs">r',</span><span class="ch">\;</span><span class="vs"> </span><span class="ch">\t</span><span class="vs">au='</span> <span class="op">+</span> sym.latex(tr)</span>
-<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>                 <span class="op">+</span> <span class="vs">r',</span><span class="ch">\;</span><span class="vs"> </span><span class="dv">\D</span><span class="vs">elta='</span> <span class="op">+</span> sym.latex(det)</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>                 <span class="op">+</span> <span class="vs">r',</span><span class="ch">\;</span><span class="vs"> T='</span> <span class="op">+</span> sym.latex(tr)</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>                 <span class="op">+</span> <span class="vs">r',</span><span class="ch">\;</span><span class="vs"> D='</span> <span class="op">+</span> sym.latex(det)</span>
 <span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>                 <span class="op">+</span> <span class="vs">r',</span><span class="ch">\;</span><span class="vs"> p</span><span class="kw">(</span><span class="er">\</span><span class="vs">lambda</span><span class="kw">)</span><span class="vs">='</span> <span class="op">+</span> sym.latex(cp)</span>
 <span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>                 <span class="op">+</span> <span class="vs">r',</span><span class="ch">\;</span><span class="vs"> </span><span class="er">\</span><span class="vs">lambda='</span> <span class="op">+</span> sym.latex(evs)</span>
 <span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>                 <span class="op">+</span> <span class="vs">r'</span><span class="ch">\;</span><span class="er">\</span><span class="vs">Rightarrow</span><span class="ch">\;\t</span><span class="vs">ext{'</span> <span class="op">+</span> et <span class="op">+</span> <span class="st">'}'</span>))</span>
@@ -2012,19 +2017,19 @@ Figure&nbsp;11: The Lorenz attractor (<span class="math inline">\(\sigma=10, \rh
 <span id="cb26-23"><a href="#cb26-23" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> M, lbl <span class="kw">in</span> matrices_to_check:</span>
 <span id="cb26-24"><a href="#cb26-24" aria-hidden="true" tabindex="-1"></a>    analyze_system(M, lbl)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div id="summary-demo-1" class="cell-output cell-output-display cell-output-markdown">
-<p><span class="math inline">\(\displaystyle Unstable spiral: A=\left[\begin{matrix}2 &amp; 1\\-1 &amp; 2\end{matrix}\right],\; \tau=4,\; \Delta=5,\; p(\lambda)=\lambda^{2} - 4 \lambda + 5,\; \lambda=\left[ 2 - i, \  2 + i\right]\;\Rightarrow\;\text{Unstable spiral}\)</span></p>
+<p><span class="math inline">\(\displaystyle Unstable spiral: A=\left[\begin{matrix}2 &amp; 1\\-1 &amp; 2\end{matrix}\right],\; T=4,\; D=5,\; p(\lambda)=\lambda^{2} - 4 \lambda + 5,\; \lambda=\left[ 2 - i, \  2 + i\right]\;\Rightarrow\;\text{Unstable spiral}\)</span></p>
 </div>
 <div id="summary-demo-2" class="cell-output cell-output-display cell-output-markdown">
-<p><span class="math inline">\(\displaystyle Stable spiral: A=\left[\begin{matrix}-2 &amp; -1\\1 &amp; -2\end{matrix}\right],\; \tau=-4,\; \Delta=5,\; p(\lambda)=\lambda^{2} + 4 \lambda + 5,\; \lambda=\left[ -2 - i, \  -2 + i\right]\;\Rightarrow\;\text{Stable spiral}\)</span></p>
+<p><span class="math inline">\(\displaystyle Stable spiral: A=\left[\begin{matrix}-2 &amp; -1\\1 &amp; -2\end{matrix}\right],\; T=-4,\; D=5,\; p(\lambda)=\lambda^{2} + 4 \lambda + 5,\; \lambda=\left[ -2 - i, \  -2 + i\right]\;\Rightarrow\;\text{Stable spiral}\)</span></p>
 </div>
 <div id="summary-demo-3" class="cell-output cell-output-display cell-output-markdown">
-<p><span class="math inline">\(\displaystyle Center: A=\left[\begin{matrix}0 &amp; -3\\3 &amp; 0\end{matrix}\right],\; \tau=0,\; \Delta=9,\; p(\lambda)=\lambda^{2} + 9,\; \lambda=\left[ - 3 i, \  3 i\right]\;\Rightarrow\;\text{Center}\)</span></p>
+<p><span class="math inline">\(\displaystyle Center: A=\left[\begin{matrix}0 &amp; -3\\3 &amp; 0\end{matrix}\right],\; T=0,\; D=9,\; p(\lambda)=\lambda^{2} + 9,\; \lambda=\left[ - 3 i, \  3 i\right]\;\Rightarrow\;\text{Center}\)</span></p>
 </div>
 <div id="summary-demo-4" class="cell-output cell-output-display cell-output-markdown">
-<p><span class="math inline">\(\displaystyle Saddle: A=\left[\begin{matrix}1 &amp; 0\\0 &amp; -1\end{matrix}\right],\; \tau=0,\; \Delta=-1,\; p(\lambda)=\left(\lambda - 1\right) \left(\lambda + 1\right),\; \lambda=\left[ 1, \  -1\right]\;\Rightarrow\;\text{Saddle}\)</span></p>
+<p><span class="math inline">\(\displaystyle Saddle: A=\left[\begin{matrix}1 &amp; 0\\0 &amp; -1\end{matrix}\right],\; T=0,\; D=-1,\; p(\lambda)=\left(\lambda - 1\right) \left(\lambda + 1\right),\; \lambda=\left[ 1, \  -1\right]\;\Rightarrow\;\text{Saddle}\)</span></p>
 </div>
 <div id="summary-demo-5" class="cell-output cell-output-display cell-output-markdown">
-<p><span class="math inline">\(\displaystyle Stable node: A=\left[\begin{matrix}-2 &amp; 0\\0 &amp; -5\end{matrix}\right],\; \tau=-7,\; \Delta=10,\; p(\lambda)=\left(\lambda + 2\right) \left(\lambda + 5\right),\; \lambda=\left[ -2, \  -5\right]\;\Rightarrow\;\text{Stable node}\)</span></p>
+<p><span class="math inline">\(\displaystyle Stable node: A=\left[\begin{matrix}-2 &amp; 0\\0 &amp; -5\end{matrix}\right],\; T=-7,\; D=10,\; p(\lambda)=\left(\lambda + 2\right) \left(\lambda + 5\right),\; \lambda=\left[ -2, \  -5\right]\;\Rightarrow\;\text{Stable node}\)</span></p>
 </div>
 </div>
 <hr>

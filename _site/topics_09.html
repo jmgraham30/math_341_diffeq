@@ -420,6 +420,10 @@ window.Quarto = {
  <span class="dropdown-text">Computing Labs</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="./de_model_project.html">
+ <span class="dropdown-text">DE Model Project</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="./py_tutorial.html">
  <span class="dropdown-text">Python Reference</span></a>
   </li>  
@@ -635,7 +639,7 @@ window.Quarto = {
 </header>
 
 
-<div id="bc59956d" class="cell" data-execution_count="1">
+<div id="2aad4b71" class="cell setup-cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -648,6 +652,19 @@ window.Quarto = {
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>mpl.rcParams[<span class="st">'axes.spines.top'</span>] <span class="op">=</span> <span class="va">False</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>mpl.rcParams[<span class="st">'axes.spines.right'</span>] <span class="op">=</span> <span class="va">False</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This page is an <strong>additional topic</strong>: it is <strong>not on the exams</strong> in Spring 2027. It is here for interest, for project ideas, or to go deeper than the notes. Everything the exams cover is in the <a href="./notes.html">Notes</a>.</p>
+</div>
 </div>
 <p>Among all second-order linear ODEs, <strong>Bessel’s equation</strong> is perhaps the one whose solutions appear most frequently in the physical world. Vibrations of a circular drumhead, heat flow in a cylinder, diffraction of light through a circular opening, the propagation of electromagnetic waves in a coaxial cable — all of these lead, after an appropriate change of variables, to Bessel’s equation. The solutions, called <strong>Bessel functions</strong>, are as fundamental to mathematical physics as the trigonometric functions are to the theory of constant-coefficient ODEs.</p>
 <p>This section develops Bessel’s equation as a natural application of the <strong>Frobenius method</strong> (power series solutions at a regular singular point), derives the Bessel functions of the first and second kind, studies their most important properties, and demonstrates how to work with them in SymPy and SciPy.</p>
@@ -845,7 +862,7 @@ J_\nu(x) = \sum_{k=0}^{\infty} \frac{(-1)^k}{k!\,\Gamma(\nu+k+1)}
 <section id="computing-j_nu-with-sympy" class="level3">
 <h3 class="anchored" data-anchor-id="computing-j_nu-with-sympy">Computing <span class="math inline">\(J_\nu\)</span> with SymPy</h3>
 <p>SymPy provides Bessel functions via <code>sym.besselj(nu, x)</code>. We can verify the series definition, compute values, and differentiate symbolically.</p>
-<div id="4f15ce70" class="cell" data-execution_count="2">
+<div id="f86ab291" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> sym.Symbol(<span class="st">'x'</span>, positive<span class="op">=</span><span class="va">True</span>)</span>
@@ -882,7 +899,7 @@ Power series for J_0(x) about x = 0 (first 5 terms):</code></pre>
 <p><span class="math inline">\(\displaystyle J_0(x) = 1 - \frac{x^{2}}{4} + \frac{x^{4}}{64} - \frac{x^{6}}{2304} + \frac{x^{8}}{147456} + O\left(x^{10}\right)\)</span></p>
 </div>
 </div>
-<div id="bb263145" class="cell" data-execution_count="3">
+<div id="45858789" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ---- Verify the ODE: x^2 y'' + x y' + (x^2 - nu^2) y = 0 ----</span></span>
@@ -956,7 +973,7 @@ y(x) = c_1 J_\nu(x) + c_2 Y_\nu(x).
 \]</span> Both <span class="math inline">\(J_\nu\)</span> and <span class="math inline">\(Y_\nu\)</span> are oscillatory and decay like <span class="math inline">\(x^{-1/2}\)</span> for large <span class="math inline">\(x\)</span>. <span class="math inline">\(J_\nu(0)\)</span> is finite; <span class="math inline">\(Y_\nu(x) \to -\infty\)</span> as <span class="math inline">\(x \to 0^+\)</span>.</p>
 </div>
 </div>
-<div id="cb53acaf" class="cell" data-execution_count="4">
+<div id="4a9df894" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>Y0_sym <span class="op">=</span> sym.bessely(<span class="dv">0</span>, x)</span>
@@ -1134,7 +1151,7 @@ J_{\nu-1}(x) - J_{\nu+1}(x) = 2J_\nu'(x).
 \]</span></p>
 <p>The same recurrences hold with <span class="math inline">\(J_\nu\)</span> replaced by <span class="math inline">\(Y_\nu\)</span>.</p>
 <p>Let us verify (R1) and (R2) symbolically with SymPy:</p>
-<div id="83eb66e2" class="cell" data-execution_count="7">
+<div id="c601c2e0" class="cell" data-execution_count="7">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> sym.Symbol(<span class="st">'x'</span>, positive<span class="op">=</span><span class="va">True</span>)</span>
@@ -1194,7 +1211,7 @@ nu = 3/2:</code></pre>
 J_\nu(j_{\nu,m}) = 0, \qquad 0 &lt; j_{\nu,1} &lt; j_{\nu,2} &lt; \cdots \to \infty.
 \]</span></p>
 <p>SciPy computes these via <code>scipy.special.jn_zeros(n, k)</code>, which returns the first <span class="math inline">\(k\)</span> positive zeros of <span class="math inline">\(J_n\)</span>.</p>
-<div id="c6aa512a" class="cell" data-execution_count="8">
+<div id="ef62f623" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"First five positive zeros of J_nu:</span><span class="ch">\n</span><span class="st">"</span>)</span>
@@ -1327,7 +1344,7 @@ Figure&nbsp;4: Left: <span class="math inline">\(J_0(x)\)</span> (blue) and its 
 </div>
 </div>
 <p>The weight function <span class="math inline">\(x\)</span> (rather than <span class="math inline">\(1\)</span>) reflects the geometry of polar coordinates — integration in polar coordinates carries a factor of <span class="math inline">\(r\)</span>. This orthogonality underlies the <strong>Fourier–Bessel series</strong>, the cylindrical analog of a Fourier sine series.</p>
-<div id="1d00b31e" class="cell" data-execution_count="11">
+<div id="c2c22e1f" class="cell" data-execution_count="11">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Numerical verification of orthogonality for J_0</span></span>
@@ -1454,7 +1471,7 @@ Figure&nbsp;5: Radial profiles (left) and two-dimensional mode shapes (right) of
 <section id="symbolic-differentiation-and-the-derivative-formula" class="level2">
 <h2 class="anchored" data-anchor-id="symbolic-differentiation-and-the-derivative-formula">Symbolic Differentiation and the Derivative Formula</h2>
 <p>We conclude with a SymPy demonstration of the derivative formula <span class="math inline">\(\frac{d}{dx}[x^{-\nu}J_\nu(x)] = -x^{-\nu}J_{\nu+1}(x)\)</span>, which encodes an elegant downward-shift property.</p>
-<div id="5bf082f4" class="cell" data-execution_count="13">
+<div id="4835076d" class="cell" data-execution_count="13">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> sym.Symbol(<span class="st">'x'</span>, positive<span class="op">=</span><span class="va">True</span>)</span>
@@ -1626,7 +1643,7 @@ Figure&nbsp;5: Radial profiles (left) and two-dimensional mode shapes (right) of
 
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1635,9 +1652,9 @@ Figure&nbsp;5: Radial profiles (left) and two-dimensional mode shapes (right) of
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="5f86963a" class="cell" data-execution_count="14">
+<div id="f0df8e8e" class="cell" data-execution_count="14">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
