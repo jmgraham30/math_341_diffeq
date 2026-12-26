@@ -55,11 +55,11 @@ numbers are left out). Paraphrased; no student is identifiable. 23 responses.
 | Theme (how often) | Spring response | Status |
 |---|---|---|
 | Exams too long for 50 minutes (about 6 comments; the main complaint) | Four exams, each about 40 minutes by the timing rule (all four pass exam_tags); one suggestion: problems that combine concepts | Covered (R05) |
-| Board work not posted; "the most crucial parts of the lecture" (one comment, says others agreed) | Exam-style examples are solved live at the board in Spring, so this matters more: post board notes after class | Syllabus line (see below) |
+| Board work not posted; "the most crucial parts of the lecture" (one comment, says others agreed) | Exam-style examples are solved live at the board in Spring, so this matters more. Decision (2026-12-26): board work is not posted; the syllabus says the slides are posted, so take notes on the board work | Syllabus updated |
 | Practice problems, study guides, problem-type list before exams, formula sheets (praised repeatedly) | Spring per-exam practice is much smaller than Fall (study guides 10-12 problems + review pages 15-26, vs. 77-109 items per Fall study guide) | R05.8 moved up to Feb 5; problem-type box added to the four study guides |
 | Class example simple, assigned problem needs a technique not shown (one comment); "more concrete examples" | Key Examples A/B (R14); when writing HW and key examples, check that every technique a problem needs appears in a worked example first | Check during R14.3-R14.6, D02 |
-| Office hours clash with engineering core classes (one comment; engineering majors are a large share) | Same slots in Spring (Tue 10-11, 1-2; Wed 10-11) | Syllabus line (see below) |
-| Slides cluttered; unclear what to write (one comment) | Slides rebuilt in Spring; say that slides are posted, so take notes on the board work | Density check when finalizing slides; syllabus line |
+| Office hours clash with engineering core classes (one comment; engineering majors are a large share) | Same slots in Spring (Tue 10-11, 1-2; Wed 10-11). Decision (2026-12-26): stress appointments in person; syllabus, Quick Reference and At a Glance say to email for a time if the slots conflict with classes | Syllabus updated |
+| Slides cluttered; unclear what to write (one comment) | Slides rebuilt in Spring; the syllabus now says slides are posted, so take notes on the board work | Density check when finalizing slides; syllabus updated |
 | Lectures long or overwhelming; learned from YouTube (one comment) | Videos page (R15) | Covered |
 | Homework long; stressful when due the week of an exam (two comments) | Mostly avoided: no set the Friday after Exams 1 and 3; HW5 is light. Remaining: Fri Mar 19 (HW5 + project proposal, 3 days after Exam 2) and Wed May 5 (HW10, 2 days before Exam 4) | Deliberate; revisit if needed |
 | Textbook terse, typos (two comments) | Homework written out in full; notes carry the course | Covered (Q30) |
