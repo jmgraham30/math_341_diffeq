@@ -30,8 +30,47 @@ Written 2026-12-19 from the instructor's answers and the Fall gradebook export. 
 - The final tracks Exams 2 and 3 (correlation 0.77, 0.72) more than Exam 1 (0.42).
 - No per-problem scores exist in the export, so item analysis (which problems and skills were missed) needs a tally from the graded papers (F07).
 
+## Course evaluations (added 2026-12-26, F07)
+
+From the anonymous online evaluations: MATH 341 numbers and comments only (the summary report also covers MATH 107; those
+numbers are left out). Paraphrased; no student is identifiable. 23 responses.
+
+| Item (1-5) | 5 | 4 | 3 | 1-2 |
+|---|---|---|---|---|
+| Overall, excellent teacher | 17 | 3 | 3 | 0 |
+| Overall, excellent course | 14 | 6 | 3 | 0 |
+| Enthusiastic | 18 | 3 | 2 | 0 |
+| Welcome to seek help | 19 | 3 | 1 | 0 |
+| Fair, appropriate evaluation | 16 | 5 | 2 | 0 |
+| Clear, well-organized materials | 15 | 5 | 3 | 0 |
+| Provided context | 17 | 5 | 1 | 0 |
+| Encouraged participation (1 NR) | 11 | 9 | 2 | 0 |
+| Appropriate readings/text (5 NR) | 9 | 8 | 1 | 0 |
+
+- Hours per week outside class: 2-3: 8; 4-5: 7; 6-7: 6; 8+: 2. Expected grade: mean 3.30 (SD 0.63).
+- Initial interest ("wanted this course regardless of instructor"): mostly 3-5 (5 at 3, 5 at 4, 10 at 5).
+
+### What students said, and what Spring does about it
+
+| Theme (how often) | Spring response | Status |
+|---|---|---|
+| Exams too long for 50 minutes (about 6 comments; the main complaint) | Four exams, each about 40 minutes by the timing rule (all four pass exam_tags); one suggestion: problems that combine concepts | Covered (R05) |
+| Board work not posted; "the most crucial parts of the lecture" (one comment, says others agreed) | Exam-style examples are solved live at the board in Spring, so this matters more: post board notes after class | Syllabus line (see below) |
+| Practice problems, study guides, problem-type list before exams, formula sheets (praised repeatedly) | Spring per-exam practice is much smaller than Fall (study guides 10-12 problems + review pages 15-26, vs. 77-109 items per Fall study guide) | R05.8 moved up to Feb 5; problem-type box added to the four study guides |
+| Class example simple, assigned problem needs a technique not shown (one comment); "more concrete examples" | Key Examples A/B (R14); when writing HW and key examples, check that every technique a problem needs appears in a worked example first | Check during R14.3-R14.6, D02 |
+| Office hours clash with engineering core classes (one comment; engineering majors are a large share) | Same slots in Spring (Tue 10-11, 1-2; Wed 10-11) | Syllabus line (see below) |
+| Slides cluttered; unclear what to write (one comment) | Slides rebuilt in Spring; say that slides are posted, so take notes on the board work | Density check when finalizing slides; syllabus line |
+| Lectures long or overwhelming; learned from YouTube (one comment) | Videos page (R15) | Covered |
+| Homework long; stressful when due the week of an exam (two comments) | Mostly avoided: no set the Friday after Exams 1 and 3; HW5 is light. Remaining: Fri Mar 19 (HW5 + project proposal, 3 days after Exam 2) and Wed May 5 (HW10, 2 days before Exam 4) | Deliberate; revisit if needed |
+| Textbook terse, typos (two comments) | Homework written out in full; notes carry the course | Covered (Q30) |
+| Wanted one more exam | Four exams | Covered |
+| Tuesday/Thursday schedule for longer exams | Not possible (schedule fixed) | n/a |
+| Participation: lowest top-box share (11 of 22); the question cards were praised | A&P extra credit (R11); keep the question cards (not yet written anywhere in the plan) | Keep cards |
+| Exam corrections ("allowed for amendment of mistakes") praised | Spring drops corrections (Q5); explain why (four exams; weakest exam counts least) | Explain on day 1 |
+| Keep: organization, materials, context, project, real applications, homework jokes, study guides | All kept | Covered |
+
 ## Still pending
 
-- Evaluations and item analysis (F07).
+- Item analysis, HW/lab data, downstream-course feedback and the AI-tools policy (F07); evaluations done 2026-12-26.
 - Q24: completion vs correctness grading of homework; lab scoring.
 - Q17: exam-style example label details (not blocking).

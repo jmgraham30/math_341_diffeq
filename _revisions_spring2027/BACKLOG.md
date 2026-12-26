@@ -28,6 +28,14 @@ Prompts worth answering for each unit:
 | 2026-12-19 | Exam scores (aggregate, n = 25) | See RETRO_FALL2026.md. Exam 1 was the lowest exam for 13 of 25 students; Exam 2 scores include points added back through corrections, so they overstate first-attempt performance; no per-problem scores, so item analysis must come from the graded papers (F07) | R05, F07 |
 | 2026-12-19 | Homework | Keep the 'For your amusement' jokes and the history-of-applications essays; revise the essays to reduce repetition and to highlight additional applications or extensions | D02, Q24 |
 | 2026-12-21 | Pacing (all units) | Fall 2026 ended with about 6 extra days after all notes plus a couple of extra topics (compared with Fall 2016), suggesting some topics went too fast. Four exams use about 2 of those days (about 4 left). Target: about 2 extra days, with the reallocated time going to (a) more thorough numerics for first-order scalar IVPs, (b) more worked problems on Laplace transforms and (c) more on linear algebra, especially eigenvalues and eigenvectors | D01, R07, R06, R08, R12 |
+| 2026-12-26 | Evaluations (all) | Fall evaluations: exams too long is the main complaint (about 6 comments); already addressed by four 40-minute exams. Details and the full theme table in RETRO_FALL2026.md | R05 |
+| 2026-12-26 | Lectures | Students want the board work posted after class (called the most crucial part of lecture). More important in Spring, where exam-style examples are solved live at the board | Syllabus, R12 |
+| 2026-12-26 | Practice volume | Practice problems, study guides and the problem-type list before exams were praised repeatedly; Spring per-exam practice is far smaller than Fall's. R05.8 moved from Apr 30 to Feb 5; problem-type box added to the study guides | R05.8, R05 |
+| 2026-12-26 | Office hours | Engineering majors (a large share of the class) could not make the office-hour slots because of core classes | Syllabus, R01 |
+| 2026-12-26 | Examples vs. homework | A class example was simple but the assigned problem needed a technique not shown; check that each HW technique appears in a worked example first | R14, D02 |
+| 2026-12-26 | Slides | One student found the slides cluttered and was unsure what to write; check slide density, and say that slides are posted | R07, R08 |
+| 2026-12-26 | Participation | Lowest top-box share on the evaluations; the question cards handed out in class were praised: keep them | R11 |
+| 2026-12-26 | Corrections | Fall's Exam 2 corrections were praised; Spring has none (Q5): explain the reason on day 1 | Q5, R01 |
 | 2026-12-21 | Laplace audit | R06.1 findings in AUDIT_LAPLACE.md | R06.2 |
 | 2026-12-21 | Convolution (Fall Notes 8) | Took about 1.5 class days in Fall; that time is available for Laplace worked problems once convolution becomes an additional topic | D01, R06.2 |
 
