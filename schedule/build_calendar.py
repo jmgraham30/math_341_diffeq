@@ -198,6 +198,10 @@ def links_for(r):
                 out.append((lab, f"notes_{k}.html"))
             if os.path.exists(os.path.join(ROOT, f"notes_{k}_slides.qmd")):
                 out.append(("Slides", f"notes_{k}_slides.html"))
+        # extra links for the day, e.g. a practice set or handout (R16.13): extra: [{text: ..., href: ...}]
+        for x in it.get("extra", []) or []:
+            if os.path.exists(os.path.join(ROOT, x["href"])):
+                out.append((x["text"], x["href"]))
         # worked-examples page for the day's notes (R16.8); listed once per day
         for k in notes_keys(it):
             ex_page = EXAMPLES.get(k)
