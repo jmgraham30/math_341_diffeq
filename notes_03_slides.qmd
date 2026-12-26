@@ -400,19 +400,19 @@ plt.tight_layout(); plt.show()
 
 ## What Is a Bifurcation?
 
-In applications the ODE contains a **parameter** $r$:
-$$x' = f(x;\,r)$$
+In applications the ODE contains a **parameter** $h$:
+$$x' = f(x;\,h)$$
 
-As $r$ varies, the equilibria may appear, disappear, or change stability.
+As $h$ varies, the equilibria may appear, disappear, or change stability.
 
 ::: {.callout-important}
 ## Definition
-A value $r=r_c$ is a **bifurcation point** if the number or stability of equilibria changes as $r$ passes through $r_c$.
+A value $h=h_c$ is a **bifurcation point** if the number or stability of equilibria changes as $h$ passes through $h_c$.
 :::
 
 . . .
 
-**Bifurcation diagram:** plot $x^*$ vs. $r$
+**Bifurcation diagram:** plot $x^*$ vs. $h$
 
 - **Solid curve** = stable equilibria
 - **Dashed curve** = unstable equilibria
@@ -425,10 +425,10 @@ Three classical bifurcations: **saddle-node**, **transcritical**, **pitchfork**.
 
 ## Sketching a bifurcation diagram
 
-1. Solve $f(x; r) = 0$ for $x^*(r)$; plot in the $r$–$x$ plane.
-2. Stability of each branch: sign of $\partial f/\partial x$, or phase lines at a few $r$.
+1. Solve $f(x; h) = 0$ for $x^*(h)$; plot in the $h$–$x$ plane.
+2. Stability of each branch: sign of $\partial f/\partial x$, or phase lines at a few $h$.
 3. Stable solid, unstable dashed.
-4. Mark $r_c$; say what changes for the system.
+4. Mark $h_c$; say what changes for the system.
 
 ::: {.callout-note}
 Spring 2027: taught after Exam 1, assessed on Exam 2 (S2.1).
@@ -436,23 +436,23 @@ Spring 2027: taught after Exam 1, assessed on Exam 2 (S2.1).
 
 # Saddle-Node Bifurcation {background-color="#1a5276"}
 
-## Saddle-Node: $x'=r-x^2$
+## Saddle-Node: $x'=h-x^2$
 
-**Equilibria:** $x^*=\pm\sqrt{r}$ (exist only for $r\geq 0$).
+**Equilibria:** $x^*=\pm\sqrt{h}$ (exist only for $h\geq 0$).
 
 **Linearization:** $f'(x)=-2x$
 
-| $r$ | Equilibria | Stability |
+| $h$ | Equilibria | Stability |
 |:---:|:---:|---|
-| $r<0$ | None | — |
-| $r=0$ | $x^*=0$ | Semi-stable (bifurcation point) |
-| $r>0$ | $x^*=+\sqrt{r}$ | **Stable** |
-| $r>0$ | $x^*=-\sqrt{r}$ | Unstable |
+| $h<0$ | None | — |
+| $h=0$ | $x^*=0$ | Semi-stable (bifurcation point) |
+| $h>0$ | $x^*=+\sqrt{h}$ | **Stable** |
+| $h>0$ | $x^*=-\sqrt{h}$ | Unstable |
 
 . . .
 
 ::: {.callout-tip}
-A stable and unstable equilibrium **collide and annihilate** as $r$ decreases through zero. This is the most generic way equilibria are created or destroyed.
+A stable and unstable equilibrium **collide and annihilate** as $h$ decreases through zero. This is the most generic way equilibria are created or destroyed.
 :::
 
 
@@ -464,43 +464,43 @@ A stable and unstable equilibrium **collide and annihilate** as $r$ decreases th
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
 x_arr = np.linspace(-2.2, 2.2, 400)
-for r_val, color, lbl in zip([-0.5, 0, 1.0], ['crimson','darkorange','steelblue'], ['$r=-0.5$','$r=0$','$r=1$']):
+for r_val, color, lbl in zip([-0.5, 0, 1.0], ['crimson','darkorange','steelblue'], ['$h=-0.5$','$h=0$','$h=1$']):
     axes[0].plot(x_arr, r_val - x_arr**2, lw=2, label=lbl)
 axes[0].axhline(0, color='k', lw=0.8)
-axes[0].set_xlabel('$x$'); axes[0].set_ylabel('$f(x)=r-x^2$')
-axes[0].set_title('$f(x)$ for three values of $r$'); axes[0].legend(fontsize=9); axes[0].set_ylim(-2,2)
+axes[0].set_xlabel('$x$'); axes[0].set_ylabel('$f(x)=h-x^2$')
+axes[0].set_title('$f(x)$ for three values of $h$'); axes[0].legend(fontsize=9); axes[0].set_ylim(-2,2)
 
 r_bif = np.linspace(-0.05, 2.5, 400); r_pos = r_bif[r_bif>=0]
 axes[1].plot(r_pos,  np.sqrt(r_pos), color='steelblue', linestyle='-', lw=2.5, label='Stable')
 axes[1].plot(r_pos, -np.sqrt(r_pos), color='crimson',   lw=2.5, ls='--', label='Unstable')
-axes[1].plot(0, 0, 'ko', markersize=8, zorder=5, label='Bifurcation $r=0$')
+axes[1].plot(0, 0, 'ko', markersize=8, zorder=5, label='Bifurcation $h=0$')
 axes[1].axvline(0, color='k', lw=0.5, ls=':'); axes[1].axhline(0, color='k', lw=0.5)
-axes[1].set_xlabel('$r$'); axes[1].set_ylabel('$x^*$')
+axes[1].set_xlabel('$h$'); axes[1].set_ylabel('$x^*$')
 axes[1].set_title('Bifurcation diagram'); axes[1].legend(fontsize=8)
-plt.suptitle("Saddle-Node: $x'=r-x^2$", fontsize=11); plt.tight_layout(); plt.show()
+plt.suptitle("Saddle-Node: $x'=h-x^2$", fontsize=11); plt.tight_layout(); plt.show()
 ```
 
 
 # Transcritical Bifurcation {background-color="#1a5276"}
 
-## Transcritical: $x'=rx-x^2$
+## Transcritical: $x'=hx-x^2$
 
-**Equilibria:** $x^*=0$ and $x^*=r$ exist **for all $r$**.
+**Equilibria:** $x^*=0$ and $x^*=h$ exist **for all $h$**.
 
-**Linearization:** $f'(x)=r-2x$, so $f'(0)=r$ and $f'(r)=-r$.
+**Linearization:** $f'(x)=h-2x$, so $f'(0)=h$ and $f'(h)=-h$.
 
-| $r$ | $x^*=0$ | $x^*=r$ |
+| $h$ | $x^*=0$ | $x^*=h$ |
 |:---:|:---:|:---:|
-| $r<0$ | Stable | Unstable |
-| $r=0$ | Non-hyperbolic | (same point) |
-| $r>0$ | **Unstable** | **Stable** |
+| $h<0$ | Stable | Unstable |
+| $h=0$ | Non-hyperbolic | (same point) |
+| $h>0$ | **Unstable** | **Stable** |
 
 . . .
 
-The two equilibria **exchange stability** at $r=0$.
+The two equilibria **exchange stability** at $h=0$.
 
 ::: {.callout-tip}
-Arises in population models where $x=0$ is always an equilibrium: the zero-population state loses stability when $r$ exceeds a threshold, and a non-trivial population $x^*=r$ becomes the attractor.
+Arises in population models where $x=0$ is always an equilibrium: the zero-population state loses stability when $h$ exceeds a threshold, and a non-trivial population $x^*=h$ becomes the attractor.
 :::
 
 
@@ -513,69 +513,69 @@ Arises in population models where $x=0$ is always an equilibrium: the zero-popul
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
 x_arr = np.linspace(-1.5, 3.0, 400)
 for r_val, color, lbl in zip([-0.8, 0.0, 1.2], ['crimson','darkorange','steelblue'],
-                               ['$r=-0.8$','$r=0$','$r=1.2$']):
+                               ['$h=-0.8$','$h=0$','$h=1.2$']):
     axes[0].plot(x_arr, r_val*x_arr - x_arr**2, lw=2, label=lbl)
 axes[0].axhline(0, color='k', lw=0.8)
-axes[0].set_xlabel('$x$'); axes[0].set_ylabel('$f(x)=rx-x^2$')
-axes[0].set_title('$f(x)$ for several $r$'); axes[0].legend(fontsize=9); axes[0].set_ylim(-2,1)
+axes[0].set_xlabel('$x$'); axes[0].set_ylabel('$f(x)=hx-x^2$')
+axes[0].set_title('$f(x)$ for several $h$'); axes[0].legend(fontsize=9); axes[0].set_ylim(-2,1)
 
 r_bif = np.linspace(-1.5, 2.5, 400)
 axes[1].plot(r_bif[r_bif<=0], np.zeros(np.sum(r_bif<=0)), color='steelblue', linestyle='-', lw=2.5, label='$x^*=0$ stable')
 axes[1].plot(r_bif[r_bif>=0], np.zeros(np.sum(r_bif>=0)), color='steelblue', lw=2.5, ls='--', label='$x^*=0$ unstable')
-axes[1].plot(r_bif[r_bif<=0], r_bif[r_bif<=0], color='crimson', lw=2.5, ls='--', label='$x^*=r$ unstable')
-axes[1].plot(r_bif[r_bif>=0], r_bif[r_bif>=0], color='crimson', linestyle='-', lw=2.5, label='$x^*=r$ stable')
-axes[1].plot(0, 0, 'ko', markersize=8, zorder=5, label='Bifurcation $r=0$')
+axes[1].plot(r_bif[r_bif<=0], r_bif[r_bif<=0], color='crimson', lw=2.5, ls='--', label='$x^*=h$ unstable')
+axes[1].plot(r_bif[r_bif>=0], r_bif[r_bif>=0], color='crimson', linestyle='-', lw=2.5, label='$x^*=h$ stable')
+axes[1].plot(0, 0, 'ko', markersize=8, zorder=5, label='Bifurcation $h=0$')
 axes[1].axvline(0, color='k', lw=0.5, ls=':'); axes[1].axhline(0, color='k', lw=0.5)
-axes[1].set_xlabel('$r$'); axes[1].set_ylabel('$x^*$')
+axes[1].set_xlabel('$h$'); axes[1].set_ylabel('$x^*$')
 axes[1].set_title('Bifurcation diagram'); axes[1].legend(fontsize=7, ncol=2)
-plt.suptitle(r"Transcritical: $x'=rx-x^2$", fontsize=11); plt.tight_layout(); plt.show()
+plt.suptitle(r"Transcritical: $x'=hx-x^2$", fontsize=11); plt.tight_layout(); plt.show()
 ```
 
 
 # Pitchfork Bifurcation {background-color="#1a5276"}
 
-## Pitchfork: $x'=rx-x^3$ (Supercritical)
+## Pitchfork: $x'=hx-x^3$ (Supercritical)
 
-Arises in **symmetric** systems where $f(-x;r)=-f(x;r)$.
+Arises in **symmetric** systems where $f(-x;h)=-f(x;h)$.
 
-**Equilibria:** $x^*=0$ always; $x^*=\pm\sqrt{r}$ when $r>0$.
+**Equilibria:** $x^*=0$ always; $x^*=\pm\sqrt{h}$ when $h>0$.
 
-**Linearization:** $f'(x)=r-3x^2$
+**Linearization:** $f'(x)=h-3x^2$
 
-| $r\leq 0$ | $x^*=0$ stable | No other equilibria |
+| $h\leq 0$ | $x^*=0$ stable | No other equilibria |
 |:---:|:---:|:---:|
-| $r>0$ | $x^*=0$ **unstable** | $x^*=\pm\sqrt{r}$ **stable** |
+| $h>0$ | $x^*=0$ **unstable** | $x^*=\pm\sqrt{h}$ **stable** |
 
 . . .
 
-As $r$ increases through zero, the origin **loses stability** and **two new symmetric stable equilibria** are born — the bifurcation diagram has the shape of a pitchfork.
+As $h$ increases through zero, the origin **loses stability** and **two new symmetric stable equilibria** are born — the bifurcation diagram has the shape of a pitchfork.
 
 ::: {.callout-tip}
 ## Supercritical vs. Subcritical
-- **Supercritical** $x'=rx-x^3$: smooth "soft" transition — new stable states appear gradually.
-- **Subcritical** $x'=rx+x^3$: "hard" dangerous transition — the unstable pair merges into the origin, which becomes unstable.
+- **Supercritical** $x'=hx-x^3$: smooth "soft" transition — new stable states appear gradually.
+- **Subcritical** $x'=hx+x^3$: "hard" dangerous transition — the unstable pair merges into the origin, which becomes unstable.
 :::
 
 
-## Pitchfork: Subcritical $x'=rx+x^3$
+## Pitchfork: Subcritical $x'=hx+x^3$
 
 The **subcritical** normal form reverses the cubic sign.
 
-**Equilibria:** $x^*=0$ always; $x^*=\pm\sqrt{-r}$ when $r<0$.
+**Equilibria:** $x^*=0$ always; $x^*=\pm\sqrt{-h}$ when $h<0$.
 
-**Linearization:** $f'(x)=r+3x^2$
+**Linearization:** $f'(x)=h+3x^2$
 
-| $r$ | $x^*=0$ | $x^*=\pm\sqrt{-r}$ |
+| $h$ | $x^*=0$ | $x^*=\pm\sqrt{-h}$ |
 |:---:|:---:|:---:|
-| $r<0$ | **Stable** | Unstable (exist for $r<0$) |
-| $r=0$ | Non-hyperbolic | Disappear |
-| $r>0$ | **Unstable** | None |
+| $h<0$ | **Stable** | Unstable (exist for $h<0$) |
+| $h=0$ | Non-hyperbolic | Disappear |
+| $h>0$ | **Unstable** | None |
 
 . . .
 
 ::: {.callout-important}
 ## Why "Hard" or "Dangerous"?
-For $r$ slightly below 0 there are **three equilibria**: one stable ($x^*=0$) flanked by two unstable ones ($\pm\sqrt{-r}$).  As $r$ increases through 0, the two unstable equilibria **collide with the origin and destroy it** — the only remaining behavior is divergence.
+For $h$ slightly below 0 there are **three equilibria**: one stable ($x^*=0$) flanked by two unstable ones ($\pm\sqrt{-h}$).  As $h$ increases through 0, the two unstable equilibria **collide with the origin and destroy it** — the only remaining behavior is divergence.
 
 There is **no gradual escape**: the system jumps catastrophically.  This is why the subcritical pitchfork appears in engineering contexts such as buckling, where a structure that seems stable can suddenly fail without warning.
 :::
@@ -591,27 +591,27 @@ fig, axes = plt.subplots(1, 2, figsize=(10, 3.4))
 r_neg = np.linspace(-2.0, 0.0, 300)
 r_all = np.linspace(-2.0, 1.5, 400)
 
-# x*=0: stable for r<0 (solid), unstable for r>0 (dashed)
+# x*=0: stable for h<0 (solid), unstable for h>0 (dashed)
 axes[0].plot(r_all[r_all <= 0], np.zeros(np.sum(r_all <= 0)),
              color='steelblue', lw=2.5, label='$x^*=0$ stable')
 axes[0].plot(r_all[r_all >= 0], np.zeros(np.sum(r_all >= 0)),
              color='steelblue', lw=2.5, ls='--', label='$x^*=0$ unstable')
-# x*=±√(-r): exist for r<0, unstable
+# x*=±√(-h): exist for h<0, unstable
 axes[0].plot(r_neg,  np.sqrt(-r_neg), color='crimson', lw=2.5, ls='--',
-             label=r'$x^*=\pm\sqrt{-r}$ unstable')
+             label=r'$x^*=\pm\sqrt{-h}$ unstable')
 axes[0].plot(r_neg, -np.sqrt(-r_neg), color='crimson', lw=2.5, ls='--')
-axes[0].plot(0, 0, 'ko', markersize=9, zorder=5, label='Bifurcation $r=0$')
+axes[0].plot(0, 0, 'ko', markersize=9, zorder=5, label='Bifurcation $h=0$')
 axes[0].axvline(0, color='k', lw=0.5, ls=':')
 axes[0].axhline(0, color='k', lw=0.5)
-axes[0].set_xlabel('$r$'); axes[0].set_ylabel('$x^*$')
+axes[0].set_xlabel('$h$'); axes[0].set_ylabel('$x^*$')
 axes[0].set_title('Subcritical bifurcation diagram\n'
-                  r"$x'=rx+x^3$  — Solid: stable, Dashed: unstable")
+                  r"$x'=hx+x^3$  — Solid: stable, Dashed: unstable")
 axes[0].legend(fontsize=7.5)
 
-# --- Right: solutions for r = -0.5 (three equilibria) and r = +0.3 (all diverge) ---
+# --- Right: solutions for h = -0.5 (three equilibria) and h = +0.3 (all diverge) ---
 t_ev = np.linspace(0, 4, 500)
 
-# r = -0.5: basin of attraction of x*=0 is |x0| < sqrt(0.5) ≈ 0.707
+# h = -0.5: basin of attraction of x*=0 is |x0| < sqrt(0.5) ≈ 0.707
 r_sub = -0.5
 xe_u  = np.sqrt(-r_sub)          # ≈ 0.707  (unstable eq)
 f_sub = lambda t, x: [r_sub*x[0] + x[0]**3]
@@ -627,11 +627,11 @@ axes[1].axhline(-xe_u, color='crimson', ls='--', lw=1.8,
                  label=f'$x^*=-{xe_u:.2f}$ (unstable)')
 axes[1].axhline(0, color='steelblue', ls='--', lw=1.5, label='$x^*=0$ (stable)')
 axes[1].set_xlabel('$t$'); axes[1].set_ylabel('$x(t)$')
-axes[1].set_title(f'Solutions ($r={r_sub}$): initial conditions inside $|x_0|<{xe_u:.2f}$\n'
+axes[1].set_title(f'Solutions ($h={r_sub}$): initial conditions inside $|x_0|<{xe_u:.2f}$\n'
                   'converge to 0; outside diverge — a "hard" boundary')
 axes[1].legend(fontsize=7); axes[1].set_ylim(-4, 4)
 
-plt.suptitle(r"Subcritical Pitchfork: $x'=rx+x^3$", fontsize=11)
+plt.suptitle(r"Subcritical Pitchfork: $x'=hx+x^3$", fontsize=11)
 plt.tight_layout(); plt.show()
 ```
 
@@ -646,11 +646,11 @@ fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
 r_bif = np.linspace(-1.5, 3.0, 400); r_pos = r_bif[r_bif>=0]
 axes[0].plot(r_bif[r_bif<=0], np.zeros(np.sum(r_bif<=0)), color='steelblue', linestyle='-', lw=2.5, label='$x^*=0$ stable')
 axes[0].plot(r_bif[r_bif>=0], np.zeros(np.sum(r_bif>=0)), color='steelblue', lw=2.5, ls='--', label='$x^*=0$ unstable')
-axes[0].plot(r_pos,  np.sqrt(r_pos), color='crimson', linestyle='-', lw=2.5, label=r'$x^*=\pm\sqrt{r}$ stable')
+axes[0].plot(r_pos,  np.sqrt(r_pos), color='crimson', linestyle='-', lw=2.5, label=r'$x^*=\pm\sqrt{h}$ stable')
 axes[0].plot(r_pos, -np.sqrt(r_pos), color='crimson', lw=2.5)
 axes[0].plot(0, 0, 'ko', markersize=8, zorder=5)
 axes[0].axvline(0, color='k', lw=0.5, ls=':'); axes[0].axhline(0, color='k', lw=0.5)
-axes[0].set_xlabel('$r$'); axes[0].set_ylabel('$x^*$')
+axes[0].set_xlabel('$h$'); axes[0].set_ylabel('$x^*$')
 axes[0].set_title('Bifurcation diagram'); axes[0].legend(fontsize=8)
 
 r_fixed = 1.5; xe_s = np.sqrt(r_fixed)
@@ -664,8 +664,8 @@ axes[1].axhline( xe_s, color='crimson',  ls='--', lw=1.5, label=f'$x^*=+{xe_s:.2
 axes[1].axhline(-xe_s, color='crimson',  ls='--', lw=1.5)
 axes[1].axhline(0,     color='steelblue', ls='--', lw=1.0)
 axes[1].set_xlabel('$t$'); axes[1].set_ylabel('$x(t)$')
-axes[1].set_title(f'Solutions ($r={r_fixed}$)'); axes[1].legend(fontsize=6, ncol=2); axes[1].set_ylim(-3,3)
-plt.suptitle(r"Supercritical Pitchfork: $x'=rx-x^3$", fontsize=11); plt.tight_layout(); plt.show()
+axes[1].set_title(f'Solutions ($h={r_fixed}$)'); axes[1].legend(fontsize=6, ncol=2); axes[1].set_ylim(-3,3)
+plt.suptitle(r"Supercritical Pitchfork: $x'=hx-x^3$", fontsize=11); plt.tight_layout(); plt.show()
 ```
 
 
@@ -685,8 +685,8 @@ axes[0].plot(r_pos,  np.sqrt(r_pos), color='steelblue', linestyle='-', lw=2.5, l
 axes[0].plot(r_pos, -np.sqrt(r_pos), color='crimson',   lw=2.5, ls='--', label='Unstable')
 axes[0].plot(0, 0, 'ko', markersize=7)
 axes[0].axvline(0, color='k', lw=0.5, ls=':'); axes[0].axhline(0, color='k', lw=0.5)
-axes[0].set_xlabel('$r$'); axes[0].set_ylabel('$x^*$')
-axes[0].set_title("Saddle-Node\n$x'=r-x^2$"); axes[0].legend(fontsize=8)
+axes[0].set_xlabel('$h$'); axes[0].set_ylabel('$x^*$')
+axes[0].set_title("Saddle-Node\n$x'=h-x^2$"); axes[0].legend(fontsize=8)
 
 # Transcritical
 r2 = np.linspace(-1.5, 2.0, 300)
@@ -696,8 +696,8 @@ axes[1].plot(r2[r2<=0], r2[r2<=0], color='crimson', lw=2.5, ls='--')
 axes[1].plot(r2[r2>=0], r2[r2>=0], color='crimson', lw=2.5)
 axes[1].plot(0, 0, 'ko', markersize=7)
 axes[1].axvline(0, color='k', lw=0.5, ls=':'); axes[1].axhline(0, color='k', lw=0.5)
-axes[1].set_xlabel('$r$'); axes[1].set_ylabel('$x^*$')
-axes[1].set_title("Transcritical\n$x'=rx-x^2$")
+axes[1].set_xlabel('$h$'); axes[1].set_ylabel('$x^*$')
+axes[1].set_title("Transcritical\n$x'=hx-x^2$")
 
 # Pitchfork
 r3 = np.linspace(-1.5, 2.5, 300); r3_pos = r3[r3>=0]
@@ -707,14 +707,14 @@ axes[2].plot(r3_pos,  np.sqrt(r3_pos), color='crimson', lw=2.5)
 axes[2].plot(r3_pos, -np.sqrt(r3_pos), color='crimson', linestyle='-', lw=2.5, label='Stable')
 axes[2].plot(0, 0, 'ko', markersize=7)
 axes[2].axvline(0, color='k', lw=0.5, ls=':'); axes[2].axhline(0, color='k', lw=0.5)
-axes[2].set_xlabel('$r$'); axes[2].set_ylabel('$x^*$')
-axes[2].set_title("Pitchfork (supercrit.)\n$x'=rx-x^3$"); axes[2].legend(fontsize=8)
+axes[2].set_xlabel('$h$'); axes[2].set_ylabel('$x^*$')
+axes[2].set_title("Pitchfork (supercrit.)\n$x'=hx-x^3$"); axes[2].legend(fontsize=8)
 
 plt.suptitle('Three Classical Bifurcations — Solid: stable, Dashed: unstable', fontsize=10)
 plt.tight_layout(); plt.show()
 ```
 
-| Bifurcation | What happens at $r_c$ |
+| Bifurcation | What happens at $h_c$ |
 |---|---|
 | **Saddle-node** | Stable + unstable pair created/destroyed |
 | **Transcritical** | Two equilibria exchange stability |

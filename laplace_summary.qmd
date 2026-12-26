@@ -626,20 +626,20 @@ transforms appears, avoiding lengthy partial fractions.
 
 ## B.7 — Impulsive Sources and the Delta Function {#impulse}
 
-The **unit impulse** (delta function) $\delta_a(t)$ at time $t = a$ is the
+The **unit impulse** (delta function) $\delta(t - a)$ at time $t = a$ is the
 idealized limit of a rectangular pulse of height $1/\varepsilon$ and width
 $\varepsilon$ as $\varepsilon \to 0$.  It satisfies the **sifting property**:
 $$
-\int_0^\infty \delta_a(t)\,\phi(t)\,dt = \phi(a).
+\int_0^\infty \delta(t - a)\,\phi(t)\,dt = \phi(a).
 $$
 Its Laplace transform is
 $$
-\mathcal{L}[\delta_a(t)] = e^{-as}, \qquad \mathcal{L}[\delta_0(t)] = 1.
+\mathcal{L}[\delta(t - a)] = e^{-as}, \qquad \mathcal{L}[\delta(t)] = 1.
 $$
 
 ### By Hand
 
-**Example.** Solve $x'' + x' = \delta_2(t)$, $x(0) = x'(0) = 0$
+**Example.** Solve $x'' + x' = \delta(t - 2)$, $x(0) = x'(0) = 0$
 (Logan, Example 3.26).
 
 **Step 1.** $s^2 X + sX = e^{-2s}$.
@@ -653,7 +653,7 @@ $$
 \boxed{x(t) = H(t-2)(1 - e^{-(t-2)}).}
 $$
 
-**Example.** Find the impulse response for $x'' + 2x' + 5x = \delta_{t_0}(t)$,
+**Example.** Find the impulse response for $x'' + 2x' + 5x = \delta(t - t_0)$,
 $x(0) = x'(0) = 0$ (Logan, Example 3.28).
 
 Transfer function: $K(s) = 1/(s^2+2s+5) = \tfrac{1}{2} \cdot \dfrac{2}{(s+1)^2+4}$.
@@ -672,13 +672,13 @@ $$
 t, s = sym.symbols('t s', positive=True)
 x    = sym.Function('x')
 
-# Example 3.26: x'' + x' = delta_2(t), x(0)=x'(0)=0
+# Example 3.26: x'' + x' = delta(t - 2), x(0)=x'(0)=0
 # Build X(s) directly and invert
 X_imp = sym.exp(-2*s) / (s*(s+1))
 x_imp = sym.inverse_laplace_transform(X_imp, s, t)
 display(Math(r'\text{Ex 3.26: }x(t) = ' + sym.latex(sym.simplify(x_imp))))
 
-# Transfer function for x'' + 2x' + 5x = delta_{t0}(t)
+# Transfer function for x'' + 2x' + 5x = delta(t - t0)
 t0 = sym.Symbol('t_0', positive=True)
 K_s = 1 / (s**2 + 2*s + 5)
 display(Math(r'K(s) = ' + sym.latex(sym.simplify(K_s))
@@ -693,7 +693,7 @@ display(Math(r'x(t)\text{ (}t_0=2\text{)} = '
 
 ```{python}
 #| label: fig-impulse-response
-#| fig-cap: "Impulse response of $x''+2x'+5x=\\delta_{t_0}(t)$ for $t_0=2$ (Logan, Example 3.28).  The system is at rest until $t=2$, then undergoes a decaying oscillation."
+#| fig-cap: "Impulse response of $x''+2x'+5x=\\delta(t - t_0)$ for $t_0=2$ (Logan, Example 3.28).  The system is at rest until $t=2$, then undergoes a decaying oscillation."
 #| code-fold: true
 #| code-summary: "Show the code"
 
@@ -713,14 +713,14 @@ ax.axvline(t0_val, color='0.4', ls='--', lw=1.2,
 ax.axhline(0, color='gray', lw=0.6)
 ax.set_xlabel(r'$t$', fontsize=12)
 ax.set_ylabel(r'$x(t)$', fontsize=12)
-ax.set_title(r"Impulse response: $x''+2x'+5x=\delta_2(t)$", fontsize=12)
+ax.set_title(r"Impulse response: $x''+2x'+5x=\delta(t - 2)$", fontsize=12)
 ax.legend(fontsize=10)
 plt.tight_layout()
 plt.show()
 ```
 
 ::: {.callout-tip}
-**Pattern.** An impulsive source $\delta_a(t)$ contributes $e^{-as}$ to the
+**Pattern.** An impulsive source $\delta(t - a)$ contributes $e^{-as}$ to the
 right-hand side of the transformed equation.  After solving for $X(s)$,
 invert using the switching property; the result is zero for $t < a$ and
 a decaying (or oscillating) response for $t > a$.
@@ -769,7 +769,7 @@ $$
 
 ```{python}
 #| label: fig-transfer
-#| fig-cap: "Responses of $x''+2x'+5x=f(t)$, $x(0)=x'(0)=0$ to three canonical inputs: an impulse $\\delta_0(t)$, a unit step $H(t)$, and a sinusoidal input $\\sin(2t)$. All solved numerically with `scipy.integrate.solve_ivp`."
+#| fig-cap: "Responses of $x''+2x'+5x=f(t)$, $x(0)=x'(0)=0$ to three canonical inputs: an impulse $\\delta(t)$, a unit step $H(t)$, and a sinusoidal input $\\sin(2t)$. All solved numerically with `scipy.integrate.solve_ivp`."
 #| code-fold: true
 #| code-summary: "Show the code"
 
@@ -988,7 +988,7 @@ for f, g, label in convolutions:
 
 ### Exercise 3.4 — Impulse Problems with Visualization {#ex-3-4}
 
-**Problem.** Solve $x'' + 4x = \delta_2(t) - \delta_5(t)$, $x(0) = x'(0) = 0$
+**Problem.** Solve $x'' + 4x = \delta(t - 2) - \delta(t - 5)$, $x(0) = x'(0) = 0$
 (Logan, §3.4 Exercise 6).
 
 **By Hand.**
@@ -1004,7 +1004,7 @@ $$
 
 ```{python}
 #| label: fig-double-impulse
-#| fig-cap: "Response of $x''+4x = \\delta_2(t)-\\delta_5(t)$, $x(0)=x'(0)=0$ (Logan §3.4, Ex. 6). The first impulse at $t=2$ starts oscillation; the second at $t=5$ modifies it. Compare the analytic solution (solid) with `solve_ivp` using a narrow rectangular pulse (dashed)."
+#| fig-cap: "Response of $x''+4x = \\delta(t - 2)-\\delta(t - 5)$, $x(0)=x'(0)=0$ (Logan §3.4, Ex. 6). The first impulse at $t=2$ starts oscillation; the second at $t=5$ modifies it. Compare the analytic solution (solid) with `solve_ivp` using a narrow rectangular pulse (dashed)."
 #| code-fold: true
 #| code-summary: "Show the code"
 
@@ -1036,7 +1036,7 @@ ax.axvline(5, color='gray', ls=':', lw=1)
 ax.axhline(0, color='gray', lw=0.5)
 ax.set_xlabel(r'$t$', fontsize=12)
 ax.set_ylabel(r'$x(t)$', fontsize=12)
-ax.set_title(r"$x''+4x = \delta_2(t)-\delta_5(t)$, $x(0)=x'(0)=0$",
+ax.set_title(r"$x''+4x = \delta(t - 2)-\delta(t - 5)$, $x(0)=x'(0)=0$",
              fontsize=12)
 ax.legend(fontsize=10)
 plt.tight_layout()
@@ -1067,7 +1067,7 @@ entries = [
     (r'e^{at}\sin kt',    sym.exp(a*t)*sym.sin(k*t)),
     (r'e^{at}\cos kt',    sym.exp(a*t)*sym.cos(k*t)),
     (r'H(t-a)',           sym.Heaviside(t-a)),
-    (r'\delta_a(t)',       sym.DiracDelta(t-a)),
+    (r'\delta(t - a)',       sym.DiracDelta(t-a)),
 ]
 
 print(f"{'x(t)':<25}  X(s)")

@@ -369,15 +369,15 @@ plt.show()
 
 ## Impulses and Transfer Functions (Notes 8)
 
-The **Dirac delta** $\delta_a(t)$ models a unit impulse applied at time $t = a$.  Its
+The **Dirac delta** $\delta(t - a)$ models a unit impulse applied at time $t = a$.  Its
 key properties are:
 
 $$
-\int_{-\infty}^{\infty} \delta_a(t)\,dt = 1,
+\int_{-\infty}^{\infty} \delta(t - a)\,dt = 1,
 \qquad
-\int_{-\infty}^{\infty} \varphi(t)\,\delta_a(t)\,dt = \varphi(a),
+\int_{-\infty}^{\infty} \varphi(t)\,\delta(t - a)\,dt = \varphi(a),
 \qquad
-\mathcal{L}[\delta_a(t)] = e^{-as}.
+\mathcal{L}[\delta(t - a)] = e^{-as}.
 $$
 
 When $a = 0$ we write $\delta(t)$ for short.
@@ -387,7 +387,7 @@ When $a = 0$ we write $\delta(t)$ for short.
 ### Example 4 — A Single Impulse with Nonzero Initial Conditions {#example-4}
 
 > Solve the initial value problem
-> $$x'' + 4x' + 5x = \delta_3(t), \qquad x(0) = 1,\quad x'(0) = -2.$$
+> $$x'' + 4x' + 5x = \delta(t - 3), \qquad x(0) = 1,\quad x'(0) = -2.$$
 
 #### By Hand {#ex4-by-hand}
 
@@ -452,7 +452,7 @@ display(Math(r'\text{Particular solution: }\quad' + sym.latex(part7)))
 
 ```{python}
 #| label: fig-ex4
-#| fig-cap: "Solution of $x''+4x'+5x=\\delta_3(t)$ with $x(0)=1$, $x'(0)=-2$.  The free response (dashed) decays until the impulse at $t=3$ kicks the system, adding a new damped oscillation (dotted). The full solution (solid red) is their sum."
+#| fig-cap: "Solution of $x''+4x'+5x=\\delta(t - 3)$ with $x(0)=1$, $x'(0)=-2$.  The free response (dashed) decays until the impulse at $t=3$ kicks the system, adding a new damped oscillation (dotted). The full solution (solid red) is their sum."
 #| code-fold: true
 #| code-summary: "Show the code"
 
@@ -476,7 +476,7 @@ ax.annotate(r'Impulse at $t=3$', xy=(3, 0.08), xytext=(4, 0.35),
 ax.axhline(0, color='gray', lw=0.8)
 ax.set_xlabel(r'$t$', fontsize=13)
 ax.set_ylabel(r'$x$', fontsize=13)
-ax.set_title(r"$x'' + 4x' + 5x = \delta_3(t)$, $\;x(0)=1$, $\;x'(0)=-2$",
+ax.set_title(r"$x'' + 4x' + 5x = \delta(t - 3)$, $\;x(0)=1$, $\;x'(0)=-2$",
              fontsize=13)
 ax.legend(fontsize=9, loc='upper right')
 plt.tight_layout()
@@ -488,7 +488,7 @@ plt.show()
 ### Example 5 — Repeated Impulses and Cancellation {#example-5}
 
 > Solve the initial value problem
-> $$x'' + \pi^2 x = \delta_1(t) + \delta_2(t), \qquad x(0) = 0,\quad x'(0) = 0,$$
+> $$x'' + \pi^2 x = \delta(t - 1) + \delta(t - 2), \qquad x(0) = 0,\quad x'(0) = 0,$$
 > plot the response, and describe what happens physically.
 
 #### By Hand {#ex5-by-hand}
@@ -585,7 +585,7 @@ ax.axvline(2, color='0.3',  lw=1.5, ls='--', alpha=0.7,
 ax.axhline(0, color='gray', lw=0.8)
 ax.set_xlabel(r'$t$', fontsize=13)
 ax.set_ylabel(r'$x$', fontsize=13)
-ax.set_title(r"$x'' + \pi^2 x = \delta_1(t)+\delta_2(t)$, $\;x(0)=x'(0)=0$",
+ax.set_title(r"$x'' + \pi^2 x = \delta(t - 1)+\delta(t - 2)$, $\;x(0)=x'(0)=0$",
              fontsize=13)
 ax.legend(fontsize=10)
 plt.tight_layout()

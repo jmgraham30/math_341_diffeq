@@ -40,13 +40,12 @@ Sections 2.2 and 2.3 of the text [@logan2015first]:
   including the modification rule when a term in the trial solution duplicates a
   homogeneous solution.
 
-These examples go with [Notes 4](notes_04.qmd). The spring-mass model behind several of them ($m y'' + b y' + k y = F(t)$, with natural frequency $\omega_0$ and damping ratio $\zeta$) is in [Notes 3.6](notes_03_r02.qmd).
+These examples go with [Notes 4](notes_04.qmd). The spring-mass model behind several of them ($m x'' + b x' + k x = F(t)$, with natural frequency $\omega_0$ and damping ratio $\zeta$) is in [Notes 3.6](notes_03_r02.qmd).
 
 Each example is worked "by hand" first and then verified using
 [SymPy](https://www.sympy.org/).
 
 ::: {.callout-note}
-**Notation.** On this page the unknown function is called $y(t)$; it plays the role of $x(t)$ in the notes. Everything else (primes for $d/dt$, $t$ for time) is the same.
 :::
 
 ---
@@ -57,60 +56,60 @@ A **second-order linear constant-coefficient homogeneous ODE** has the form
 $$
 ay'' + by' + cy = 0, \qquad a \neq 0.
 $$
-The solution strategy is to substitute the trial function $y = e^{rt}$ and solve the
+The solution strategy is to substitute the trial function $x = e^{\lambda t}$ and solve the
 **characteristic equation**
 $$
-ar^2 + br + c = 0.
+a\lambda^2 + b\lambda + c = 0.
 $$
-The nature of the two roots $r_1, r_2$ determines the form of the general solution.
+The nature of the two roots $\lambda_1, \lambda_2$ determines the form of the general solution.
 
 ---
 
 ### Example 1 — Real Distinct Roots {#example-1}
 
 > Find the general solution of
-> $$y'' - y' - 6y = 0,$$
-> and solve the initial value problem with $y(0) = 1$, $y'(0) = -1$.
+> $$x'' - x' - 6x = 0,$$
+> and solve the initial value problem with $x(0) = 1$, $x'(0) = -1$.
 
 #### By Hand {#ex1-by-hand}
 
 **Step 1 — Write the characteristic equation.**
 
-Substituting $y = e^{rt}$ gives
+Substituting $x = e^{\lambda t}$ gives
 $$
-r^2 - r - 6 = 0.
+\lambda^2 - \lambda - 6 = 0.
 $$
 
 **Step 2 — Solve for the roots.**
 
 Factor:
 $$
-(r - 3)(r + 2) = 0 \quad\Longrightarrow\quad r_1 = 3,\quad r_2 = -2.
+(\lambda - 3)(\lambda + 2) = 0 \quad\Longrightarrow\quad \lambda_1 = 3,\quad \lambda_2 = -2.
 $$
 
 The roots are **real and distinct**.
 
 **Step 3 — Write the general solution.**
 
-Since $r_1 \neq r_2$ are both real, two linearly independent solutions are
+Since $\lambda_1 \neq \lambda_2$ are both real, two linearly independent solutions are
 $e^{3t}$ and $e^{-2t}$, so the general solution is
 $$
-\boxed{y(t) = C_1 e^{3t} + C_2 e^{-2t}.}
+\boxed{x(t) = C_1 e^{3t} + C_2 e^{-2t}.}
 $$
 
-**Step 4 — Apply the initial conditions $y(0) = 1$, $y'(0) = -1$.**
+**Step 4 — Apply the initial conditions $x(0) = 1$, $x'(0) = -1$.**
 
 First differentiate the general solution:
 $$
-y'(t) = 3C_1 e^{3t} - 2C_2 e^{-2t}.
+x'(t) = 3C_1 e^{3t} - 2C_2 e^{-2t}.
 $$
 
 Evaluate at $t = 0$:
 $$
-y(0)  = C_1 + C_2 = 1,
+x(0)  = C_1 + C_2 = 1,
 $$
 $$
-y'(0) = 3C_1 - 2C_2 = -1.
+x'(0) = 3C_1 - 2C_2 = -1.
 $$
 
 Solve the $2 \times 2$ linear system.  From the first equation $C_1 = 1 - C_2$.
@@ -126,13 +125,13 @@ Then $C_1 = 1 - \dfrac{4}{5} = \dfrac{1}{5}$.
 
 The particular solution is
 $$
-\boxed{y(t) = \frac{1}{5}e^{3t} + \frac{4}{5}e^{-2t}.}
+\boxed{x(t) = \frac{1}{5}e^{3t} + \frac{4}{5}e^{-2t}.}
 $$
 
 ::: {.callout-tip}
 **Long-run behavior.**  As $t \to \infty$ the term $\tfrac{1}{5}e^{3t}$ dominates
-since $3 > -2$, so $y(t) \to +\infty$.  If $C_1 = 0$ (obtainable by choosing
-$y'(0) = -2\,y(0)$, for example $y(0) = 1$, $y'(0) = -2$), the solution decays to zero.
+since $3 > -2$, so $x(t) \to +\infty$.  If $C_1 = 0$ (obtainable by choosing
+$x'(0) = -2\,x(0)$, for example $x(0) = 1$, $x'(0) = -2$), the solution decays to zero.
 :::
 
 #### Using SymPy {#ex1-sympy}
@@ -141,22 +140,22 @@ $y'(0) = -2\,y(0)$, for example $y(0) = 1$, $y'(0) = -2$), the solution decays t
 #| label: ex1-sympy
 
 t = sym.Symbol('t')
-y = sym.Function('y')
+x = sym.Function('x')
 
-ode1 = sym.Eq(y(t).diff(t, 2) - y(t).diff(t) - 6*y(t), 0)
+ode1 = sym.Eq(x(t).diff(t, 2) - x(t).diff(t) - 6*x(t), 0)
 
 # General solution
-gen1 = sym.dsolve(ode1, y(t))
+gen1 = sym.dsolve(ode1, x(t))
 display(Math(r'\text{General solution: }\quad' + sym.latex(gen1)))
 
-# Particular solution with y(0)=1, y'(0)=-1
-part1 = sym.dsolve(ode1, y(t), ics={y(0): 1, y(t).diff(t).subs(t, 0): -1})
+# Particular solution with x(0)=1, x'(0)=-1
+part1 = sym.dsolve(ode1, x(t), ics={x(0): 1, x(t).diff(t).subs(t, 0): -1})
 display(Math(r'\text{Particular solution: }\quad' + sym.latex(part1)))
 ```
 
 ```{python}
 #| label: fig-ex1
-#| fig-cap: "Solutions of $y'' - y' - 6y = 0$ for several initial conditions. The particular solution satisfying $y(0)=1$, $y'(0)=-1$ is drawn thick."
+#| fig-cap: "Solutions of $x'' - x' - 6x = 0$ for several initial conditions. The particular solution satisfying $x(0)=1$, $x'(0)=-1$ is drawn thick."
 #| code-fold: true
 #| code-summary: "Show the code"
 
@@ -171,13 +170,13 @@ for C1, C2 in [(-0.5, 1.5), (0, 1), (0.3, 0.3), (0.5, -0.5), (-0.2, 0.8)]:
 # Particular solution C1=1/5, C2=4/5
 y_part = (1/5)*np.exp(3*t_vals) + (4/5)*np.exp(-2*t_vals)
 ax.plot(t_vals, y_part, color='black', lw=2.4, linestyle='-',
-        label=r'$y(0)=1,\; y\prime(0)=-1$')
+        label=r'$x(0)=1,\; x\prime(0)=-1$')
 ax.plot(0, 1, 'ko', ms=6, zorder=5)
 
 ax.set_ylim(-2, 5)
 ax.set_xlabel(r'$t$', fontsize=13)
-ax.set_ylabel(r'$y$', fontsize=13)
-ax.set_title(r"$y'' - y' - 6y = 0$", fontsize=13)
+ax.set_ylabel(r'$x$', fontsize=13)
+ax.set_title(r"$x'' - x' - 6x = 0$", fontsize=13)
 ax.legend(fontsize=10)
 plt.tight_layout()
 plt.show()
@@ -188,51 +187,51 @@ plt.show()
 ### Example 2 — Repeated Root {#example-2}
 
 > Find the general solution of
-> $$y'' + 6y' + 9y = 0,$$
-> and solve the initial value problem with $y(0) = 2$, $y'(0) = -3$.
+> $$x'' + 6x' + 9x = 0,$$
+> and solve the initial value problem with $x(0) = 2$, $x'(0) = -3$.
 
 #### By Hand {#ex2-by-hand}
 
 **Step 1 — Characteristic equation.**
 
 $$
-r^2 + 6r + 9 = 0.
+\lambda^2 + 6\lambda + 9 = 0.
 $$
 
 **Step 2 — Solve for the roots.**
 
 $$
-(r + 3)^2 = 0 \quad\Longrightarrow\quad r = -3 \text{ (repeated root)}.
+(\lambda + 3)^2 = 0 \quad\Longrightarrow\quad \lambda = -3 \text{ (repeated root)}.
 $$
 
 **Step 3 — General solution for a repeated root.**
 
-When the characteristic equation has a repeated root $r_1 = r_2 = r$, the two
-linearly independent solutions are $e^{rt}$ and $t e^{rt}$.  Here $r = -3$, so
+When the characteristic equation has a repeated root $\lambda_1 = \lambda_2 = \lambda$, the two
+linearly independent solutions are $e^{\lambda t}$ and $t e^{\lambda t}$.  Here $\lambda = -3$, so
 $$
-\boxed{y(t) = C_1 e^{-3t} + C_2\, t e^{-3t} = (C_1 + C_2 t)\,e^{-3t}.}
+\boxed{x(t) = C_1 e^{-3t} + C_2\, t e^{-3t} = (C_1 + C_2 t)\,e^{-3t}.}
 $$
 
 ::: {.callout-note}
-**Why $te^{rt}$?**  If we only used $e^{rt}$ twice we would not have two *independent*
+**Why $te^{\lambda t}$?**  If we only used $e^{\lambda t}$ twice we would not have two *independent*
 solutions.  The factor of $t$ is required to generate a second independent solution;
 this can be verified rigorously using the method of reduction of order.
 :::
 
-**Step 4 — Apply the initial conditions $y(0) = 2$, $y'(0) = -3$.**
+**Step 4 — Apply the initial conditions $x(0) = 2$, $x'(0) = -3$.**
 
 Differentiate:
 $$
-y'(t) = -3C_1 e^{-3t} + C_2\bigl(e^{-3t} - 3te^{-3t}\bigr)
+x'(t) = -3C_1 e^{-3t} + C_2\bigl(e^{-3t} - 3te^{-3t}\bigr)
        = (-3C_1 + C_2)e^{-3t} - 3C_2\,te^{-3t}.
 $$
 
 At $t = 0$:
 $$
-y(0)  = C_1 = 2,
+x(0)  = C_1 = 2,
 $$
 $$
-y'(0) = -3C_1 + C_2 = -3.
+x'(0) = -3C_1 + C_2 = -3.
 $$
 
 From the first equation $C_1 = 2$.  Substitute:
@@ -242,11 +241,11 @@ $$
 
 The particular solution is
 $$
-\boxed{y(t) = (2 + 3t)\,e^{-3t}.}
+\boxed{x(t) = (2 + 3t)\,e^{-3t}.}
 $$
 
 ::: {.interpret-box}
-**What does this mean?** Read $y$ as the displacement (cm) of a mass on a spring, $t$ in seconds: $y'' + 6y' + 9y = 0$ has $\omega_0 = 3$ rad/s and $\gamma = 3$/s, so $\zeta = 1$, **critically damped** (the repeated root is the signature). The mass starts 2 cm from rest, moving toward it at 3 cm/s, and returns to rest without ever passing through it, since $2 + 3t > 0$. Critical damping is the fastest return without overshoot, which is what a car's shock absorbers aim for.
+**What does this mean?** Read $x$ as the displacement (cm) of a mass on a spring, $t$ in seconds: $x'' + 6x' + 9x = 0$ has $\omega_0 = 3$ rad/s and $\gamma = 3$/s, so $\zeta = 1$, **critically damped** (the repeated root is the signature). The mass starts 2 cm from rest, moving toward it at 3 cm/s, and returns to rest without ever passing through it, since $2 + 3t > 0$. Critical damping is the fastest return without overshoot, which is what a car's shock absorbers aim for.
 :::
 
 #### Using SymPy {#ex2-sympy}
@@ -254,18 +253,18 @@ $$
 ```{python}
 #| label: ex2-sympy
 
-ode2 = sym.Eq(y(t).diff(t, 2) + 6*y(t).diff(t) + 9*y(t), 0)
+ode2 = sym.Eq(x(t).diff(t, 2) + 6*x(t).diff(t) + 9*x(t), 0)
 
-gen2 = sym.dsolve(ode2, y(t))
+gen2 = sym.dsolve(ode2, x(t))
 display(Math(r'\text{General solution: }\quad' + sym.latex(gen2)))
 
-part2 = sym.dsolve(ode2, y(t), ics={y(0): 2, y(t).diff(t).subs(t, 0): -3})
+part2 = sym.dsolve(ode2, x(t), ics={x(0): 2, x(t).diff(t).subs(t, 0): -3})
 display(Math(r'\text{Particular solution: }\quad' + sym.latex(part2)))
 ```
 
 ```{python}
 #| label: fig-ex2
-#| fig-cap: "Solutions of $y'' + 6y' + 9y = 0$ (repeated root $r=-3$). All solutions decay to zero. The particular solution satisfying $y(0)=2$, $y'(0)=-3$ is drawn thick."
+#| fig-cap: "Solutions of $x'' + 6x' + 9x = 0$ (repeated root $\\lambda=-3$). All solutions decay to zero. The particular solution satisfying $x(0)=2$, $x'(0)=-3$ is drawn thick."
 #| code-fold: true
 #| code-summary: "Show the code"
 
@@ -278,12 +277,12 @@ for C1, C2 in [(1, 0), (0, 1), (1, -4), (3, 1), (-1, 2)]:
 
 y_part = (2 + 3*t_vals)*np.exp(-3*t_vals)
 ax.plot(t_vals, y_part, color='black', lw=2.4, linestyle='-',
-        label=r'$y(0)=2,\; y\prime(0)=-3$')
+        label=r'$x(0)=2,\; x\prime(0)=-3$')
 ax.plot(0, 2, 'ko', ms=6, zorder=5)
 ax.axhline(0, color='gray', lw=0.8, ls='--')
 ax.set_xlabel(r'$t$', fontsize=13)
-ax.set_ylabel(r'$y$', fontsize=13)
-ax.set_title(r"$y'' + 6y' + 9y = 0$", fontsize=13)
+ax.set_ylabel(r'$x$', fontsize=13)
+ax.set_title(r"$x'' + 6x' + 9x = 0$", fontsize=13)
 ax.legend(fontsize=10)
 plt.tight_layout()
 plt.show()
@@ -294,56 +293,56 @@ plt.show()
 ### Example 3 — Complex Conjugate Roots {#example-3}
 
 > Find the general solution of
-> $$y'' - 4y' + 13y = 0,$$
-> and solve the initial value problem with $y(0) = 0$, $y'(0) = 3$.
+> $$x'' - 4x' + 13x = 0,$$
+> and solve the initial value problem with $x(0) = 0$, $x'(0) = 3$.
 
 #### By Hand {#ex3-by-hand}
 
 **Step 1 — Characteristic equation.**
 
 $$
-r^2 - 4r + 13 = 0.
+\lambda^2 - 4\lambda + 13 = 0.
 $$
 
 **Step 2 — Solve using the quadratic formula.**
 
 $$
-r = \frac{4 \pm \sqrt{16 - 52}}{2} = \frac{4 \pm \sqrt{-36}}{2} = \frac{4 \pm 6i}{2} = 2 \pm 3i.
+\lambda = \frac{4 \pm \sqrt{16 - 52}}{2} = \frac{4 \pm \sqrt{-36}}{2} = \frac{4 \pm 6i}{2} = 2 \pm 3i.
 $$
 
-The roots are **complex conjugates** $r = \alpha \pm \beta i$ with $\alpha = 2$ and $\beta = 3$.
+The roots are **complex conjugates** $\lambda = \alpha \pm \beta i$ with $\alpha = 2$ and $\beta = 3$.
 
 **Step 3 — Write the general solution.**
 
-For complex conjugate roots $r = \alpha \pm \beta i$, Euler's formula gives real-valued solutions
+For complex conjugate roots $\lambda = \alpha \pm \beta i$, Euler's formula gives real-valued solutions
 $e^{\alpha t}\cos(\beta t)$ and $e^{\alpha t}\sin(\beta t)$.  The general solution is
 $$
-\boxed{y(t) = e^{2t}\bigl[C_1\cos(3t) + C_2\sin(3t)\bigr].}
+\boxed{x(t) = e^{2t}\bigl[C_1\cos(3t) + C_2\sin(3t)\bigr].}
 $$
 
-**Step 4 — Apply the initial conditions $y(0) = 0$, $y'(0) = 3$.**
+**Step 4 — Apply the initial conditions $x(0) = 0$, $x'(0) = 3$.**
 
 At $t = 0$:
 $$
-y(0) = e^{0}\bigl[C_1\cos 0 + C_2\sin 0\bigr] = C_1 = 0.
+x(0) = e^{0}\bigl[C_1\cos 0 + C_2\sin 0\bigr] = C_1 = 0.
 $$
 
 Differentiate (using $C_1 = 0$):
 $$
-y(t) = C_2 e^{2t}\sin(3t),
+x(t) = C_2 e^{2t}\sin(3t),
 $$
 $$
-y'(t) = C_2\bigl[2e^{2t}\sin(3t) + 3e^{2t}\cos(3t)\bigr].
+x'(t) = C_2\bigl[2e^{2t}\sin(3t) + 3e^{2t}\cos(3t)\bigr].
 $$
 
 At $t = 0$:
 $$
-y'(0) = C_2\bigl[0 + 3\bigr] = 3C_2 = 3 \;\Longrightarrow\; C_2 = 1.
+x'(0) = C_2\bigl[0 + 3\bigr] = 3C_2 = 3 \;\Longrightarrow\; C_2 = 1.
 $$
 
 The particular solution is
 $$
-\boxed{y(t) = e^{2t}\sin(3t).}
+\boxed{x(t) = e^{2t}\sin(3t).}
 $$
 
 ::: {.interpret-box}
@@ -362,18 +361,18 @@ constant amplitude (pure oscillation).
 ```{python}
 #| label: ex3-sympy
 
-ode3 = sym.Eq(y(t).diff(t, 2) - 4*y(t).diff(t) + 13*y(t), 0)
+ode3 = sym.Eq(x(t).diff(t, 2) - 4*x(t).diff(t) + 13*x(t), 0)
 
-gen3 = sym.dsolve(ode3, y(t))
+gen3 = sym.dsolve(ode3, x(t))
 display(Math(r'\text{General solution: }\quad' + sym.latex(gen3)))
 
-part3 = sym.dsolve(ode3, y(t), ics={y(0): 0, y(t).diff(t).subs(t, 0): 3})
+part3 = sym.dsolve(ode3, x(t), ics={x(0): 0, x(t).diff(t).subs(t, 0): 3})
 display(Math(r'\text{Particular solution: }\quad' + sym.latex(part3)))
 ```
 
 ```{python}
 #| label: fig-ex3
-#| fig-cap: "Solutions of $y'' - 4y' + 13y = 0$ (complex roots $r = 2\\pm 3i$). The growing exponential envelope $\\pm e^{2t}$ is shown dashed. The particular solution $y = e^{2t}\\sin(3t)$ is drawn thick."
+#| fig-cap: "Solutions of $x'' - 4x' + 13x = 0$ (complex roots $\\lambda = 2\\pm 3i$). The growing exponential envelope $\\pm e^{2t}$ is shown dashed. The particular solution $x = e^{2t}\\sin(3t)$ is drawn thick."
 #| code-fold: true
 #| code-summary: "Show the code"
 
@@ -387,7 +386,7 @@ for C1, C2 in [(1, 0), (0.5, 0.5), (-0.5, 1), (1, -1)]:
 # Particular solution C1=0, C2=1
 y_part = np.exp(2*t_vals)*np.sin(3*t_vals)
 ax.plot(t_vals, y_part, color='black', lw=2.4, linestyle='-',
-        label=r'$y = e^{2t}\sin(3t)$')
+        label=r'$x = e^{2t}\sin(3t)$')
 
 # Envelope
 ax.plot(t_vals,  np.exp(2*t_vals), 'k--', lw=1, label=r'$\pm e^{2t}$ (envelope)')
@@ -396,8 +395,8 @@ ax.plot(0, 0, 'ko', ms=6, zorder=5)
 
 ax.set_ylim(-20, 20)
 ax.set_xlabel(r'$t$', fontsize=13)
-ax.set_ylabel(r'$y$', fontsize=13)
-ax.set_title(r"$y'' - 4y' + 13y = 0$", fontsize=13)
+ax.set_ylabel(r'$x$', fontsize=13)
+ax.set_title(r"$x'' - 4x' + 13x = 0$", fontsize=13)
 ax.legend(fontsize=10)
 plt.tight_layout()
 plt.show()
@@ -413,7 +412,7 @@ ay'' + by' + cy = f(t),
 $$
 where $f(t) \not\equiv 0$ is the **forcing function**.  The general solution is
 $$
-y(t) = y_h(t) + y_p(t),
+x(t) = y_h(t) + y_p(t),
 $$
 where $y_h$ is the general solution of the associated homogeneous equation and $y_p$
 is any particular solution of the full nonhomogeneous equation.
@@ -428,13 +427,13 @@ sine or cosine, or a product of these.
 ### Example 4 — Polynomial Forcing {#example-4}
 
 > Solve the initial value problem
-> $$y'' + 4y' + 4y = 3t^2 - 2, \qquad y(0) = 1,\quad y'(0) = 0.$$
+> $$x'' + 4x' + 4x = 3t^2 - 2, \qquad x(0) = 1,\quad x'(0) = 0.$$
 
 #### By Hand {#ex4-by-hand}
 
-**Step 1 — Solve the homogeneous equation $y'' + 4y' + 4y = 0$.**
+**Step 1 — Solve the homogeneous equation $x'' + 4x' + 4x = 0$.**
 
-Characteristic equation: $r^2 + 4r + 4 = (r+2)^2 = 0$, so $r = -2$ (repeated).
+Characteristic equation: $\lambda^2 + 4\lambda + 4 = (\lambda+2)^2 = 0$, so $\lambda = -2$ (repeated).
 
 $$
 y_h(t) = (C_1 + C_2 t)\,e^{-2t}.
@@ -455,7 +454,7 @@ $$
 y_p' = 2At + B, \qquad y_p'' = 2A.
 $$
 
-Substitute into $y'' + 4y' + 4y = 3t^2 - 2$:
+Substitute into $x'' + 4x' + 4x = 3t^2 - 2$:
 $$
 2A + 4(2At + B) + 4(At^2 + Bt + D) = 3t^2 - 2.
 $$
@@ -483,30 +482,30 @@ $$
 **Step 5 — General solution.**
 
 $$
-y(t) = (C_1 + C_2 t)\,e^{-2t} + \frac{3}{4}t^2 - \frac{3}{2}t + \frac{5}{8}.
+x(t) = (C_1 + C_2 t)\,e^{-2t} + \frac{3}{4}t^2 - \frac{3}{2}t + \frac{5}{8}.
 $$
 
 **Step 6 — Apply the initial conditions.**
 
 $$
-y(0) = C_1 + \frac{5}{8} = 1 \;\Longrightarrow\; C_1 = \frac{3}{8}.
+x(0) = C_1 + \frac{5}{8} = 1 \;\Longrightarrow\; C_1 = \frac{3}{8}.
 $$
 
 Differentiate:
 $$
-y'(t) = (C_2 - 2C_1 - 2C_2 t)\,e^{-2t} + \frac{3}{2}t - \frac{3}{2}.
+x'(t) = (C_2 - 2C_1 - 2C_2 t)\,e^{-2t} + \frac{3}{2}t - \frac{3}{2}.
 $$
 
 At $t = 0$:
 $$
-y'(0) = C_2 - 2C_1 - \frac{3}{2} = 0
+x'(0) = C_2 - 2C_1 - \frac{3}{2} = 0
 \;\Longrightarrow\;
 C_2 = 2C_1 + \frac{3}{2} = \frac{3}{4} + \frac{3}{2} = \frac{9}{4}.
 $$
 
 The particular solution is
 $$
-\boxed{y(t) = \left(\frac{3}{8} + \frac{9}{4}t\right)e^{-2t} + \frac{3}{4}t^2 - \frac{3}{2}t + \frac{5}{8}.}
+\boxed{x(t) = \left(\frac{3}{8} + \frac{9}{4}t\right)e^{-2t} + \frac{3}{4}t^2 - \frac{3}{2}t + \frac{5}{8}.}
 $$
 
 #### Using SymPy {#ex4-sympy}
@@ -514,12 +513,12 @@ $$
 ```{python}
 #| label: ex4-sympy
 
-ode4 = sym.Eq(y(t).diff(t, 2) + 4*y(t).diff(t) + 4*y(t), 3*t**2 - 2)
+ode4 = sym.Eq(x(t).diff(t, 2) + 4*x(t).diff(t) + 4*x(t), 3*t**2 - 2)
 
-gen4 = sym.dsolve(ode4, y(t))
+gen4 = sym.dsolve(ode4, x(t))
 display(Math(r'\text{General solution: }\quad' + sym.latex(gen4)))
 
-part4 = sym.dsolve(ode4, y(t), ics={y(0): 1, y(t).diff(t).subs(t, 0): 0})
+part4 = sym.dsolve(ode4, x(t), ics={x(0): 1, x(t).diff(t).subs(t, 0): 0})
 display(Math(r'\text{Particular solution: }\quad' + sym.latex(part4)))
 ```
 
@@ -528,14 +527,14 @@ display(Math(r'\text{Particular solution: }\quad' + sym.latex(part4)))
 ### Example 5 — Exponential Forcing (Standard Case) {#example-5}
 
 > Find the general solution of
-> $$y'' - 3y' - 10y = 6e^{2t}.$$
+> $$x'' - 3x' - 10x = 6e^{2t}.$$
 
 #### By Hand {#ex5-by-hand}
 
 **Step 1 — Solve the homogeneous equation.**
 
-Characteristic equation: $r^2 - 3r - 10 = (r-5)(r+2) = 0$, giving $r_1 = 5$,
-$r_2 = -2$.
+Characteristic equation: $\lambda^2 - 3\lambda - 10 = (\lambda-5)(\lambda+2) = 0$, giving $\lambda_1 = 5$,
+$\lambda_2 = -2$.
 
 $$
 y_h = C_1 e^{5t} + C_2 e^{-2t}.
@@ -569,7 +568,7 @@ $$
 **Step 4 — General solution.**
 
 $$
-\boxed{y(t) = C_1 e^{5t} + C_2 e^{-2t} - \frac{1}{2}e^{2t}.}
+\boxed{x(t) = C_1 e^{5t} + C_2 e^{-2t} - \frac{1}{2}e^{2t}.}
 $$
 
 #### Using SymPy {#ex5-sympy}
@@ -577,9 +576,9 @@ $$
 ```{python}
 #| label: ex5-sympy
 
-ode5 = sym.Eq(y(t).diff(t, 2) - 3*y(t).diff(t) - 10*y(t), 6*sym.exp(2*t))
+ode5 = sym.Eq(x(t).diff(t, 2) - 3*x(t).diff(t) - 10*x(t), 6*sym.exp(2*t))
 
-gen5 = sym.dsolve(ode5, y(t))
+gen5 = sym.dsolve(ode5, x(t))
 display(Math(r'\text{General solution: }\quad' + sym.latex(gen5)))
 ```
 
@@ -588,13 +587,13 @@ display(Math(r'\text{General solution: }\quad' + sym.latex(gen5)))
 ### Example 6 — Exponential Forcing (Modification Rule) {#example-6}
 
 > Find the general solution of
-> $$y'' - 3y' - 10y = 6e^{-2t}.$$
+> $$x'' - 3x' - 10x = 6e^{-2t}.$$
 
 #### By Hand {#ex6-by-hand}
 
 **Step 1 — Homogeneous solution.**
 
-From Example 5 the characteristic roots are $r_1 = 5$ and $r_2 = -2$, giving
+From Example 5 the characteristic roots are $\lambda_1 = 5$ and $\lambda_2 = -2$, giving
 $$
 y_h = C_1 e^{5t} + C_2 e^{-2t}.
 $$
@@ -644,7 +643,7 @@ $$
 **Step 4 — General solution.**
 
 $$
-\boxed{y(t) = C_1 e^{5t} + C_2 e^{-2t} - \frac{6}{7}\,t e^{-2t}.}
+\boxed{x(t) = C_1 e^{5t} + C_2 e^{-2t} - \frac{6}{7}\,t e^{-2t}.}
 $$
 
 ::: {.callout-note}
@@ -658,9 +657,9 @@ $y_h$ that itself arose from a **repeated** characteristic root, multiply by $t^
 ```{python}
 #| label: ex6-sympy
 
-ode6 = sym.Eq(y(t).diff(t, 2) - 3*y(t).diff(t) - 10*y(t), 6*sym.exp(-2*t))
+ode6 = sym.Eq(x(t).diff(t, 2) - 3*x(t).diff(t) - 10*x(t), 6*sym.exp(-2*t))
 
-gen6 = sym.dsolve(ode6, y(t))
+gen6 = sym.dsolve(ode6, x(t))
 display(Math(r'\text{General solution: }\quad' + sym.latex(gen6)))
 ```
 
@@ -669,13 +668,13 @@ display(Math(r'\text{General solution: }\quad' + sym.latex(gen6)))
 ### Example 7 — Sinusoidal Forcing {#example-7}
 
 > Solve the initial value problem
-> $$y'' + 9y = 5\cos(2t), \qquad y(0) = 1,\quad y'(0) = 0.$$
+> $$x'' + 9x = 5\cos(2t), \qquad x(0) = 1,\quad x'(0) = 0.$$
 
 #### By Hand {#ex7-by-hand}
 
-**Step 1 — Solve the homogeneous equation $y'' + 9y = 0$.**
+**Step 1 — Solve the homogeneous equation $x'' + 9x = 0$.**
 
-Characteristic equation: $r^2 + 9 = 0 \Rightarrow r = \pm 3i$.  So $\alpha = 0$,
+Characteristic equation: $\lambda^2 + 9 = 0 \Rightarrow \lambda = \pm 3i$.  So $\alpha = 0$,
 $\beta = 3$:
 $$
 y_h = C_1\cos(3t) + C_2\sin(3t).
@@ -696,7 +695,7 @@ $$
 y_p'' = -4A\cos(2t) - 4B\sin(2t).
 $$
 
-Substituting into $y'' + 9y = 5\cos(2t)$:
+Substituting into $x'' + 9x = 5\cos(2t)$:
 $$
 -4A\cos(2t) - 4B\sin(2t) + 9A\cos(2t) + 9B\sin(2t) = 5\cos(2t).
 $$
@@ -720,30 +719,30 @@ $$
 **Step 5 — General solution.**
 
 $$
-y(t) = C_1\cos(3t) + C_2\sin(3t) + \cos(2t).
+x(t) = C_1\cos(3t) + C_2\sin(3t) + \cos(2t).
 $$
 
 **Step 6 — Apply the initial conditions.**
 
 $$
-y(0)  = C_1 + 1 = 1 \;\Longrightarrow\; C_1 = 0.
+x(0)  = C_1 + 1 = 1 \;\Longrightarrow\; C_1 = 0.
 $$
 
 Differentiate (using $C_1 = 0$):
 $$
-y'(t) = 3C_2\cos(3t) - 2\sin(2t).
+x'(t) = 3C_2\cos(3t) - 2\sin(2t).
 $$
 $$
-y'(0) = 3C_2 = 0 \;\Longrightarrow\; C_2 = 0.
+x'(0) = 3C_2 = 0 \;\Longrightarrow\; C_2 = 0.
 $$
 
 The particular solution is remarkably clean:
 $$
-\boxed{y(t) = \cos(2t).}
+\boxed{x(t) = \cos(2t).}
 $$
 
 ::: {.check-box}
-**Units check.** With $y$ in cm and $t$ in s, every term is in $\mathrm{cm/s^2}$: $y''$, $9y$ (so $9$ is in $1/\mathrm{s^2}$, $\omega_0 = 3$ rad/s) and the forcing $5\cos 2t$ (so $5$ is in $\mathrm{cm/s^2}$: a force per unit mass).
+**Units check.** With $x$ in cm and $t$ in s, every term is in $\mathrm{cm/s^2}$: $x''$, $9x$ (so $9$ is in $1/\mathrm{s^2}$, $\omega_0 = 3$ rad/s) and the forcing $5\cos 2t$ (so $5$ is in $\mathrm{cm/s^2}$: a force per unit mass).
 :::
 
 ::: {.interpret-box}
@@ -760,18 +759,18 @@ homogeneous terms will be nonzero after applying the initial conditions.
 ```{python}
 #| label: ex7-sympy
 
-ode7 = sym.Eq(y(t).diff(t, 2) + 9*y(t), 5*sym.cos(2*t))
+ode7 = sym.Eq(x(t).diff(t, 2) + 9*x(t), 5*sym.cos(2*t))
 
-gen7 = sym.dsolve(ode7, y(t))
+gen7 = sym.dsolve(ode7, x(t))
 display(Math(r'\text{General solution: }\quad' + sym.latex(gen7)))
 
-part7 = sym.dsolve(ode7, y(t), ics={y(0): 1, y(t).diff(t).subs(t, 0): 0})
+part7 = sym.dsolve(ode7, x(t), ics={x(0): 1, x(t).diff(t).subs(t, 0): 0})
 display(Math(r'\text{Particular solution: }\quad' + sym.latex(part7)))
 ```
 
 ```{python}
 #| label: fig-ex7
-#| fig-cap: "Solution of $y'' + 9y = 5\\cos(2t)$ with $y(0)=1$, $y'(0)=0$. The particular (forced) response $\\cos(2t)$ and the homogeneous (natural) response are both shown. Here $C_1 = C_2 = 0$ so the full solution equals the forced response alone."
+#| fig-cap: "Solution of $x'' + 9x = 5\\cos(2t)$ with $x(0)=1$, $x'(0)=0$. The particular (forced) response $\\cos(2t)$ and the homogeneous (natural) response are both shown. Here $C_1 = C_2 = 0$ so the full solution equals the forced response alone."
 #| code-fold: true
 #| code-summary: "Show the code"
 
@@ -783,14 +782,14 @@ y_part_plot = np.cos(2*t_vals)
 
 fig, ax = plt.subplots(figsize=(8, 4))
 ax.plot(t_vals, y_full,      color='black', lw=2.4, linestyle='-',
-        label=r'$y(t) = \cos(2t)$ (full solution)')
+        label=r'$x(t) = \cos(2t)$ (full solution)')
 ax.plot(t_vals, y_part_plot, color='0.4', lw=1.4, ls='--',
         label=r'$y_p = \cos(2t)$ (particular)')
 ax.axhline(0, color='gray', lw=0.8)
 ax.plot(0, 1, 'ko', ms=6, zorder=5)
 ax.set_xlabel(r'$t$', fontsize=13)
-ax.set_ylabel(r'$y$', fontsize=13)
-ax.set_title(r"$y'' + 9y = 5\cos(2t)$, $\;y(0)=1$, $\;y'(0)=0$", fontsize=13)
+ax.set_ylabel(r'$x$', fontsize=13)
+ax.set_title(r"$x'' + 9x = 5\cos(2t)$, $\;x(0)=1$, $\;x'(0)=0$", fontsize=13)
 ax.legend(fontsize=10)
 plt.tight_layout()
 plt.show()
@@ -801,7 +800,7 @@ plt.show()
 ### Example 8 — Sinusoidal Forcing at the Natural Frequency (Resonance) {#example-8}
 
 > Find the general solution of
-> $$y'' + 9y = 5\cos(3t).$$
+> $$x'' + 9x = 5\cos(3t).$$
 
 #### By Hand {#ex8-by-hand}
 
@@ -833,7 +832,7 @@ $$
 y_p'' = -6A\sin(3t) + 6B\cos(3t) - 9At\cos(3t) - 9Bt\sin(3t).
 $$
 
-**Step 4 — Substitute into $y'' + 9y = 5\cos(3t)$.**
+**Step 4 — Substitute into $x'' + 9x = 5\cos(3t)$.**
 
 $$
 \bigl[-6A\sin(3t) + 6B\cos(3t) - 9At\cos(3t) - 9Bt\sin(3t)\bigr]
@@ -855,7 +854,7 @@ $$
 **Step 6 — General solution.**
 
 $$
-\boxed{y(t) = C_1\cos(3t) + C_2\sin(3t) + \frac{5}{6}\,t\sin(3t).}
+\boxed{x(t) = C_1\cos(3t) + C_2\sin(3t) + \frac{5}{6}\,t\sin(3t).}
 $$
 
 ::: {.interpret-box}
@@ -876,15 +875,15 @@ so the amplitude grows very large but stays finite.
 ```{python}
 #| label: ex8-sympy
 
-ode8 = sym.Eq(y(t).diff(t, 2) + 9*y(t), 5*sym.cos(3*t))
+ode8 = sym.Eq(x(t).diff(t, 2) + 9*x(t), 5*sym.cos(3*t))
 
-gen8 = sym.dsolve(ode8, y(t))
+gen8 = sym.dsolve(ode8, x(t))
 display(Math(r'\text{General solution: }\quad' + sym.latex(gen8)))
 ```
 
 ```{python}
 #| label: fig-ex8
-#| fig-cap: "General solution of $y'' + 9y = 5\\cos(3t)$ with $C_1 = C_2 = 0$, showing the resonant response $y_p = \\tfrac{5}{6}t\\sin(3t)$. The amplitude grows linearly with time."
+#| fig-cap: "General solution of $x'' + 9x = 5\\cos(3t)$ with $C_1 = C_2 = 0$, showing the resonant response $y_p = \\tfrac{5}{6}t\\sin(3t)$. The amplitude grows linearly with time."
 #| code-fold: true
 #| code-summary: "Show the code"
 
@@ -900,8 +899,8 @@ ax.plot(t_vals,  envelope,  color='0.45', lw=1, ls='--',
 ax.plot(t_vals, -envelope,  color='0.45', lw=1, ls='--')
 ax.axhline(0, color='gray', lw=0.8)
 ax.set_xlabel(r'$t$', fontsize=13)
-ax.set_ylabel(r'$y$', fontsize=13)
-ax.set_title(r"Resonance: $y'' + 9y = 5\cos(3t)$", fontsize=13)
+ax.set_ylabel(r'$x$', fontsize=13)
+ax.set_title(r"Resonance: $x'' + 9x = 5\cos(3t)$", fontsize=13)
 ax.legend(fontsize=10)
 plt.tight_layout()
 plt.show()

@@ -751,48 +751,48 @@ For $p > 0$, $x_\infty$ is the stable equilibrium (the value approached as $t \t
 
 **[Newton's law of cooling](https://en.wikipedia.org/wiki/Newton%27s_law_of_cooling)** states that the rate of change of temperature of an object is proportional to the *difference* between the object's temperature $T$ and the ambient (environmental) temperature $T_e$:
 $$
-\frac{dT}{dt} = -h(T - T_e), \qquad T(0) = T_0,
+\frac{dT}{dt} = -k(T - T_e), \qquad T(0) = T_0,
 $$
-where $h > 0$ is the **heat loss coefficient**.  This is a **first-order linear ODE** (it is also separable).
+where $k > 0$ is the **heat loss coefficient**.  This is a **first-order linear ODE** (it is also separable).
 
 | Symbol | Meaning | Units | Dimension |
 |---|---|---|---|
 | $t$ | time | h | $\mathsf{T}$ |
 | $T$, $T_e$ | object and ambient temperature | ${}^\circ\mathrm{C}$ | $\Theta$ |
-| $h$ | heat loss coefficient | $\mathrm{h}^{-1}$ | $\mathsf{T}^{-1}$ |
+| $k$ | heat loss coefficient | $\mathrm{h}^{-1}$ | $\mathsf{T}^{-1}$ |
 
 ::: {.check-box}
-**Units check.** $[T'] = \Theta\,\mathsf{T}^{-1}$ and $[h(T - T_e)] = \mathsf{T}^{-1}\Theta$; in the solution the exponent $ht$ is dimensionless.
+**Units check.** $[T'] = \Theta\,\mathsf{T}^{-1}$ and $[k(T - T_e)] = \mathsf{T}^{-1}\Theta$; in the solution the exponent $kt$ is dimensionless.
 :::
 
 Writing it in normal form:
 $$
-T' + hT = hT_e.
+T' + kT = kT_e.
 $$
-The integrating factor is $\mu = e^{ht}$, giving $(Te^{ht})' = hT_e e^{ht}$, and integrating:
+The integrating factor is $\mu = e^{kt}$, giving $(Te^{kt})' = kT_e e^{kt}$, and integrating:
 $$
-T(t) = T_e + (T_0 - T_e)\,e^{-ht}.
+T(t) = T_e + (T_0 - T_e)\,e^{-kt}.
 $$
 As $t \to \infty$, $T(t) \to T_e$ regardless of $T_0$ — the object reaches thermal equilibrium with its environment.  The equilibrium $T = T_e$ is stable.
 
 ::: {.interpret-box}
-**What does this mean?** With $h = 0.5\,\mathrm{h}^{-1}$, the gap between the object's temperature and the room's shrinks by a factor of $e$ every $1/h = 2$ hours: a drink $60\,{}^\circ\mathrm{C}$ above room temperature is about $22\,{}^\circ\mathrm{C}$ above it after 2 hours and $8\,{}^\circ\mathrm{C}$ above it after 4 hours.
+**What does this mean?** With $k = 0.5\,\mathrm{h}^{-1}$, the gap between the object's temperature and the room's shrinks by a factor of $e$ every $1/k = 2$ hours: a drink $60\,{}^\circ\mathrm{C}$ above room temperature is about $22\,{}^\circ\mathrm{C}$ above it after 2 hours and $8\,{}^\circ\mathrm{C}$ above it after 4 hours.
 :::
 
 **Variable ambient temperature.** If $T_e$ is replaced by a time-dependent function $Q(t)$ the ODE becomes
 $$
-T' + hT = hQ(t),
+T' + kT = kQ(t),
 $$
 whose general solution is
 $$
-T(t) = Ce^{-ht} + e^{-ht}\int_0^t hQ(s)\,e^{hs}\,ds.
+T(t) = Ce^{-kt} + e^{-kt}\int_0^t kQ(s)\,e^{ks}\,ds.
 $$
 
 ```{python}
 #| code-fold: true
 #| code-summary: "Show the code"
 #| label: fig-cooling
-#| fig-cap: "Newton's law of cooling: temperature $T(t) = T_e + (T_0 - T_e)e^{-ht}$ for $T_e = 20^\\circ$C and $h=0.5$ hr$^{-1}$, starting from several initial temperatures. All curves converge to the equilibrium $T_e = 20^\\circ$C (dashed)."
+#| fig-cap: "Newton's law of cooling: temperature $T(t) = T_e + (T_0 - T_e)e^{-kt}$ for $T_e = 20^\\circ$C and $k=0.5$ hr$^{-1}$, starting from several initial temperatures. All curves converge to the equilibrium $T_e = 20^\\circ$C (dashed)."
 
 h_val = 0.5
 Te = 20.0
@@ -806,7 +806,7 @@ for T0 in [0, 5, 10, 40, 60, 80, 100]:
 ax.axhline(Te, color='black', linestyle='--', lw=1.5,
            label=f'Equilibrium $T_e = {int(Te)}°C$')
 ax.set_xlabel('Time (hours)'); ax.set_ylabel('Temperature (°C)')
-ax.set_title(r"Newton's Law of Cooling, $h=0.5$")
+ax.set_title(r"Newton's Law of Cooling, $k=0.5$")
 ax.legend(fontsize=9)
 plt.tight_layout()
 plt.show()
@@ -814,7 +814,7 @@ plt.show()
 
 ::: {.callout-note}
 ## Forensic Application
-One classic application of Newton's law of cooling is estimating the **time of death** from a body's temperature.  If a body at $37°C$ is found in a $20°C$ room at temperature $T_1$ at time $t_1$, and later at temperature $T_2$ at time $t_2$, then $h$ can be estimated from the two measurements, and the time of death recovered by solving $T(t_{\text{death}}) = 37°C$.
+One classic application of Newton's law of cooling is estimating the **time of death** from a body's temperature.  If a body at $37°C$ is found in a $20°C$ room at temperature $T_1$ at time $t_1$, and later at temperature $T_2$ at time $t_2$, then $k$ can be estimated from the two measurements, and the time of death recovered by solving $T(t_{\text{death}}) = 37°C$.
 :::
 
 ---

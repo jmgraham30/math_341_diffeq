@@ -552,7 +552,7 @@ $$x' + p\,x = q(t) \quad\Longrightarrow\quad x(t) = e^{-pt}\int e^{pt}q(t) \,dt 
 Note that here $p$ is a constant. 
 
 ::: {.incremental}
-1. 🌡️ **Newton's Law of Cooling** — $T' + hT = hT_e$
+1. 🌡️ **Newton's Law of Cooling** — $T' + kT = kT_e$
 2. ⚡ **RC Circuit** — $Q' + \tfrac{1}{RC}Q = \tfrac{E(t)}{R}$
 3. 🧪 **Chemical Reactor (Chemostat)** — $C' + \tfrac{q}{V}C = \tfrac{q}{V}C_{\text{in}}$
 :::
@@ -563,15 +563,15 @@ Note that here $p$ is a constant.
 ## Derivation and Solution
 
 **[Newton's law of cooling](https://en.wikipedia.org/wiki/Newton%27s_law_of_cooling):** rate of temperature change is proportional to the temperature difference with the environment:
-$$\frac{dT}{dt} = -h(T - T_e), \quad T(0)=T_0, \quad h>0$$
+$$\frac{dT}{dt} = -k(T - T_e), \quad T(0)=T_0, \quad k>0$$
 
-In normal form: $T' + hT = hT_e$
+In normal form: $T' + kT = kT_e$
 
-**Integrating factor:** $\mu = e^{ht}$
+**Integrating factor:** $\mu = e^{kt}$
 
-$(Te^{ht})' = hT_e e^{ht}$
+$(Te^{kt})' = kT_e e^{kt}$
 
-$$\boxed{T(t) = T_e + (T_0 - T_e)\,e^{-ht}}$$
+$$\boxed{T(t) = T_e + (T_0 - T_e)\,e^{-kt}}$$
 
 . . .
 
@@ -592,23 +592,23 @@ for T0 in [0, 5, 10, 40, 60, 80, 100]:
     ax.plot(t_plot, T_sol, lw=2, label=f'$T_0={T0}°C$' if T0 in [0,40,100] else None)
 ax.axhline(Te, color='black', ls='--', lw=1.5, label=f'$T_e={int(Te)}°C$')
 ax.set_xlabel('Time (hours)'); ax.set_ylabel('Temp (°C)')
-ax.set_title(r"Newton's Law of Cooling, $h=0.5$"); ax.legend(fontsize=8)
+ax.set_title(r"Newton's Law of Cooling, $k=0.5$"); ax.legend(fontsize=8)
 plt.tight_layout(); plt.show()
 ```
 
 ::: {.callout-note}
 ## Forensic Application
-A body at $37°C$ found in a $20°C$ room: two temperature readings at known times determine $h$, then the equation $T(t_{\text{death}}) = 37°C$ recovers the time of death.
+A body at $37°C$ found in a $20°C$ room: two temperature readings at known times determine $k$, then the equation $T(t_{\text{death}}) = 37°C$ recovers the time of death.
 :::
 
 
 ## Variable Ambient Temperature
 
 If the environment is not constant but $Q(t)$, the ODE becomes:
-$$T' + hT = hQ(t)$$
+$$T' + kT = kQ(t)$$
 
 General solution via integrating factor:
-$$T(t) = Ce^{-ht} + e^{-ht}\int_0^t hQ(s)\,e^{hs}\,ds$$
+$$T(t) = Ce^{-kt} + e^{-kt}\int_0^t kQ(s)\,e^{ks}\,ds$$
 
 This integral form arises whenever the forcing is time-varying — the same structure appears in circuits and reactors.
 
@@ -676,7 +676,7 @@ The RC and Newton's cooling equations are **mathematically identical**:
 |:---:|:---:|
 | $T' + hT = hT_e(t)$ | $Q' + \tfrac{1}{RC}Q = \tfrac{E(t)}{R}$ |
 | Temperature $T$ | Charge $Q$ |
-| Heat loss coeff. $h$ | $1/(RC)$ |
+| Heat loss coeff. $k$ | $1/(RC)$ |
 | Ambient temp. $T_e(t)$ | $E(t)/R$ |
 
 . . .
