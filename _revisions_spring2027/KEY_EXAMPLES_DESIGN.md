@@ -118,3 +118,10 @@ Decided 2026-12-22: statement + answer + link; PDFs through the tex repo with Lu
   anchor, stale answer, unknown skill, bad level, missing file, forbidden link): all reported, exit status 1.
 - Boxes: `.rule-box` (solid frame on gray) and `.key-example` (thin left rule) in styles.css, grayscale-safe.
 - Seed data: the S1.3 entry from this design; R14.3-R14.6 fill in the units.
+
+## Navigation as built (R14.7, 2026-12-26)
+
+- Resources menu: "Key Examples" (key_examples.qmd), after Study Tips.
+- Syllabus Quick Reference (web, preamble.tex, generated tex): "Study resources: Key Examples, Exam Reviews, Study Tips". At a Glance: the same three.
+- Review pages and study guides: Exam 1 links key_examples_01 directly; Exams 2-4 link the index, with "the Unit N page is posted before the exam". R14.4-R14.6 switch those to the unit pages when each unit is complete.
+- examples.qmd: one paragraph pointing to the Key Examples pages.
