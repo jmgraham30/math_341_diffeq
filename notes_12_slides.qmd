@@ -57,7 +57,7 @@ def nl_portrait(ax, f, g, lim, ics, T, xnull=(), ynull=(), pts=()):
 ::: {.column width="60%"}
 1. **Population models** for two species (competition, predator-prey, mutualism) from per-capita rates, with units
 
-2. **Equilibria** (critical points) and **nullclines** of $x' = f(x, y)$, $y' = g(x, y)$
+2. **Equilibria** (also called equilibria) and **nullclines** of $x' = f(x, y)$, $y' = g(x, y)$
 
 3. **Linearize** with the **Jacobian** and classify with trace and determinant (Notes 11); know when linearization decides
 
@@ -131,20 +131,20 @@ so $u(t) \approx u(0)e^{f'(x_e)t}$.
 
 Same program in two dimensions.
 
-## Critical Points
+## Equilibria
 
 $$x' = f(x, y), \qquad y' = g(x, y)$$
 
-A **critical point** (equilibrium) $(x_e, y_e)$: $\;f(x_e, y_e) = 0$ and $g(x_e, y_e) = 0$. A constant solution.
+An **equilibrium** (also called an equilibrium) $(x_e, y_e)$: $\;f(x_e, y_e) = 0$ and $g(x_e, y_e) = 0$. A constant solution.
 
 . . .
 
 ::: {.callout-tip}
 ## Strategy
-Factor each equation. $f = 0$ gives the **$x$-nullclines**, $g = 0$ the **$y$-nullclines**. Critical points are exactly the **intersections** of an $x$-nullcline with a $y$-nullcline: take each factor of $f$ with each factor of $g$.
+Factor each equation. $f = 0$ gives the **$x$-nullclines**, $g = 0$ the **$y$-nullclines**. Equilibria are exactly the **intersections** of an $x$-nullcline with a $y$-nullcline: take each factor of $f$ with each factor of $g$.
 :::
 
-## Linearizing at a Critical Point
+## Linearizing at a Equilibrium
 
 Perturb: $x = x_e + u$, $y = y_e + v$. Taylor expand; $f(x_e, y_e) = g(x_e, y_e) = 0$:
 
@@ -165,7 +165,7 @@ Near $(x_e, y_e)$ the nonlinear phase portrait is a **slightly distorted** copy 
 ## What Linearization Decides
 
 ::: {.callout-important}
-## Behavior near a critical point ($\det J \neq 0$)
+## Behavior near an equilibrium ($\det J \neq 0$)
 - **Asymptotically stable** for $J$ (both eigenvalues with negative real part): asymptotically stable for the nonlinear system. Test: $\operatorname{tr}J < 0$ and $\det J > 0$.
 - **Unstable** for $J$: unstable.
 - Saddles, nodes, spirals of $J$ are the same type nearby.
@@ -179,7 +179,7 @@ If $\det J = 0$, linearization gives **no information**.
 
 ## Sketching a Phase Diagram
 
-1. **Critical points**; $J$ at each; classify (trace and determinant)
+1. **Equilibria**; $J$ at each; classify (trace and determinant)
 2. **Nullclines**: $x$-nullclines (vertical flow), $y$-nullclines (horizontal flow); they cut the plane into regions
 3. **Direction** in each region from the signs of $f$ (right/left) and $g$ (up/down)
 4. **Sketch** orbits that follow the directions
@@ -189,13 +189,13 @@ If $\det J = 0$, linearization gives **no information**.
 
 # Examples {background-color="#1a5276"}
 
-## Example 5.1: Critical Points and Jacobian
+## Example 1: Equilibria and Jacobian
 
 $x' = -x + xy$, $\;y' = -4y + 8xy$.
 
 . . .
 
-**Critical points.** $x(-1 + y) = 0$: $x = 0$ or $y = 1$. $\;4y(-1 + 2x) = 0$: $y = 0$ or $x = \tfrac12$.
+**Equilibria.** $x(-1 + y) = 0$: $x = 0$ or $y = 1$. $\;4y(-1 + 2x) = 0$: $y = 0$ or $x = \tfrac12$.
 
 - $x = 0$ forces $y = 0$; $\;y = 1$ forces $x = \tfrac12$: $\quad (0, 0)$ and $\left(\tfrac12, 1\right)$
 
@@ -208,7 +208,7 @@ $$J(x, y) = \begin{pmatrix} -1 + y & x \\ 8y & -4 + 8x \end{pmatrix}$$
 - $J(0, 0) = \begin{pmatrix} -1 & 0 \\ 0 & -4 \end{pmatrix}$: eigenvalues $-1, -4$; **stable node**
 - $J\!\left(\tfrac12, 1\right) = \begin{pmatrix} 0 & \tfrac12 \\ 8 & 0 \end{pmatrix}$: $\lambda^2 - 4 = 0$, $\lambda = \pm 2$; **saddle**
 
-## Example 5.1: Phase Diagram
+## Example 1: Phase Diagram
 
 ```{python}
 #| fig-align: center
@@ -222,13 +222,13 @@ plt.tight_layout(); plt.show()
 
 $x$-nullclines $x = 0$, $y = 1$ (dashed); $y$-nullclines $y = 0$, $x = \tfrac12$ (dash-dot). Test point $(1, -1)$: $x' = -2$, $y' = -4$, southwest.
 
-## Example 5.2: Three Critical Points
+## Example 2: Three Equilibria
 
 $x' = x - x^3$, $\;y' = 2y$ (decoupled).
 
 . . .
 
-$x(1 - x^2) = 0$, $y = 0$: critical points $(0, 0)$, $(1, 0)$, $(-1, 0)$.
+$x(1 - x^2) = 0$, $y = 0$: equilibria $(0, 0)$, $(1, 0)$, $(-1, 0)$.
 
 $$J(x, y) = \begin{pmatrix} 1 - 3x^2 & 0 \\ 0 & 2 \end{pmatrix}$$
 
@@ -247,7 +247,7 @@ nl_portrait(ax, lambda x, y: x - x**3, lambda x, y: 2*y, 2.0, ics, 1.5,
 plt.tight_layout(); plt.show()
 ```
 
-## Example 5.4: Two Competing Species
+## Example 3: Two Competing Species
 
 Rabbits $x$ and sheep $y$ (thousands, years) compete for grass:
 $$x' = x(3 - x - 2y), \qquad y' = y(2 - x - y)$$
@@ -263,7 +263,7 @@ $$(0, 0), \quad (3, 0), \quad (0, 2), \quad (1, 1)$$
 
 $$J(x, y) = \begin{pmatrix} 3 - 2x - 2y & -2x \\ -y & 2 - x - 2y \end{pmatrix}$$
 
-## Example 5.4: Classification
+## Example 3: Classification
 
 | Equilibrium | $J$ | $\operatorname{tr}J$, $\det J$ | Type |
 |---|---|---|---|
@@ -298,9 +298,9 @@ plt.tight_layout(); plt.show()
 **What does this mean?** Coexistence at $(1, 1)$ is possible but **unstable**: any small disturbance tips the system toward a stable node where one species has died out (**competitive exclusion**). The separatrix (thick) through the saddle decides which species wins.
 :::
 
-## Example 5.3: When Linearization Fails
+## Example 4: When Linearization Fails
 
-$x' = y^2$, $\;y' = -\tfrac23 x$. Only critical point: $(0, 0)$.
+$x' = y^2$, $\;y' = -\tfrac23 x$. Only equilibrium: $(0, 0)$.
 
 $$J(0, 0) = \begin{pmatrix} 0 & 0 \\ -\tfrac23 & 0 \end{pmatrix}, \qquad \det J = 0: \text{ linearization does not apply}$$
 
@@ -324,7 +324,7 @@ When $\det J = 0$, the classification (node, saddle, spiral, center) does not ap
 
 | Step | What to do | Key formula or test |
 |---|---|---|
-| Critical points | solve $f = 0$, $g = 0$ | intersections of nullclines |
+| Equilibria | solve $f = 0$, $g = 0$ | intersections of nullclines |
 | Jacobian | partials at each equilibrium | $J = \begin{pmatrix} f_x & f_y \\ g_x & g_y \end{pmatrix}$ |
 | Stability | trace and determinant | $\operatorname{tr}J < 0$, $\det J > 0$ |
 | Type | eigenvalues of $J$ | Notes 11's table |
