@@ -138,10 +138,10 @@ $$
 $$
 
 ::: {.callout-tip}
-**Reading stability from $\tau$ and $\delta$.**  For the Jacobian at $(1,1)$:
-$\tau = \operatorname{tr}(J) = 0 + (-1) = -1 < 0$ and
-$\delta = \det(J) = (0)(-1) - (-1)(2) = 2 > 0$.  The discriminant
-$\tau^2 - 4\delta = 1 - 8 = -7 < 0$, confirming complex eigenvalues with
+**Reading stability from $T$ and $D$.**  For the Jacobian at $(1,1)$:
+$T = \operatorname{tr}(J) = 0 + (-1) = -1 < 0$ and
+$D = \det(J) = (0)(-1) - (-1)(2) = 2 > 0$.  The discriminant
+$\Delta = T^2 - 4D = 1 - 8 = -7 < 0$, confirming complex eigenvalues with
 negative real part — a spiral sink.  This trace-determinant check is often faster
 than computing eigenvalues explicitly.
 :::
@@ -172,8 +172,8 @@ for pt in equil1:
     tau  = Jpt.trace()
     delta = Jpt.det()
     display(Math(r'(' + sym.latex(pt[0]) + r',' + sym.latex(pt[1]) + r'):\quad'
-                 + r'\tau=' + sym.latex(tau)
-                 + r',\;\delta=' + sym.latex(delta)
+                 + r'T=' + sym.latex(tau)
+                 + r',\;D=' + sym.latex(delta)
                  + r',\;\lambda=' + sym.latex(list(eigs.keys()))))
 ```
 
@@ -290,7 +290,7 @@ J(1,1) = \begin{pmatrix} 2-2-1 & -1 \\ -1 & 3-1-4 \end{pmatrix}
         = \begin{pmatrix} -1 & -1 \\ -1 & -2 \end{pmatrix}.
 $$
 
-$\tau = -3$, $\delta = 2 - 1 = 1$, $\Delta = 9 - 4 = 5 > 0$.
+$T = -3$, $D = 2 - 1 = 1$, $\Delta = 9 - 4 = 5 > 0$.
 $\lambda = (-3 \pm \sqrt{5})/2$.  Both negative.
 $(1,1)$ is an **asymptotically stable node**.
 
@@ -352,8 +352,8 @@ for kval in [1, 2, 3]:
             delta_ = Jpt.det()
             display(Math(r'\quad(' + sym.latex(pt[0]) + r','
                         + sym.latex(pt[1]) + r'):\quad'
-                        + r'\tau=' + sym.latex(tau_)
-                        + r',\;\delta=' + sym.latex(delta_)))
+                        + r'T=' + sym.latex(tau_)
+                        + r',\;D=' + sym.latex(delta_)))
 ```
 
 ```{python}
@@ -451,10 +451,10 @@ J = \begin{pmatrix} 0 & 1 \\ 1 - 3x^2 & 0 \end{pmatrix}.
 $$
 
 *At $(0, 0)$:* $J = \begin{pmatrix}0&1\\1&0\end{pmatrix}$.
-$\tau = 0$, $\delta = -1 < 0$: **unstable saddle**.
+$T = 0$, $D = -1 < 0$: **unstable saddle**.
 
 *At $(\pm 1, 0)$:* $J = \begin{pmatrix}0&1\\-2&0\end{pmatrix}$.
-$\tau = 0$, $\delta = 2 > 0$, $\Delta = -8 < 0$: eigenvalues $\lambda = \pm i\sqrt{2}$
+$T = 0$, $D = 2 > 0$, $\Delta = -8 < 0$: eigenvalues $\lambda = \pm i\sqrt{2}$
 (purely imaginary).  The linearization predicts a **center**, but the nonlinear system
 must be analyzed more carefully (the nonlinear terms could produce a spiral or a true
 center).  For this system, which is conservative (see below), the nonlinear equilibria
@@ -508,8 +508,8 @@ display(Math(r'\text{Equilibria: }' + sym.latex(equil3)))
 for pt in equil3:
     Jpt = J3.subs([(x, pt[0]), (y, pt[1])])
     display(Math(r'(' + sym.latex(pt[0]) + r',' + sym.latex(pt[1])
-                + r'):\;\tau=' + sym.latex(Jpt.trace())
-                + r',\;\delta=' + sym.latex(Jpt.det())))
+                + r'):\;T=' + sym.latex(Jpt.trace())
+                + r',\;D=' + sym.latex(Jpt.det())))
 
 # Orbit equation via separation
 C_sym = sym.Symbol('C')
@@ -640,10 +640,10 @@ $$
 
 *At $(1, 0)$:* $J = \begin{pmatrix}0&1\\F'(1)&0\end{pmatrix}
 = \begin{pmatrix}0&1\\6&0\end{pmatrix}$.
-$\delta = -6 < 0$: **saddle** (unstable).
+$D = -6 < 0$: **saddle** (unstable).
 
 *At $(-1, 0)$:* $J = \begin{pmatrix}0&1\\-6&0\end{pmatrix}$.
-$\delta = 6 > 0$, $\tau = 0$, $\Delta = -24 < 0$: eigenvalues $\pm i\sqrt{6}$.
+$D = 6 > 0$, $T = 0$, $\Delta = -24 < 0$: eigenvalues $\pm i\sqrt{6}$.
 Linearization predicts a **center**; since the system is conservative, $(-1,0)$ is
 a true center (energy minimum).
 
@@ -784,7 +784,7 @@ $$
 J(0,0) = \begin{pmatrix}0 & 1 \\ -4 & 0\end{pmatrix}.
 $$
 
-$\tau = 0$, $\delta = 4 > 0$, $\Delta = -16 < 0$: eigenvalues $\lambda = \pm 2i$.
+$T = 0$, $D = 4 > 0$, $\Delta = -16 < 0$: eigenvalues $\lambda = \pm 2i$.
 The linearization predicts a **center**; since this is a conservative system (force
 depends only on $x$), $(0,0)$ is a true nonlinear center as well.
 
@@ -931,13 +931,13 @@ J = \begin{pmatrix}0 & 1 \\ -\cos x & 0\end{pmatrix}.
 $$
 
 *At $x = 2n\pi$ (even multiples of $\pi$, i.e. $x = 0, 2\pi$):*
-$J = \begin{pmatrix}0&1\\-1&0\end{pmatrix}$.  $\delta = 1$, $\tau = 0$,
+$J = \begin{pmatrix}0&1\\-1&0\end{pmatrix}$.  $D = 1$, $T = 0$,
 $\Delta = -4 < 0$: eigenvalues $\pm i$.  Linearization gives a **center**; since
 the system is conservative, these are true **stable centers** (the pendulum
 oscillates).
 
 *At $x = (2n+1)\pi$ (odd multiples of $\pi$, i.e. $x = -\pi, \pi$):*
-$J = \begin{pmatrix}0&1\\1&0\end{pmatrix}$.  $\delta = -1 < 0$:
+$J = \begin{pmatrix}0&1\\1&0\end{pmatrix}$.  $D = -1 < 0$:
 eigenvalues $\pm 1$.  These are **unstable saddle points** (the pendulum balanced
 upright — unstable equilibrium).
 

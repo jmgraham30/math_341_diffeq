@@ -44,18 +44,18 @@ $$
 
 For a linear system these are straight lines through the origin.  The equilibrium
 $\mathbf{x}^* = \mathbf{0}$ lies at their intersection.  The type and stability of the
-origin are read from the **trace** $\tau = \operatorname{tr}(A)$ and **determinant**
-$\delta = \det(A)$ via the characteristic equation $\lambda^2 - \tau\lambda + \delta = 0$:
+origin are read from the **trace** $T = \operatorname{tr}(A)$ and **determinant**
+$D = \det(A)$ via the characteristic equation $\lambda^2 - T\lambda + D = 0$:
 
 $$
-\lambda = \frac{\tau \pm \sqrt{\tau^2 - 4\delta}}{2}.
+\lambda = \frac{T \pm \sqrt{\Delta}}{2}, \qquad \Delta = T^2 - 4D.
 $$
 
-The trace-determinant plane — with $\delta$ on the vertical axis and $\tau$ on the
+The trace-determinant plane — with $D$ on the vertical axis and $T$ on the
 horizontal, as in [Notes 11](notes_11.qmd#sec-trace-det) — organizes all possible phase portrait types: the parabola
-$\delta = \tau^2/4$ separates real from complex eigenvalues (nodes from spirals), the $\tau$-axis
-($\delta = 0$) separates saddles ($\delta < 0$) from everything else, and the $\delta$-axis ($\tau = 0$)
-separates stable ($\tau < 0$) from unstable ($\tau > 0$) behavior; on its positive half lie the centers.
+$D = T^2/4$ separates real from complex eigenvalues (nodes from spirals), the $T$-axis
+($D = 0$) separates saddles ($D < 0$) from everything else, and the $D$-axis ($T = 0$)
+separates stable ($T < 0$) from unstable ($T > 0$) behavior; on its positive half lie the centers.
 
 ---
 
@@ -464,8 +464,8 @@ $$
 = \lambda^2 + (5\alpha - 4).
 $$
 
-Note: $\tau = \operatorname{tr}(A) = 0$ for all $\alpha$, and
-$\delta = \det(A) = -4 + 5\alpha$.
+Note: $T = \operatorname{tr}(A) = 0$ for all $\alpha$, and
+$D = \det(A) = -4 + 5\alpha$.
 
 So the characteristic equation is
 $$
@@ -485,7 +485,7 @@ $$
 
 - At $\alpha = \tfrac{4}{5}$: $\det(A) = 0$, a line of equilibria appears — the system
   transitions from a saddle to a center.  This is a **saddle-to-center bifurcation**.
-- Because $\tau = 0$ for all $\alpha$, the eigenvalues are always either real with
+- Because $T = 0$ for all $\alpha$, the eigenvalues are always either real with
   opposite signs or purely imaginary.  There is no spiral behavior for any $\alpha$.
 
 **Step 4 — Representative eigenvalues.**
@@ -499,11 +499,11 @@ $$
 $$
 
 ::: {.callout-tip}
-**Trace-determinant plane.**  Since $\tau = 0$ identically, the system's representative
+**Trace-determinant plane.**  Since $T = 0$ identically, the system's representative
 point travels *vertically* in the trace-determinant plane as $\alpha$ increases:
-from the saddle region ($\delta < 0$, below the $\tau$-axis) upward through the
-bifurcation point $\delta = 0$ ($\alpha = 4/5$) into the center region
-($\delta > 0$, $\tau = 0$, on the vertical axis above the parabola).
+from the saddle region ($D < 0$, below the $T$-axis) upward through the
+bifurcation point $D = 0$ ($\alpha = 4/5$) into the center region
+($D > 0$, $T = 0$, on the vertical axis above the parabola).
 :::
 
 #### Using SymPy {#ex3-sympy}
@@ -516,8 +516,8 @@ A3 = sym.Matrix([[2, -5], [alpha, -2]])
 
 tau3   = A3.trace()
 delta3 = A3.det()
-display(Math(r'\tau = \operatorname{tr}(A) = ' + sym.latex(tau3)))
-display(Math(r'\delta = \det(A) = '           + sym.latex(delta3)))
+display(Math(r'T = \operatorname{tr}(A) = ' + sym.latex(tau3)))
+display(Math(r'D = \det(A) = '           + sym.latex(delta3)))
 
 lam_sym = sym.Symbol('lambda')
 char3 = A3.charpoly(lam_sym)
@@ -530,7 +530,7 @@ display(Math(r'\text{Bifurcation at }\alpha = ' + sym.latex(bifurc)))
 
 ```{python}
 #| label: fig-ex3
-#| fig-cap: "Left: real and imaginary parts of the eigenvalues $\\lambda(\\alpha)=\\pm\\sqrt{4-5\\alpha}$ vs.\\ $\\alpha$. Right: path traced in the trace-determinant plane as $\\alpha$ increases from $-1$ to $3$; the system crosses from saddle (below the $\\tau$-axis) to center (on the vertical axis, above the parabola) at $\\alpha=4/5$."
+#| fig-cap: "Left: real and imaginary parts of the eigenvalues $\\lambda(\\alpha)=\\pm\\sqrt{4-5\\alpha}$ vs.\\ $\\alpha$. Right: path traced in the trace-determinant plane as $\\alpha$ increases from $-1$ to $3$; the system crosses from saddle (below the $T$-axis) to center (on the vertical axis, above the parabola) at $\\alpha=4/5$."
 #| code-fold: true
 #| code-summary: "Show the code"
 
@@ -568,12 +568,12 @@ parab = tau_range**2 / 4
 ax = axes[1]
 ax.fill_between(tau_range, parab, 8, alpha=0.07, color='black', label='Spiral/Center region')
 ax.fill_between(tau_range, -3, 0, alpha=0.07, color='0.45', label='Saddle region')
-ax.plot(tau_range, parab, color='gray', ls=':', lw=1.4, label='Parabola $\\delta=\\tau^2/4$')
+ax.plot(tau_range, parab, color='gray', ls=':', lw=1.4, label='Parabola $D=T^2/4$')
 ax.axhline(0, color='gray', lw=0.8)
 ax.axvline(0, color='gray', lw=0.8)
 
 # Path of the system
-ax.plot(tau_path, delta_path, color='black', ls='-', lw=2.5, label='System path ($\\tau=0$)')
+ax.plot(tau_path, delta_path, color='black', ls='-', lw=2.5, label='System path ($T=0$)')
 # Mark key points
 ax.plot(0, -4 + 5*0,   'o', color='black', ms=8, label=r'$\alpha=0$ (saddle)')
 ax.plot(0, -4 + 5*0.8, 's', color='gray',      ms=8, label=r'$\alpha=4/5$ (bifurcation)')
@@ -584,8 +584,8 @@ ax.annotate(r'center', xy=(0.1,  3), fontsize=8, color='0.45')
 
 ax.set_xlim(-4, 4)
 ax.set_ylim(-5, 8)
-ax.set_xlabel(r'$\tau = \operatorname{tr}(A)$', fontsize=12)
-ax.set_ylabel(r'$\delta = \det(A)$', fontsize=12)
+ax.set_xlabel(r'$T = \operatorname{tr}(A)$', fontsize=12)
+ax.set_ylabel(r'$D = \det(A)$', fontsize=12)
 ax.set_title('Trace-determinant plane', fontsize=11)
 ax.legend(fontsize=7, loc='upper right')
 
@@ -719,7 +719,7 @@ $$
 
 **Step 2 — Eigenvalues of $A$.**
 
-$\tau = 2 + (-2) = 0$, $\delta = -1$.  So $\lambda^2 = 1$, giving $\lambda = \pm 1$.
+$T = 2 + (-2) = 0$, $D = -1$.  So $\lambda^2 = 1$, giving $\lambda = \pm 1$.
 
 Since $\lambda_1 = -1 < 0 < \lambda_2 = 1$, the equilibrium $\mathbf{x}^* = (1,-1)^T$
 is a **saddle point** (unstable).

@@ -488,27 +488,27 @@ for eq in sol3:
 
 For a $2\times2$ linear system $\mathbf{x}' = A\mathbf{x}$, the complete
 classification of the equilibrium at the origin depends on the
-**trace** $\tau = \text{tr}\,A$ and **determinant** $\Delta = \det A$
+**trace** $T = \text{tr}\,A$ and **determinant** $D = \det A$
 (Logan, §4.5):
 
 $$
-\lambda_{1,2} = \frac{\tau \pm \sqrt{\tau^2 - 4\Delta}}{2}.
+\lambda_{1,2} = \frac{T \pm \sqrt{\Delta}}{2}, \qquad \Delta = T^2 - 4D.
 $$
 
-| Region in $(\Delta, \tau)$-plane | Equilibrium type |
+| Region in the trace-determinant plane | Equilibrium type |
 |---|---|
-| $\Delta < 0$ | Saddle |
-| $\Delta > 0$, $\tau^2 - 4\Delta > 0$, $\tau < 0$ | Stable node |
-| $\Delta > 0$, $\tau^2 - 4\Delta > 0$, $\tau > 0$ | Unstable node |
-| $\Delta > 0$, $\tau^2 - 4\Delta < 0$, $\tau < 0$ | Stable spiral |
-| $\Delta > 0$, $\tau^2 - 4\Delta < 0$, $\tau > 0$ | Unstable spiral |
-| $\Delta > 0$, $\tau = 0$ | Center |
+| $D < 0$ | Saddle |
+| $D > 0$, $T^2 - 4D > 0$, $T < 0$ | Stable node |
+| $D > 0$, $T^2 - 4D > 0$, $T > 0$ | Unstable node |
+| $D > 0$, $T^2 - 4D < 0$, $T < 0$ | Stable spiral |
+| $D > 0$, $T^2 - 4D < 0$, $T > 0$ | Unstable spiral |
+| $D > 0$, $T = 0$ | Center |
 
 ### Classification Diagram
 
 ```{python}
 #| label: fig-trace-det
-#| fig-cap: "The trace–determinant plane classifying equilibria of $\\mathbf{x}'=A\\mathbf{x}$.  The parabola $\\tau^2 = 4\\Delta$ separates real (outside) from complex (inside) eigenvalues.  The vertical axis $\\tau=0$ separates stable (left) from unstable (right)."
+#| fig-cap: "The trace–determinant plane classifying equilibria of $\\mathbf{x}'=A\\mathbf{x}$.  The parabola $T^2 = 4D$ separates real (outside) from complex (inside) eigenvalues.  The vertical axis $T=0$ separates stable (left) from unstable (right)."
 #| code-fold: true
 #| code-summary: "Show the code"
 
@@ -516,21 +516,21 @@ fig, ax = plt.subplots(figsize=(7, 5))
 
 tau_arr = np.linspace(-4, 4, 400)
 
-# Parabola tau^2 = 4*Delta
+# Parabola T^2 = 4D
 ax.fill_between(tau_arr, tau_arr**2/4, 6,
                 alpha=0.12, color='steelblue', label='Complex eigenvalues')
 ax.fill_between(tau_arr, 0, tau_arr**2/4,
                 alpha=0.10, color='tomato',    label='Real eigenvalues')
 ax.fill_between(tau_arr, -4, 0,
-                alpha=0.08, color='gray',      label='Saddle ($\\Delta<0$)')
-ax.plot(tau_arr, tau_arr**2/4, 'k--', lw=1.2, label=r'$\tau^2 = 4\Delta$')
+                alpha=0.08, color='gray',      label='Saddle ($D<0$)')
+ax.plot(tau_arr, tau_arr**2/4, 'k--', lw=1.2, label=r'$T^2 = 4D$')
 ax.axhline(0, color='k', lw=0.6)
 ax.axvline(0, color='k', lw=0.6)
 
 labels = {
     (-2.5, 4.5): 'Stable\nspiral',
     ( 2.5, 4.5): 'Unstable\nspiral',
-    ( 0.0, 5.5): 'Centers\n($\\tau=0$)',
+    ( 0.0, 5.5): 'Centers\n($T=0$)',
     (-2.5, 1.0): 'Stable\nnode',
     ( 2.5, 1.0): 'Unstable\nnode',
     ( 0.0,-2.0): 'Saddle',
@@ -540,8 +540,8 @@ for (tx, ty), txt in labels.items():
             bbox=dict(boxstyle='round,pad=0.3', fc='white', alpha=0.7))
 
 ax.set_xlim(-4, 4); ax.set_ylim(-4, 6)
-ax.set_xlabel(r'trace $\tau$', fontsize=12)
-ax.set_ylabel(r'determinant $\Delta$', fontsize=12)
+ax.set_xlabel(r'trace $T$', fontsize=12)
+ax.set_ylabel(r'determinant $D$', fontsize=12)
 ax.set_title('Trace–determinant classification of equilibria', fontsize=12)
 ax.legend(fontsize=9, loc='upper left')
 plt.tight_layout()
@@ -1242,7 +1242,7 @@ linear or nonlinear.
 |---|---|---|
 | **1. Find equilibria** | Only $(0,0)$ | Solve $\mathbf{f}=\mathbf{0}$ |
 | **2. Characteristic equation** | $\det(A-\lambda I)=0$ | $\det(J-\lambda I)=0$ at each $\mathbf{x}^*$ |
-| **3. Classify** | Table from $\tau, \Delta$ | Same table (if hyperbolic) |
+| **3. Classify** | Table from $T, D$ | Same table (if hyperbolic) |
 | **4. General solution** | $c_1 e^{\lambda_1 t}\mathbf{v}_1 + c_2 e^{\lambda_2 t}\mathbf{v}_2$ | No formula; use `solve_ivp` |
 | **5. Phase portrait** | Straight-line eigendirections | Draw nullclines; use `solve_ivp` |
 
@@ -1259,8 +1259,8 @@ def analyze_system(A_mat, label=""):
     et  = classify_equilibrium(A_mat)
     display(Math((label + r': ' if label else '')
                  + r'A=' + sym.latex(A_mat)
-                 + r',\; \tau=' + sym.latex(tr)
-                 + r',\; \Delta=' + sym.latex(det)
+                 + r',\; T=' + sym.latex(tr)
+                 + r',\; D=' + sym.latex(det)
                  + r',\; p(\lambda)=' + sym.latex(cp)
                  + r',\; \lambda=' + sym.latex(evs)
                  + r'\;\Rightarrow\;\text{' + et + '}'))
