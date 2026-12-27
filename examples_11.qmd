@@ -30,633 +30,209 @@ except ImportError:  # e.g. in Colab: fetch the course plotting style from the r
 use_style()
 ```
 
-Worked examples for [Notes 12.5](notes_12_r01.qmd) (Section 6.3 of [@logan2015first]): a step-size stability example (stiff-like behavior), then systems of equations. The methods for a single equation are in [Notes 2.5](notes_02_r01.qmd), with examples on the [first-order numerics examples page](examples_02_r01.qmd).
+Worked examples for [Notes 12.5](notes_12_r01.qmd) (Section 6.3 of [@logan2015first]). Each example sets up a system, solves it with `scipy.integrate.solve_ivp`, plots the result, checks it, and says what it means. The emphasis is on **using** a solver well; how the methods work for a single equation is in [Notes 2.5](notes_02_r01.qmd), with examples on the [first-order numerics examples page](examples_02_r01.qmd). This material is practiced in Lab 5 and is **not on the exams**.
 
-The single-equation methods used below (Euler, modified Euler, RK4) are defined here:
+Every example follows the same pattern:
 
-```{python}
-#| code-fold: true
-#| code-summary: "Show the code"
-def euler(f, t0, x0, T, h):
-    """Euler method for x' = f(t,x), returns (t_arr, X_arr)."""
-    ts = [t0]; xs = [x0]
-    t, x = t0, x0
-    while t < T - 1e-12:
-        x = x + h * f(t, x)
-        t = t + h
-        ts.append(t); xs.append(x)
-    return np.array(ts), np.array(xs)
-
-def modified_euler(f, t0, x0, T, h):
-    """Modified Euler (Heun) method."""
-    ts = [t0]; xs = [x0]
-    t, x = t0, x0
-    while t < T - 1e-12:
-        k1 = f(t, x)
-        k2 = f(t + h, x + h * k1)
-        x  = x + (h / 2) * (k1 + k2)
-        t  = t + h
-        ts.append(t); xs.append(x)
-    return np.array(ts), np.array(xs)
-
-def rk4(f, t0, x0, T, h):
-    """Classical Runge–Kutta (RK4) method."""
-    ts = [t0]; xs = [x0]
-    t, x = t0, x0
-    while t < T - 1e-12:
-        k1 = f(t,           x)
-        k2 = f(t + h/2,     x + (h/2)*k1)
-        k3 = f(t + h/2,     x + (h/2)*k2)
-        k4 = f(t + h,       x + h*k3)
-        x  = x + (h/6)*(k1 + 2*k2 + 2*k3 + k4)
-        t  = t + h
-        ts.append(t); xs.append(x)
-    return np.array(ts), np.array(xs)
-```
+1. Write the model as a first-order system $\mathbf{z}' = \mathbf{F}(t, \mathbf{z})$ and code `F` as a function `rhs(t, z)` that returns a list.
+2. Call `solve_ivp(rhs, (t0, T), z0, ...)`, with tight tolerances when the numbers matter.
+3. Plot the components against time, and the orbit in the phase plane.
+4. **Check** the result (a tighter tolerance, a conserved quantity, or the phase-plane analysis), then interpret it with units.
 
 ---
 
-## Step Size and Stability
-
-### Example 1 — Stiff-Like Behaviour: When Step Size Matters {#example-1}
-
-> Consider the IVP
-> $$
-> x' = -5x + 5\cos t + \sin t, \qquad x(0) = 0,
-> $$
-> on $0 \le t \le 10$.
->
-> **(a)** Find the exact solution.
-> **(b)** Use the Euler method with $N = 30$, $100$, $300$, and $1000$ steps.
-> Comment on the accuracy and on what happens for small $N$.
-
-#### Exact Solution {#ex1-exact}
-
-The ODE is linear: $x' + 5x = 5\cos t + \sin t$.  Integrating factor $e^{5t}$:
-
-$$
-\frac{d}{dt}(e^{5t}x) = e^{5t}(5\cos t + \sin t).
-$$
-
-Using $\int e^{5t}\cos t\,dt = \frac{e^{5t}(5\cos t + \sin t)}{26}$ and
-$\int e^{5t}\sin t\,dt = \frac{e^{5t}(5\sin t - \cos t)}{26}$:
-
-$$
-e^{5t}x = \frac{e^{5t}}{26}(25\cos t + 5\sin t + 5\sin t - \cos t) + C
-         = \frac{e^{5t}}{26}(24\cos t + 10\sin t) + C.
-$$
-
-Applying $x(0) = 0$: $0 = \tfrac{24}{26} + C$, so $C = -\tfrac{12}{13}$.
-
-$$
-\boxed{x(t) = \cos t + \frac{2}{5}\sin t - \frac{12}{13}e^{-5t}.}
-$$
-
-For large $t$ the transient term $e^{-5t}$ vanishes and the solution approaches
-the **steady state** $x_{\rm ss}(t) = \cos t + \tfrac{2}{5}\sin t$.
-
-::: {.callout-note}
-**Why step size matters here.**  The homogeneous solution decays like $e^{-5t}$, which
-has a "time constant" of $1/5 = 0.2$.  The Euler method is stable only when
-$|1 + h\lambda| \le 1$ for the dominant eigenvalue $\lambda = -5$, requiring
-$h \le 2/5 = 0.4$.  With $N = 30$ steps over $[0, 10]$ we get $h = 1/3 \approx 0.33$,
-which is just inside the stability boundary; smaller step sizes are much safer and
-more accurate.
-:::
-
-```{python}
-#| label: fig-ex2
-#| fig-cap: "Example 1. Euler solutions with $N=30$ (very coarse, unstable-looking), $N=100$, $N=300$, and $N=1000$ steps, compared to the exact solution. The coarse grid fails to capture the rapid transient. Finer grids converge to the exact curve."
-#| code-fold: true
-#| code-summary: "Show the code"
-
-f2 = lambda t, x: -5*x + 5*np.cos(t) + np.sin(t)
-x_exact2 = lambda t: np.cos(t) + 0.4*np.sin(t) - (12/13)*np.exp(-5*t)
-t0, x0, T2 = 0.0, 0.0, 10.0
-
-fig, ax = plt.subplots(figsize=(9, 5))
-t_fine = np.linspace(0, T2, 1000)
-ax.plot(t_fine, x_exact2(t_fine), 'k-', lw=2.5, label='Exact', zorder=10)
-
-for N, col, alpha in [(30, '0.45', 0.9), (100, '0.45', 0.8),
-                       (300, 'black', 0.75), (1000, '0.3', 0.7)]:
-    h = T2 / N
-    te, Xe = euler(f2, t0, x0, T2, h)
-    ax.plot(te, Xe, lw=1.4, alpha=alpha, color=col,
-            label=f'Euler $N={N}$ ($h={h:.3f}$)')
-
-ax.set_xlim(0, T2)
-ax.set_ylim(-1.8, 2.0)
-ax.set_xlabel(r'$t$', fontsize=13)
-ax.set_ylabel(r'$x$', fontsize=13)
-ax.set_title(r"$x' = -5x + 5\cos t + \sin t$, $x(0)=0$", fontsize=11)
-ax.legend(fontsize=9)
-plt.tight_layout()
-plt.show()
-```
-
----
-
-## Systems of Equations (Notes 12.5)
-
-For a $2\times 2$ system $x' = f(t, x, y)$, $y' = g(t, x, y)$ with initial
-conditions $x(t_0)=x_0$, $y(t_0)=y_0$, the Runge–Kutta formulas become those on
-pp. 329–330 of the text, involving eight slopes $k_{11}, k_{21}, \ldots, k_{24}$.
-
----
-
-### Example 2 — Coupled Linear System: Full RK4 by Hand {#example-2}
-
-> Solve the initial value problem
-> $$
-> x' = -x + y, \qquad y' = -y, \qquad x(0) = 2,\; y(0) = 1,
-> $$
-> numerically on $[0, 3]$ using RK4 with $h = 0.5$.  Compare with the exact
-> solution.
-
-#### Exact Solution {#ex2-exact}
-
-The $y$-equation is decoupled: $y' = -y \implies y(t) = e^{-t}$.
-
-The $x$-equation becomes $x' = -x + e^{-t}$, which is linear:
-integrating factor $e^t$ gives
-
-$$
-\frac{d}{dt}(e^t x) = e^t(-x + e^{-t}) \cdot e^t / e^t = 1
-\;\Longrightarrow\;
-e^t x = t + C.
-$$
-
-Applying $x(0) = 2$: $C = 2$.
-
-$$
-\boxed{x(t) = (t + 2)e^{-t}, \qquad y(t) = e^{-t}.}
-$$
-
-#### By Hand — One RK4 Step {#ex2-hand}
-
-With $f = -x + y$ and $g = -y$, $h = 0.5$, $(t_0, X_0, Y_0) = (0, 2, 1)$:
-
-$$
-k_{11} = f(0, 2, 1) = -2 + 1 = -1, \qquad k_{21} = g(0, 2, 1) = -1.
-$$
-$$
-k_{12} = f\!\left(0.25,\; 2 + 0.25(-1),\; 1 + 0.25(-1)\right)
-       = f(0.25, 1.75, 0.75) = -1.75 + 0.75 = -1.00,
-$$
-$$
-k_{22} = g(0.25, 1.75, 0.75) = -0.75.
-$$
-$$
-k_{13} = f(0.25,\; 2 + 0.25(-1),\; 1 + 0.25(-0.75))
-       = f(0.25, 1.75, 0.8125) = -1.75 + 0.8125 = -0.9375,
-$$
-$$
-k_{23} = g(0.25, 1.75, 0.8125) = -0.8125.
-$$
-$$
-k_{14} = f(0.5,\; 2 + 0.5(-0.9375),\; 1 + 0.5(-0.8125))
-       = f(0.5, 1.53125, 0.59375) = -1.53125 + 0.59375 = -0.9375,
-$$
-$$
-k_{24} = g(0.5, 1.53125, 0.59375) = -0.59375.
-$$
-
-$$
-X_1 = 2 + \frac{0.5}{6}(-1 + 2(-1) + 2(-0.9375) + (-0.9375))
-    = 2 + \frac{0.5}{6}(-5.8125)
-    \approx 2 - 0.4844 = 1.5156.
-$$
-
-Exact: $x(0.5) = (2.5)e^{-0.5} \approx 1.5163$. Error $\approx 0.0007$.
-
-```{python}
-#| label: ex4-system
-
-def rk4_system(f, g, t0, x0, y0, T, h):
-    """RK4 for the 2x2 system x'=f(t,x,y), y'=g(t,x,y)."""
-    ts = [t0]; xs = [x0]; ys = [y0]
-    t, x, y = t0, x0, y0
-    while t < T - 1e-12:
-        k11 = f(t, x, y);            k21 = g(t, x, y)
-        k12 = f(t+h/2, x+h/2*k11, y+h/2*k21)
-        k22 = g(t+h/2, x+h/2*k11, y+h/2*k21)
-        k13 = f(t+h/2, x+h/2*k12, y+h/2*k22)
-        k23 = g(t+h/2, x+h/2*k12, y+h/2*k22)
-        k14 = f(t+h,   x+h*k13,   y+h*k23)
-        k24 = g(t+h,   x+h*k13,   y+h*k23)
-        x = x + h/6*(k11 + 2*k12 + 2*k13 + k14)
-        y = y + h/6*(k21 + 2*k22 + 2*k23 + k24)
-        t = t + h
-        ts.append(t); xs.append(x); ys.append(y)
-    return np.array(ts), np.array(xs), np.array(ys)
-
-f4 = lambda t, x, y: -x + y
-g4 = lambda t, x, y: -y
-x_ex4 = lambda t: (t + 2)*np.exp(-t)
-y_ex4 = lambda t: np.exp(-t)
-
-h = 0.5
-ts4, Xs4, Ys4 = rk4_system(f4, g4, 0.0, 2.0, 1.0, 3.0, h)
-
-print(f"{'t':>5}  {'X_n':>10}  {'x_exact':>10}  {'error_x':>10}")
-for t, X, xe in zip(ts4, Xs4, x_ex4(ts4)):
-    print(f"{t:>5.2f}  {X:>10.6f}  {xe:>10.6f}  {abs(X-xe):>10.2e}")
-```
-
-```{python}
-#| label: fig-ex4
-#| fig-cap: "Example 2. RK4 solution ($h=0.5$) for $x'=-x+y$, $y'=-y$ versus the exact solutions $x(t)=(t+2)e^{-t}$ and $y(t)=e^{-t}$. Numerical markers sit almost exactly on the exact curves."
-#| code-fold: true
-#| code-summary: "Show the code"
-
-fig, ax = plt.subplots(figsize=(8, 5))
-t_fine = np.linspace(0, 3, 300)
-ax.plot(t_fine, x_ex4(t_fine), 'k-',  lw=2.0, label=r'Exact $x(t)=(t+2)e^{-t}$')
-ax.plot(t_fine, y_ex4(t_fine), 'k--', lw=2.0, label=r'Exact $y(t)=e^{-t}$')
-ax.plot(ts4, Xs4, 'o', color='black', ms=7, zorder=5, label=r'RK4 $X_n$')
-ax.plot(ts4, Ys4, 's', color='0.45', ls='--', ms=7, zorder=5, label=r'RK4 $Y_n$')
-ax.set_xlabel(r'$t$', fontsize=13)
-ax.set_ylabel(r'Solution', fontsize=13)
-ax.set_title(r"System: $x'=-x+y$, $y'=-y$; $x(0)=2$, $y(0)=1$", fontsize=11)
-ax.legend(fontsize=9)
-plt.tight_layout()
-plt.show()
-```
-
----
-
-### Example 3 — Predator–Prey System {#example-3}
-
-> A predator–prey (Lotka–Volterra) model is given by
-> $$
-> x' = 0.5x - 0.1xy, \qquad y' = -0.4y + 0.05xy,
-> $$
-> where $x(t)$ is the prey population (rabbits, in hundreds) and $y(t)$ is the
-> predator population (foxes, in hundreds).
->
-> **(a)** Use RK4 with $h = 0.05$ to solve on $[0, 40]$ with $x(0) = 5$, $y(0) = 2$.
-> **(b)** Plot the populations over time and the orbit in the phase plane.
-> **(c)** Find the non-trivial equilibrium and interpret it ecologically.
-
-#### Equilibria {#ex3-equil}
-
-Set $x' = 0$ and $y' = 0$:
-
-$$
-x(0.5 - 0.1y) = 0 \quad\Longrightarrow\quad x = 0 \;\text{ or }\; y = 5.
-$$
-$$
-y(-0.4 + 0.05x) = 0 \quad\Longrightarrow\quad y = 0 \;\text{ or }\; x = 8.
-$$
-
-The non-trivial (coexistence) equilibrium is $(x^*, y^*) = (8, 5)$.
-
-::: {.callout-note}
-**Ecological interpretation.**  Lotka–Volterra orbits are **closed** — populations
-cycle periodically around the equilibrium $(8, 5)$ without ever converging to it
-(the system is conservative in a generalised sense).  Starting from $(5, 2)$ (fewer
-prey than the equilibrium, fewer predators) the prey initially increase, which
-eventually allows the predator population to grow; as predators increase the prey
-decline, causing predators to crash, and the cycle repeats.
-:::
-
-```{python}
-#| label: fig-ex5
-#| fig-cap: "Example 3. Left: rabbit and fox populations over time showing characteristic out-of-phase oscillations. Right: phase portrait (orbit in the $x$–$y$ plane) showing the closed trajectory around the coexistence equilibrium $(8,5)$ (dark gray dot)."
-#| code-fold: true
-#| code-summary: "Show the code"
-
-f5 = lambda t, x, y: 0.5*x - 0.1*x*y
-g5 = lambda t, x, y: -0.4*y + 0.05*x*y
-
-ts5, Xs5, Ys5 = rk4_system(f5, g5, 0.0, 5.0, 2.0, 40.0, h=0.05)
-
-fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-
-# Time series
-ax = axes[0]
-ax.plot(ts5, Xs5, color='black', ls='-',  lw=1.8, label='Prey $x(t)$ (rabbits)')
-ax.plot(ts5, Ys5, color='0.45', ls='--', lw=1.8, label='Predator $y(t)$ (foxes)')
-ax.axhline(8, color='black',  ls=':', lw=1.0, alpha=0.5)
-ax.axhline(5, color='0.45', ls=':', lw=1.0, alpha=0.5)
-ax.set_xlabel(r'$t$', fontsize=13)
-ax.set_ylabel('Population (hundreds)', fontsize=13)
-ax.set_title('Predator–Prey populations', fontsize=11)
-ax.legend(fontsize=9)
-
-# Phase plane
-ax = axes[1]
-ax.plot(Xs5, Ys5, color='black', ls='-', lw=1.8)
-ax.plot(Xs5[0], Ys5[0], 'D', color='black',   ms=8, zorder=5, label='IC $(5,2)$')
-ax.plot(8, 5,             'o', color='0.3', ms=10, zorder=6,
-        label='Equil. $(8,5)$')
-ax.set_xlabel(r'Prey $x$', fontsize=13)
-ax.set_ylabel(r'Predator $y$', fontsize=13)
-ax.set_title('Phase portrait', fontsize=11)
-ax.legend(fontsize=9)
-
-plt.suptitle('Example 3: Lotka–Volterra predator–prey system', fontsize=11)
-plt.tight_layout()
-plt.show()
-```
-
----
-
-### Example 4 — Second-Order Equation as a System: Damped Nonlinear Pendulum {#example-4}
+## Example 1 — A Second-Order Equation as a System: the Damped Pendulum {#example-1}
 
 > A damped pendulum satisfies
 > $$
-> \theta'' + 0.3\,\theta' + \sin\theta = 0, \qquad \theta(0) = \frac{2\pi}{3},
-> \quad \theta'(0) = 0,
+> \theta'' + 0.3\,\theta' + \sin\theta = 0, \qquad \theta(0) = \frac{2\pi}{3}, \quad \theta'(0) = 0,
 > $$
-> where $\theta$ is the angle from the downward vertical (radians) and $t$ is in
-> seconds.
+> where $\theta$ is the angle from straight down (radians) and $t$ is in seconds.
 >
-> **(a)** Convert to a first-order system.
-> **(b)** Use RK4 with $h = 0.05$ to solve for $0 \le t \le 20$.
-> **(c)** Compare with the linearised small-angle approximation to comment on
-> the effect of the large initial angle.
+> **(a)** Write the equation as a first-order system.
+> **(b)** Solve it for $0 \le t \le 20$ and plot $\theta(t)$ and the orbit.
+> **(c)** Compare with the small-angle model $\theta'' + 0.3\,\theta' + \theta = 0$. What does the large starting angle change?
 
-#### Conversion to a System {#ex4-system}
-
-Set $x = \theta$ (angle) and $y = \theta'$ (angular velocity):
-
+**(a) The system.** Let $\omega = \theta'$ (rad/s). Then
 $$
-x' = y, \qquad y' = -0.3y - \sin x.
+\theta' = \omega, \qquad \omega' = -\sin\theta - 0.3\,\omega, \qquad (\theta, \omega)(0) = \left(\tfrac{2\pi}{3}, 0\right).
 $$
-
-Initial conditions: $x(0) = 2\pi/3 \approx 2.094$, $y(0) = 0$.
-
-#### Linearised Approximation {#ex4-linear}
-
-For small $\theta$: $\sin\theta \approx \theta$.  The linearised equation is
-$\theta'' + 0.3\theta' + \theta = 0$, a damped harmonic oscillator with
-characteristic roots
-
-$$
-\lambda = \frac{-0.3 \pm \sqrt{0.09 - 4}}{2} = -0.15 \pm i\sqrt{0.9775}.
-$$
-
-Quasi-frequency $\omega_d = \sqrt{0.9775} \approx 0.9887$ rad/s,
-quasi-period $T_d = 2\pi/\omega_d \approx 6.35$ s.  The general solution is
-
-$$
-\theta_{\rm lin}(t) = e^{-0.15t}\!\left(A\cos(\omega_d t) + B\sin(\omega_d t)\right).
-$$
-
-Applying $\theta(0) = 2\pi/3$, $\theta'(0) = 0$:
-$A = 2\pi/3$ and $B = 0.15A/\omega_d = 0.3204$.
+The order of the unknowns in the code is a choice: here `z[0]` is $\theta$ and `z[1]` is $\omega$.
 
 ```{python}
-#| label: fig-ex6
-#| fig-cap: "Example 4. Left: RK4 solution for $\\theta(t)$ (black) compared to the small-angle linearisation (gray dashed). The large initial angle $2\\pi/3 \\approx 120°$ causes the period of the nonlinear system to differ noticeably from the linear prediction. Right: phase portrait showing the damped spiral converging to the equilibrium at the origin."
-#| code-fold: true
-#| code-summary: "Show the code"
+#| code-fold: false
+def pendulum(t, z):
+    theta, omega = z
+    return [omega, -np.sin(theta) - 0.3*omega]
 
-f6 = lambda t, x, y: y
-g6 = lambda t, x, y: -0.3*y - np.sin(x)
+def small_angle(t, z):
+    theta, omega = z
+    return [omega, -theta - 0.3*omega]
 
-x0_6 = 2*np.pi/3
-ts6, Xs6, Ys6 = rk4_system(f6, g6, 0.0, x0_6, 0.0, 20.0, h=0.05)
-
-# Linearised solution
-omega_d = np.sqrt(1 - 0.15**2)
-A = x0_6
-B = 0.15*A / omega_d
-t_lin = np.linspace(0, 20, 800)
-theta_lin = np.exp(-0.15*t_lin) * (A*np.cos(omega_d*t_lin) + B*np.sin(omega_d*t_lin))
-
-fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-
-ax = axes[0]
-ax.plot(ts6, Xs6, color='black', ls='-',  lw=1.8, label=r'Nonlinear RK4 $\theta(t)$')
-ax.plot(t_lin, theta_lin, '--', color='0.45', ls='--', lw=1.8,
-        label='Linear approx.')
-ax.axhline(0, color='gray', lw=0.7)
-ax.set_xlabel(r'$t$ (s)', fontsize=13)
-ax.set_ylabel(r'$\theta$ (rad)', fontsize=13)
-ax.set_title(r'Damped pendulum: $\theta(0)=2\pi/3$, $\theta\'(0)=0$', fontsize=11)
-ax.legend(fontsize=9)
-
-ax = axes[1]
-ax.plot(Xs6, Ys6, color='black', ls='-', lw=1.5)
-ax.plot(x0_6, 0, 'D', color='black',   ms=8, zorder=5,
-        label=r'IC $(2\pi/3, 0)$')
-ax.plot(0,    0, 'o', color='0.3', ms=9, zorder=6,
-        label='Equilibrium $(0,0)$')
-ax.set_xlabel(r'$\theta$ (rad)', fontsize=13)
-ax.set_ylabel(r"$\theta'$ (rad/s)", fontsize=13)
-ax.set_title('Phase portrait (damped spiral)', fontsize=11)
-ax.legend(fontsize=9)
-
-plt.suptitle(r"Example 4: $\theta''+0.3\theta'+\sin\theta=0$", fontsize=11)
-plt.tight_layout()
-plt.show()
+z0 = [2*np.pi/3, 0.0]
+tt = np.linspace(0, 20, 2001)
+sol = solve_ivp(pendulum, (0, 20), z0, t_eval=tt, rtol=1e-8, atol=1e-10)
+lin = solve_ivp(small_angle, (0, 20), z0, t_eval=tt, rtol=1e-8, atol=1e-10)
+print(sol.success, "theta(20) =", round(sol.y[0, -1], 4), "rad")
 ```
 
-::: {.callout-tip}
-**Effect of large amplitude on the period.**  For the nonlinear pendulum, the
-period of oscillation *increases* with amplitude (unlike the hardening spring in
-§5.2).  The exact period at angle $\Theta_0$ is given by an elliptic integral; for
-$\Theta_0 = 120°$ the true period is about $8.0$ s — roughly $26\%$ longer than
-the small-angle period of $6.35$ s.  The linear approximation therefore
-underestimates the period and gets progressively more out of phase with the
-nonlinear solution over time, as the figure shows.
-:::
+**(b) and (c)** The plot shows both models.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-ex11-pendulum
+#| fig-cap: "Example 1: the damped pendulum (solid) and the small-angle model (dashed) from $\\theta(0) = 2\\pi/3$. Left: angle against time. Right: orbits in the $(\\theta, \\omega)$ plane, both spiraling into the stable equilibrium $(0, 0)$."
+#| fig-alt: "Left: two decaying oscillations of angle against time, the solid one slower at first. Right: two inward spirals in the theta-omega plane."
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
+axes[0].plot(tt, sol.y[0], color="black", linestyle="-", label="pendulum")
+axes[0].plot(tt, lin.y[0], color="0.4", linestyle="--", label="small-angle model")
+axes[0].set_xlabel("Time $t$ (s)"); axes[0].set_ylabel(r"Angle $\theta$ (rad)"); axes[0].legend()
+axes[1].plot(sol.y[0], sol.y[1], color="black", linestyle="-")
+axes[1].plot(lin.y[0], lin.y[1], color="0.4", linestyle="--")
+axes[1].plot(0, 0, "ko", ms=5)
+axes[1].set_xlabel(r"$\theta$ (rad)"); axes[1].set_ylabel(r"$\omega$ (rad/s)")
+plt.tight_layout(); plt.show()
+```
+
+Both solutions spiral into $(0, 0)$, the pendulum hanging at rest: the linearization at $(0, 0)$ (Notes 12) is a stable spiral, and the simulation agrees. The large starting angle changes the **timing**: the pendulum first reaches $\theta = 0$ at about $t = 2.4$ s, against $1.7$ s for the small-angle model, because $\sin\theta < \theta$ gives a weaker restoring force at large angles. As the swings shrink, the two models get closer, and by $t = 20$ s the angle is under $0.1$ rad.
 
 ---
 
-### Example 5 — RLC Circuit as a System {#example-5}
+## Example 2 — Predator and Prey: Checking a Simulation {#example-2}
 
-> An RLC circuit has $R = 2\;\Omega$, $L = 1\;\text{H}$, $C = 0.25\;\text{F}$,
-> and a time-varying voltage source $V(t) = 4e^{-t}\cos 2t$.  The charge $q(t)$
-> on the capacitor satisfies
+> Rabbits $x$ and foxes $y$ (both in hundreds, $t$ in years) satisfy
 > $$
-> q'' + 2q' + 4q = 4e^{-t}\cos 2t, \qquad q(0) = 0, \quad q'(0) = 0.
+> x' = 0.5x - 0.1xy, \qquad y' = -0.4y + 0.05xy, \qquad x(0) = 5, \; y(0) = 2.
 > $$
 >
-> **(a)** Write as a first-order system.
-> **(b)** Solve using RK4 with $h = 0.05$ on $[0, 10]$.
-> **(c)** Plot $q(t)$ and the current $I(t) = q'(t)$, and describe the
-> long-term behaviour.
-
-#### System Formulation {#ex5-system}
-
-Set $x = q$ (charge) and $y = q' = I$ (current):
-
-$$
-x' = y, \qquad y' = -4x - 2y + 4e^{-t}\cos 2t.
-$$
-
-#### Characteristic Roots and Transient {#ex5-char}
-
-The homogeneous equation $q'' + 2q' + 4q = 0$ has characteristic roots
-
-$$
-\lambda = \frac{-2 \pm \sqrt{4 - 16}}{2} = -1 \pm i\sqrt{3}.
-$$
-
-The homogeneous (transient) solution decays like $e^{-t}$, with quasi-period
-$T_d = 2\pi/\sqrt{3} \approx 3.63$ s.  Because the forcing $4e^{-t}\cos 2t$ also
-decays, the entire response eventually dies out — there is **no persistent
-oscillation** here, unlike a sinusoidal forcing.
+> **(a)** Solve on $0 \le t \le 40$ and plot the populations and the orbit.
+> **(b)** The quantity $V = 0.05x - 0.4\ln x + 0.1y - 0.5\ln y$ is constant along every solution (Notes 13). Use it to compare the default tolerances with tight ones.
+> **(c)** What does the simulation say about the two populations?
 
 ```{python}
-#| label: fig-ex7
-#| fig-cap: "Example 5. Left: charge $q(t)$ (black) and current $I(t)=q'(t)$ (gray) versus time. The circuit response peaks around $t\\approx1$–$2$ s and then decays to zero as both the transient solution and the forcing decay exponentially. Right: phase portrait of $(q, I)$ showing an inward spiral that terminates at the origin."
+#| code-fold: false
+def lv(t, z):
+    x, y = z
+    return [0.5*x - 0.1*x*y, -0.4*y + 0.05*x*y]
+
+V = lambda x, y: 0.05*x - 0.4*np.log(x) + 0.1*y - 0.5*np.log(y)
+tt = np.linspace(0, 40, 4001)
+for rtol in (1e-3, 1e-8):
+    s = solve_ivp(lv, (0, 40), [5, 2], rtol=rtol, atol=rtol*1e-3, dense_output=True)
+    x, y = s.sol(tt)
+    print(f"rtol = {rtol:g}: {len(s.t) - 1:4d} steps, largest change in V = {np.abs(V(x, y) - V(5, 2)).max():.1e}")
+```
+
+```{python}
 #| code-fold: true
 #| code-summary: "Show the code"
-
-f7 = lambda t, x, y: y
-g7 = lambda t, x, y: -4*x - 2*y + 4*np.exp(-t)*np.cos(2*t)
-
-ts7, Xs7, Ys7 = rk4_system(f7, g7, 0.0, 0.0, 0.0, 10.0, h=0.05)
-
-fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-
-ax = axes[0]
-ax.plot(ts7, Xs7, color='black', ls='-',  lw=1.8, label=r'Charge $q(t)$')
-ax.plot(ts7, Ys7, color='0.45', ls='--', lw=1.8, label=r'Current $I(t)=q\'(t)$')
-ax.axhline(0, color='gray', lw=0.7)
-ax.set_xlabel(r'$t$ (s)', fontsize=13)
-ax.set_ylabel(r'$q$ (C) or $I$ (A)', fontsize=13)
-ax.set_title(r'RLC circuit: $q(0)=0$, $I(0)=0$', fontsize=11)
-ax.legend(fontsize=9)
-
-ax = axes[1]
-ax.plot(Xs7, Ys7, color='black', ls='-', lw=1.5)
-ax.plot(Xs7[0], Ys7[0], 'D', color='black',   ms=8, zorder=5, label='IC $(0,0)$')
-ax.plot(0,      0,       'o', color='0.3', ms=9, zorder=6,
-        label='Equilibrium $(0,0)$')
-ax.set_xlabel(r'$q$ (C)', fontsize=13)
-ax.set_ylabel(r'$I$ (A)', fontsize=13)
-ax.set_title('Phase portrait', fontsize=11)
-ax.legend(fontsize=9)
-
-plt.suptitle(r"Example 5: $q''+2q'+4q=4e^{-t}\cos2t$", fontsize=11)
-plt.tight_layout()
-plt.show()
+#| label: fig-ex11-lv
+#| fig-cap: "Example 2: the predator-prey model with tight tolerances. Left: rabbits (solid) and foxes (dashed) against time. Right: the orbit, a closed curve around the equilibrium $(8, 5)$."
+#| fig-alt: "Left: two oscillating curves, the dashed fox curve peaking after the solid rabbit curve. Right: a closed loop around a marked point."
+s = solve_ivp(lv, (0, 40), [5, 2], t_eval=tt, rtol=1e-8, atol=1e-11)
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
+axes[0].plot(tt, s.y[0], color="black", linestyle="-", label="rabbits $x$")
+axes[0].plot(tt, s.y[1], color="0.4", linestyle="--", label="foxes $y$")
+axes[0].set_xlabel("Time $t$ (years)"); axes[0].set_ylabel("Population (hundreds)"); axes[0].legend()
+axes[1].plot(s.y[0], s.y[1], color="black")
+axes[1].plot(8, 5, "ko", ms=5)
+axes[1].set_xlabel("Rabbits $x$ (hundreds)"); axes[1].set_ylabel("Foxes $y$ (hundreds)")
+plt.tight_layout(); plt.show()
 ```
+
+**(b)** With the default `rtol=1e-3` the solver takes only a couple of dozen steps and $V$ changes by about $0.02$: the computed orbit does not quite close. With `rtol=1e-8` it takes about 180 steps and $V$ is constant to about $10^{-8}$, so this is the run to trust. Checking a conserved quantity costs one line of code and is the best accuracy test when a model has one.
+
+**(c)** The populations cycle with a period of about 15 years: rabbits swing between about 245 and 1870, foxes between about 177 and 1080, and the fox peak follows the rabbit peak. The cycle goes around the equilibrium $(8, 5)$, 800 rabbits and 500 foxes, without settling there; the orbit is closed, as the analysis of Notes 13 predicts.
 
 ---
 
-### Example 6 — Accuracy Comparison on a Nonlinear System {#example-6}
+## Example 3 — A Forced RLC Circuit {#example-3}
 
-> For the nonlinear system
+> The charge $q$ (coulombs) on the capacitor of an RLC circuit with $R = 2\ \Omega$, $L = 1$ H, $C = 0.25$ F and source $V(t) = 4e^{-t}\cos 2t$ volts satisfies
 > $$
-> x' = y - x^2, \qquad y' = -x, \qquad x(0) = 0, \quad y(0) = 1,
+> q'' + 2q' + 4q = 4e^{-t}\cos 2t, \qquad q(0) = q'(0) = 0,
 > $$
-> there is no closed-form solution.  Use a high-accuracy SciPy reference
-> (`solve_ivp` with `RK45` and tight tolerances) to compare the Euler, modified
-> Euler, and RK4 methods at $t = 3$ for step sizes $h = 0.5, 0.25, 0.1, 0.05$.
+> with $t$ in seconds.
+>
+> **(a)** Write it as a system for $q$ and the current $I = q'$, and solve on $0 \le t \le 10$.
+> **(b)** When are the charge and the current largest? What happens in the long run?
+
+**(a)** $q' = I$, $I' = -4q - 2I + 4e^{-t}\cos 2t$. A forcing term that depends on $t$ goes straight into the right-hand side:
 
 ```{python}
-#| label: ex8-reference
+#| code-fold: false
+def rlc(t, z):
+    q, I = z
+    return [I, -4*q - 2*I + 4*np.exp(-t)*np.cos(2*t)]
 
-from scipy.integrate import solve_ivp as sp_ivp
-
-def sys8_scipy(t, s):
-    x, y = s
-    return [y - x**2, -x]
-
-ref = sp_ivp(sys8_scipy, [0, 3], [0.0, 1.0],
-             method='RK45', rtol=1e-11, atol=1e-13, dense_output=True)
-x_ref, y_ref = ref.sol(3.0)
-print(f"High-accuracy reference: x(3) ≈ {x_ref:.10f},  y(3) ≈ {y_ref:.10f}")
+tt = np.linspace(0, 10, 2001)
+s = solve_ivp(rlc, (0, 10), [0, 0], t_eval=tt, rtol=1e-8, atol=1e-10)
+k = np.argmax(s.y[0])
+print(f"largest charge {s.y[0, k]:.3f} C at t = {tt[k]:.2f} s; largest current {s.y[1].max():.3f} A; q(10) = {s.y[0, -1]:.1e} C")
 ```
 
 ```{python}
-#| label: ex8-compare
-
-def euler_system(f, g, t0, x0, y0, T, h):
-    """Euler method for 2x2 system."""
-    t, x, y = t0, x0, y0
-    while t < T - 1e-12:
-        xn = x + h*f(t, x, y)
-        yn = y + h*g(t, x, y)
-        x, y, t = xn, yn, t + h
-    return x, y
-
-def heun_system(f, g, t0, x0, y0, T, h):
-    """Modified Euler (Heun) for 2x2 system."""
-    t, x, y = t0, x0, y0
-    while t < T - 1e-12:
-        k1x = f(t, x, y);      k1y = g(t, x, y)
-        k2x = f(t+h, x+h*k1x, y+h*k1y)
-        k2y = g(t+h, x+h*k1x, y+h*k1y)
-        x = x + h/2*(k1x + k2x)
-        y = y + h/2*(k1y + k2y)
-        t += h
-    return x, y
-
-f8 = lambda t, x, y: y - x**2
-g8 = lambda t, x, y: -x
-T8 = 3.0
-
-print(f"{'h':>6}  {'Euler |err_x|':>15}  {'Heun |err_x|':>14}  {'RK4 |err_x|':>13}")
-print("-" * 55)
-for h in [0.5, 0.25, 0.1, 0.05]:
-    xe, ye   = euler_system(f8, g8, 0, 0, 1, T8, h)
-    xm, ym   = heun_system(f8, g8, 0, 0, 1, T8, h)
-    _, Xrk, _ = rk4_system(f8, g8, 0.0, 0.0, 1.0, T8, h)
-    Xrk_T = Xrk[-1]
-    print(f"{h:>6.2f}  {abs(xe-x_ref):>15.2e}  {abs(xm-x_ref):>14.2e}  {abs(Xrk_T-x_ref):>13.2e}")
-```
-
-```{python}
-#| label: fig-ex8
-#| fig-cap: "Example 6. Left: log–log error plot for $x(3)$ confirming $O(h)$, $O(h^2)$, and $O(h^4)$ convergence on the nonlinear system. Right: phase portrait showing the trajectory from $(0,1)$ computed by the high-accuracy reference solver."
 #| code-fold: true
 #| code-summary: "Show the code"
-
-hs8 = np.array([0.5, 0.25, 0.1, 0.05, 0.025])
-err_e8 = []; err_m8 = []; err_rk8 = []
-for h in hs8:
-    xe, _  = euler_system(f8, g8, 0, 0, 1, T8, h)
-    xm, _  = heun_system(f8, g8, 0, 0, 1, T8, h)
-    _, Xrk, _ = rk4_system(f8, g8, 0.0, 0.0, 1.0, T8, h)
-    err_e8.append(abs(xe - x_ref))
-    err_m8.append(abs(xm - x_ref))
-    err_rk8.append(abs(Xrk[-1] - x_ref))
-
-fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-
-ax = axes[0]
-ax.loglog(hs8, err_e8,  'o-', color='0.45',    lw=1.8, ms=7, label='Euler')
-ax.loglog(hs8, err_m8,  's-', color='0.45', lw=1.8, ms=7, label='Mod. Euler')
-ax.loglog(hs8, err_rk8, '^-', color='black',  lw=1.8, ms=7, label='RK4')
-ax.loglog(hs8, 2.0*hs8,       'k:',  lw=1.2, label=r'$O(h)$')
-ax.loglog(hs8, 1.5*hs8**2,    'k--', lw=1.2, label=r'$O(h^2)$')
-ax.loglog(hs8, 0.8*hs8**4,    'k-.', lw=1.2, label=r'$O(h^4)$')
-ax.set_xlabel(r'Step size $h$', fontsize=13)
-ax.set_ylabel(r'$|X_N - x_{\rm ref}(3)|$', fontsize=13)
-ax.set_title('Error in $x(3)$ for the nonlinear system', fontsize=11)
-ax.legend(fontsize=8)
-
-ax = axes[1]
-t_dense = np.linspace(0, T8, 500)
-xy_dense = ref.sol(t_dense)
-ax.plot(xy_dense[0], xy_dense[1], color='black', ls='-', lw=1.8)
-ax.plot(0, 1, 'D', color='black',   ms=8, zorder=5, label='IC $(0,1)$')
-ax.set_xlabel(r'$x$', fontsize=13)
-ax.set_ylabel(r'$y$', fontsize=13)
-ax.set_title('Reference phase portrait', fontsize=11)
-ax.legend(fontsize=9)
-
-plt.suptitle(r"Example 6: $x'=y-x^2$, $y'=-x$", fontsize=11)
-plt.tight_layout()
-plt.show()
+#| label: fig-ex11-rlc
+#| fig-cap: "Example 3: charge (solid) and current (dashed) in the forced RLC circuit. Both rise while the source is strong and die out as it decays."
+#| fig-alt: "Charge and current against time, each with one large hump in the first two seconds and small decaying wiggles after."
+fig, ax = plt.subplots(figsize=(7, 3.8))
+ax.plot(tt, s.y[0], color="black", linestyle="-", label="charge $q$ (C)")
+ax.plot(tt, s.y[1], color="0.4", linestyle="--", label="current $I$ (A)")
+ax.axhline(0, color="0.7", lw=0.8)
+ax.set_xlabel("Time $t$ (s)"); ax.legend()
+plt.tight_layout(); plt.show()
 ```
 
-::: {.callout-note}
-**Summary of method orders.**  Across all examples in this document, the error
-tables confirm the theoretical convergence rates: halving $h$ reduces the Euler
-error by roughly $2\times$, the modified Euler error by $4\times$, and the RK4
-error by $16\times$.  For the nonlinear system in Example 6 the same rates hold,
-showing that the order of accuracy is a **property of the method**, not of the
-specific equation.
-:::
+**(b)** The charge peaks at about $0.39$ C near $t = 0.9$ s, and the current at about $0.69$ A, both early, while the source is strongest. The source decays like $e^{-t}$ and the circuit is underdamped ($\zeta = 0.5$, Notes 4), so both die out with small oscillations: by $t = 10$ s the charge is below $10^{-4}$ C. There is no steady state because the forcing itself dies out.
+
+---
+
+## Example 4 — A Stiff System: the van der Pol Oscillator with Large $\mu$ {#example-4}
+
+> The van der Pol oscillator $x'' - \mu(1 - x^2)x' + x = 0$ (Notes 13) with $\mu = 100$, written as
+> $$
+> x' = y, \qquad y' = 100(1 - x^2)\,y - x, \qquad x(0) = 2,\; y(0) = 0,
+> $$
+> settles onto a limit cycle with slow stretches and very fast jumps.
+>
+> **(a)** Solve on $0 \le t \le 300$ with `RK45`, `Radau` and `LSODA`. Compare the number of steps.
+> **(b)** Why is this problem hard for `RK45`, and which solver would you use?
+
+```{python}
+#| code-fold: false
+mu = 100
+def vdp(t, z):
+    x, y = z
+    return [y, mu*(1 - x**2)*y - x]
+
+runs = {}
+for m in ("RK45", "Radau", "LSODA"):
+    runs[m] = solve_ivp(vdp, (0, 300), [2, 0], method=m, rtol=1e-6, atol=1e-9)
+    print(f"{m:6s} success={runs[m].success}  steps={len(runs[m].t) - 1:6d}  x(300) = {runs[m].y[0, -1]:.5f}")
+```
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+#| label: fig-ex11-vdp
+#| fig-cap: "Example 4: the van der Pol oscillator with $\\mu = 100$. Left: $x(t)$ from the Radau run: slow drifts and sudden jumps. Right: the step sizes of RK45 (solid) and Radau (dashed); RK45's stay tiny even on the slow stretches."
+#| fig-alt: "Left: a square-wave-like curve of x against time. Right: step size against time on a log scale, one curve low and flat, the other much higher with dips at the jumps."
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
+r = runs["Radau"]
+axes[0].plot(r.t, r.y[0], color="black")
+axes[0].set_xlabel("Time $t$"); axes[0].set_ylabel("$x$")
+for m, sty in (("RK45", "-"), ("Radau", "--")):
+    axes[1].semilogy(runs[m].t[1:], np.diff(runs[m].t), color="black", linestyle=sty, label=m)
+axes[1].set_xlabel("Time $t$"); axes[1].set_ylabel("Step size"); axes[1].legend()
+plt.tight_layout(); plt.show()
+```
+
+**(a)** All three methods give the same $x(300)$ to about five digits, but `RK45` needs about 17,000 steps, against about 1,000 for `Radau` and 1,400 for `LSODA`.
+
+**(b)** The problem is **stiff**: on the slow stretches the solution changes on a time scale of about $\mu = 100$, but nearby solutions are pulled onto the cycle on a much faster time scale (about $1/\mu$). An explicit method such as `RK45` must keep its steps short compared with the fast time scale everywhere, even where the solution is smooth; the implicit `Radau` (or `BDF`, or the automatic `LSODA`) can take long steps on the slow stretches. The symptom to watch for is the one in the right panel: tiny steps on a solution that looks smooth. When you see it, switch to a stiff solver.
 
 ---
 

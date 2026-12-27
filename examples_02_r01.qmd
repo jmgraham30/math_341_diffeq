@@ -288,7 +288,80 @@ plt.show()
 
 ### Example 2 — An Euler Step Too Large {#example-2}
 
-> See the [systems examples page](examples_11.qmd#example-1) for a problem where the step size must be small for the method to stay stable (a "stiff-like" equation); it is discussed with stiff equations in Notes 12.5.
+> Consider the IVP
+> $$
+> x' = -5x + 5\cos t + \sin t, \qquad x(0) = 0,
+> $$
+> on $0 \le t \le 10$.
+>
+> **(a)** Find the exact solution.
+> **(b)** Use the Euler method with $N = 30$, $100$, $300$, and $1000$ steps.
+> Comment on the accuracy and on what happens for small $N$.
+
+#### Exact Solution {#ex2-stiff-exact}
+
+The ODE is linear: $x' + 5x = 5\cos t + \sin t$.  Integrating factor $e^{5t}$:
+
+$$
+\frac{d}{dt}(e^{5t}x) = e^{5t}(5\cos t + \sin t).
+$$
+
+Using $\int e^{5t}\cos t\,dt = \frac{e^{5t}(5\cos t + \sin t)}{26}$ and
+$\int e^{5t}\sin t\,dt = \frac{e^{5t}(5\sin t - \cos t)}{26}$:
+
+$$
+e^{5t}x = \frac{e^{5t}}{26}(25\cos t + 5\sin t + 5\sin t - \cos t) + C
+         = \frac{e^{5t}}{26}(24\cos t + 10\sin t) + C.
+$$
+
+Applying $x(0) = 0$: $0 = \tfrac{24}{26} + C$, so $C = -\tfrac{12}{13}$.
+
+$$
+\boxed{x(t) = \cos t + \frac{2}{5}\sin t - \frac{12}{13}e^{-5t}.}
+$$
+
+For large $t$ the transient term $e^{-5t}$ vanishes and the solution approaches
+the **steady state** $x_{\rm ss}(t) = \cos t + \tfrac{2}{5}\sin t$.
+
+::: {.callout-note}
+**Why step size matters here.**  The homogeneous solution decays like $e^{-5t}$, which
+has a "time constant" of $1/5 = 0.2$.  The Euler method is stable only when
+$|1 + h\lambda| \le 1$ for the dominant eigenvalue $\lambda = -5$, requiring
+$h \le 2/5 = 0.4$.  With $N = 30$ steps over $[0, 10]$ we get $h = 1/3 \approx 0.33$,
+which is just inside the stability boundary; smaller step sizes are much safer and
+more accurate.
+:::
+
+```{python}
+#| label: fig-ex2
+#| fig-cap: "Example 1. Euler solutions with $N=30$ (very coarse, unstable-looking), $N=100$, $N=300$, and $N=1000$ steps, compared to the exact solution. The coarse grid fails to capture the rapid transient. Finer grids converge to the exact curve."
+#| code-fold: true
+#| code-summary: "Show the code"
+
+f2 = lambda t, x: -5*x + 5*np.cos(t) + np.sin(t)
+x_exact2 = lambda t: np.cos(t) + 0.4*np.sin(t) - (12/13)*np.exp(-5*t)
+t0, x0, T2 = 0.0, 0.0, 10.0
+
+fig, ax = plt.subplots(figsize=(9, 5))
+t_fine = np.linspace(0, T2, 1000)
+ax.plot(t_fine, x_exact2(t_fine), 'k-', lw=2.5, label='Exact', zorder=10)
+
+for N, col, alpha in [(30, '0.45', 0.9), (100, '0.45', 0.8),
+                       (300, 'black', 0.75), (1000, '0.3', 0.7)]:
+    h = T2 / N
+    te, Xe = euler(f2, t0, x0, T2, h)
+    ax.plot(te, Xe, lw=1.4, alpha=alpha, color=col,
+            label=f'Euler $N={N}$ ($h={h:.3f}$)')
+
+ax.set_xlim(0, T2)
+ax.set_ylim(-1.8, 2.0)
+ax.set_xlabel(r'$t$', fontsize=13)
+ax.set_ylabel(r'$x$', fontsize=13)
+ax.set_title(r"$x' = -5x + 5\cos t + \sin t$, $x(0)=0$", fontsize=11)
+ax.legend(fontsize=9)
+plt.tight_layout()
+plt.show()
+```
 
 ### Example 3 — Logistic Growth with Periodic Harvesting {#example-3}
 

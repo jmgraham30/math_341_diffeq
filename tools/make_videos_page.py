@@ -47,7 +47,7 @@ NO_VIDEO = {
     "S1.1": "The 3Blue1Brown video above (Where to start) is the overview; for setting up models with units, use the notes.",
     "S1.4": "[Notes 2.5](notes_02_r01.qmd) has the course's version; [Lab 2](labs.qmd) runs these methods in Python.",
     "S2.3": "No video yet for the Newton's-law recipe and nondimensionalization. Use [Notes 3.6](notes_03_r02.qmd); the RLC video above is the same equation in a circuit.",
-    "S4.5": "No video yet. Use [Notes 12.5](notes_12_r01.qmd) and [Lab 5](labs.qmd).",
+    "S4.5": "No video yet. Use [Notes 12.5](notes_12_r01.qmd) and [Lab 5](labs.qmd); practiced in Lab 5, not on the exams.",
 }
 TOPIC_PAGES = {  # where additional-topic videos now live
     "IW4Reburjpc": "topics_06_r01.qmd", "AgKQQtEc9dk": "topics_06_r01.qmd",

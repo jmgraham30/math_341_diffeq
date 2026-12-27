@@ -41,10 +41,13 @@ def note(msg): notes.append(msg)
 
 # ---------------------------------------------------------------- inputs
 if os.path.exists(SKILLS):
-    skills = dict(re.findall(r"^\|\s*(S\d\.\d)\s*\|\s*(.+?)\s*\|", open(SKILLS, encoding="utf-8").read(), re.M))
+    _rows = re.findall(r"^\|\s*(S\d\.\d)\s*\|\s*(.+?)\s*\|[^|]*\|([^|]*)\|", open(SKILLS, encoding="utf-8").read(), re.M)
+    skills = {sid: text for sid, text, _ in _rows}
+    # skills assessed on no exam (the "Assessed in" column has no "Exam"), such as S4.5 (lab only), get no Key Examples entry
+    exam_skills = {sid for sid, _, where in _rows if "Exam" in where}
 else:  # tex repo not checked out beside this one: build anyway, without the skill-list checks
     print("note: " + SKILLS + " not found; skipping the skill-id checks")
-    skills = None
+    skills = None; exam_skills = set()
 data = yaml.safe_load(open(DATA, encoding="utf-8"))
 units = data.get("units") or []
 
@@ -120,7 +123,7 @@ def check_example(uid, sid, k, ex):
 complete = {}
 for u in units:
     uid = int(u["unit"])
-    unit_skills = sorted(s for s in skills if s.startswith(f"S{uid}.")) if skills is not None else []
+    unit_skills = sorted(s for s in skills if s.startswith(f"S{uid}.") and s in exam_skills) if skills is not None else []
     seen = set()
     for s in u.get("skills") or []:
         sid = s.get("id")

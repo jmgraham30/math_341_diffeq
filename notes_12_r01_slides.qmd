@@ -38,26 +38,23 @@ use_style()
 
 ## What We Will Cover
 
-1. Euler and RK4 for systems, in **vector form**; checking the order
-2. `solve_ivp`: tolerances, and **checking** a simulation
-3. **Stiff** systems: why explicit methods struggle, which solver to use
+1. Using a solver: `solve_ivp` on a system, tolerances, plotting
+2. **Checking** a simulation
+3. **Stiff** systems: how to recognize one, which solver to use
 
 ::: {.callout-note}
-Section 6.3 of [@logan2015first]; single equations in Notes 2.5.
+Section 6.3 of [@logan2015first]; single equations in Notes 2.5. Practiced in Lab 5; **not on the exams**.
 :::
 
-# Methods for Systems {background-color="#1a5276"}
+# What a Solver Does {background-color="#1a5276"}
 
-## Vector Form
+## All Components at Once
 
-$\mathbf{z} = (x, y)$, $\mathbf{z}' = \mathbf{F}(t, \mathbf{z})$:
+$\mathbf{z} = (x, y)$, $\mathbf{z}' = \mathbf{F}(t, \mathbf{z})$
 
-- Euler: $\mathbf{Z}_{n+1} = \mathbf{Z}_n + h\,\mathbf{F}(t_n, \mathbf{Z}_n)$ (order 1)
-- RK4: $\mathbf{Z}_{n+1} = \mathbf{Z}_n + \tfrac{h}{6}(\mathbf{K}_1 + 2\mathbf{K}_2 + 2\mathbf{K}_3 + \mathbf{K}_4)$ (order 4)
-
-Every component is updated from the **old values of all components**.
-
-**Check on** $x'' + 2x' + 5x = 0$: halving $h$ divides the error by about 2 (Euler) and 16 (RK4).
+- The solver steps forward like Euler or RK4 (Notes 2.5), updating **all** components together
+- It chooses its own step sizes
+- **You choose:** right-hand side, time interval, starting state, tolerances, method
 
 # `solve_ivp` {background-color="#2c3e50"}
 
@@ -92,7 +89,7 @@ $\mathbf{z}' = \begin{pmatrix} -500.5 & 499.5 \\ 499.5 & -500.5 \end{pmatrix}\ma
 
 $$\mathbf{z} = e^{-t}(1, 1) + e^{-1000t}(1, -1)$$
 
-Euler on $u' = -1000u$: $U_{n+1} = (1 - 1000h)U_n$, stable only if $h < 0.002$ s, **even after the fast part is gone**.
+An explicit solver must keep its steps short compared with the fast time scale ($\approx 1/1000$ s), **even after the fast part is gone**.
 
 ```{python}
 #| fig-align: center
@@ -108,32 +105,32 @@ plt.tight_layout(); plt.show()
 ## Choosing a Solver
 
 ::: {.callout-important}
-**Stiff:** Jacobian eigenvalues of very different sizes. Explicit methods need $h \lesssim 2/|\lambda_{\text{fast}}|$; implicit `Radau`, `BDF` (and `LSODA`) do not.
+**Stiff:** a fast time scale that dies out and a slow one we care about (eigenvalues of very different sizes). Explicit methods keep taking tiny steps; implicit `Radau`, `BDF` (and `LSODA`) do not.
 :::
 
 - Start with `RK45`; if it is slow with tiny steps on a smooth solution, switch to `Radau`/`BDF`/`LSODA`
 - Always check: tolerance, conserved quantity, analysis
 
-## Exam-style problem
+## Practice (Lab 5 skills; not on the exams)
 
 ::: {.exam-style}
-**Exam-style** · S4.5 · about 6 min
+**Practice** · S4.5 · with Python
 
-$x' = y$, $y' = -4x$, $(1, 0)$: two Euler steps with $h = 0.1$; show one step multiplies $E = x^2 + y^2/4$ by $1 + 4h^2$. What happens to the closed orbits?
+$x' = y$, $y' = -4x$, $(1, 0)$, energy $E = 4x^2 + y^2 = 4$. Solve on $0 \le t \le 100$ with default and with tight tolerances; plot $E - 4$. Which run do you trust?
 :::
 
-## Exam-style problem
+## Practice (Lab 5 skills; not on the exams)
 
 ::: {.exam-style}
-**Exam-style** · S4.5 · about 6 min
+**Practice** · S4.5 · reading output
 
-Jacobian eigenvalues $-0.5$ and $-2000$ per second; RK45 took 7400 steps, Radau 130. Stiff? Euler step limit? Which solver, and why does RK45 take so many steps?
+Jacobian eigenvalues $-0.5$ and $-2000$ per second; RK45 took 7400 steps, Radau 130. Stiff? How long do the fast and slow parts last? Which solver, and why does RK45 take so many steps?
 :::
 
-## Exam-style problem
+## Practice (Lab 5 skills; not on the exams)
 
 ::: {.exam-style}
-**Exam-style** · S4.5 · about 4 min
+**Practice** · S4.5 · reading output
 
 $y(50) = 1.4731$, $1.4826$, $1.4826$ for `rtol` $= 10^{-3}, 10^{-6}, 10^{-9}$ (hundreds). Which digits do you trust, and what do you report?
 :::
