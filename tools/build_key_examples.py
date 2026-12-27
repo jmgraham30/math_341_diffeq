@@ -18,6 +18,8 @@ Checks (errors make the exit status 1):
     - no link goes to a review page, a homework solution page, a lab, or the tex repo
     - each example's answer matches a \\boxed{...} result in the linked section (when the section has one;
       set `check_answer: false` on an example to skip it)
+    - no statement or answer repeats private material: 8 words in a row, or a formula of 10+ characters, found in
+      the Spring exams and keys or the homework answer keys (R14.8)
 Coverage (a skill of the unit with no entry) is reported for every unit, and is an error only with --strict.
 """
 import os, re, sys, shutil, subprocess
@@ -143,6 +145,46 @@ for u in units:
         note(f"unit {uid}: no entries yet (no page written)")
     elif missing:
         (err if STRICT else note)(f"unit {uid}: no entry yet for {', '.join(missing)}" + ("" if STRICT else " (page written as a draft)"))
+
+# ---------------------------------------------------------------- answer-key leakage (R14.8)
+# Key Examples are public. Nothing in a statement or answer may come from private material: the exams and
+# their keys (Exams/Spring2027) or the homework answer keys (Homework/Spring2027/*_AnswerKey.md). Two tests:
+# a run of 8 words in a row, or a formula of 10+ characters, that also appears in a private file.
+def _plain(t):
+    t = re.sub(r"%.*", " ", t)                                  # LaTeX comments
+    t = re.sub(r"\\(textbf|emph|textit|mathrm|text|operatorname)\{([^{}]*)\}", r"\2", t)
+    t = re.sub(r"[*_`]", "", t)
+    return re.sub(r"\s+", " ", t.lower())
+def _formulas(t):
+    out = set()
+    for m in re.findall(r"\$([^$]+)\$|\\\[(.+?)\\\]", t, re.S):
+        f_ = re.sub(r"\s+|\\[,;!]|\\(left|right|big|bigl|bigr|dfrac|tfrac)", "", (m[0] or m[1])).replace("dfrac", "frac")
+        if len(f_) >= 10:
+            out.add(f_)
+    return out
+private = []
+for pat in ("Exams/Spring2027/*/*.tex", "Homework/Spring2027/*_AnswerKey.md"):
+    import glob as _g
+    for p in _g.glob(os.path.join(TEXREPO, pat)):
+        private.append((os.path.relpath(p, TEXREPO), open(p, encoding="utf-8", errors="ignore").read()))
+if not private:
+    note("private exam and answer-key files not found: leakage check skipped")
+priv_text = {p: _plain(t) for p, t in private}
+def _squash(t):  # whole file with spaces and spacing commands removed: formulas are looked up as substrings
+    return re.sub(r"\s+|\\[,;!]|\\(left|right|big|bigl|bigr)", "", t).replace("dfrac", "frac").replace("tfrac", "frac")
+priv_flat = {p: _squash(t) for p, t in private}
+for u in units:
+    for sk in u.get("skills") or []:
+        for k, ex in enumerate(sk.get("examples") or []):
+            txt = (ex.get("statement") or "") + " " + (ex.get("answer") or "")
+            words = re.findall(r"[a-z0-9]+", _plain(re.sub(r"\$[^$]*\$", " ", txt)))
+            runs = {" ".join(words[i:i + 8]) for i in range(len(words) - 7)}
+            for p in priv_text:
+                plain_words = " ".join(re.findall(r"[a-z0-9]+", re.sub(r"\$[^$]*\$", " ", priv_text[p])))
+                hit = next((r for r in runs if r in plain_words), None)
+                same = {f_ for f_ in _formulas(txt) if f_.replace("tfrac", "frac") in priv_flat[p]}
+                if hit or same:
+                    err(f"{sk['id']} example {k + 1}: matches private file {p}: " + (f'"{hit}"' if hit else "formula " + sorted(same)[0]))
 
 # ---------------------------------------------------------------- writers
 def md_paragraphs(s):
