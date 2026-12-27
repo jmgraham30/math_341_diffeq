@@ -142,16 +142,17 @@ $$\boxed{x_p = -x_1\int\frac{x_2\,g}{W}\,dt \;+\; x_2\int\frac{x_1\,g}{W}\,dt}$$
 **Abel's identity:** $W(t) = W(t_0)\exp\!\left(-\int_{t_0}^t P(s)\,ds\right)$ — the Wronskian never changes sign on the interval.
 
 
-## The Four-Step Algorithm
+## The Algorithm
 
 ::: {.callout-important}
-## Algorithm
+## Variation of parameters in seven steps
 1. **Standard form:** write $x''+P(t)x'+Q(t)x = g(t)$
 2. **Find $x_1$, $x_2$:** solve the homogeneous equation
 3. **Wronskian:** $W = x_1 x_2' - x_2 x_1'$
-4. **Compute:** $u_1' = -x_2 g/W$, $\;u_2' = x_1 g/W$; then **integrate**
-5. **Assemble:** $x_p = u_1 x_1 + u_2 x_2$
-6. **General solution:** $x = C_1 x_1 + C_2 x_2 + x_p$
+4. **Compute:** $u_1' = -x_2 g/W$, $\;u_2' = x_1 g/W$
+5. **Integrate** to find $u_1$ and $u_2$
+6. **Assemble:** $x_p = u_1 x_1 + u_2 x_2$
+7. **General solution:** $x = C_1 x_1 + C_2 x_2 + x_p$
 :::
 
 
@@ -189,7 +190,7 @@ The $t\sin t$ term resembles a resonance term, but the solution lives only on $-
 ## Example 1 — Solution Plot
 
 ```{python}
-#| label: fig-ex1-slides
+#| label: ex1-slides
 #| fig-height: 3.6
 
 t_plot = np.linspace(0, 1.4, 400)
@@ -243,7 +244,7 @@ $$\boxed{x(t) = C_1 e^t + C_2 te^t + te^t(\ln t-1), \quad t>0}$$
 ## Example 2 — Solution Plot
 
 ```{python}
-#| label: fig-ex2-slides
+#| label: ex2-slides
 #| fig-height: 3.6
 
 t_plot2 = np.linspace(1.0, 2.8, 400)
@@ -296,7 +297,7 @@ $$\boxed{x(t) = C_1 t + C_2 t^2 - t\sin t}$$
 ## Example 3 — Solution Plot
 
 ```{python}
-#| label: fig-ex3-slides
+#| label: ex3-slides
 #| fig-height: 3.6
 
 t_plot3 = np.linspace(np.pi, 3*np.pi, 500)
@@ -355,7 +356,7 @@ Compare Examples 1 and 4: both use $x_1=\cos t$, $x_2=\sin t$, $W=1$. The only d
 ## Example 4 — Solution Plot
 
 ```{python}
-#| label: fig-ex4-slides
+#| label: ex4-slides
 #| fig-height: 3.5
 
 t_plot4 = np.linspace(0.1, np.pi-0.05, 400)
@@ -392,7 +393,7 @@ $$
 
 - Two frequencies: the spring's $\omega_0 = \sqrt{k/m}$ and the push's $\Omega$
 - $x = x_h + x_p$: $x_h$ **decays** (transient); $x_p$ is the **steady state**
-- Undetermined coefficients: $x_p = a\cos\Omega t + b\sin\Omega t$, oscillating at the **push's** frequency, amplitude
+- Undetermined coefficients: $x_p = c\cos\Omega t + d\sin\Omega t$, oscillating at the **push's** frequency, amplitude
 
 $$
 \boxed{A(\Omega) = \frac{F_0/m}{\sqrt{(\omega_0^2 - \Omega^2)^2 + 4\gamma^2\Omega^2}}}
@@ -445,7 +446,11 @@ Use variation of parameters to find a particular solution of $x'' - 2x' + x = \d
 
 2 kg mass, $k = 50$ N/m, $b = 4$ kg/s, pushed by $10\cos(\Omega t)$ N. Steady-state amplitude $A(\Omega) = \dfrac{F_0/m}{\sqrt{(\omega_0^2 - \Omega^2)^2 + 4\gamma^2\Omega^2}}$.
 
-(a) $\omega_0$, $\gamma$, $\zeta$ with units. (b) $A$ at $\Omega = 3$ and $\Omega = 5$ rad/s. (c) What does this mean? Which frequency to avoid; effect of doubling $b$ at $\Omega = 5$?
+(a) $\omega_0$, $\gamma$, $\zeta$ with units.
+
+(b) $A$ at $\Omega = 3$ and $\Omega = 5$ rad/s.
+
+(c) What does this mean? Which frequency to avoid; effect of doubling $b$ at $\Omega = 5$?
 :::
 
 # Summary {background-color="#2c3e50"}
@@ -454,7 +459,7 @@ Use variation of parameters to find a particular solution of $x'' - 2x' + x = \d
 
 | Example | $x_1$, $x_2$ | $W$ | $x_p$ | Key feature |
 |---|---|:---:|---|---|
-| $x''+x=\sec t$ | $\cos t$, $\sin t$ | $1$ | $\cos t\ln|\cos t|+t\sin t$ | Growth like $t\sin t$ |
+| $x''+x=\sec t$ | $\cos t$, $\sin t$ | $1$ | $\cos t\ln|\cos t|+t\sin t$ | $t\sin t$ and a log term |
 | $x''-2x'+x=e^t/t$ | $e^t$, $te^t$ | $e^{2t}$ | $te^t(\ln t-1)$ | Repeated $\lambda$; $\ln t$ |
 | $t^2x''-2tx'+2x=t^3\sin t$ | $t$, $t^2$ | $t^2$ | $-t\sin t$ | Power-law $x_h$ |
 | $x''+x=\csc t$ | $\cos t$, $\sin t$ | $1$ | $-t\cos t+\sin t\ln|\sin t|$ | $\ln|\sin t|$ term |

@@ -98,12 +98,12 @@ undetermined-coefficients table and cannot be handled by guessing.
 **[Variation of parameters](https://en.wikipedia.org/wiki/Variation_of_parameters)** (developed by Lagrange) works for **any** continuous $f(t)$.
 
 ::: {.callout-important}
-## When Undetermined Coefficients Fails
+## Forcing terms outside the table
 | Forcing $g(t)$ | Why UC fails |
 |---|---|
 | $\sec t$, $\tan t$, $\csc t$ | Not in the guess table; derivatives generate new function families |
 | $\ln t$, $\sqrt{t}$, $1/t$ | Not closed under differentiation — infinitely many new terms appear |
-| $e^t/t$ | Product of an exponential and $1/t$; $1/t$ grows under differentiation |
+| $e^t/t$ | Product of an exponential and $1/t$; each derivative brings in a new power of $1/t$ |
 | Variable coefficients | No exponential $x_h$ to compare against; guessing is not predictable |
 :::
 
@@ -231,7 +231,7 @@ $$u_1 = \ln|\cos t|, \qquad u_2 = t.$$
 **Step 6.**
 $$x_p = \cos t\cdot\ln|\cos t| + t\sin t.$$
 
-**General solution:**
+**Step 7. General solution:**
 $$\boxed{x(t) = C_1\cos t + C_2\sin t + \cos t\ln|\cos t| + t\sin t.}$$
 
 ::: {.callout-note}
@@ -299,7 +299,7 @@ $$u_1 = -t, \qquad u_2 = \ln t \quad (t > 0).$$
 **Step 6.**
 $$x_p = e^t\cdot(-t) + te^t\cdot\ln t = te^t(\ln t - 1).$$
 
-**General solution:**
+**Step 7. General solution:**
 $$\boxed{x(t) = C_1 e^t + C_2 te^t + te^t(\ln t - 1), \quad t > 0.}$$
 
 ::: {.callout-note}
@@ -384,7 +384,7 @@ $$u_1 = -\int t\sin t\,dt = t\cos t - \sin t, \qquad u_2 = \int\sin t\,dt = -\co
 **Step 6.**
 $$x_p = t(t\cos t - \sin t) + t^2(-\cos t) = t^2\cos t - t\sin t - t^2\cos t = -t\sin t.$$
 
-**General solution:**
+**Step 7. General solution:**
 $$\boxed{x(t) = C_1 t + C_2 t^2 - t\sin t.}$$
 
 ```{python}
@@ -452,18 +452,20 @@ table.
 **Step 1.** Already in standard form; $g(t) = \csc t$.
 
 **Step 2.** Same homogeneous equation as Example 1:
-$$x_1 = \cos t, \qquad x_2 = \sin t, \qquad W = 1.$$
+$$x_1 = \cos t, \qquad x_2 = \sin t.$$
 
-**Step 3.**
-$$u_1' = -\frac{\sin t\cdot\csc t}{1} = -1, \qquad u_2' = \frac{\cos t\cdot\csc t}{1} = \cot t = \frac{\cos t}{\sin t}.$$
+**Step 3.** $W = \cos t\cdot\cos t - \sin t\cdot(-\sin t) = 1.$
 
 **Step 4.**
-$$u_1 = -t, \qquad u_2 = \int\cot t\,dt = \ln|\sin t|.$$
+$$u_1' = -\frac{\sin t\cdot\csc t}{1} = -1, \qquad u_2' = \frac{\cos t\cdot\csc t}{1} = \cot t = \frac{\cos t}{\sin t}.$$
 
 **Step 5.**
+$$u_1 = -t, \qquad u_2 = \int\cot t\,dt = \ln|\sin t|.$$
+
+**Step 6.**
 $$x_p = \cos t\cdot(-t) + \sin t\cdot\ln|\sin t| = -t\cos t + \sin t\ln|\sin t|.$$
 
-**General solution:**
+**Step 7. General solution:**
 $$\boxed{x(t) = C_1\cos t + C_2\sin t - t\cos t + \sin t\ln|\sin t|.}$$
 
 ::: {.callout-tip}
@@ -576,15 +578,15 @@ with $\gamma = b/(2m)$ and $\omega_0 = \sqrt{k/m}$ as before. Now there are **tw
 
 ### Transient and steady state
 
-The general solution is $x = x_h + x_p$. With damping ($\gamma > 0$), every homogeneous solution decays (Notes 4: all three damping cases decay), so $x_h$ is a **transient**: it carries the memory of the initial conditions and fades. What remains is $x_p$, the **steady state**. The forcing is a cosine, so undetermined coefficients (Notes 4) gives it: try $x_p = a\cos\Omega t + b\sin\Omega t$, substitute, and match the $\cos$ and $\sin$ terms:
+The general solution is $x = x_h + x_p$. With damping ($\gamma > 0$), every homogeneous solution decays (Notes 4: all three damping cases decay), so $x_h$ is a **transient**: it carries the memory of the initial conditions and fades. What remains is $x_p$, the **steady state**. The forcing is a cosine, so undetermined coefficients (Notes 4) gives it: try $x_p = c\cos\Omega t + d\sin\Omega t$ (letters $c$, $d$ so as not to clash with the damping coefficient $b$ or the amplitude $A$), substitute, and match the $\cos$ and $\sin$ terms:
 
 $$
-a = \frac{F_0}{m}\,\frac{\omega_0^2 - \Omega^2}{(\omega_0^2 - \Omega^2)^2 + 4\gamma^2\Omega^2},
+c = \frac{F_0}{m}\,\frac{\omega_0^2 - \Omega^2}{(\omega_0^2 - \Omega^2)^2 + 4\gamma^2\Omega^2},
 \qquad
-b = \frac{F_0}{m}\,\frac{2\gamma\Omega}{(\omega_0^2 - \Omega^2)^2 + 4\gamma^2\Omega^2}.
+d = \frac{F_0}{m}\,\frac{2\gamma\Omega}{(\omega_0^2 - \Omega^2)^2 + 4\gamma^2\Omega^2}.
 $$
 
-The steady state oscillates at the **push's** frequency $\Omega$, not the spring's, with amplitude $A = \sqrt{a^2 + b^2}$:
+The steady state oscillates at the **push's** frequency $\Omega$, not the spring's, with amplitude $A = \sqrt{c^2 + d^2}$:
 
 $$
 \boxed{A(\Omega) = \frac{F_0/m}{\sqrt{(\omega_0^2 - \Omega^2)^2 + 4\gamma^2\Omega^2}}.}

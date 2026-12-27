@@ -140,6 +140,7 @@ def slope_field(f, t_range, x_range, n=20, ax=None, color='steelblue', alpha=0.7
 ```
 
 Key ideas:
+
 - `np.meshgrid` creates the $(t,x)$ grid
 - `dX = f(T, X)` evaluates the slope at every grid point
 - Arrows are **normalized** to equal length so large slopes don't dominate
@@ -205,7 +206,13 @@ Sign of $f(x)$: solutions **increase** where $f>0$, **decrease** where $f<0$. Th
 ::: {.exam-style}
 **Exam-style** · S1.2 · about 5 min
 
-$x' = 2 - x$. (a) Curves where the slope is $0$, $1$, $-1$. (b) Why is $x = 2$ a solution? (c) Sketch the solutions through $(0,0)$ and $(0,3)$; limits as $t \to \infty$.
+$x' = 2 - x$.
+
+(a) Curves where the slope is $0$, $1$, $-1$.
+
+(b) Why is $x = 2$ a solution?
+
+(c) Sketch the solutions through $(0,0)$ and $(0,3)$; limits as $t \to \infty$.
 :::
 
 ## Example 3 — Nonlinear: $x' = x(x-t)$
@@ -349,7 +356,7 @@ Right-hand side has **no elementary form** — but can be plotted numerically:
 $$x(t) = \left(\int_1^t\frac{e^{-s}}{s}\,ds + 2\right)^{\!2}$$
 
 ```{python}
-#| label: fig-nonclosed-slides
+#| label: nonclosed-slides
 #| fig-height: 2.8
 
 def x_formula(t_val):
@@ -482,7 +489,7 @@ $p(t)=1/t$, $\;q(t)=1$
 With $x(1)=3$: $\;\tfrac{1}{2}+C=3 \;\Rightarrow\; C=\tfrac{5}{2}$, so $\;x(t)=\dfrac{t}{2}+\dfrac{5}{2t}$.
 
 ```{python}
-#| label: fig-linear1-slides
+#| label: linear1-slides
 #| fig-height: 2.8
 
 t_plot = np.linspace(0.2, 5, 400)
@@ -512,7 +519,7 @@ $$\int e^{2t}\sin t\,dt = e^{2t}\!\left(\tfrac{2}{5}\sin t - \tfrac{1}{5}\cos t\
 $$x(t) = \underbrace{\frac{2}{5}\sin t - \frac{1}{5}\cos t}_{x_p \;\text{(steady state)}} + \underbrace{Ce^{-2t}}_{x_h \;\text{(transient)}}$$
 
 ```{python}
-#| label: fig-linear2-slides
+#| label: linear2-slides
 #| fig-height: 2.6
 
 t_plot = np.linspace(0, 8, 500)
@@ -581,7 +588,7 @@ As $t\to\infty$: $T(t)\to T_e$ — **stable equilibrium** at ambient temperature
 ## Cooling Curves and Forensics
 
 ```{python}
-#| label: fig-cooling-slides
+#| label: cooling-slides
 #| fig-height: 3.5
 
 h_val, Te = 0.5, 20.0
@@ -604,11 +611,11 @@ A body at $37°C$ found in a $20°C$ room: two temperature readings at known tim
 
 ## Variable Ambient Temperature
 
-If the environment is not constant but $Q(t)$, the ODE becomes:
-$$T' + kT = kQ(t)$$
+If the room temperature changes with time, $T_e(t)$, the ODE becomes:
+$$T' + kT = kT_e(t)$$
 
 General solution via integrating factor:
-$$T(t) = Ce^{-kt} + e^{-kt}\int_0^t kQ(s)\,e^{ks}\,ds$$
+$$T(t) = Ce^{-kt} + e^{-kt}\int_0^t kT_e(s)\,e^{ks}\,ds$$
 
 This integral form arises whenever the forcing is time-varying — the same structure appears in circuits and reactors.
 
@@ -645,7 +652,7 @@ $$Q_1(t) = \tfrac{1}{2}(1-e^{-2t}), \quad 0\leq t<2$$
 $$Q_2(t) = \tfrac{1}{2}(1-e^{-4})\,e^{-2(t-2)}, \quad t\geq 2$$
 
 ```{python}
-#| label: fig-rc-slides
+#| label: rc-slides
 #| fig-height: 3.0
 
 t1 = np.linspace(0, 2, 300); t2 = np.linspace(2, 6, 300)
@@ -668,15 +675,15 @@ plt.tight_layout(); plt.show()
 ```
 
 
-## Mechanical–Electrical Analogy
+## Thermal–Electrical Analogy
 
 The RC and Newton's cooling equations are **mathematically identical**:
 
 | Newton's Cooling | RC Circuit |
 |:---:|:---:|
-| $T' + hT = hT_e(t)$ | $Q' + \tfrac{1}{RC}Q = \tfrac{E(t)}{R}$ |
+| $T' + kT = kT_e(t)$ | $Q' + \tfrac{1}{RC}Q = \tfrac{E(t)}{R}$ |
 | Temperature $T$ | Charge $Q$ |
-| Heat loss coeff. $k$ | $1/(RC)$ |
+| Rate constant $k$ | $1/(RC)$ |
 | Ambient temp. $T_e(t)$ | $E(t)/R$ |
 
 . . .
@@ -701,7 +708,7 @@ $$\boxed{C(t) = C_{\text{in}} + (C_0 - C_{\text{in}})\,e^{-qt/V}}$$
 As $t\to\infty$: $C(t)\to C_{\text{in}}$ — **stable equilibrium** at inflow concentration.
 
 ```{python}
-#| label: fig-chemostat-slides
+#| label: chemostat-slides
 #| fig-height: 2.8
 
 V_val, q_v, C_in = 100.0, 0.5, 0.2

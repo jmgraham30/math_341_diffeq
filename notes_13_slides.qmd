@@ -87,7 +87,7 @@ $$x' = ax - bxy, \qquad y' = -cy + dxy. \tag{5.14--5.15}$$
 
 . . .
 
-**Critical points:** $(0,0)$ and $\left(\dfrac{c}{d},\dfrac{a}{b}\right)$.
+**Equilibria:** $(0,0)$ and $\left(\dfrac{c}{d},\dfrac{a}{b}\right)$.
 
 
 ## Jacobian Analysis
@@ -137,7 +137,7 @@ Volterra used this model to explain why fishing *reductions* during WWI increase
 ## Phase Portrait and Time Series
 
 ```{python}
-#| label: fig-lv-slides
+#| label: lv-slides
 #| fig-height: 3.8
 
 a, b, c, d = 0.6, 0.5, 0.3, 0.4
@@ -192,7 +192,7 @@ $$x' = x(a_1 - b_1 x - c_1 y), \qquad y' = y(a_2 - b_2 y - c_2 x).$$
 
 . . .
 
-Four critical points:
+Four equilibria:
 
 | Equilibrium | Meaning |
 |:---|:---|
@@ -207,12 +207,13 @@ Four critical points:
 
 - **$c_1 c_2 < b_1 b_2$ (weak competition):** interior equilibrium is **stable** — coexistence.
 - **$c_1 c_2 > b_1 b_2$ (strong competition):** interior equilibrium is a **saddle** — competitive exclusion; one species wins depending on initial conditions.
+- **No interior equilibrium in the first quadrant:** one species **always wins**; only one axis equilibrium is stable.
 
 
 ## Competing Species — Phase Portraits
 
 ```{python}
-#| label: fig-comp-slides
+#| label: comp-slides
 #| fig-height: 3.6
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.4))
@@ -287,9 +288,9 @@ $$R_0 = \frac{\beta N}{\gamma}$$
 
 = average number of secondary infections from one infected individual in a fully susceptible population.
 
-| $R_0 > 1$ | Epidemic occurs |
-| $R_0 < 1$ | Infection dies out |
-| $R_0 = 1$ | Threshold (endemic equilibrium) |
+- $R_0 > 1$: an epidemic occurs (when nearly everyone starts susceptible)
+- $R_0 < 1$: the infection dies out
+- $R_0 = 1$: the threshold between the two
 :::
 
 . . .
@@ -302,7 +303,7 @@ $$J(S^*,0)=\begin{pmatrix}0 & -\beta S^* \\ 0 & \beta S^*-\gamma\end{pmatrix}, \
 ## SIR Phase Portrait and Time Series
 
 ```{python}
-#| label: fig-sir-slides
+#| label: sir-slides
 #| fig-height: 3.8
 
 beta, gamma_sir, N = 0.3, 0.1, 1.0
@@ -380,7 +381,7 @@ $[B]$ has a characteristic **intermediate peak** before decaying to zero.
 ## Chemical Kinetics — Plot
 
 ```{python}
-#| label: fig-chem-slides
+#| label: chem-slides
 #| fig-height: 3.2
 
 k1, k2 = 0.5, 0.2
@@ -449,7 +450,7 @@ The separatrix is the boundary between oscillatory and rotational motion. It pas
 ## Pendulum Phase Portrait
 
 ```{python}
-#| label: fig-pend-slides
+#| label: pend-slides
 #| fig-height: 3.8
 
 omega0=1.0
@@ -513,9 +514,9 @@ $$x' = y, \qquad y' = \varepsilon(1-x^2)y - x. \tag{5.25--5.26}$$
 This self-regulating mechanism produces a **stable limit cycle** — all orbits converge to the same periodic orbit regardless of initial conditions.
 
 
-## Critical Point Analysis
+## Equilibrium Analysis
 
-Only critical point: $(0,0)$.
+Only equilibrium: $(0,0)$.
 
 $$J(0,0)=\begin{pmatrix}0&1\\-1&\varepsilon\end{pmatrix}, \quad \text{tr}\,J=\varepsilon>0, \quad \det J=1>0.$$
 
@@ -538,7 +539,7 @@ Limit cycles are a **purely nonlinear phenomenon**: they cannot exist in linear 
 ## Van der Pol Phase Portrait
 
 ```{python}
-#| label: fig-vdp-slides
+#| label: vdp-slides
 #| fig-height: 3.8
 
 eps=1.0
@@ -617,7 +618,7 @@ plt.tight_layout(); plt.show()
 :::
 
 ::: {.callout-note}
-**Next:** Numerical methods — Logan §6.2.
+**Next:** this is the last set of notes. Review for Exam 4 on the [Reviews](reviews.qmd) page.
 :::
 
 
@@ -626,7 +627,15 @@ plt.tight_layout(); plt.show()
 ::: {.exam-style}
 **Exam-style** · S4.4 · about 8 min
 
-Fish and sharks (hundreds, years): $x' = x(1 - 0.5y)$, $y' = y(-0.75 + 0.25x)$. (a) Coexistence equilibrium and its type. (b) With fishing, $x' = x(0.8 - 0.5y)$, $y' = y(-0.95 + 0.25x)$: new equilibrium. (c) What does fishing do to the average numbers?
+Fish and sharks (hundreds, years): $x' = x(1 - 0.5y)$, $y' = y(-0.75 + 0.25x)$.
+
+(a) Coexistence equilibrium and its type.
+
+(b) With fishing, $x' = x(0.8 - 0.5y)$, $y' = y(-0.95 + 0.25x)$: new equilibrium.
+
+(c) What does fishing do to the average numbers?
+
+[Solution in the notes](notes_13.qmd#ke-s4-4b)
 :::
 
 ## Exam-style problem
@@ -634,13 +643,21 @@ Fish and sharks (hundreds, years): $x' = x(1 - 0.5y)$, $y' = y(-0.75 + 0.25x)$. 
 ::: {.exam-style}
 **Exam-style** · S4.4 · about 7 min
 
-Town of 1500: $S' = -0.0004SI$, $I' = 0.0004SI - 0.2I$ (days). (a) $R_0$ and the threshold. (b) How many to vaccinate? (c) Why does partial vaccination still lower the peak?
+Town of 1500: $S' = -0.0004SI$, $I' = 0.0004SI - 0.2I$ (days).
+
+(a) $R_0$ and the threshold.
+
+(b) How many to vaccinate?
+
+(c) Why does partial vaccination still lower the peak?
+
+[Solution in the notes](notes_13.qmd#ke-s4-4a)
 :::
 
-## Exam-style problem
+## Practice problem
 
 ::: {.exam-style}
-**Exam-style** · S4.4 · about 6 min
+**Practice** · limit cycles (not on Exam 4) · about 6 min
 
 Van der Pol $x' = y$, $y' = 0.5(1 - x^2)y - x$: classify $(0, 0)$; simulations from $(0.1, 0)$ and $(4, 0)$ settle into the same oscillation with amplitude about 2. What is this orbit, and what does it mean for the circuit?
 :::
