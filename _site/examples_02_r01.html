@@ -862,8 +862,81 @@ Figure&nbsp;1: Example 1. Left: solutions for <span class="math inline">\(h=0.5\
 <section id="example-2" class="level3">
 <h3 class="anchored" data-anchor-id="example-2">Example 2 — An Euler Step Too Large</h3>
 <blockquote class="blockquote">
-<p>See the <a href="./examples_11.html#example-1">systems examples page</a> for a problem where the step size must be small for the method to stay stable (a “stiff-like” equation); it is discussed with stiff equations in Notes 12.5.</p>
+<p>Consider the IVP <span class="math display">\[
+x' = -5x + 5\cos t + \sin t, \qquad x(0) = 0,
+\]</span> on <span class="math inline">\(0 \le t \le 10\)</span>.</p>
+<p><strong>(a)</strong> Find the exact solution. <strong>(b)</strong> Use the Euler method with <span class="math inline">\(N = 30\)</span>, <span class="math inline">\(100\)</span>, <span class="math inline">\(300\)</span>, and <span class="math inline">\(1000\)</span> steps. Comment on the accuracy and on what happens for small <span class="math inline">\(N\)</span>.</p>
 </blockquote>
+<section id="ex2-stiff-exact" class="level4">
+<h4 class="anchored" data-anchor-id="ex2-stiff-exact">Exact Solution</h4>
+<p>The ODE is linear: <span class="math inline">\(x' + 5x = 5\cos t + \sin t\)</span>. Integrating factor <span class="math inline">\(e^{5t}\)</span>:</p>
+<p><span class="math display">\[
+\frac{d}{dt}(e^{5t}x) = e^{5t}(5\cos t + \sin t).
+\]</span></p>
+<p>Using <span class="math inline">\(\int e^{5t}\cos t\,dt = \frac{e^{5t}(5\cos t + \sin t)}{26}\)</span> and <span class="math inline">\(\int e^{5t}\sin t\,dt = \frac{e^{5t}(5\sin t - \cos t)}{26}\)</span>:</p>
+<p><span class="math display">\[
+e^{5t}x = \frac{e^{5t}}{26}(25\cos t + 5\sin t + 5\sin t - \cos t) + C
+         = \frac{e^{5t}}{26}(24\cos t + 10\sin t) + C.
+\]</span></p>
+<p>Applying <span class="math inline">\(x(0) = 0\)</span>: <span class="math inline">\(0 = \tfrac{24}{26} + C\)</span>, so <span class="math inline">\(C = -\tfrac{12}{13}\)</span>.</p>
+<p><span class="math display">\[
+\boxed{x(t) = \cos t + \frac{2}{5}\sin t - \frac{12}{13}e^{-5t}.}
+\]</span></p>
+<p>For large <span class="math inline">\(t\)</span> the transient term <span class="math inline">\(e^{-5t}\)</span> vanishes and the solution approaches the <strong>steady state</strong> <span class="math inline">\(x_{\rm ss}(t) = \cos t + \tfrac{2}{5}\sin t\)</span>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Why step size matters here.</strong> The homogeneous solution decays like <span class="math inline">\(e^{-5t}\)</span>, which has a “time constant” of <span class="math inline">\(1/5 = 0.2\)</span>. The Euler method is stable only when <span class="math inline">\(|1 + h\lambda| \le 1\)</span> for the dominant eigenvalue <span class="math inline">\(\lambda = -5\)</span>, requiring <span class="math inline">\(h \le 2/5 = 0.4\)</span>. With <span class="math inline">\(N = 30\)</span> steps over <span class="math inline">\([0, 10]\)</span> we get <span class="math inline">\(h = 1/3 \approx 0.33\)</span>, which is just inside the stability boundary; smaller step sizes are much safer and more accurate.</p>
+</div>
+</div>
+<div id="cell-fig-ex2" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>f2 <span class="op">=</span> <span class="kw">lambda</span> t, x: <span class="op">-</span><span class="dv">5</span><span class="op">*</span>x <span class="op">+</span> <span class="dv">5</span><span class="op">*</span>np.cos(t) <span class="op">+</span> np.sin(t)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>x_exact2 <span class="op">=</span> <span class="kw">lambda</span> t: np.cos(t) <span class="op">+</span> <span class="fl">0.4</span><span class="op">*</span>np.sin(t) <span class="op">-</span> (<span class="dv">12</span><span class="op">/</span><span class="dv">13</span>)<span class="op">*</span>np.exp(<span class="op">-</span><span class="dv">5</span><span class="op">*</span>t)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>t0, x0, T2 <span class="op">=</span> <span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="fl">10.0</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">5</span>))</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>t_fine <span class="op">=</span> np.linspace(<span class="dv">0</span>, T2, <span class="dv">1000</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>ax.plot(t_fine, x_exact2(t_fine), <span class="st">'k-'</span>, lw<span class="op">=</span><span class="fl">2.5</span>, label<span class="op">=</span><span class="st">'Exact'</span>, zorder<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> N, col, alpha <span class="kw">in</span> [(<span class="dv">30</span>, <span class="st">'0.45'</span>, <span class="fl">0.9</span>), (<span class="dv">100</span>, <span class="st">'0.45'</span>, <span class="fl">0.8</span>),</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>                       (<span class="dv">300</span>, <span class="st">'black'</span>, <span class="fl">0.75</span>), (<span class="dv">1000</span>, <span class="st">'0.3'</span>, <span class="fl">0.7</span>)]:</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> T2 <span class="op">/</span> N</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    te, Xe <span class="op">=</span> euler(f2, t0, x0, T2, h)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    ax.plot(te, Xe, lw<span class="op">=</span><span class="fl">1.4</span>, alpha<span class="op">=</span>alpha, color<span class="op">=</span>col,</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>            label<span class="op">=</span><span class="ss">f'Euler $N=</span><span class="sc">{</span>N<span class="sc">}</span><span class="ss">$ ($h=</span><span class="sc">{</span>h<span class="sc">:.3f}</span><span class="ss">$)'</span>)</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>ax.set_xlim(<span class="dv">0</span>, T2)</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(<span class="op">-</span><span class="fl">1.8</span>, <span class="fl">2.0</span>)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">x</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x' = -5x </span><span class="op">+</span><span class="vs"> 5</span><span class="er">\</span><span class="vs">cos t </span><span class="op">+</span><span class="vs"> </span><span class="dv">\s</span><span class="vs">in t</span><span class="dv">$</span><span class="vs">, </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=0</span><span class="dv">$</span><span class="vs">"</span>, fontsize<span class="op">=</span><span class="dv">11</span>)</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">9</span>)</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-ex2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ex2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="examples_02_r01_files/figure-html/fig-ex2-output-1.png" width="1334" height="732" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ex2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Example 1. Euler solutions with <span class="math inline">\(N=30\)</span> (very coarse, unstable-looking), <span class="math inline">\(N=100\)</span>, <span class="math inline">\(N=300\)</span>, and <span class="math inline">\(N=1000\)</span> steps, compared to the exact solution. The coarse grid fails to capture the rapid transient. Finer grids converge to the exact curve.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
 </section>
 <section id="example-3" class="level3">
 <h3 class="anchored" data-anchor-id="example-3">Example 3 — Logistic Growth with Periodic Harvesting</h3>
@@ -905,26 +978,26 @@ f(1, 3.75) = 0.4(3.75)(1 - 3.75/8) - 0.3\sin^2(\pi/6)
 \]</span> <span class="math display">\[
 X_2 = 3.75 + 0.7219 = 4.472.
 \]</span></p>
-<div id="cell-fig-ex3" class="cell" data-execution_count="5">
+<div id="cell-fig-ex3" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>f3 <span class="op">=</span> <span class="kw">lambda</span> t, x: <span class="fl">0.4</span><span class="op">*</span>x<span class="op">*</span>(<span class="dv">1</span> <span class="op">-</span> x<span class="op">/</span><span class="dv">8</span>) <span class="op">-</span> <span class="fl">0.3</span><span class="op">*</span>np.sin(np.pi<span class="op">*</span>t<span class="op">/</span><span class="dv">6</span>)<span class="op">**</span><span class="dv">2</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>t0, x0, T3 <span class="op">=</span> <span class="fl">0.0</span>, <span class="fl">3.0</span>, <span class="fl">60.0</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> <span class="fl">0.5</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>te3, Xe3 <span class="op">=</span> euler(f3, t0, x0, T3, h)</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">4</span>))</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>ax.plot(te3, Xe3, color<span class="op">=</span><span class="st">'black'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, label<span class="op">=</span><span class="st">'Euler ($h=0.5$ months)'</span>)</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="fl">8.0</span>, color<span class="op">=</span><span class="st">'gray'</span>, ls<span class="op">=</span><span class="st">'--'</span>, lw<span class="op">=</span><span class="fl">1.2</span>, label<span class="op">=</span><span class="st">'Carrying capacity $K=8$'</span>)</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>ax.axhline(np.mean(Xe3[<span class="bu">len</span>(Xe3)<span class="op">//</span><span class="dv">2</span>:]), color<span class="op">=</span><span class="st">'tomato'</span>, ls<span class="op">=</span><span class="st">':'</span>, lw<span class="op">=</span><span class="fl">1.5</span>,</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>           label<span class="op">=</span><span class="ss">f'Long-term mean ≈ </span><span class="sc">{</span>np<span class="sc">.</span>mean(Xe3[<span class="bu">len</span>(Xe3)<span class="op">//</span><span class="dv">2</span>:])<span class="sc">:.2f}</span><span class="ss">'</span>)</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="vs">months</span><span class="kw">)</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="vs">r'Population </span><span class="kw">(</span><span class="vs">thousands</span><span class="kw">)</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r'Logistic growth with seasonal harvesting: </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=3</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">11</span>)</span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">9</span>)</span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>f3 <span class="op">=</span> <span class="kw">lambda</span> t, x: <span class="fl">0.4</span><span class="op">*</span>x<span class="op">*</span>(<span class="dv">1</span> <span class="op">-</span> x<span class="op">/</span><span class="dv">8</span>) <span class="op">-</span> <span class="fl">0.3</span><span class="op">*</span>np.sin(np.pi<span class="op">*</span>t<span class="op">/</span><span class="dv">6</span>)<span class="op">**</span><span class="dv">2</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>t0, x0, T3 <span class="op">=</span> <span class="fl">0.0</span>, <span class="fl">3.0</span>, <span class="fl">60.0</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> <span class="fl">0.5</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>te3, Xe3 <span class="op">=</span> euler(f3, t0, x0, T3, h)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">4</span>))</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>ax.plot(te3, Xe3, color<span class="op">=</span><span class="st">'black'</span>, lw<span class="op">=</span><span class="fl">1.8</span>, label<span class="op">=</span><span class="st">'Euler ($h=0.5$ months)'</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="fl">8.0</span>, color<span class="op">=</span><span class="st">'gray'</span>, ls<span class="op">=</span><span class="st">'--'</span>, lw<span class="op">=</span><span class="fl">1.2</span>, label<span class="op">=</span><span class="st">'Carrying capacity $K=8$'</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>ax.axhline(np.mean(Xe3[<span class="bu">len</span>(Xe3)<span class="op">//</span><span class="dv">2</span>:]), color<span class="op">=</span><span class="st">'tomato'</span>, ls<span class="op">=</span><span class="st">':'</span>, lw<span class="op">=</span><span class="fl">1.5</span>,</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>           label<span class="op">=</span><span class="ss">f'Long-term mean ≈ </span><span class="sc">{</span>np<span class="sc">.</span>mean(Xe3[<span class="bu">len</span>(Xe3)<span class="op">//</span><span class="dv">2</span>:])<span class="sc">:.2f}</span><span class="ss">'</span>)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="vs">months</span><span class="kw">)</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="vs">r'Population </span><span class="kw">(</span><span class="vs">thousands</span><span class="kw">)</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="vs">r'Logistic growth with seasonal harvesting: </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs">=3</span><span class="dv">$</span><span class="vs">'</span>, fontsize<span class="op">=</span><span class="dv">11</span>)</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">9</span>)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-ex3" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -933,7 +1006,7 @@ X_2 = 3.75 + 0.7219 = 4.472.
 <img src="examples_02_r01_files/figure-html/fig-ex3-output-1.png" width="1335" height="581" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ex3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: Example 3. Euler solution for logistic growth with seasonal harvesting, <span class="math inline">\(h=0.5\)</span> months over 60 months (5 years). The population rises from 3, oscillates seasonally, and fluctuates around a long-term average well below the unharvested carrying capacity <span class="math inline">\(K=8\)</span>.
+Figure&nbsp;3: Example 3. Euler solution for logistic growth with seasonal harvesting, <span class="math inline">\(h=0.5\)</span> months over 60 months (5 years). The population rises from 3, oscillates seasonally, and fluctuates around a long-term average well below the unharvested carrying capacity <span class="math inline">\(K=8\)</span>.
 </figcaption>
 </figure>
 </div>
@@ -975,19 +1048,19 @@ Figure&nbsp;2: Example 3. Euler solution for logistic growth with seasonal harve
 </blockquote>
 <p><strong>(a)</strong> Ratios: <span class="math inline">\(4.290\times10^{-4}/2.172\times10^{-5} \approx 19.75\)</span> and <span class="math inline">\(2.172\times10^{-5}/1.222\times10^{-6} \approx 17.77\)</span>; <span class="math inline">\(\log_2\)</span> of these is <span class="math inline">\(4.30\)</span> and <span class="math inline">\(4.15\)</span>. The ratios are coming down toward <span class="math inline">\(16 = 2^4\)</span> as <span class="math inline">\(h\)</span> shrinks, so the order is 4: the RK4 method. (With large steps the ratios are only approximate; trust the trend for the smaller steps.)</p>
 <p><strong>(b)</strong> Divide by 16: about <span class="math inline">\(1.222\times10^{-6}/16 \approx 7.6\times10^{-8}\)</span>.</p>
-<div id="fda6cde6" class="cell" data-execution_count="6">
+<div id="602ed723" class="cell" data-execution_count="7">
 <details class="code-fold">
 <summary>Check by computation</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rk4_step_run(f, t0, x0, h, N):</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    t, X <span class="op">=</span> t0, x0</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(N):</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>        k1 <span class="op">=</span> f(t, X)<span class="op">;</span> k2 <span class="op">=</span> f(t <span class="op">+</span> h<span class="op">/</span><span class="dv">2</span>, X <span class="op">+</span> h<span class="op">/</span><span class="dv">2</span><span class="op">*</span>k1)<span class="op">;</span> k3 <span class="op">=</span> f(t <span class="op">+</span> h<span class="op">/</span><span class="dv">2</span>, X <span class="op">+</span> h<span class="op">/</span><span class="dv">2</span><span class="op">*</span>k2)<span class="op">;</span> k4 <span class="op">=</span> f(t <span class="op">+</span> h, X <span class="op">+</span> h<span class="op">*</span>k3)</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>        X <span class="op">=</span> X <span class="op">+</span> h<span class="op">/</span><span class="dv">6</span><span class="op">*</span>(k1 <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>k2 <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>k3 <span class="op">+</span> k4)<span class="op">;</span> t <span class="op">=</span> t <span class="op">+</span> h</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> X</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>fA <span class="op">=</span> <span class="kw">lambda</span> t, x: t <span class="op">-</span> x</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>xA <span class="op">=</span> <span class="dv">1</span> <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>np.exp(<span class="op">-</span><span class="dv">2</span>)</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> h <span class="kw">in</span> [<span class="fl">0.5</span>, <span class="fl">0.25</span>, <span class="fl">0.125</span>, <span class="fl">0.0625</span>]:</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"h = </span><span class="sc">{</span>h<span class="sc">:6.4f}</span><span class="ss">  error = </span><span class="sc">{</span><span class="bu">abs</span>(xA <span class="op">-</span> rk4_step_run(fA, <span class="dv">0</span>, <span class="dv">1</span>, h, <span class="bu">round</span>(<span class="dv">2</span><span class="op">/</span>h)))<span class="sc">:.4g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rk4_step_run(f, t0, x0, h, N):</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    t, X <span class="op">=</span> t0, x0</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(N):</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>        k1 <span class="op">=</span> f(t, X)<span class="op">;</span> k2 <span class="op">=</span> f(t <span class="op">+</span> h<span class="op">/</span><span class="dv">2</span>, X <span class="op">+</span> h<span class="op">/</span><span class="dv">2</span><span class="op">*</span>k1)<span class="op">;</span> k3 <span class="op">=</span> f(t <span class="op">+</span> h<span class="op">/</span><span class="dv">2</span>, X <span class="op">+</span> h<span class="op">/</span><span class="dv">2</span><span class="op">*</span>k2)<span class="op">;</span> k4 <span class="op">=</span> f(t <span class="op">+</span> h, X <span class="op">+</span> h<span class="op">*</span>k3)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>        X <span class="op">=</span> X <span class="op">+</span> h<span class="op">/</span><span class="dv">6</span><span class="op">*</span>(k1 <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>k2 <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>k3 <span class="op">+</span> k4)<span class="op">;</span> t <span class="op">=</span> t <span class="op">+</span> h</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> X</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>fA <span class="op">=</span> <span class="kw">lambda</span> t, x: t <span class="op">-</span> x</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>xA <span class="op">=</span> <span class="dv">1</span> <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>np.exp(<span class="op">-</span><span class="dv">2</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> h <span class="kw">in</span> [<span class="fl">0.5</span>, <span class="fl">0.25</span>, <span class="fl">0.125</span>, <span class="fl">0.0625</span>]:</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"h = </span><span class="sc">{</span>h<span class="sc">:6.4f}</span><span class="ss">  error = </span><span class="sc">{</span><span class="bu">abs</span>(xA <span class="op">-</span> rk4_step_run(fA, <span class="dv">0</span>, <span class="dv">1</span>, h, <span class="bu">round</span>(<span class="dv">2</span><span class="op">/</span>h)))<span class="sc">:.4g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>h = 0.5000  error = 0.000429
@@ -1096,18 +1169,18 @@ h = 0.0625  error = 7.252e-08</code></pre>
 </table>
 <p>Exact: <span class="math inline">\(B(3) = 25000e^{0.15} - 24000 \approx \$5045.86\)</span>, so Euler is about $105 low: it credits interest only on the balance at the start of each year.</p>
 <p><strong>(c)</strong> Euler is first order, so the error is about <span class="math inline">\(105.23\,h\)</span>. For an error under $1 we need <span class="math inline">\(h &lt; 1/105.23 \approx 0.0095\)</span> year, about 3.5 days. With daily steps (<span class="math inline">\(h = 1/365\)</span> year) the error is about 30 cents.</p>
-<div id="66758b4d" class="cell" data-execution_count="7">
+<div id="dedbe387" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Check by computation</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>fB <span class="op">=</span> <span class="kw">lambda</span> t, B: <span class="fl">0.05</span><span class="op">*</span>B <span class="op">+</span> <span class="dv">1200</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>BB <span class="op">=</span> <span class="kw">lambda</span> t: <span class="dv">25000</span><span class="op">*</span>np.exp(<span class="fl">0.05</span><span class="op">*</span>t) <span class="op">-</span> <span class="dv">24000</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> euler_run(f, t0, x0, h, N):</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    t, X <span class="op">=</span> t0, x0</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(N):</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>        X <span class="op">=</span> X <span class="op">+</span> h<span class="op">*</span>f(t, X)<span class="op">;</span> t <span class="op">=</span> t <span class="op">+</span> h</span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> X</span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> h <span class="kw">in</span> [<span class="dv">1</span>, <span class="fl">0.5</span>, <span class="fl">0.1</span>, <span class="fl">0.01</span>, <span class="dv">1</span><span class="op">/</span><span class="dv">365</span>]:</span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"h = </span><span class="sc">{</span>h<span class="sc">:8.5f}</span><span class="ss"> yr   error = $</span><span class="sc">{</span>BB(<span class="dv">3</span>) <span class="op">-</span> euler_run(fB, <span class="dv">0</span>, <span class="dv">1000</span>, h, <span class="bu">round</span>(<span class="dv">3</span><span class="op">/</span>h))<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fB <span class="op">=</span> <span class="kw">lambda</span> t, B: <span class="fl">0.05</span><span class="op">*</span>B <span class="op">+</span> <span class="dv">1200</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>BB <span class="op">=</span> <span class="kw">lambda</span> t: <span class="dv">25000</span><span class="op">*</span>np.exp(<span class="fl">0.05</span><span class="op">*</span>t) <span class="op">-</span> <span class="dv">24000</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> euler_run(f, t0, x0, h, N):</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    t, X <span class="op">=</span> t0, x0</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(N):</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        X <span class="op">=</span> X <span class="op">+</span> h<span class="op">*</span>f(t, X)<span class="op">;</span> t <span class="op">=</span> t <span class="op">+</span> h</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> X</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> h <span class="kw">in</span> [<span class="dv">1</span>, <span class="fl">0.5</span>, <span class="fl">0.1</span>, <span class="fl">0.01</span>, <span class="dv">1</span><span class="op">/</span><span class="dv">365</span>]:</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"h = </span><span class="sc">{</span>h<span class="sc">:8.5f}</span><span class="ss"> yr   error = $</span><span class="sc">{</span>BB(<span class="dv">3</span>) <span class="op">-</span> euler_run(fB, <span class="dv">0</span>, <span class="dv">1000</span>, h, <span class="bu">round</span>(<span class="dv">3</span><span class="op">/</span>h))<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>h =  1.00000 yr   error = $105.23
@@ -1137,13 +1210,13 @@ X_1 &amp;= 0 + \tfrac{1}{6}\,(10 + 2\cdot 9 + 2\cdot 9.1 + 8.18) = \tfrac{54.38}
 \end{aligned}
 \]</span></p>
 <p>The exact value is <span class="math inline">\(50(1 - e^{-0.2}) \approx 9.0635\)</span> mg, an error of about <span class="math inline">\(0.0001\)</span> mg after one large step (Euler: <span class="math inline">\(0.94\)</span> mg; modified Euler: <span class="math inline">\(0.063\)</span> mg).</p>
-<div id="b5a94980" class="cell" data-execution_count="8">
+<div id="91cfeb71" class="cell" data-execution_count="9">
 <details class="code-fold">
 <summary>Check by computation</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fD <span class="op">=</span> <span class="kw">lambda</span> t, x: <span class="dv">10</span> <span class="op">-</span> <span class="fl">0.2</span><span class="op">*</span>x</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> <span class="fl">1.0</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>k1 <span class="op">=</span> fD(<span class="dv">0</span>, <span class="dv">0</span>)<span class="op">;</span> k2 <span class="op">=</span> fD(<span class="fl">0.5</span>, <span class="fl">0.5</span><span class="op">*</span>k1)<span class="op">;</span> k3 <span class="op">=</span> fD(<span class="fl">0.5</span>, <span class="fl">0.5</span><span class="op">*</span>k2)<span class="op">;</span> k4 <span class="op">=</span> fD(<span class="dv">1</span>, k3)</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(k1, k2, k3, k4, (k1 <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>k2 <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>k3 <span class="op">+</span> k4)<span class="op">/</span><span class="dv">6</span>, <span class="dv">50</span><span class="op">*</span>(<span class="dv">1</span> <span class="op">-</span> np.exp(<span class="op">-</span><span class="fl">0.2</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>fD <span class="op">=</span> <span class="kw">lambda</span> t, x: <span class="dv">10</span> <span class="op">-</span> <span class="fl">0.2</span><span class="op">*</span>x</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>k1 <span class="op">=</span> fD(<span class="dv">0</span>, <span class="dv">0</span>)<span class="op">;</span> k2 <span class="op">=</span> fD(<span class="fl">0.5</span>, <span class="fl">0.5</span><span class="op">*</span>k1)<span class="op">;</span> k3 <span class="op">=</span> fD(<span class="fl">0.5</span>, <span class="fl">0.5</span><span class="op">*</span>k2)<span class="op">;</span> k4 <span class="op">=</span> fD(<span class="dv">1</span>, k3)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(k1, k2, k3, k4, (k1 <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>k2 <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>k3 <span class="op">+</span> k4)<span class="op">/</span><span class="dv">6</span>, <span class="dv">50</span><span class="op">*</span>(<span class="dv">1</span> <span class="op">-</span> np.exp(<span class="op">-</span><span class="fl">0.2</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>10.0 9.0 9.1 8.18 9.063333333333334 9.06346234610091</code></pre>
@@ -1159,7 +1232,7 @@ Logan, J David. 2015. <em>A First Course in Differential Equations, Third Editio
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1168,14 +1241,14 @@ Logan, J David. 2015. <em>A First Course in Differential Equations, Third Editio
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="session-info" class="cell" data-execution_count="9">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Python version:"</span>, sys.version)</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'</span><span class="ch">\n</span><span class="st">'</span>.join(<span class="ss">f'</span><span class="sc">{</span>m<span class="sc">.</span><span class="va">__name__</span><span class="sc">}</span><span class="ss">==</span><span class="sc">{</span>m<span class="sc">.</span>__version__<span class="sc">}</span><span class="ss">'</span></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>                <span class="cf">for</span> m <span class="kw">in</span> <span class="bu">globals</span>().values()</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> <span class="bu">getattr</span>(m, <span class="st">'__version__'</span>, <span class="va">None</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="session-info" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Python version:"</span>, sys.version)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'</span><span class="ch">\n</span><span class="st">'</span>.join(<span class="ss">f'</span><span class="sc">{</span>m<span class="sc">.</span><span class="va">__name__</span><span class="sc">}</span><span class="ss">==</span><span class="sc">{</span>m<span class="sc">.</span>__version__<span class="sc">}</span><span class="ss">'</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>                <span class="cf">for</span> m <span class="kw">in</span> <span class="bu">globals</span>().values()</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> <span class="bu">getattr</span>(m, <span class="st">'__version__'</span>, <span class="va">None</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Python version: 3.14.4 | packaged by conda-forge | (main, Apr  8 2026, 02:33:53) [Clang 20.1.8 ]
 numpy==2.4.3

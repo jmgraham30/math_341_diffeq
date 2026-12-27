@@ -1277,9 +1277,9 @@ University of Scranton
 <section id="what-we-will-cover" class="slide level2 scrollable">
 <h2>What We Will Cover</h2>
 <ol type="1">
-<li>Euler and RK4 for systems, in <strong>vector form</strong>; checking the order</li>
-<li><code>solve_ivp</code>: tolerances, and <strong>checking</strong> a simulation</li>
-<li><strong>Stiff</strong> systems: why explicit methods struggle, which solver to use</li>
+<li>Using a solver: <code>solve_ivp</code> on a system, tolerances, plotting</li>
+<li><strong>Checking</strong> a simulation</li>
+<li><strong>Stiff</strong> systems: how to recognize one, which solver to use</li>
 </ol>
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
@@ -1290,25 +1290,24 @@ University of Scranton
 <p><strong>Note</strong></p>
 </div>
 <div class="callout-content">
-<p>Section 6.3 of <span class="citation" data-cites="logan2015first">(<a href="#/references" role="doc-biblioref" onclick>Logan 2015</a>)</span>; single equations in Notes 2.5.</p>
+<p>Section 6.3 of <span class="citation" data-cites="logan2015first">(<a href="#/references" role="doc-biblioref" onclick>Logan 2015</a>)</span>; single equations in Notes 2.5. Practiced in Lab 5; <strong>not on the exams</strong>.</p>
 </div>
 </div>
 </div>
 </section></section>
 <section>
-<section id="methods-for-systems" class="title-slide slide level1 center" data-background-color="#1a5276">
-<h1>Methods for Systems</h1>
+<section id="what-a-solver-does" class="title-slide slide level1 center" data-background-color="#1a5276">
+<h1>What a Solver Does</h1>
 
 </section>
-<section id="vector-form" class="slide level2">
-<h2>Vector Form</h2>
-<p><span class="math inline">\(\mathbf{z} = (x, y)\)</span>, <span class="math inline">\(\mathbf{z}&#39; = \mathbf{F}(t, \mathbf{z})\)</span>:</p>
+<section id="all-components-at-once" class="slide level2">
+<h2>All Components at Once</h2>
+<p><span class="math inline">\(\mathbf{z} = (x, y)\)</span>, <span class="math inline">\(\mathbf{z}&#39; = \mathbf{F}(t, \mathbf{z})\)</span></p>
 <ul>
-<li>Euler: <span class="math inline">\(\mathbf{Z}_{n+1} = \mathbf{Z}_n + h\,\mathbf{F}(t_n, \mathbf{Z}_n)\)</span> (order 1)</li>
-<li>RK4: <span class="math inline">\(\mathbf{Z}_{n+1} = \mathbf{Z}_n + \tfrac{h}{6}(\mathbf{K}_1 + 2\mathbf{K}_2 + 2\mathbf{K}_3 + \mathbf{K}_4)\)</span> (order 4)</li>
+<li>The solver steps forward like Euler or RK4 (Notes 2.5), updating <strong>all</strong> components together</li>
+<li>It chooses its own step sizes</li>
+<li><strong>You choose:</strong> right-hand side, time interval, starting state, tolerances, method</li>
 </ul>
-<p>Every component is updated from the <strong>old values of all components</strong>.</p>
-<p><strong>Check on</strong> <span class="math inline">\(x&#39;&#39; + 2x&#39; + 5x = 0\)</span>: halving <span class="math inline">\(h\)</span> divides the error by about 2 (Euler) and 16 (RK4).</p>
 </section></section>
 <section>
 <section id="solve_ivp" class="title-slide slide level1 center" data-background-color="#2c3e50">
@@ -1355,8 +1354,8 @@ University of Scranton
 <h2>Two Time Scales</h2>
 <p><span class="math inline">\(\mathbf{z}&#39; = \begin{pmatrix} -500.5 &amp; 499.5 \\ 499.5 &amp; -500.5 \end{pmatrix}\mathbf{z}\)</span>: eigenvalues <span class="math inline">\(-1\)</span> and <span class="math inline">\(-1000\)</span> (per second)</p>
 <p><span class="math display">\[\mathbf{z} = e^{-t}(1, 1) + e^{-1000t}(1, -1)\]</span></p>
-<p>Euler on <span class="math inline">\(u&#39; = -1000u\)</span>: <span class="math inline">\(U_{n+1} = (1 - 1000h)U_n\)</span>, stable only if <span class="math inline">\(h &lt; 0.002\)</span> s, <strong>even after the fast part is gone</strong>.</p>
-<div id="75bc121c" class="cell" data-execution_count="2">
+<p>An explicit solver must keep its steps short compared with the fast time scale (<span class="math inline">\(\approx 1/1000\)</span> s), <strong>even after the fast part is gone</strong>.</p>
+<div id="f81f9ecc" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1377,7 +1376,7 @@ University of Scranton
 <p><strong>Important</strong></p>
 </div>
 <div class="callout-content">
-<p><strong>Stiff:</strong> Jacobian eigenvalues of very different sizes. Explicit methods need <span class="math inline">\(h \lesssim 2/|\lambda_{\text{fast}}|\)</span>; implicit <code>Radau</code>, <code>BDF</code> (and <code>LSODA</code>) do not.</p>
+<p><strong>Stiff:</strong> a fast time scale that dies out and a slow one we care about (eigenvalues of very different sizes). Explicit methods keep taking tiny steps; implicit <code>Radau</code>, <code>BDF</code> (and <code>LSODA</code>) do not.</p>
 </div>
 </div>
 </div>
@@ -1386,24 +1385,24 @@ University of Scranton
 <li>Always check: tolerance, conserved quantity, analysis</li>
 </ul>
 </section>
-<section id="exam-style-problem" class="slide level2">
-<h2>Exam-style problem</h2>
+<section id="practice-lab-5-skills-not-on-the-exams" class="slide level2">
+<h2>Practice (Lab 5 skills; not on the exams)</h2>
 <div class="exam-style">
-<p><strong>Exam-style</strong> · S4.5 · about 6 min</p>
-<p><span class="math inline">\(x&#39; = y\)</span>, <span class="math inline">\(y&#39; = -4x\)</span>, <span class="math inline">\((1, 0)\)</span>: two Euler steps with <span class="math inline">\(h = 0.1\)</span>; show one step multiplies <span class="math inline">\(E = x^2 + y^2/4\)</span> by <span class="math inline">\(1 + 4h^2\)</span>. What happens to the closed orbits?</p>
+<p><strong>Practice</strong> · S4.5 · with Python</p>
+<p><span class="math inline">\(x&#39; = y\)</span>, <span class="math inline">\(y&#39; = -4x\)</span>, <span class="math inline">\((1, 0)\)</span>, energy <span class="math inline">\(E = 4x^2 + y^2 = 4\)</span>. Solve on <span class="math inline">\(0 \le t \le 100\)</span> with default and with tight tolerances; plot <span class="math inline">\(E - 4\)</span>. Which run do you trust?</p>
 </div>
 </section>
-<section id="exam-style-problem-1" class="slide level2">
-<h2>Exam-style problem</h2>
+<section id="practice-lab-5-skills-not-on-the-exams-1" class="slide level2">
+<h2>Practice (Lab 5 skills; not on the exams)</h2>
 <div class="exam-style">
-<p><strong>Exam-style</strong> · S4.5 · about 6 min</p>
-<p>Jacobian eigenvalues <span class="math inline">\(-0.5\)</span> and <span class="math inline">\(-2000\)</span> per second; RK45 took 7400 steps, Radau 130. Stiff? Euler step limit? Which solver, and why does RK45 take so many steps?</p>
+<p><strong>Practice</strong> · S4.5 · reading output</p>
+<p>Jacobian eigenvalues <span class="math inline">\(-0.5\)</span> and <span class="math inline">\(-2000\)</span> per second; RK45 took 7400 steps, Radau 130. Stiff? How long do the fast and slow parts last? Which solver, and why does RK45 take so many steps?</p>
 </div>
 </section>
-<section id="exam-style-problem-2" class="slide level2">
-<h2>Exam-style problem</h2>
+<section id="practice-lab-5-skills-not-on-the-exams-2" class="slide level2">
+<h2>Practice (Lab 5 skills; not on the exams)</h2>
 <div class="exam-style">
-<p><strong>Exam-style</strong> · S4.5 · about 4 min</p>
+<p><strong>Practice</strong> · S4.5 · reading output</p>
 <p><span class="math inline">\(y(50) = 1.4731\)</span>, <span class="math inline">\(1.4826\)</span>, <span class="math inline">\(1.4826\)</span> for <code>rtol</code> <span class="math inline">\(= 10^{-3}, 10^{-6}, 10^{-9}\)</span> (hundreds). Which digits do you trust, and what do you report?</p>
 </div>
 <p><strong>Next:</strong> Notes 13, applications.</p>
