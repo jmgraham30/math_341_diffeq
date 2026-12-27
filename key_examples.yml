@@ -115,7 +115,112 @@ units:
   - unit: 2
     title: "Bifurcation, existence and uniqueness, second-order equations"
     exam: "Exam 2, Tue Mar 16"
-    skills: []
+    skills:
+      - id: S2.1
+        title: "Bifurcations"
+        textbook: "Logan 1.5"
+        notes: [notes_03.qmd]
+        result: |
+          For a family $x' = f(x; h)$, solve $f(x; h) = 0$ for the equilibria as functions of the parameter, $x^*(h)$, and find each branch's stability from the sign of $\partial f/\partial x$.
+          The **bifurcation diagram** plots $x^*$ against $h$ (parameter horizontal), stable branches solid and unstable dashed. A **bifurcation value** $h_c$ is where the number or stability of equilibria changes: **saddle-node** (two equilibria meet and vanish), **transcritical** (two branches cross and exchange stability), **pitchfork** (one branch splits into three).
+        examples:
+          - level: A
+            link: notes_03.qmd#ke-s2-1a
+            label: "Notes 3, exam-style example"
+            statement: "For the harvesting model $x' = 0.5x(1 - x/4) - h$ (thousands of fish, years), find the equilibria as functions of $h \\ge 0$ and the value $h_c$ where they merge, sketch the bifurcation diagram, name the bifurcation, and say what happens if the harvest rate exceeds $h_c$."
+            answer: "$x^* = 2 \\pm 2\\sqrt{1 - 2h}$ (upper stable, lower unstable), merging at $x^* = 2$ when $h_c = 0.5$: a saddle-node bifurcation; above 500 fish per year there is no equilibrium and the population collapses"
+            check_answer: false
+          - level: B
+            link: notes_03.qmd#ke-s2-1b
+            label: "Notes 3, exam-style example"
+            statement: "The infected fraction of a town satisfies $I' = \\beta I(1 - I) - 0.2\\,I$ ($t$ in days). Find and classify the equilibria as functions of $\\beta > 0$, find the bifurcation value and its type, and give the long-run infected fraction when $\\beta = 0.5$ per day."
+            answer: "$I^* = 0$ and $I^* = 1 - 0.2/\\beta$; they exchange stability at $\\beta = 0.2$ per day (transcritical): the disease dies out for $\\beta < 0.2$ and persists for $\\beta > 0.2$; at $\\beta = 0.5$, 60% of the town is infected"
+            check_answer: false
+        watch_for: "Put the parameter on the horizontal axis. Check stability on each branch separately: at a transcritical bifurcation the branches swap stability, so a branch can be solid on one side of $h_c$ and dashed on the other. Say what the change means for the system, with units."
+      - id: S2.2
+        title: "Existence and uniqueness"
+        textbook: "Logan 1.5.3"
+        notes: [notes_03_r01.qmd]
+        result: |
+          For $x' = f(t, x)$, $x(t_0) = x_0$: if $f$ and $\partial f/\partial x$ are continuous in a rectangle around $(t_0, x_0)$, there is **exactly one** solution near $t_0$. If only $f$ is continuous there is at least one solution, but it need not be unique.
+          Check both functions **at the initial point**. When $\partial f/\partial x$ fails there, the theorem says nothing, and two solutions can share the same initial condition (Torricelli's law at an empty tank).
+        examples:
+          - level: A
+            link: notes_03_r01.qmd#ke-s2-2a
+            label: "Notes 3.5, exam-style example"
+            statement: "Decide whether the theorem guarantees exactly one solution near the initial time: (a) $x' = x/(t - 2)$, $x(0) = 1$; (b) $x' = (x - 3)^{2/3}$, $x(1) = 3$; (c) $x' = \\sin(tx)$, $x(0) = 5$. For (b), find two solutions."
+            answer: "(a) yes, since the only trouble is at $t = 2$; (b) no, $\\partial f/\\partial x$ is undefined at $x = 3$: $x = 3$ and $x = 3 + \\left(\\tfrac{t - 1}{3}\\right)^3$ both work; (c) yes, $f$ and $\\partial f/\\partial x$ are continuous everywhere"
+            check_answer: false
+          - level: B
+            link: notes_03_r01.qmd#ke-s2-2b
+            label: "Notes 3.5, exam-style example"
+            statement: "A leaking tank's depth $h$ (m) satisfies $h' = -0.2\\sqrt{h}$ ($t$ in min), and the tank is empty at $t = 10$. Give the units of 0.2, show that two different functions solve the problem, explain why this does not contradict the theorem, and say whether the equation can tell when the tank was last 1 m deep."
+            answer: "0.2 is in $\\mathrm{m}^{1/2}$/min; $h = 0$ and $h = 0.01(10 - t)^2$ for $t \\le 10$ (0 after) both work; $\\partial f/\\partial h = -0.1/\\sqrt{h}$ is not continuous at $h = 0$, so the theorem does not apply; no, the emptying time could be any $c \\le 10$"
+            check_answer: false
+        watch_for: "Check $\\partial f/\\partial x$, not just $f$, and check it at the initial point. Failing the test does not prove there are two solutions; it only means the theorem gives no guarantee."
+      - id: S2.3
+        title: "Oscillator models: derive, interpret, nondimensionalize"
+        textbook: "Logan 2.1"
+        notes: [notes_03_r02.qmd]
+        result: |
+          **Newton's law as a recipe:** $m x'' = $ sum of forces, with spring $-kx$ and damper $-bx'$, gives $m x'' + b x' + k x = F(t)$; every term is a force (N).
+          Dividing by $m$: $x'' + 2\gamma x' + \omega_0^2 x = F/m$, with natural frequency $\omega_0 = \sqrt{k/m}$ (rad/s), damping rate $\gamma = b/(2m)$ (1/s) and damping ratio $\zeta = \gamma/\omega_0 = b/(2\sqrt{mk})$ (no units). **Nondimensionalize** with $\tau = \omega_0 t$ and $u = x/X$: $u'' + 2\zeta u' + u = 0$.
+        examples:
+          - level: A
+            link: notes_03_r02.qmd#ke-s2-3a
+            label: "Notes 3.6, exam-style example"
+            statement: "A 2 kg mass hangs on a spring with $k = 50$ N/m and a damper exerting $-8x'$ N ($x$ in m, $t$ in s). Write the equation and check its units, find $\\omega_0$, $\\gamma$ and $\\zeta$, and say whether the mass oscillates."
+            answer: "$2x'' + 8x' + 50x = 0$ (each term in N; 8 is in kg/s); $\\omega_0 = 5$ rad/s, $\\gamma = 2$ 1/s, $\\zeta = 0.4$: underdamped, decaying oscillations that have mostly died out within about 2 s"
+            check_answer: false
+          - level: B
+            link: notes_03_r02.qmd#ke-s2-3b
+            label: "Notes 3.6, exam-style example"
+            statement: "For $x'' + 0.6x' + 9x = 0$ ($x$ in cm, $t$ in s), $x(0) = 2$, $x'(0) = 0$: show that $\\tau = 3t$, $u = x/2$ give $u'' + 0.2u' + u = 0$ with its initial conditions, find $\\zeta$ and $\\omega_0$, and say how $\\zeta$ changes if the mass is doubled."
+            answer: "$u(0) = 1$, $u'(0) = 0$; $\\zeta = 0.1$ and $\\omega_0 = 3$ rad/s, so it bounces many times while slowly decaying; doubling $m$ divides $\\zeta$ by $\\sqrt{2}$, to about 0.071"
+            check_answer: false
+        watch_for: "Forces opposing the motion get a minus sign before they are moved to the left side. When rescaling time, each derivative brings a factor: $d/dt = \\omega_0\\, d/d\\tau$, so $x''$ picks up $\\omega_0^2$. Remember to rescale the initial conditions too."
+      - id: S2.4
+        title: "Homogeneous constant-coefficient equations and damping"
+        textbook: "Logan 2.2"
+        notes: [notes_04.qmd]
+        result: |
+          For $a x'' + b x' + c x = 0$, substitute $x = e^{\lambda t}$: $a\lambda^2 + b\lambda + c = 0$.
+          **Distinct real** $\lambda_1, \lambda_2$: $x = C_1 e^{\lambda_1 t} + C_2 e^{\lambda_2 t}$ (overdamped). **Repeated** $\lambda$: $x = (C_1 + C_2 t)e^{\lambda t}$ (critically damped, $\zeta = 1$). **Complex** $\alpha \pm i\beta$: $x = e^{\alpha t}(C_1\cos\beta t + C_2\sin\beta t)$ (underdamped). Use the initial conditions last, on the general solution.
+        examples:
+          - level: A
+            link: notes_04.qmd#ke-s2-4a
+            label: "Notes 4, exam-style example"
+            statement: "Solve $x'' + 6x' + 9x = 0$, $x(0) = 2$, $x'(0) = -1$. Classify the damping, and say whether the mass ever passes through $x = 0$ for $t > 0$."
+            answer: "$x(t) = (2 + 5t)e^{-3t}$; critically damped; it never crosses $x = 0$, since $2 + 5t > 0$"
+            check_answer: false
+          - level: B
+            link: notes_04.qmd#ke-s2-4b
+            label: "Notes 4, exam-style example"
+            statement: "A 1 kg mass on a spring with $k = 13$ N/m and a damper with $b = 4$ kg/s is pulled down 0.1 m and released from rest. Solve, find $\\zeta$ and classify the damping, and give the length of one oscillation and the fraction of the amplitude left after 1 s."
+            answer: "$x(t) = e^{-2t}\\left(0.1\\cos 3t + \\tfrac{1}{15}\\sin 3t\\right)$ m; $\\zeta = 2/\\sqrt{13} \\approx 0.55$, underdamped; one oscillation takes $2\\pi/3 \\approx 2.1$ s, and after 1 s about $e^{-2} \\approx 14\\%$ of the amplitude is left"
+            check_answer: false
+        watch_for: "In the complex case the frequency is $\\beta$, the imaginary part, not $\\omega_0$. For $x'(0)$, differentiate the whole general solution, including the exponential factor, before substituting $t = 0$."
+      - id: S2.5
+        title: "Nonhomogeneous equations and resonance"
+        textbook: "Logan 2.3, 2.4.2"
+        notes: [notes_04.qmd, notes_05.qmd]
+        result: |
+          The general solution is $x = x_h + x_p$. **Undetermined coefficients** (constant coefficients; forcing a polynomial, $e^{at}$, $\cos\omega t$, $\sin\omega t$, or products): guess $x_p$ of the same form, and multiply by $t$ when the guess already solves the homogeneous equation.
+          **Variation of parameters** works for any continuous forcing $g$ in $x'' + p(t)x' + q(t)x = g(t)$: $x_p = u_1 x_1 + u_2 x_2$ with $u_1' = -x_2 g/W$, $u_2' = x_1 g/W$, $W = x_1x_2' - x_1'x_2$. **Resonance:** forcing an undamped oscillator at its natural frequency gives $x_p$ with a factor $t$, so the motion grows without bound.
+        examples:
+          - level: A
+            link: notes_04.qmd#ke-s2-5a
+            label: "Notes 4, exam-style example"
+            statement: "Find the general solution of $x'' - x' - 2x = 4e^{3t}$. What form of particular solution is needed if the right side is $4e^{2t}$ instead? Find it."
+            answer: "$x = C_1 e^{2t} + C_2 e^{-t} + e^{3t}$; for $4e^{2t}$, guess $Ate^{2t}$ (since $e^{2t}$ solves the homogeneous equation), giving $x_p = \\tfrac43 te^{2t}$"
+            check_answer: false
+          - level: B
+            link: notes_05.qmd#ke-s2-5b
+            label: "Notes 5, exam-style example"
+            statement: "Use variation of parameters to find a particular solution of $x'' - 2x' + x = e^t/t^2$ for $t > 0$, and write the general solution. (The homogeneous solutions are $e^t$ and $te^t$.)"
+            answer: "$W = e^{2t}$, $u_1 = -\\ln t$, $u_2 = -1/t$, so $x_p = -e^t\\ln t$ (after absorbing $-e^t$ into $x_h$); $x = C_1 e^t + C_2 te^t - e^t \\ln t$"
+            check_answer: false
+        watch_for: "Find $x_h$ first: it tells you whether the guess needs a factor $t$. Apply the initial conditions to $x_h + x_p$, never to $x_h$ alone. Undetermined coefficients cannot handle forcing such as $1/t^2$ or $\\sec t$; use variation of parameters."
   - unit: 3
     title: "Laplace transforms; systems and linear algebra"
     exam: "Exam 3, Tue Apr 13"
