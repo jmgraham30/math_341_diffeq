@@ -163,7 +163,7 @@ def _formulas(t):
     out = set()
     for m in re.findall(r"\$([^$]+)\$|\\\[(.+?)\\\]", t, re.S):
         f_ = re.sub(r"\s+|\\[,;!]|\\(left|right|big|bigl|bigr|dfrac|tfrac)", "", (m[0] or m[1])).replace("dfrac", "frac")
-        if len(re.sub(r"\\[A-Za-z]+", "", f_)) >= 10:   # ignore command names: \omega_0=3 is too generic
+        if len(re.sub(r"\\[A-Za-z]+|[{}]", "", f_)) >= 10:   # ignore command names and braces: \omega_0=3, \mathbf{v}=(1,-1) are too generic
             out.add(f_)
     return out
 private = []
