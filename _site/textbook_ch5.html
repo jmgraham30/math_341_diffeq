@@ -564,7 +564,7 @@ window.Quarto = {
 </header>
 
 
-<div id="31d1a674" class="cell setup-cell" data-execution_count="1">
+<div id="5c172e46" class="cell setup-cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show the setup code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -586,7 +586,7 @@ window.Quarto = {
 </details>
 </div>
 <p>Worked solutions to selected exercises from <strong>Chapter 5</strong> of Logan, <em>A First Course in Differential Equations</em>, 3rd edition, the exercises listed as <strong>recommended textbook practice</strong> on the homework sets. They go with Notes 12 and 13. Try each exercise on paper before reading its solution: the solutions are worked by hand and then, where helpful, checked with SymPy or a numerical solver. These exercises are practice; they are not collected.</p>
-<p>Exercise numbers are Logan’s (section, exercise, page). The solutions use the course notation (characteristic roots and eigenvalues <span class="math inline">\(\lambda\)</span>, trace <span class="math inline">\(T\)</span> and determinant <span class="math inline">\(D\)</span>); the exercise statements keep Logan’s variable names.</p>
+<p>Exercise numbers are Logan’s (section, exercise, page). The solutions use the course notation (characteristic roots and eigenvalues <span class="math inline">\(\lambda\)</span>, trace <span class="math inline">\(\tau\)</span> and determinant <span class="math inline">\(\Delta\)</span>); the exercise statements keep Logan’s variable names.</p>
 <section id="the-method" class="level2">
 <h2 class="anchored" data-anchor-id="the-method">The method</h2>
 <p>For an autonomous system <span class="math inline">\(x'=f(x,y)\)</span>, <span class="math inline">\(y'=g(x,y)\)</span> we proceed in four steps.</p>
@@ -594,7 +594,7 @@ window.Quarto = {
 <li><strong>Equilibria.</strong> Solve <span class="math inline">\(f(x,y)=0,\ g(x,y)=0\)</span> simultaneously.</li>
 <li><strong>Linearize.</strong> At each equilibrium <span class="math inline">\((x^*,y^*)\)</span> compute the Jacobian matrix <span class="math display">\[
 J(x^*,y^*)=\begin{pmatrix} f_x &amp; f_y\\ g_x &amp; g_y\end{pmatrix}\Bigg|_{(x^*,y^*)},
-\]</span> and classify the point by <span class="math inline">\(T=\operatorname{tr}J\)</span>, <span class="math inline">\(D=\det J\)</span> and the eigenvalues of <span class="math inline">\(J\)</span>:</li>
+\]</span> and classify the point by <span class="math inline">\(\tau=\operatorname{tr}J\)</span>, <span class="math inline">\(\Delta=\det J\)</span> and the eigenvalues of <span class="math inline">\(J\)</span>:</li>
 </ol>
 <table class="caption-top table">
 <colgroup>
@@ -611,7 +611,7 @@ J(x^*,y^*)=\begin{pmatrix} f_x &amp; f_y\\ g_x &amp; g_y\end{pmatrix}\Bigg|_{(x^
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(D&lt;0\)</span> (real, opposite signs)</td>
+<td style="text-align: left;"><span class="math inline">\(\Delta&lt;0\)</span> (real, opposite signs)</td>
 <td style="text-align: left;">saddle</td>
 <td style="text-align: left;">unstable</td>
 </tr>
@@ -647,7 +647,7 @@ J(x^*,y^*)=\begin{pmatrix} f_x &amp; f_y\\ g_x &amp; g_y\end{pmatrix}\Bigg|_{(x^
 <li><strong>Phase diagram.</strong> Combine the equilibria, their types, and the region arrows into a sketch of key orbits. At a saddle, the stable and unstable manifolds (the <em>separatrices</em>) are tangent to the eigenvectors of <span class="math inline">\(J\)</span> and organize the whole picture.</li>
 </ol>
 <p>By the Hartman–Grobman theorem, if no eigenvalue of <span class="math inline">\(J\)</span> has zero real part, the linearization gives the correct local picture (the type of the equilibrium and its stability). Two code cells below are shared by all the exercises and are defined here once: one analyzes a system symbolically, and one draws the two-panel figure. Because the kernel is shared, they are available on the rest of the page.</p>
-<div id="964ae206" class="cell" data-execution_count="2">
+<div id="ae19d0a4" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>Show the code: symbolic analysis helper</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>x, y <span class="op">=</span> sym.symbols(<span class="st">'x y'</span>, real<span class="op">=</span><span class="va">True</span>)</span>
@@ -696,7 +696,7 @@ J(x^*,y^*)=\begin{pmatrix} f_x &amp; f_y\\ g_x &amp; g_y\end{pmatrix}\Bigg|_{(x^
 <span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>label<span class="sc">}</span><span class="ss">: region arrows agree with the hand analysis at all </span><span class="sc">{</span><span class="bu">len</span>(samples)<span class="sc">}</span><span class="ss"> sample points: </span><span class="sc">{</span>ok<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="01f39772" class="cell" data-execution_count="3">
+<div id="5875357e" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Show the code: nullcline and phase portrait figure</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> nullcline_and_portrait(f, g, xlim, ylim, title, pts_J, n_arrows<span class="op">=</span><span class="dv">11</span>, density<span class="op">=</span><span class="fl">1.3</span>):</span>
@@ -783,7 +783,7 @@ J(x^*,y^*)=\begin{pmatrix} f_x &amp; f_y\\ g_x &amp; g_y\end{pmatrix}\Bigg|_{(x^
 J(x,y)=\begin{pmatrix}1&amp;-1\\2(y-1)&amp;2x\end{pmatrix}.
 \]</span></p>
 <ul>
-<li>At <span class="math inline">\((0,0)\)</span>: <span class="math inline">\(J=\begin{pmatrix}1&amp;-1\\-2&amp;0\end{pmatrix}\)</span>, with <span class="math inline">\(D=-2&lt;0\)</span>. The eigenvalues satisfy <span class="math inline">\(\lambda^2-\lambda-2=(\lambda-2)(\lambda+1)=0\)</span>, so <span class="math inline">\(\lambda=2,-1\)</span>. It is a <strong>saddle</strong> (unstable).</li>
+<li>At <span class="math inline">\((0,0)\)</span>: <span class="math inline">\(J=\begin{pmatrix}1&amp;-1\\-2&amp;0\end{pmatrix}\)</span>, with <span class="math inline">\(\Delta=-2&lt;0\)</span>. The eigenvalues satisfy <span class="math inline">\(\lambda^2-\lambda-2=(\lambda-2)(\lambda+1)=0\)</span>, so <span class="math inline">\(\lambda=2,-1\)</span>. It is a <strong>saddle</strong> (unstable).</li>
 <li>At <span class="math inline">\((1,1)\)</span>: <span class="math inline">\(J=\begin{pmatrix}1&amp;-1\\0&amp;2\end{pmatrix}\)</span> is upper triangular, so <span class="math inline">\(\lambda=1,2\)</span>. Both are positive, so it is an <strong>unstable node</strong>.</li>
 </ul>
 <p><strong>Nullclines and direction field.</strong> The <span class="math inline">\(x'=0\)</span> nullcline is the line <span class="math inline">\(y=x\)</span>, and <span class="math inline">\(x'&gt;0\)</span> below it (<span class="math inline">\(y&lt;x\)</span>). The <span class="math inline">\(y'=0\)</span> nullclines are the lines <span class="math inline">\(x=0\)</span> and <span class="math inline">\(y=1\)</span>, and <span class="math inline">\(y'&gt;0\)</span> when <span class="math inline">\(x(y-1)&gt;0\)</span>, that is, when <span class="math inline">\(x&gt;0,\,y&gt;1\)</span> or <span class="math inline">\(x&lt;0,\,y&lt;1\)</span>. These three lines cut the plane into seven regions:</p>
@@ -843,7 +843,7 @@ J(x,y)=\begin{pmatrix}1&amp;-1\\2(y-1)&amp;2x\end{pmatrix}.
 </table>
 <p>The saddle at the origin is where all four arrow directions meet in an alternating pattern, and in the triangle with vertices <span class="math inline">\((0,0),(0,1),(1,1)\)</span> the flow points SW toward the origin.</p>
 <p><strong>SymPy check.</strong></p>
-<div id="ab9c0206" class="cell" data-execution_count="4">
+<div id="ef8c7a16" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>f1a, g1a <span class="op">=</span> x <span class="op">-</span> y, <span class="dv">2</span><span class="op">*</span>x<span class="op">*</span>(<span class="op">-</span><span class="dv">1</span> <span class="op">+</span> y)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>pts, J <span class="op">=</span> analyze(f1a, g1a, <span class="st">"1(a)"</span>)</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>check_regions(f1a, g1a, [((<span class="fl">0.5</span>, <span class="dv">2</span>), (<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>)), ((<span class="dv">3</span>, <span class="dv">2</span>), (<span class="dv">1</span>, <span class="dv">1</span>)), ((<span class="dv">2</span>, <span class="dv">0</span>), (<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>)), ((<span class="fl">0.5</span>, <span class="fl">0.8</span>), (<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>)),</span>
@@ -871,7 +871,7 @@ Note
 </div>
 </div>
 <p><strong>Phase diagram.</strong></p>
-<div id="e6c84821" class="cell" data-execution_count="5">
+<div id="310eb26c" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>nullcline_and_portrait(f1a, g1a, (<span class="op">-</span><span class="dv">2</span>, <span class="dv">3</span>), (<span class="op">-</span><span class="dv">2</span>, <span class="dv">3</span>), <span class="vs">r"1</span><span class="kw">(</span><span class="vs">a</span><span class="kw">)</span><span class="vs">: </span><span class="dv">$</span><span class="vs">x'=x-y,</span><span class="ch">\ </span><span class="vs">y'=2x</span><span class="kw">(</span><span class="vs">-1</span><span class="op">+</span><span class="vs">y</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>, pts_with_J(f1a, g1a, pts))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -891,7 +891,7 @@ Note
 <p><strong>Classification.</strong> Here <span class="math inline">\(J(x,y)=\begin{pmatrix}1-y^2&amp;-2xy\\1&amp;1\end{pmatrix}\)</span>.</p>
 <ul>
 <li>At <span class="math inline">\((0,0)\)</span>: <span class="math inline">\(J=\begin{pmatrix}1&amp;0\\1&amp;1\end{pmatrix}\)</span> has the repeated eigenvalue <span class="math inline">\(\lambda=1\)</span> with a single eigenvector <span class="math inline">\((0,1)\)</span>. It is an <strong>unstable (degenerate) node</strong>. The eigenvalue has nonzero real part, so by Hartman–Grobman the nonlinear system is also an unstable node near the origin.</li>
-<li>At <span class="math inline">\((-1,1)\)</span> and <span class="math inline">\((1,-1)\)</span>: <span class="math inline">\(-2xy=2\)</span> at both points, so <span class="math inline">\(J=\begin{pmatrix}0&amp;2\\1&amp;1\end{pmatrix}\)</span> at both. Then <span class="math inline">\(D=-2&lt;0\)</span> and <span class="math inline">\(\lambda^2-\lambda-2=0\)</span> gives <span class="math inline">\(\lambda=2,-1\)</span>. Both are <strong>saddles</strong>.</li>
+<li>At <span class="math inline">\((-1,1)\)</span> and <span class="math inline">\((1,-1)\)</span>: <span class="math inline">\(-2xy=2\)</span> at both points, so <span class="math inline">\(J=\begin{pmatrix}0&amp;2\\1&amp;1\end{pmatrix}\)</span> at both. Then <span class="math inline">\(\Delta=-2&lt;0\)</span> and <span class="math inline">\(\lambda^2-\lambda-2=0\)</span> gives <span class="math inline">\(\lambda=2,-1\)</span>. Both are <strong>saddles</strong>.</li>
 </ul>
 <p><strong>Nullclines and direction field.</strong> The <span class="math inline">\(x'=0\)</span> nullclines are <span class="math inline">\(x=0\)</span> and <span class="math inline">\(y=\pm1\)</span>, and <span class="math inline">\(x'&gt;0\)</span> exactly when <span class="math inline">\(x(1-y^2)&gt;0\)</span>, that is, <span class="math inline">\(x&gt;0\)</span> with <span class="math inline">\(|y|&lt;1\)</span> or <span class="math inline">\(x&lt;0\)</span> with <span class="math inline">\(|y|&gt;1\)</span>. The <span class="math inline">\(y'=0\)</span> nullcline is the line <span class="math inline">\(y=-x\)</span>, with <span class="math inline">\(y'&gt;0\)</span> above it. These four lines cut the plane into eleven regions. The flow near the origin is:</p>
 <ul>
@@ -900,7 +900,7 @@ Note
 </ul>
 <p>Around the saddle <span class="math inline">\((-1,1)\)</span> the four neighboring regions give NE (above the line, <span class="math inline">\(y&gt;1\)</span>), SW (below the line, <span class="math inline">\(|y|&lt;1\)</span>), SE (<span class="math inline">\(y&gt;1\)</span> and <span class="math inline">\(y&lt;-x\)</span>), and NW (<span class="math inline">\(|y|&lt;1\)</span> and <span class="math inline">\(y&gt;-x\)</span>) in alternating positions, the pattern of a saddle. The system is invariant under <span class="math inline">\((x,y)\mapsto(-x,-y)\)</span>, so the picture at <span class="math inline">\((1,-1)\)</span> is the point reflection of the picture at <span class="math inline">\((-1,1)\)</span>.</p>
 <p><strong>SymPy check.</strong></p>
-<div id="93a1c816" class="cell" data-execution_count="6">
+<div id="b90f2a34" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>f1b, g1b <span class="op">=</span> x <span class="op">-</span> x<span class="op">*</span>y<span class="op">**</span><span class="dv">2</span>, x <span class="op">+</span> y</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>pts, J <span class="op">=</span> analyze(f1b, g1b, <span class="st">"1(b)"</span>)</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>check_regions(f1b, g1b, [((<span class="op">-</span><span class="fl">1.5</span>, <span class="fl">1.2</span>), (<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>)), ((<span class="op">-</span><span class="fl">0.5</span>, <span class="fl">1.5</span>), (<span class="dv">1</span>, <span class="dv">1</span>)), ((<span class="op">-</span><span class="fl">1.5</span>, <span class="fl">0.8</span>), (<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>)), ((<span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.8</span>), (<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>)),</span>
@@ -931,7 +931,7 @@ Note
 </div>
 </div>
 <p><strong>Phase diagram.</strong></p>
-<div id="1a7d331c" class="cell" data-execution_count="7">
+<div id="a640edac" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>nullcline_and_portrait(f1b, g1b, (<span class="op">-</span><span class="dv">3</span>, <span class="dv">3</span>), (<span class="op">-</span><span class="dv">3</span>, <span class="dv">3</span>), <span class="vs">r"1</span><span class="kw">(</span><span class="vs">b</span><span class="kw">)</span><span class="vs">: </span><span class="dv">$</span><span class="vs">x'=x-xy</span><span class="dv">^</span><span class="vs">2,</span><span class="ch">\ </span><span class="vs">y'=x</span><span class="op">+</span><span class="vs">y</span><span class="dv">$</span><span class="vs">"</span>, pts_with_J(f1b, g1b, pts))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -979,7 +979,7 @@ Note
 </table>
 <p>Since the system is uncoupled, all three lines are also invariant sets: a solution that starts on <span class="math inline">\(x=1\)</span> stays there. These lines are the separatrices of the saddle at <span class="math inline">\((1,-2)\)</span>.</p>
 <p><strong>SymPy check.</strong></p>
-<div id="b41b4577" class="cell" data-execution_count="8">
+<div id="4fa6d484" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>f1c, g1c <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> x<span class="op">**</span><span class="dv">2</span>, y <span class="op">+</span> <span class="dv">2</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>pts, J <span class="op">=</span> analyze(f1c, g1c, <span class="st">"1(c)"</span>)</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>check_regions(f1c, g1c, [((<span class="op">-</span><span class="dv">2</span>, <span class="dv">0</span>), (<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>)), ((<span class="dv">0</span>, <span class="dv">0</span>), (<span class="dv">1</span>, <span class="dv">1</span>)), ((<span class="dv">2</span>, <span class="dv">0</span>), (<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>)),</span>
@@ -1007,7 +1007,7 @@ Note
 </div>
 </div>
 <p><strong>Phase diagram.</strong></p>
-<div id="fb075762" class="cell" data-execution_count="9">
+<div id="ae7af761" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>nullcline_and_portrait(f1c, g1c, (<span class="op">-</span><span class="dv">3</span>, <span class="dv">3</span>), (<span class="op">-</span><span class="dv">4</span>, <span class="dv">1</span>), <span class="vs">r"1</span><span class="kw">(</span><span class="vs">c</span><span class="kw">)</span><span class="vs">: </span><span class="dv">$</span><span class="vs">x'=1-x</span><span class="dv">^</span><span class="vs">2,</span><span class="ch">\ </span><span class="vs">y'=y</span><span class="op">+</span><span class="vs">2</span><span class="dv">$</span><span class="vs">"</span>, pts_with_J(f1c, g1c, pts))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -1026,7 +1026,7 @@ Note
 <p><strong>Classification.</strong> <span class="math inline">\(J(x,y)=\begin{pmatrix}-1+y&amp;x\\8y&amp;-2+8x\end{pmatrix}\)</span>.</p>
 <ul>
 <li>At <span class="math inline">\((0,0)\)</span>: <span class="math inline">\(J=\begin{pmatrix}-1&amp;0\\0&amp;-2\end{pmatrix}\)</span>, so <span class="math inline">\(\lambda=-1,-2\)</span>. It is a <strong>stable node</strong> (asymptotically stable).</li>
-<li>At <span class="math inline">\(\left(\tfrac14,1\right)\)</span>: <span class="math inline">\(J=\begin{pmatrix}0&amp;\tfrac14\\8&amp;0\end{pmatrix}\)</span> has <span class="math inline">\(D=-2&lt;0\)</span>, and <span class="math inline">\(\lambda^2=2\)</span> gives <span class="math inline">\(\lambda=\pm\sqrt2\)</span>. It is a <strong>saddle</strong>.</li>
+<li>At <span class="math inline">\(\left(\tfrac14,1\right)\)</span>: <span class="math inline">\(J=\begin{pmatrix}0&amp;\tfrac14\\8&amp;0\end{pmatrix}\)</span> has <span class="math inline">\(\Delta=-2&lt;0\)</span>, and <span class="math inline">\(\lambda^2=2\)</span> gives <span class="math inline">\(\lambda=\pm\sqrt2\)</span>. It is a <strong>saddle</strong>.</li>
 </ul>
 <p><strong>Nullclines and direction field.</strong> The <span class="math inline">\(x'=0\)</span> nullclines are <span class="math inline">\(x=0\)</span> and <span class="math inline">\(y=1\)</span>, and <span class="math inline">\(x'&gt;0\)</span> when <span class="math inline">\(x&gt;0,\,y&gt;1\)</span> or <span class="math inline">\(x&lt;0,\,y&lt;1\)</span>. The <span class="math inline">\(y'=0\)</span> nullclines are <span class="math inline">\(y=0\)</span> and <span class="math inline">\(x=\tfrac14\)</span>, and <span class="math inline">\(y'&gt;0\)</span> when <span class="math inline">\(y(1-4x)&lt;0\)</span>, that is, <span class="math inline">\(y&gt;0\)</span> with <span class="math inline">\(x&gt;\tfrac14\)</span>, or <span class="math inline">\(y&lt;0\)</span> with <span class="math inline">\(x&lt;\tfrac14\)</span>. Near the origin the four regions give</p>
 <ul>
@@ -1035,7 +1035,7 @@ Note
 </ul>
 <p>so the arrows in all four quadrants point toward the origin, consistent with a stable node. Near <span class="math inline">\(\left(\tfrac14,1\right)\)</span> the four regions give NE (<span class="math inline">\(x&gt;\tfrac14,\ y&gt;1\)</span>), SE (<span class="math inline">\(x&lt;\tfrac14,\ y&gt;1\)</span>), SW (<span class="math inline">\(x&lt;\tfrac14,\ y&lt;1\)</span>) and NW (<span class="math inline">\(x&gt;\tfrac14,\ y&lt;1\)</span>), an alternating pattern, consistent with a saddle.</p>
 <p><strong>SymPy check.</strong></p>
-<div id="135289e4" class="cell" data-execution_count="10">
+<div id="e7172748" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>f1d, g1d <span class="op">=</span> <span class="op">-</span>x <span class="op">+</span> x<span class="op">*</span>y, <span class="op">-</span><span class="dv">2</span><span class="op">*</span>y<span class="op">*</span>(<span class="dv">1</span> <span class="op">-</span> <span class="dv">4</span><span class="op">*</span>x)</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>pts, J <span class="op">=</span> analyze(f1d, g1d, <span class="st">"1(d)"</span>)</span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>check_regions(f1d, g1d, [((<span class="fl">0.1</span>, <span class="fl">0.5</span>), (<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>)), ((<span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.5</span>), (<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>)), ((<span class="fl">0.1</span>, <span class="op">-</span><span class="fl">0.5</span>), (<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>)), ((<span class="op">-</span><span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.5</span>), (<span class="dv">1</span>, <span class="dv">1</span>)),</span>
@@ -1063,7 +1063,7 @@ Note
 </div>
 </div>
 <p><strong>Phase diagram.</strong></p>
-<div id="329c6bae" class="cell" data-execution_count="11">
+<div id="00a1b0d5" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>nullcline_and_portrait(f1d, g1d, (<span class="op">-</span><span class="dv">1</span>, <span class="fl">1.5</span>), (<span class="op">-</span><span class="dv">1</span>, <span class="dv">3</span>), <span class="vs">r"1</span><span class="kw">(</span><span class="vs">d</span><span class="kw">)</span><span class="vs">: </span><span class="dv">$</span><span class="vs">x'=-x</span><span class="op">+</span><span class="vs">xy,</span><span class="ch">\ </span><span class="vs">y'=-2y</span><span class="kw">(</span><span class="vs">1-4x</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>, pts_with_J(f1d, g1d, pts))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -1081,8 +1081,8 @@ Note
 \]</span></p>
 <p><strong>Classification.</strong> <span class="math inline">\(J(x,y)=\begin{pmatrix}1+2x&amp;-1\\1&amp;1\end{pmatrix}\)</span>.</p>
 <ul>
-<li>At <span class="math inline">\((0,0)\)</span>: <span class="math inline">\(J=\begin{pmatrix}1&amp;-1\\1&amp;1\end{pmatrix}\)</span> has <span class="math inline">\(T=2\)</span>, <span class="math inline">\(D=2\)</span>, and <span class="math inline">\(\lambda^2-2\lambda+2=0\)</span> gives <span class="math inline">\(\lambda=1\pm i\)</span>. It is an <strong>unstable spiral</strong>.</li>
-<li>At <span class="math inline">\((-2,2)\)</span>: <span class="math inline">\(J=\begin{pmatrix}-3&amp;-1\\1&amp;1\end{pmatrix}\)</span> has <span class="math inline">\(T=-2\)</span>, <span class="math inline">\(D=-2&lt;0\)</span>, and <span class="math inline">\(\lambda^2+2\lambda-2=0\)</span> gives <span class="math inline">\(\lambda=-1\pm\sqrt3\)</span>. These have opposite signs, so it is a <strong>saddle</strong>.</li>
+<li>At <span class="math inline">\((0,0)\)</span>: <span class="math inline">\(J=\begin{pmatrix}1&amp;-1\\1&amp;1\end{pmatrix}\)</span> has <span class="math inline">\(\tau=2\)</span>, <span class="math inline">\(\Delta=2\)</span>, and <span class="math inline">\(\lambda^2-2\lambda+2=0\)</span> gives <span class="math inline">\(\lambda=1\pm i\)</span>. It is an <strong>unstable spiral</strong>.</li>
+<li>At <span class="math inline">\((-2,2)\)</span>: <span class="math inline">\(J=\begin{pmatrix}-3&amp;-1\\1&amp;1\end{pmatrix}\)</span> has <span class="math inline">\(\tau=-2\)</span>, <span class="math inline">\(\Delta=-2&lt;0\)</span>, and <span class="math inline">\(\lambda^2+2\lambda-2=0\)</span> gives <span class="math inline">\(\lambda=-1\pm\sqrt3\)</span>. These have opposite signs, so it is a <strong>saddle</strong>.</li>
 </ul>
 <p><strong>Nullclines and direction field.</strong> The <span class="math inline">\(x'=0\)</span> nullcline is the parabola <span class="math inline">\(y=x+x^2\)</span>, with <span class="math inline">\(x'&gt;0\)</span> below it. The <span class="math inline">\(y'=0\)</span> nullcline is the line <span class="math inline">\(y=-x\)</span>, with <span class="math inline">\(y'&gt;0\)</span> above it. They cross at the two equilibria. Around the origin the four regions are</p>
 <ul>
@@ -1091,7 +1091,7 @@ Note
 </ul>
 <p>Going around the origin the arrows point N→NW, W→SW, S→SE, E→NE, which is a counterclockwise circulation. Together with the positive real part of the eigenvalues this gives a spiral that unwinds counterclockwise.</p>
 <p><strong>SymPy check.</strong></p>
-<div id="13e7595a" class="cell" data-execution_count="12">
+<div id="690d0924" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>f1e, g1e <span class="op">=</span> x <span class="op">-</span> y <span class="op">+</span> x<span class="op">**</span><span class="dv">2</span>, x <span class="op">+</span> y</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>pts, J <span class="op">=</span> analyze(f1e, g1e, <span class="st">"1(e)"</span>)</span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>check_regions(f1e, g1e, [((<span class="dv">0</span>, <span class="dv">1</span>), (<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>)), ((<span class="op">-</span><span class="fl">0.5</span>, <span class="dv">0</span>), (<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>)), ((<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>), (<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>)), ((<span class="fl">0.5</span>, <span class="dv">0</span>), (<span class="dv">1</span>, <span class="dv">1</span>))], <span class="st">"1(e)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1118,7 +1118,7 @@ Note
 </div>
 </div>
 <p><strong>Phase diagram.</strong></p>
-<div id="f8f6b827" class="cell" data-execution_count="13">
+<div id="2abb510a" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>nullcline_and_portrait(f1e, g1e, (<span class="op">-</span><span class="dv">4</span>, <span class="dv">2</span>), (<span class="op">-</span><span class="dv">2</span>, <span class="dv">4</span>), <span class="vs">r"1</span><span class="kw">(</span><span class="vs">e</span><span class="kw">)</span><span class="vs">: </span><span class="dv">$</span><span class="vs">x'=x-y</span><span class="op">+</span><span class="vs">x</span><span class="dv">^</span><span class="vs">2,</span><span class="ch">\ </span><span class="vs">y'=x</span><span class="op">+</span><span class="vs">y</span><span class="dv">$</span><span class="vs">"</span>, pts_with_J(f1e, g1e, pts))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -1137,14 +1137,14 @@ Note
 \]</span> Since <span class="math inline">\(5+2y^2&gt;0\)</span>, the only real solution is <span class="math inline">\(y=0\)</span> (and then <span class="math inline">\(x=0\)</span>). The only equilibrium is <span class="math display">\[
 \boxed{(0,0).}
 \]</span></p>
-<p><strong>Classification.</strong> <span class="math inline">\(J(x,y)=\begin{pmatrix}-1&amp;-2\\2+y^2&amp;-1+2xy\end{pmatrix}\)</span>, so <span class="math inline">\(J(0,0)=\begin{pmatrix}-1&amp;-2\\2&amp;-1\end{pmatrix}\)</span> with <span class="math inline">\(T=-2\)</span>, <span class="math inline">\(D=5\)</span>, and <span class="math inline">\(\lambda^2+2\lambda+5=0\)</span> gives <span class="math inline">\(\lambda=-1\pm2i\)</span>. It is a <strong>stable (asymptotically stable) spiral</strong>.</p>
+<p><strong>Classification.</strong> <span class="math inline">\(J(x,y)=\begin{pmatrix}-1&amp;-2\\2+y^2&amp;-1+2xy\end{pmatrix}\)</span>, so <span class="math inline">\(J(0,0)=\begin{pmatrix}-1&amp;-2\\2&amp;-1\end{pmatrix}\)</span> with <span class="math inline">\(\tau=-2\)</span>, <span class="math inline">\(\Delta=5\)</span>, and <span class="math inline">\(\lambda^2+2\lambda+5=0\)</span> gives <span class="math inline">\(\lambda=-1\pm2i\)</span>. It is a <strong>stable (asymptotically stable) spiral</strong>.</p>
 <p><strong>Nullclines and direction field.</strong> The <span class="math inline">\(x'=0\)</span> nullcline is the line <span class="math inline">\(y=-x/2\)</span>, with <span class="math inline">\(x'&gt;0\)</span> below it. The <span class="math inline">\(y'=0\)</span> nullcline is the curve <span class="math inline">\(x(2+y^2)=y\)</span>, that is, <span class="math inline">\(x=\dfrac{y}{2+y^2}\)</span>, with <span class="math inline">\(y'&gt;0\)</span> to the right of it. Near the origin this curve looks like <span class="math inline">\(y\approx2x\)</span>. The four regions around the origin give</p>
 <ul>
 <li>E (e.g.&nbsp;<span class="math inline">\((1,0)\)</span>): NW; N (e.g.&nbsp;<span class="math inline">\((0,1)\)</span>): SW; W (e.g.&nbsp;<span class="math inline">\((-1,0)\)</span>): SE; S (e.g.&nbsp;<span class="math inline">\((0,-1)\)</span>): NE,</li>
 </ul>
 <p>which is again a counterclockwise circulation, and with negative real part the orbits spiral inward.</p>
 <p><strong>SymPy check.</strong></p>
-<div id="27881c5f" class="cell" data-execution_count="14">
+<div id="d512f1ff" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>f1f, g1f <span class="op">=</span> <span class="op">-</span>x <span class="op">-</span> <span class="dv">2</span><span class="op">*</span>y, <span class="dv">2</span><span class="op">*</span>x <span class="op">-</span> y <span class="op">+</span> x<span class="op">*</span>y<span class="op">**</span><span class="dv">2</span></span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>pts, J <span class="op">=</span> analyze(f1f, g1f, <span class="st">"1(f)"</span>)</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>check_regions(f1f, g1f, [((<span class="dv">1</span>, <span class="dv">0</span>), (<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>)), ((<span class="dv">0</span>, <span class="dv">1</span>), (<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>)), ((<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>), (<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>)), ((<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>), (<span class="dv">1</span>, <span class="dv">1</span>))], <span class="st">"1(f)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1169,7 +1169,7 @@ Note
 </div>
 </div>
 <p><strong>Phase diagram.</strong></p>
-<div id="9637bb9d" class="cell" data-execution_count="15">
+<div id="71fe571b" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>nullcline_and_portrait(f1f, g1f, (<span class="op">-</span><span class="dv">3</span>, <span class="dv">3</span>), (<span class="op">-</span><span class="dv">3</span>, <span class="dv">3</span>), <span class="vs">r"1</span><span class="kw">(</span><span class="vs">f</span><span class="kw">)</span><span class="vs">: </span><span class="dv">$</span><span class="vs">x'=-x-2y,</span><span class="ch">\ </span><span class="vs">y'=2x-y</span><span class="op">+</span><span class="vs">xy</span><span class="dv">^</span><span class="vs">2</span><span class="dv">$</span><span class="vs">"</span>, pts_with_J(f1f, g1f, pts))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -1332,11 +1332,11 @@ x^2+4x^2-4=0\ \Longrightarrow\ x^2=\tfrac45\ \Longrightarrow\ x=\pm\tfrac{2}{\sq
 </ul>
 <p><strong>Jacobian.</strong> <span class="math inline">\(J(x,y)=\begin{pmatrix}2x&amp;2y\\-2&amp;1\end{pmatrix}\)</span>.</p>
 <ul>
-<li>At <span class="math inline">\(P_+\)</span>: <span class="math inline">\(J=\begin{pmatrix}\tfrac{4}{\sqrt5}&amp;\tfrac{8}{\sqrt5}\\-2&amp;1\end{pmatrix}\)</span>, with <span class="math inline">\(T=1+\tfrac{4}{\sqrt5}&gt;0\)</span> and <span class="math inline">\(D=\tfrac{4}{\sqrt5}+\tfrac{16}{\sqrt5}=4\sqrt5&gt;0\)</span>. The discriminant is <span class="math inline">\(T^2-4D=\left(1+\tfrac{4}{\sqrt5}\right)^2-16\sqrt5\approx-28&lt;0\)</span>, so the eigenvalues are complex with positive real part <span class="math inline">\(T/2\)</span>. It is an <strong>unstable spiral</strong> (clockwise).</li>
-<li>At <span class="math inline">\(P_-\)</span>: <span class="math inline">\(J=\begin{pmatrix}-\tfrac{4}{\sqrt5}&amp;-\tfrac{8}{\sqrt5}\\-2&amp;1\end{pmatrix}\)</span> has <span class="math inline">\(D=-\tfrac{4}{\sqrt5}-\tfrac{16}{\sqrt5}=-4\sqrt5&lt;0\)</span>. It is a <strong>saddle</strong>.</li>
+<li>At <span class="math inline">\(P_+\)</span>: <span class="math inline">\(J=\begin{pmatrix}\tfrac{4}{\sqrt5}&amp;\tfrac{8}{\sqrt5}\\-2&amp;1\end{pmatrix}\)</span>, with <span class="math inline">\(\tau=1+\tfrac{4}{\sqrt5}&gt;0\)</span> and <span class="math inline">\(\Delta=\tfrac{4}{\sqrt5}+\tfrac{16}{\sqrt5}=4\sqrt5&gt;0\)</span>. The discriminant is <span class="math inline">\(\tau^2-4\Delta=\left(1+\tfrac{4}{\sqrt5}\right)^2-16\sqrt5\approx-28&lt;0\)</span>, so the eigenvalues are complex with positive real part <span class="math inline">\(\tau/2\)</span>. It is an <strong>unstable spiral</strong> (clockwise).</li>
+<li>At <span class="math inline">\(P_-\)</span>: <span class="math inline">\(J=\begin{pmatrix}-\tfrac{4}{\sqrt5}&amp;-\tfrac{8}{\sqrt5}\\-2&amp;1\end{pmatrix}\)</span> has <span class="math inline">\(\Delta=-\tfrac{4}{\sqrt5}-\tfrac{16}{\sqrt5}=-4\sqrt5&lt;0\)</span>. It is a <strong>saddle</strong>.</li>
 </ul>
 <p><strong>SymPy check.</strong></p>
-<div id="ea45a9b5" class="cell" data-execution_count="16">
+<div id="e6a6ef20" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>f4, g4 <span class="op">=</span> x<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> y<span class="op">**</span><span class="dv">2</span> <span class="op">-</span> <span class="dv">4</span>, y <span class="op">-</span> <span class="dv">2</span><span class="op">*</span>x</span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>pts, J <span class="op">=</span> analyze(f4, g4, <span class="st">"4"</span>)</span>
 <span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> p <span class="kw">in</span> pts:</span>
@@ -1368,7 +1368,7 @@ Note
 </div>
 </div>
 <p><strong>Phase diagram.</strong> The left panel answers parts (a)–(c): the two equilibria, the two nullclines, and the arrows. The right panel is the phase portrait.</p>
-<div id="250dfad3" class="cell" data-execution_count="17">
+<div id="233d6542" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>nullcline_and_portrait(f4, g4, (<span class="op">-</span><span class="dv">3</span>, <span class="dv">3</span>), (<span class="op">-</span><span class="dv">3</span>, <span class="dv">3</span>), <span class="vs">r"4: </span><span class="dv">$</span><span class="vs">x'=x</span><span class="dv">^</span><span class="vs">2</span><span class="op">+</span><span class="vs">y</span><span class="dv">^</span><span class="vs">2-4,</span><span class="ch">\ </span><span class="vs">y'=y-2x</span><span class="dv">$</span><span class="vs">"</span>, pts_with_J(f4, g4, pts))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -1399,7 +1399,7 @@ Note
 </div>
 <div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="432d8bc6" class="cell" data-execution_count="18">
+<div id="d45fe0e2" class="cell" data-execution_count="18">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>

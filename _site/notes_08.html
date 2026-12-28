@@ -654,7 +654,7 @@ window.Quarto = {
 </header>
 
 
-<div id="0434eda4" class="cell setup-cell" data-execution_count="1">
+<div id="f1471dc3" class="cell setup-cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -788,9 +788,24 @@ Figure&nbsp;1: Rectangular impulses centered at <span class="math inline">\(a = 
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The <strong>unit impulse at <span class="math inline">\(t = a\)</span></strong>, written <span class="math inline">\(\delta(t-a)\)</span> (or <span class="math inline">\(\delta_a(t)\)</span>), is defined by the <strong>sifting property</strong>: <span class="math display">\[
+<p>The <strong>unit impulse at <span class="math inline">\(t = a\)</span></strong>, written <span class="math inline">\(\delta(t-a)\)</span>, is defined by the <strong>sifting property</strong>: <span class="math display">\[
 \int_0^\infty \delta(t-a)\,\phi(t)\,dt = \phi(a), \qquad a &gt; 0,
 \]</span> for every continuous function <span class="math inline">\(\phi\)</span>. An impulse of size <span class="math inline">\(f_0\)</span> is written <span class="math inline">\(f_0\,\delta(t-a)\)</span>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Notation: <span class="math inline">\(\delta_a(t)\)</span> and <span class="math inline">\(\delta(t-a)\)</span> mean the same thing
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Logan’s textbook writes the unit impulse at <span class="math inline">\(t = a\)</span> as <span class="math inline">\(\delta_a(t)\)</span>; these notes, the slides, the formula sheets and the exams write <span class="math inline">\(\delta(t-a)\)</span>. They are two names for the same impulse: <span class="math display">\[
+\delta_a(t) = \delta(t-a), \qquad\text{for example}\quad \delta_3(t) = \delta(t-3), \quad \delta_0(t) = \delta(t).
+\]</span> Read <span class="math inline">\(\delta(t-a)\)</span> as “<span class="math inline">\(\delta\)</span> shifted to time <span class="math inline">\(a\)</span>”, exactly as <span class="math inline">\(H(t-a)\)</span> is <span class="math inline">\(H\)</span> switched on at time <span class="math inline">\(a\)</span>. It is <strong>not</strong> <span class="math inline">\(\delta(t) - a\)</span>. When you work a textbook exercise, rewrite <span class="math inline">\(\delta_a(t)\)</span> as <span class="math inline">\(\delta(t-a)\)</span> before you start.</p>
 </div>
 </div>
 <p>Averaging <span class="math inline">\(\phi\)</span> against <span class="math inline">\(f_\varepsilon\)</span> gives the average of <span class="math inline">\(\phi\)</span> over a tiny interval around <span class="math inline">\(a\)</span>, which tends to <span class="math inline">\(\phi(a)\)</span>; that is where the definition comes from.</p>
@@ -845,7 +860,7 @@ Figure&nbsp;2: Example 1: <span class="math inline">\(x(t) = H(t-2)(1 - e^{-(t-2
 <p><strong>Example 2: an impulse with nonzero initial conditions.</strong> Solve <span class="math inline">\(x'' + 2x' + 2x = \delta(t-2)\)</span>, <span class="math inline">\(x(0) = 1\)</span>, <span class="math inline">\(x'(0) = -1\)</span>.</p>
 <p><strong>Transform</strong>, with every initial-condition term: <span class="math display">\[\bigl[s^2X - s + 1\bigr] + 2\bigl[sX - 1\bigr] + 2X = e^{-2s} \;\Longrightarrow\; (s^2 + 2s + 2)X = s + 1 + e^{-2s}.\]</span></p>
 <p><strong>Invert:</strong> <span class="math inline">\(s^2 + 2s + 2 = (s+1)^2 + 1\)</span>, so <span class="math display">\[X(s) = \frac{s+1}{(s+1)^2+1} + e^{-2s}\,\frac{1}{(s+1)^2+1} \;\longrightarrow\; x(t) = e^{-t}\cos t + H(t-2)\,e^{-(t-2)}\sin(t-2).\]</span> The first term is the free motion from the initial conditions; the second is the response to the kick, switched on at <span class="math inline">\(t = 2\)</span>. Because the equation is linear, the two responses simply add.</p>
-<div id="ed903896" class="cell" data-execution_count="4">
+<div id="fcff87af" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Check by computation</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Momentum example (m = 2, a = 2):"</span>, ILT(sym.exp(<span class="op">-</span><span class="dv">2</span><span class="op">*</span>s)<span class="op">/</span>(<span class="dv">2</span><span class="op">*</span>s <span class="op">+</span> <span class="dv">1</span>)))</span>
@@ -922,7 +937,7 @@ Figure&nbsp;3: Example 3 with <span class="math inline">\(t_0 = 2\)</span>: the 
 <div class="interpret-box">
 <p><strong>What does this mean?</strong> If this is a 1 kg mass on a spring (<span class="math inline">\(k = 5\)</span> N/m, <span class="math inline">\(b = 2\)</span> kg/s, <span class="math inline">\(x\)</span> in m) struck by a hammer delivering an impulse of 1 N·s at <span class="math inline">\(t_0\)</span>, the mass starts moving with velocity 1 m/s, swings out at most about 0.26 m (at <span class="math inline">\(t - t_0 \approx 0.55\)</span> s), and oscillates with period <span class="math inline">\(\pi\)</span> s while the envelope <span class="math inline">\(\tfrac12 e^{-(t-t_0)}\)</span> dies out (to 1% of its start in under 5 s). A hammer blow twice as hard gives exactly twice the response: for a linear system, the impulse response scaled by the impulse.</p>
 </div>
-<div id="288339d3" class="cell" data-execution_count="6">
+<div id="5a8ee8b1" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Check by computation</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"k(t) ="</span>, ILT(<span class="dv">1</span><span class="op">/</span>(s<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>s <span class="op">+</span> <span class="dv">5</span>)))</span>
@@ -1000,7 +1015,7 @@ Note
 <p>A 1 kg mass on a spring with <span class="math inline">\(k = 9\)</span> N/m (no damping) is pulled <span class="math inline">\(0.1\)</span> m from rest and released. At <span class="math inline">\(t = 2\)</span> s it is struck by a hammer that delivers an impulse of <span class="math inline">\(3\)</span> N·s: <span class="math display">\[x'' + 9x = 3\,\delta(t-2), \qquad x(0) = 0.1, \quad x'(0) = 0,\]</span> with <span class="math inline">\(x\)</span> in m and <span class="math inline">\(t\)</span> in s. Solve for <span class="math inline">\(x(t)\)</span>. What happens to the mass’s velocity at <span class="math inline">\(t = 2\)</span>?</p>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1009,7 +1024,7 @@ Note
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Transform: <span class="math inline">\(\bigl[s^2X - 0.1s - 0\bigr] + 9X = 3e^{-2s}\)</span>, so <span class="math display">\[X(s) = 0.1\,\frac{s}{s^2+9} + e^{-2s}\,\frac{3}{s^2+9} \;\longrightarrow\; x(t) = 0.1\cos 3t + H(t-2)\sin 3(t-2)\ \text{m}.\]</span> At <span class="math inline">\(t = 2\)</span> the velocity jumps by <span class="math inline">\(3\)</span> m/s (impulse <span class="math inline">\(3\)</span> N·s divided by mass <span class="math inline">\(1\)</span> kg); the position does not jump. Afterwards the motion is the sum of the original oscillation and the one started by the hammer, both with frequency 3 rad/s.</p>
 </div>
@@ -1025,7 +1040,7 @@ Note
 </ol>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1034,7 +1049,7 @@ Note
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><strong>(a)</strong> <span class="math inline">\(K(s) = \dfrac{1}{s^2 + 4s + 3} = \dfrac{1}{(s+1)(s+3)} = \dfrac{1/2}{s+1} - \dfrac{1/2}{s+3}\)</span>, so <span class="math inline">\(k(t) = \tfrac12\bigl(e^{-t} - e^{-3t}\bigr)\)</span>.</p>
 <p><strong>(b)</strong> The input is <span class="math inline">\(600\,\delta(t) + 600\,\delta(t-6)\)</span>, so <span class="math inline">\(B(s) = 600(1 + e^{-6s})K(s)\)</span> and <span class="math display">\[B(t) = 300\bigl(e^{-t} - e^{-3t}\bigr) + 300\,H(t-6)\bigl(e^{-(t-6)} - e^{-3(t-6)}\bigr)\ \text{mg}.\]</span></p>
@@ -1042,7 +1057,7 @@ Note
 </div>
 </div>
 </div>
-<div id="fffed5fc" class="cell" data-execution_count="7">
+<div id="d1fba902" class="cell" data-execution_count="7">
 <details class="code-fold">
 <summary>Check by computation</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"hammer:"</span>, ILT((sym.Rational(<span class="dv">1</span>, <span class="dv">10</span>)<span class="op">*</span>s <span class="op">+</span> <span class="dv">3</span><span class="op">*</span>sym.exp(<span class="op">-</span><span class="dv">2</span><span class="op">*</span>s))<span class="op">/</span>(s<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> <span class="dv">9</span>)))</span>
@@ -1088,7 +1103,7 @@ Logan, J David. 2015. <em>A First Course in Differential Equations, Third Editio
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<div id="74211c3f" class="cell" data-execution_count="8">
+<div id="aa53d024" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
