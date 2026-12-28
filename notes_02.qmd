@@ -57,7 +57,6 @@ This material corresponds to **Sections 1.1.3, 1.3, and 1.4** of [@logan2015firs
 
 **Worked examples:** [First-Order Equations](examples_02.qmd).
 
-
 ## Slope Fields
 
 ### The Geometric Idea
@@ -67,7 +66,6 @@ $$
 x' = f(t, x)
 $$
 has a natural geometric interpretation.  At any allowable point $(t, x)$ in the plane, the ODE tells us the *slope* $x'(t) = f(t, x(t))$ that a solution curve $x(t)$ passing through that point must have.  If we draw a short line segment at each point with the prescribed slope, the collection of all such segments is called the **[slope field](https://en.wikipedia.org/wiki/Slope_field)** (or **direction field**) of the equation.
-
 
 ::: {.callout-important}
 A slope field is a visualization of the ODE itself — before any solution has been found.  Solution curves are precisely those curves that are **everywhere tangent** to the slope-field segments through which they pass.
@@ -148,6 +146,7 @@ This is Example 1.5 in @logan2015first.  The right-hand side is $f(t, x) = -x + 
 #| code-summary: "Show the code"
 #| label: fig-sf-linear
 #| fig-cap: "Slope field for $x' = -x + 2t$ with several solution curves (blue) and the nullcline $x = 2t$ (red dashed). Solutions appear to converge toward the line $x = 2t - 2$ — the particular solution satisfying the ODE for all $t$ (verification: if $x = 2t-2$ then $x' = 2$ and $-x+2t = -(2t-2)+2t = 2$ ✓)."
+#| fig-alt: "A slope field of short segments, steep and negative above the line x = 2t and positive below it. Several solution curves bend toward and then run parallel to the line x = 2t - 2, just below the nullcline."
 
 f1 = lambda t, x: -x + 2*t
 
@@ -184,6 +183,7 @@ Here $f(x) = x(1 - x/4)$.  Setting $f(x) = 0$ gives equilibria $x = 0$ (unstable
 #| code-summary: "Show the code"
 #| label: fig-sf-auto
 #| fig-cap: "Slope field for the autonomous ODE $x' = x(1-x/4)$ (logistic-type). Horizontal dashed lines mark the nullclines/equilibria $x=0$ and $x=4$. All solutions starting with $x_0 > 0$ converge to $x=4$."
+#| fig-alt: "A slope field whose segments are the same along each horizontal line. Solution curves starting above x = 0 approach the horizontal line x = 4, from below rising and from above falling; the line x = 0 is a constant solution that nearby curves leave."
 
 f2 = lambda t, x: x * (1 - x / 4)
 
@@ -211,26 +211,6 @@ For any **autonomous** ODE $x' = f(x)$, you can read off the qualitative behavio
 
 ---
 
-::: {#ke-s1-2a .exam-style}
-**Exam-style** · S1.2 · about 5 min
-
-Consider $x' = 2 - x$.
-
-(a) Find the curves along which the slope is $0$, $1$ and $-1$.
-
-(b) Explain from the slope field why $x(t) = 2$ is a solution.
-
-(c) Sketch the solutions through $(0, 0)$ and $(0, 3)$ and give $\lim_{t\to\infty} x(t)$ for each.
-:::
-
-::: {.callout-tip collapse="true" title="Show the solution"}
-(a) Slope 0 where $x = 2$; slope 1 where $x = 1$; slope $-1$ where $x = 3$. (The equation is autonomous, so the isoclines are horizontal lines.)
-
-(b) Along $x = 2$ every segment is horizontal, so the horizontal line $x = 2$ follows the field: $x' = 0 = 2 - 2$.
-
-(c) Below $x = 2$ the slopes are positive and shrink as $x$ approaches 2, so the solution through $(0,0)$ rises and levels off toward 2; above $x = 2$ the slopes are negative, so the solution through $(0,3)$ falls toward 2. Both limits are 2. (Indeed $x = 2 - 2e^{-t}$ and $x = 2 + e^{-t}$.)
-:::
-
 ### Example 3 — Nonlinear ODE: $x' = x(x - t)$
 
 This is Example 1.6 in @logan2015first.  The right-hand side is $f(t, x) = x(x - t) = -tx + x^2$.
@@ -243,6 +223,7 @@ This is Example 1.6 in @logan2015first.  The right-hand side is $f(t, x) = x(x -
 #| code-summary: "Show the code"
 #| label: fig-sf-nonlinear
 #| fig-cap: "Slope field for $x' = x(x-t)$ with nullclines $x=0$ (red) and $x=t$ (orange). Signs of $x'$ in the four regions are annotated. Four solution curves are attempted (initial conditions at $t=-1$: $x_0 \\in \\{-1.5, 0.5, 2.0, 3.5\\}$); some may exit the plot window due to finite-time blowup."
+#| fig-alt: "A slope field split by the nullclines x = 0 (horizontal) and x = t (diagonal) into four regions of positive or negative slope, with signs marked. Some solution curves stay bounded near the t-axis, others turn sharply upward and leave the window."
 
 f3 = lambda t, x: x * (x - t)
 
@@ -273,35 +254,6 @@ ax.legend(fontsize=9)
 plt.tight_layout()
 plt.show()
 ```
-
-
-
-::: {#ke-s1-2b .exam-style}
-**Exam-style** · S1.2 · about 6 min
-
-Consider $x' = x - t$.
-
-(a) Compute the slope at the points $(0,0)$, $(0,1)$, $(1,0)$, $(1,2)$, $(2,1)$, $(2,3)$.
-
-(b) Find the curve where the slope is $0$ and the curve where the slope is $1$. Explain why the second one is itself a solution.
-
-(c) Sketch the solution through $(0,0)$ and describe what happens to it as $t$ increases.
-:::
-
-::: {.callout-tip collapse="true" title="Show the solution"}
-(a) $f(t,x) = x - t$: slopes $0$, $1$, $-1$, $1$, $-1$, $1$.
-
-(b) Slope $0$ on the line $x = t$ (the nullcline); slope $1$ on the line $x = t + 1$. Along $x = t + 1$ the line itself has slope 1, matching the field, so $x(t) = t + 1$ solves the equation: $x' = 1$ and $x - t = 1$.
-
-(c) $(0,0)$ lies below the line $x = t + 1$. There the slopes are less than 1, so the solution falls further below the line, crosses the nullcline $x = t$ (where it is momentarily flat) and then decreases ever more steeply: $x(t) \to -\infty$. (Indeed $x(t) = t + 1 - e^t$.)
-
-```{python}
-#| code-fold: true
-#| code-summary: "Check by computation"
-tt = sym.symbols("t"); xx = sym.Function("x")
-print(sym.dsolve(sym.Eq(xx(tt).diff(tt), xx(tt) - tt), ics={xx(0): 0}))
-```
-:::
 
 ## Separable Equations
 
@@ -442,6 +394,7 @@ Despite its complicated appearance, it is easy to plot numerically.
 #| code-summary: "Show the code"
 #| label: fig-nonclosed
 #| fig-cap: "Solution to the IVP $x' = 2\\sqrt{x}\\,e^{-t}/t$, $x(1)=4$, expressed via a non-elementary integral. The solid blue curve shows the formula; the red dots confirm it by comparing with a direct numerical ODE solve."
+#| fig-alt: "A single solution curve rising from x = 4 at t = 1 and leveling off below 5 by t = 5; numerical check points lie on the curve."
 
 from scipy.integrate import quad
 
@@ -479,27 +432,6 @@ x(t) = \tan\!\left(\frac{t^2}{2}\right).
 $$
 The tangent blows up when its argument reaches $\pi/2$, that is at $t^2 = \pi$: the solution exists only for $-\sqrt{\pi} < t < \sqrt{\pi}$ ($\sqrt{\pi} \approx 1.77$), even though the right-hand side $t(1 + x^2)$ is perfectly smooth. Solutions of nonlinear equations can "blow up" in finite time; the interval of existence is part of the answer.
 
-::: {.exam-style}
-**Exam-style** · S1.3 · about 6 min
-
-Solve the initial value problem $x' = 2t\,x^2$, $x(0) = 1$, and state the largest interval containing $t = 0$ on which the solution exists.
-:::
-
-::: {.callout-tip collapse="true" title="Show the solution"}
-Separate: $\displaystyle\int x^{-2}\,dx = \int 2t\,dt$, so $-\dfrac{1}{x} = t^2 + C$. At $t = 0$: $-1 = C$. So $-\dfrac1x = t^2 - 1$, i.e.
-$$
-x(t) = \frac{1}{1 - t^2}.
-$$
-It blows up at $t = \pm 1$, so the solution through $(0,1)$ exists on $-1 < t < 1$. (Check: $x' = \dfrac{2t}{(1 - t^2)^2} = 2t\,x^2$ ✓.)
-
-```{python}
-#| code-fold: true
-#| code-summary: "Check by computation"
-tt = sym.symbols("t"); xx = sym.Function("x")
-print(sym.dsolve(sym.Eq(xx(tt).diff(tt), 2*tt*xx(tt)**2), ics={xx(0): 1}))
-```
-:::
-
 ### Singular Solutions
 
 Separating variables requires dividing by $f(x)$, which is only valid when $f(x) \neq 0$.  Any value $x = c$ with $f(c) = 0$ yields a constant solution $x(t) \equiv c$ that may not be obtainable from the general family by any choice of $C$ — a **[singular solution](https://en.wikipedia.org/wiki/Singular_solution)**.
@@ -513,27 +445,6 @@ $$
 \frac{\partial f}{\partial x} = 6t \cdot \tfrac{2}{3}(x-1)^{-1/3} = 4t(x-1)^{-1/3},
 $$
 which is **undefined** at $x = 1$.  The continuity condition on $\partial f / \partial x$ fails precisely along the singular solution $x = 1$, so the theorem's uniqueness guarantee does not apply there — and indeed we find two distinct solutions passing through any point $(t_0, 1)$: the constant solution $x \equiv 1$ and a solution from the general family with appropriately chosen $C$.
-:::
-
-
-::: {.exam-style}
-**Exam-style** · S1.3 · about 7 min
-
-A patient receives a $200\,\mathrm{mg}$ dose of a drug that is eliminated at a rate proportional to the amount present, with a half-life of $4\,\mathrm{h}$.
-
-(a) Write and solve the initial value problem for the amount $x(t)$ (mg), $t$ in hours. Give the rate constant $k$ with its units.
-
-(b) How much of the drug remains after $10\,\mathrm{h}$?
-
-(c) What does this mean? The drug is no longer effective below $25\,\mathrm{mg}$. When should the next dose be given?
-:::
-
-::: {.callout-tip collapse="true" title="Show the solution"}
-(a) $x' = -kx$, $x(0) = 200$; separating gives $x(t) = 200e^{-kt}$. Half-life 4 h: $e^{-4k} = \tfrac12$, so $k = \ln 2/4 \approx 0.173\,\mathrm{h}^{-1}$, and $x(t) = 200 \cdot 2^{-t/4}$.
-
-(b) $x(10) = 200 \cdot 2^{-2.5} \approx 35.4\,\mathrm{mg}$.
-
-(c) $200 \cdot 2^{-t/4} = 25$ gives $2^{-t/4} = \tfrac18 = 2^{-3}$, so $t = 12\,\mathrm{h}$: three half-lives. The next dose should be given about 12 hours after the first.
 :::
 
 ## Linear Equations
@@ -614,6 +525,7 @@ If we impose $x(1) = 3$: $\tfrac{1}{2} + C = 3 \Rightarrow C = \tfrac{5}{2}$, gi
 #| code-summary: "Show the code"
 #| label: fig-linear1
 #| fig-cap: "General solution $x(t) = t/2 + C/t$ of $x' + x/t = 1$ for several values of $C$ (gray), with the particular solution satisfying $x(1)=3$ highlighted (blue). The initial condition is marked in red."
+#| fig-alt: "A family of curves x = t/2 + C/t for t > 0: each bends toward the line x = t/2 as t grows, coming from large positive or negative values near t = 0. The curve through the marked point (1, 3) is highlighted."
 
 t_plot = np.linspace(0.2, 5, 400)
 fig, ax = plt.subplots(figsize=(7, 4))
@@ -682,6 +594,7 @@ Let us verify and plot this with SymPy.
 #| code-summary: "Show the code"
 #| label: fig-linear2
 #| fig-cap: "Solutions of $x' + 2x = \\sin t$ for various initial conditions. The transient $Ce^{-2t}$ decays quickly and all solutions converge to the same steady-state oscillation $x_p = \\frac{2}{5}\\sin t - \\frac{1}{5}\\cos t$ (dashed black)."
+#| fig-alt: "Several solution curves starting at different heights at t = 0 quickly merge, within about two time units, into one small oscillation, drawn dashed, that continues for all later times."
 
 t_s = sym.Symbol('t')
 x_s = sym.Function('x')
@@ -705,39 +618,6 @@ ax.legend(fontsize=9)
 plt.tight_layout()
 plt.show()
 ```
-
-
-
-::: {.exam-style}
-**Exam-style** · S1.3 · about 7 min
-
-A savings account starts at \$0, earns 4% interest per year (compounded continuously), and receives deposits at a steady rate of \$600 per year, so the balance $B(t)$ (dollars, $t$ in years) satisfies $B' = 0.04B + 600$.
-
-(a) Check the units of each term.
-
-(b) Solve the initial value problem with $B(0) = 0$ using an integrating factor.
-
-(c) What does this mean? Find the balance after 10 years and how much of it is interest.
-:::
-
-::: {.callout-tip collapse="true" title="Show the solution"}
-(a) $[B'] = \$/\mathrm{yr}$; $[0.04B] = \mathrm{yr}^{-1}\cdot\$ = \$/\mathrm{yr}$; $[600] = \$/\mathrm{yr}$.
-
-(b) Normal form $B' - 0.04B = 600$; integrating factor $e^{-0.04t}$: $(Be^{-0.04t})' = 600e^{-0.04t}$, so $Be^{-0.04t} = -15000e^{-0.04t} + C$ and $B = -15000 + Ce^{0.04t}$. $B(0) = 0$ gives $C = 15000$:
-$$
-B(t) = 15000\left(e^{0.04t} - 1\right).
-$$
-
-(c) $B(10) = 15000(e^{0.4} - 1) \approx \$7377$. Deposits total $10 \times 600 = \$6000$, so about \$1377 is interest.
-
-```{python}
-#| code-fold: true
-#| code-summary: "Check by computation"
-tt = sym.symbols("t"); BB = sym.Function("B")
-sol = sym.dsolve(sym.Eq(BB(tt).diff(tt), sym.Rational(4, 100)*BB(tt) + 600), ics={BB(0): 0})
-print(sol, float(sol.rhs.subs(tt, 10)))
-```
-:::
 
 ## Applications
 
@@ -797,6 +677,7 @@ $$
 #| code-summary: "Show the code"
 #| label: fig-cooling
 #| fig-cap: "Newton's law of cooling: temperature $T(t) = T_e + (T_0 - T_e)e^{-kt}$ for $T_e = 20^\\circ$C and $k=0.5$ hr$^{-1}$, starting from several initial temperatures. All curves converge to the equilibrium $T_e = 20^\\circ$C (dashed)."
+#| fig-alt: "Temperature in degrees Celsius against time in hours: curves starting above and below 20 degrees all approach the dashed line at 20 degrees, most of the change happening in the first 4 hours."
 
 h_val = 0.5
 Te = 20.0
@@ -856,6 +737,7 @@ For $t \geq 2$: $Q' + 2Q = 0$ with $Q(2) = Q_1(2)$ gives $Q_2(t) = \tfrac{1}{2}(
 #| code-summary: "Show the code"
 #| label: fig-rc
 #| fig-cap: "RC circuit ($R=1$, $C=1/2$) with the voltage source switched on for $0 \\le t < 2$ then switched off. Top: charge $Q(t)$. Bottom: current $I(t) = Q'(t)$. Both confirm the matching condition at $t=2$ and the characteristic exponential transient with time constant $\\tau = RC = 1/2$."
+#| fig-alt: "Two stacked plots against time in seconds. Top: charge rises toward 0.5 until t = 2, then decays back toward 0. Bottom: current starts at 1 and decays, then jumps to a negative value at t = 2 and decays back toward 0. A dotted vertical line marks t = 2."
 
 R_val, C_val = 1.0, 0.5
 tau = R_val * C_val     # = 0.5
@@ -934,6 +816,7 @@ As $t \to \infty$, $C(t) \to C_{\text{in}}$, the inflow concentration — the eq
 #| code-summary: "Show the code"
 #| label: fig-chemostat
 #| fig-cap: "Chemical concentration in a well-mixed tank ($V=100$ m$^3$, $q=0.5$ m$^3$/min, $C_{\\text{in}} = 0.2$ kg/m$^3$) for several initial concentrations $C_0$. All solutions converge to the equilibrium $C_{\\text{in}} = 0.2$ (dashed)."
+#| fig-alt: "Concentration in kilograms per cubic meter against time in minutes: curves starting above and below 0.2 all approach the dashed line at 0.2 over several hundred minutes."
 
 V_val = 100.0     # m^3
 q_v   = 0.5       # m^3/min  (volumetric flow rate; written q_v to distinguish from the forcing term q(t) in the linear ODE)
@@ -954,6 +837,132 @@ plt.tight_layout()
 plt.show()
 ```
 
+---
+
+## Exam-Style Problems {#sec-exam-style}
+
+Each problem is in the style of Exam 1: try it before opening the solution.
+
+::: {#ke-s1-2a .exam-style}
+**Exam-style** · S1.2 · about 5 min
+
+Consider $x' = 2 - x$.
+
+(a) Find the curves along which the slope is $0$, $1$ and $-1$.
+
+(b) Explain from the slope field why $x(t) = 2$ is a solution.
+
+(c) Sketch the solutions through $(0, 0)$ and $(0, 3)$ and give $\lim_{t\to\infty} x(t)$ for each.
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+(a) Slope 0 where $x = 2$; slope 1 where $x = 1$; slope $-1$ where $x = 3$. (The equation is autonomous, so the isoclines are horizontal lines.)
+
+(b) Along $x = 2$ every segment is horizontal, so the horizontal line $x = 2$ follows the field: $x' = 0 = 2 - 2$.
+
+(c) Below $x = 2$ the slopes are positive and shrink as $x$ approaches 2, so the solution through $(0,0)$ rises and levels off toward 2; above $x = 2$ the slopes are negative, so the solution through $(0,3)$ falls toward 2. Both limits are 2. (Indeed $x = 2 - 2e^{-t}$ and $x = 2 + e^{-t}$.)
+:::
+
+::: {#ke-s1-2b .exam-style}
+**Exam-style** · S1.2 · about 6 min
+
+Consider $x' = x - t$.
+
+(a) Compute the slope at the points $(0,0)$, $(0,1)$, $(1,0)$, $(1,2)$, $(2,1)$, $(2,3)$.
+
+(b) Find the curve where the slope is $0$ and the curve where the slope is $1$. Explain why the second one is itself a solution.
+
+(c) Sketch the solution through $(0,0)$ and describe what happens to it as $t$ increases.
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+(a) $f(t,x) = x - t$: slopes $0$, $1$, $-1$, $1$, $-1$, $1$.
+
+(b) Slope $0$ on the line $x = t$ (the nullcline); slope $1$ on the line $x = t + 1$. Along $x = t + 1$ the line itself has slope 1, matching the field, so $x(t) = t + 1$ solves the equation: $x' = 1$ and $x - t = 1$.
+
+(c) $(0,0)$ lies below the line $x = t + 1$. There the slopes are less than 1, so the solution falls further below the line, crosses the nullcline $x = t$ (where it is momentarily flat) and then decreases ever more steeply: $x(t) \to -\infty$. (Indeed $x(t) = t + 1 - e^t$.)
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+tt = sym.symbols("t"); xx = sym.Function("x")
+print(sym.dsolve(sym.Eq(xx(tt).diff(tt), xx(tt) - tt), ics={xx(0): 0}))
+```
+:::
+
+::: {.exam-style}
+**Exam-style** · S1.3 · about 6 min
+
+Solve the initial value problem $x' = 2t\,x^2$, $x(0) = 1$, and state the largest interval containing $t = 0$ on which the solution exists.
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+Separate: $\displaystyle\int x^{-2}\,dx = \int 2t\,dt$, so $-\dfrac{1}{x} = t^2 + C$. At $t = 0$: $-1 = C$. So $-\dfrac1x = t^2 - 1$, i.e.
+$$
+x(t) = \frac{1}{1 - t^2}.
+$$
+It blows up at $t = \pm 1$, so the solution through $(0,1)$ exists on $-1 < t < 1$. (Check: $x' = \dfrac{2t}{(1 - t^2)^2} = 2t\,x^2$ ✓.)
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+tt = sym.symbols("t"); xx = sym.Function("x")
+print(sym.dsolve(sym.Eq(xx(tt).diff(tt), 2*tt*xx(tt)**2), ics={xx(0): 1}))
+```
+:::
+
+::: {.exam-style}
+**Exam-style** · S1.3 · about 7 min
+
+A patient receives a $200\,\mathrm{mg}$ dose of a drug that is eliminated at a rate proportional to the amount present, with a half-life of $4\,\mathrm{h}$.
+
+(a) Write and solve the initial value problem for the amount $x(t)$ (mg), $t$ in hours. Give the rate constant $k$ with its units.
+
+(b) How much of the drug remains after $10\,\mathrm{h}$?
+
+(c) What does this mean? The drug is no longer effective below $25\,\mathrm{mg}$. When should the next dose be given?
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+(a) $x' = -kx$, $x(0) = 200$; separating gives $x(t) = 200e^{-kt}$. Half-life 4 h: $e^{-4k} = \tfrac12$, so $k = \ln 2/4 \approx 0.173\,\mathrm{h}^{-1}$, and $x(t) = 200 \cdot 2^{-t/4}$.
+
+(b) $x(10) = 200 \cdot 2^{-2.5} \approx 35.4\,\mathrm{mg}$.
+
+(c) $200 \cdot 2^{-t/4} = 25$ gives $2^{-t/4} = \tfrac18 = 2^{-3}$, so $t = 12\,\mathrm{h}$: three half-lives. The next dose should be given about 12 hours after the first.
+:::
+
+::: {.exam-style}
+**Exam-style** · S1.3 · about 7 min
+
+A savings account starts at \$0, earns 4% interest per year (compounded continuously), and receives deposits at a steady rate of \$600 per year, so the balance $B(t)$ (dollars, $t$ in years) satisfies $B' = 0.04B + 600$.
+
+(a) Check the units of each term.
+
+(b) Solve the initial value problem with $B(0) = 0$ using an integrating factor.
+
+(c) What does this mean? Find the balance after 10 years and how much of it is interest.
+:::
+
+::: {.callout-tip collapse="true" title="Show the solution"}
+(a) $[B'] = \$/\mathrm{yr}$; $[0.04B] = \mathrm{yr}^{-1}\cdot\$ = \$/\mathrm{yr}$; $[600] = \$/\mathrm{yr}$.
+
+(b) Normal form $B' - 0.04B = 600$; integrating factor $e^{-0.04t}$: $(Be^{-0.04t})' = 600e^{-0.04t}$, so $Be^{-0.04t} = -15000e^{-0.04t} + C$ and $B = -15000 + Ce^{0.04t}$. $B(0) = 0$ gives $C = 15000$:
+$$
+B(t) = 15000\left(e^{0.04t} - 1\right).
+$$
+
+(c) $B(10) = 15000(e^{0.4} - 1) \approx \$7377$. Deposits total $10 \times 600 = \$6000$, so about \$1377 is interest.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Check by computation"
+tt = sym.symbols("t"); BB = sym.Function("B")
+sol = sym.dsolve(sym.Eq(BB(tt).diff(tt), sym.Rational(4, 100)*BB(tt) + 600), ics={BB(0): 0})
+print(sol, float(sol.rhs.subs(tt, 10)))
+```
+:::
+
+---
 
 ## Summary 
 
@@ -966,7 +975,6 @@ plt.show()
 - A **first-order linear ODE** $x'+p(t)x=q(t)$ is solved by the **integrating factor** $\mu=e^{\int p\,dt}$. The solution decomposes as $x_h + x_p$; when $x_h$ decays (for example, constant $p > 0$), these are the **transient** and the **steady state**.
 
 - **Newton's cooling**, **RC circuits**, and **chemostats** are all governed by the same first-order linear ODE — same structure, same solution formula, different interpretations. In each, state the units, check them, and interpret the time constant and the equilibrium in context.
-
 
 These notes are also viewable as a slide deck presentation: [Open slides in full screen](notes_02_slides.qmd){target="_blank"}
 
@@ -1008,7 +1016,6 @@ These notes are also viewable as a slide deck presentation: [Open slides in full
 </div>
 ```
 
-
 ### Linear equations and integrating factor:
 
 ```{=html}
@@ -1023,7 +1030,6 @@ These notes are also viewable as a slide deck presentation: [Open slides in full
   </iframe>
 </div>
 ```
-
 
 ### RL series circuit: 
 
@@ -1060,6 +1066,5 @@ print('\n'.join(f'{m.__name__}=={m.__version__}' for m in globals().values() if 
 ## Reuse
 
 [![](http://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-nc-sa.png?raw=1){fig-align="left" width=15%}](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode)
-
 
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
