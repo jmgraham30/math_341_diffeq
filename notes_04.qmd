@@ -107,7 +107,7 @@ $$
 \lambda = \frac{-p \pm \sqrt{p^2 - 4q}}{2}.
 $$
 
-The **discriminant** $\Delta = p^2 - 4q$ determines which of three qualitatively different cases we are in.
+The **discriminant** $p^2 - 4q$ determines which of three qualitatively different cases we are in.
 
 ::: {.callout-note}
 ## Terminology: Eigenvalues of a Differential Equation
@@ -116,9 +116,9 @@ Logan uses the term *eigenvalue* for the roots $\lambda$ of the characteristic e
 
 ---
 
-### Case I — Two Distinct Real Eigenvalues ($\Delta > 0$)
+### Case I — Two Distinct Real Eigenvalues ($p^2 - 4q > 0$)
 
-When $\Delta = p^2 - 4q > 0$, there are two distinct real roots $\lambda_1 \neq \lambda_2$.  The functions $e^{\lambda_1 t}$ and $e^{\lambda_2 t}$ are both solutions of (H) and are linearly independent (since $\lambda_1 \neq \lambda_2$).  By superposition, the **general solution** is:
+When $p^2 - 4q > 0$, there are two distinct real roots $\lambda_1 \neq \lambda_2$.  The functions $e^{\lambda_1 t}$ and $e^{\lambda_2 t}$ are both solutions of (H) and are linearly independent (since $\lambda_1 \neq \lambda_2$).  By superposition, the **general solution** is:
 $$
 \boxed{x(t) = C_1 e^{\lambda_1 t} + C_2 e^{\lambda_2 t}.}
 $$
@@ -159,9 +159,9 @@ $$
 
 ---
 
-### Case II — Repeated Real Eigenvalue ($\Delta = 0$)
+### Case II — Repeated Real Eigenvalue ($p^2 - 4q = 0$)
 
-When $\Delta = 0$, there is one repeated root $\lambda_1 = \lambda_2 = -p/2$.  The function $e^{\lambda_1 t}$ is one solution, but we need a second, linearly independent solution.  One can verify directly by substitution that $t\,e^{\lambda_1 t}$ is also a solution: if $x = te^{\lambda_1 t}$ then $x' = e^{\lambda_1 t}(1 + \lambda_1 t)$ and $x'' = e^{\lambda_1 t}(2\lambda_1 + \lambda_1^2 t)$, so
+When $p^2 - 4q = 0$, there is one repeated root $\lambda_1 = \lambda_2 = -p/2$.  The function $e^{\lambda_1 t}$ is one solution, but we need a second, linearly independent solution.  One can verify directly by substitution that $t\,e^{\lambda_1 t}$ is also a solution: if $x = te^{\lambda_1 t}$ then $x' = e^{\lambda_1 t}(1 + \lambda_1 t)$ and $x'' = e^{\lambda_1 t}(2\lambda_1 + \lambda_1^2 t)$, so
 $$
 x'' + px' + qx = e^{\lambda_1 t}\bigl[\lambda_1^2 t + 2\lambda_1 + p(1+\lambda_1 t) + qt\bigr] = e^{\lambda_1 t}\bigl[(\lambda_1^2+p\lambda_1+q)t + (2\lambda_1+p)\bigr] = 0,
 $$
@@ -185,9 +185,9 @@ Here the repeated root is positive, so solutions grow. When the repeated root is
 
 ---
 
-### Case III — Complex Conjugate Eigenvalues ($\Delta < 0$)
+### Case III — Complex Conjugate Eigenvalues ($p^2 - 4q < 0$)
 
-When $\Delta = p^2 - 4q < 0$, the roots are complex conjugates:
+When $p^2 - 4q < 0$, the roots are complex conjugates:
 $$
 \lambda = \alpha \pm i\beta, \qquad \alpha = -\frac{p}{2}, \quad \beta = \frac{\sqrt{4q - p^2}}{2} > 0.
 $$
@@ -402,11 +402,11 @@ t_sym = sym.Symbol('t')
 x_sym = sym.Function('x')
 
 cases = {
-    r"x'' - 3x' + 2x = 0 \;\;(\Delta>0)":
+    r"x'' - 3x' + 2x = 0 \;\;(p^2 - 4q>0)":
         x_sym(t_sym).diff(t_sym,2) - 3*x_sym(t_sym).diff(t_sym) + 2*x_sym(t_sym),
-    r"x'' - 4x' + 4x = 0 \;\;(\Delta=0)":
+    r"x'' - 4x' + 4x = 0 \;\;(p^2 - 4q=0)":
         x_sym(t_sym).diff(t_sym,2) - 4*x_sym(t_sym).diff(t_sym) + 4*x_sym(t_sym),
-    r"x'' + 2x' + 5x = 0 \;\;(\Delta<0)":
+    r"x'' + 2x' + 5x = 0 \;\;(p^2 - 4q<0)":
         x_sym(t_sym).diff(t_sym,2) + 2*x_sym(t_sym).diff(t_sym) + 5*x_sym(t_sym),
 }
 
@@ -753,9 +753,9 @@ print("S2.5 (2):", ivp(sym.Eq(D(2) + 9*X(t_s), 5*sym.cos(2*t_s)), 0, 0))
 | Concept | Key Formula |
 |---|---|
 | **Characteristic equation** | $\lambda^2 + p\lambda + q = 0$ |
-| **Case I** ($\Delta>0$) | $x = C_1 e^{\lambda_1 t} + C_2 e^{\lambda_2 t}$ |
-| **Case II** ($\Delta=0$) | $x = (C_1 + C_2 t)e^{\lambda t}$ |
-| **Case III** ($\Delta<0$) | $x = e^{\alpha t}(C_1\cos\beta t + C_2\sin\beta t)$ |
+| **Case I** ($p^2 - 4q>0$) | $x = C_1 e^{\lambda_1 t} + C_2 e^{\lambda_2 t}$ |
+| **Case II** ($p^2 - 4q=0$) | $x = (C_1 + C_2 t)e^{\lambda t}$ |
+| **Case III** ($p^2 - 4q<0$) | $x = e^{\alpha t}(C_1\cos\beta t + C_2\sin\beta t)$ |
 | **General solution** | $x = x_h + x_p$ |
 | **Undetermined coefficients** | Guess form of $x_p$ from $f(t)$; modify if overlap with $x_h$ |
 | **Resonance** | Forcing at $\omega_0$ → amplitude grows like $t$ |

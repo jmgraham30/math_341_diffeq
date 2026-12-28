@@ -138,11 +138,11 @@ t_sym = sym.Symbol('t')
 x_sym = sym.Function('x')
 
 cases = {
-    r"x'' - 3x' + 2x = 0 \;\;(\Delta>0)":
+    r"x'' - 3x' + 2x = 0 \;\;(p^2 - 4q>0)":
         x_sym(t_sym).diff(t_sym,2) - 3*x_sym(t_sym).diff(t_sym) + 2*x_sym(t_sym),
-    r"x'' - 4x' + 4x = 0 \;\;(\Delta=0)":
+    r"x'' - 4x' + 4x = 0 \;\;(p^2 - 4q=0)":
         x_sym(t_sym).diff(t_sym,2) - 4*x_sym(t_sym).diff(t_sym) + 4*x_sym(t_sym),
-    r"x'' + 2x' + 5x = 0 \;\;(\Delta<0)":
+    r"x'' + 2x' + 5x = 0 \;\;(p^2 - 4q<0)":
         x_sym(t_sym).diff(t_sym,2) + 2*x_sym(t_sym).diff(t_sym) + 5*x_sym(t_sym),
 }
 

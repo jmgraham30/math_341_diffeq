@@ -130,26 +130,26 @@ Computing eigenvectors is not needed to classify the origin: the trace and deter
 
 ### Deriving the classification {#sec-derive}
 
-The eigenvalues are the roots of $\lambda^2 - (\operatorname{tr}A)\lambda + \det A = 0$. Factoring, $(\lambda - \lambda_1)(\lambda - \lambda_2) = \lambda^2 - (\lambda_1 + \lambda_2)\lambda + \lambda_1\lambda_2$, so
+Write $\tau = \operatorname{tr}A$ for the trace and $\Delta = \det A$ for the determinant. The eigenvalues are the roots of $\lambda^2 - \tau\lambda + \Delta = 0$. Factoring, $(\lambda - \lambda_1)(\lambda - \lambda_2) = \lambda^2 - (\lambda_1 + \lambda_2)\lambda + \lambda_1\lambda_2$, so
 $$
-\lambda_1 + \lambda_2 = \operatorname{tr}A, \qquad \lambda_1\lambda_2 = \det A, \qquad
-\lambda = \frac{\operatorname{tr}A \pm \sqrt{\Delta}}{2}, \quad \Delta = (\operatorname{tr}A)^2 - 4\det A.
+\lambda_1 + \lambda_2 = \tau, \qquad \lambda_1\lambda_2 = \Delta, \qquad
+\lambda = \frac{\tau \pm \sqrt{\tau^2 - 4\Delta}}{2}.
 $$
-Now go through the cases. Write $T = \operatorname{tr}A$ and $D = \det A$.
+The sign of $\tau^2 - 4\Delta$ decides whether the eigenvalues are real or complex. Now go through the cases.
 
-1. **$D < 0$.** Then $\Delta = T^2 - 4D > 0$, so the eigenvalues are real, and their product $D$ is negative, so they have **opposite signs**: a **saddle**.
+1. **$\Delta < 0$.** Then $\tau^2 - 4\Delta > 0$, so the eigenvalues are real, and their product $\Delta$ is negative, so they have **opposite signs**: a **saddle**.
 
-2. **$D > 0$ and $\Delta > 0$.** The eigenvalues are real and distinct with positive product, so they have the **same sign**, which is the sign of their sum $T$: a **stable node** if $T < 0$, an **unstable node** if $T > 0$. ($T = 0$ is impossible here, since then $\Delta = -4D < 0$.)
+2. **$\Delta > 0$ and $\tau^2 - 4\Delta > 0$.** The eigenvalues are real and distinct with positive product, so they have the **same sign**, which is the sign of their sum $\tau$: a **stable node** if $\tau < 0$, an **unstable node** if $\tau > 0$. ($\tau = 0$ is impossible here, since then $\tau^2 - 4\Delta = -4\Delta < 0$.)
 
-3. **$\Delta < 0$** (which forces $D > 0$). The eigenvalues are complex, $\alpha \pm i\beta$ with $\alpha = T/2$: a **stable spiral** if $T < 0$, an **unstable spiral** if $T > 0$, a **center** if $T = 0$.
+3. **$\tau^2 - 4\Delta < 0$** (which forces $\Delta > 0$). The eigenvalues are complex, $\alpha \pm i\beta$ with $\alpha = \tau/2$: a **stable spiral** if $\tau < 0$, an **unstable spiral** if $\tau > 0$, a **center** if $\tau = 0$.
 
-4. **$\Delta = 0$**, that is, $D = T^2/4$. A repeated eigenvalue $\lambda = T/2$: a **degenerate** (or star) **node**, stable if $T < 0$.
+4. **$\tau^2 - 4\Delta = 0$**, that is, $\Delta = \tau^2/4$. A repeated eigenvalue $\lambda = \tau/2$: a **degenerate** (or star) **node**, stable if $\tau < 0$.
 
-5. **$D = 0$.** One eigenvalue is $0$ and the other is $T$: a **line of equilibria**.
+5. **$\Delta = 0$.** One eigenvalue is $0$ and the other is $\tau$: a **line of equilibria**.
 
-In the plane with $T$ on the horizontal axis and $D$ on the vertical axis, the parabola $D = T^2/4$ separates nodes (below it) from spirals (above it), the horizontal axis separates saddles (below) from everything else, and the vertical axis separates stable (left) from unstable (right).
+In the plane with $\tau$ on the horizontal axis and $\Delta$ on the vertical axis, the parabola $\Delta = \tau^2/4$ separates nodes (below it) from spirals (above it), the horizontal axis separates saddles (below) from everything else, and the vertical axis separates stable (left) from unstable (right).
 
-![The trace-determinant plane (Poincaré diagram). Each point $(\operatorname{tr}A, \det A)$ determines the type of phase portrait; the parabola is $\Delta = 0$. Diagram adapted from Gernot Salzer's TikZ drawing, based on a drawing by Douglas R. Hundley.](images/trace_determinant_plane.svg){#fig-trace-det fig-alt="The trace-determinant plane: a parabola opening upward through the origin, with small phase-portrait sketches in each region: saddle below the horizontal axis, stable and unstable nodes between the axis and the parabola, stable and unstable spirals above the parabola, a center on the positive vertical axis, degenerate nodes on the parabola, and lines of equilibria on the horizontal axis."}
+![The trace-determinant plane (Poincaré diagram). Each point $(\operatorname{tr}A, \det A)$ determines the type of phase portrait; the parabola is $\tau^2 - 4\Delta = 0$. Diagram adapted from Gernot Salzer's TikZ drawing, based on a drawing by Douglas R. Hundley.](images/trace_determinant_plane.svg){#fig-trace-det fig-alt="The trace-determinant plane: a parabola opening upward through the origin, with small phase-portrait sketches in each region: saddle below the horizontal axis, stable and unstable nodes between the axis and the parabola, stable and unstable spirals above the parabola, a center on the positive vertical axis, degenerate nodes on the parabola, and lines of equilibria on the horizontal axis."}
 
 ::: {.callout-important}
 ## Stability theorem (Logan, Theorem 4.41)
@@ -157,10 +157,10 @@ The origin of $\mathbf{x}' = A\mathbf{x}$ is **asymptotically stable** if and on
 $$
 \operatorname{tr}A < 0 \quad\text{and}\quad \det A > 0.
 $$
-*Reason:* both eigenvalues have negative real part exactly in the stable node, stable spiral and stable degenerate node regions, which together make up the quadrant $T < 0$, $D > 0$.
+*Reason:* both eigenvalues have negative real part exactly in the stable node, stable spiral and stable degenerate node regions, which together make up the quadrant $\tau < 0$, $\Delta > 0$.
 :::
 
-For a second-order equation $mx'' + bx' + kx = 0$ written as a system, $\operatorname{tr}A = -b/m$ and $\det A = k/m$. With $m, k > 0$, the theorem says every solution dies out exactly when $b > 0$, and $\Delta = (b^2 - 4mk)/m^2$ separates the overdamped (node), critically damped (degenerate node) and underdamped (spiral) cases of Notes 4.
+For a second-order equation $mx'' + bx' + kx = 0$ written as a system, $\operatorname{tr}A = -b/m$ and $\det A = k/m$. With $m, k > 0$, the theorem says every solution dies out exactly when $b > 0$, and $\tau^2 - 4\Delta = (b^2 - 4mk)/m^2$ separates the overdamped (node), critically damped (degenerate node) and underdamped (spiral) cases of Notes 4.
 
 ---
 
@@ -168,7 +168,7 @@ For a second-order equation $mx'' + bx' + kx = 0$ written as a system, $\operato
 
 ::: {.callout-important}
 ## How to sketch the phase portrait of $\mathbf{x}' = A\mathbf{x}$
-1. **Classify:** compute $\operatorname{tr}A$, $\det A$ and $\Delta$, and locate the point in the trace-determinant plane.
+1. **Classify:** compute $\operatorname{tr}A$, $\det A$ and $\tau^2 - 4\Delta$, and locate the point in the trace-determinant plane.
 2. **Real eigenvalues:** draw the eigenvector lines; put arrows toward the origin for negative eigenvalues and away for positive ones.
 3. **Nullclines:** the $x$-nullcline $ax + by = 0$ (orbits cross it vertically) and the $y$-nullcline $cx + dy = 0$ (orbits cross it horizontally).
 4. **Test vector:** evaluate $(x', y')$ at one point, such as $(1, 0)$, to fix the direction of rotation (spirals, centers) or the arrows.
@@ -195,7 +195,7 @@ plt.tight_layout(); plt.show()
 
 ### Example 2: pesticide in a crop and the soil {#sec-ex2}
 
-Logan's Example 4.2 (Notes 9) with $\alpha = 0.3$, $\beta = 0.5$, $\gamma = 0.1$ per day: $x' = -0.5x + 0.3y$, $y' = 0.5x - 0.4y$ ($x$, $y$ in kg). $\operatorname{tr}A = -0.9$, $\det A = 0.20 - 0.15 = 0.05$, $\Delta = 0.81 - 0.20 = 0.61 > 0$: a **stable node**. In general, $\operatorname{tr}A = -(\alpha + \beta + \gamma) < 0$ and $\det A = \beta\gamma > 0$, so **for every choice of positive rates** the pesticide eventually disappears.
+Logan's Example 4.2 (Notes 9) with $\alpha = 0.3$, $\beta = 0.5$, $\gamma = 0.1$ per day: $x' = -0.5x + 0.3y$, $y' = 0.5x - 0.4y$ ($x$, $y$ in kg). $\operatorname{tr}A = -0.9$, $\det A = 0.20 - 0.15 = 0.05$, $\tau^2 - 4\Delta = 0.81 - 0.20 = 0.61 > 0$: a **stable node**. In general, $\operatorname{tr}A = -(\alpha + \beta + \gamma) < 0$ and $\det A = \beta\gamma > 0$, so **for every choice of positive rates** the pesticide eventually disappears.
 
 The eigenvalues are about $-0.84$ and $-0.06$ per day, with eigenvectors about $(1, -1.14)$ and $(1, 1.47)$. The nullclines $y = \tfrac53 x$ ($x' = 0$) and $y = \tfrac54 x$ ($y' = 0$) both lie in the first quadrant.
 
@@ -205,7 +205,7 @@ The eigenvalues are about $-0.84$ and $-0.06$ per day, with eigenvectors about $
 
 ### Example 3: a damped spring {#sec-ex3}
 
-$x' = y$, $y' = -5x - 2y$ ($x'' + 2x' + 5x = 0$, Notes 10 Example 6). $\operatorname{tr}A = -2$, $\det A = 5$, $\Delta = 4 - 20 < 0$: a **stable spiral**. Test vector at $(1, 0)$: $(0, -5)$, straight down, so orbits turn **clockwise** (@fig-sketch, right). The $x$-nullcline is $y = 0$: the mass is momentarily at rest, at a turning point. The $y$-nullcline is $y = -\tfrac52 x$: zero acceleration.
+$x' = y$, $y' = -5x - 2y$ ($x'' + 2x' + 5x = 0$, Notes 10 Example 6). $\operatorname{tr}A = -2$, $\det A = 5$, $\tau^2 - 4\Delta = 4 - 20 < 0$: a **stable spiral**. Test vector at $(1, 0)$: $(0, -5)$, straight down, so orbits turn **clockwise** (@fig-sketch, right). The $x$-nullcline is $y = 0$: the mass is momentarily at rest, at a turning point. The $y$-nullcline is $y = -\tfrac52 x$: zero acceleration.
 
 ### Example 4: glucose and insulin {#sec-ex4}
 
@@ -213,11 +213,11 @@ With $x$ the excess blood glucose and $y$ the excess insulin above their normal 
 $$
 x' = -gx - ry, \qquad y' = sx - dy,
 $$
-where $g$ and $d$ are removal rates, $r$ measures how insulin lowers glucose, and $s$ how glucose stimulates insulin (all positive, in 1/time). Then $\operatorname{tr}A = -(g + d) < 0$ and $\det A = gd + rs > 0$, so the normal state is **asymptotically stable** for every choice of the rates. Whether glucose returns monotonically (node) or overshoots and oscillates (spiral) depends on $\Delta = (g + d)^2 - 4(gd + rs) = (g - d)^2 - 4rs$: a strong feedback loop ($rs$ large) gives a spiral.
+where $g$ and $d$ are removal rates, $r$ measures how insulin lowers glucose, and $s$ how glucose stimulates insulin (all positive, in 1/time). Then $\operatorname{tr}A = -(g + d) < 0$ and $\det A = gd + rs > 0$, so the normal state is **asymptotically stable** for every choice of the rates. Whether glucose returns monotonically (node) or overshoots and oscillates (spiral) depends on $\tau^2 - 4\Delta = (g + d)^2 - 4(gd + rs) = (g - d)^2 - 4rs$: a strong feedback loop ($rs$ large) gives a spiral.
 
 ### Example 5: one parameter, every case {#sec-ex5}
 
-For the spring $x'' + bx' + 4x = 0$ (mass 1 kg, stiffness 4 N/m, damping $b \ge 0$ kg/s), $A = \begin{pmatrix} 0 & 1 \\ -4 & -b \end{pmatrix}$, so $\operatorname{tr}A = -b$, $\det A = 4$, $\Delta = b^2 - 16$. As $b$ increases from $0$ the point $(-b, 4)$ moves left along the line $\det A = 4$:
+For the spring $x'' + bx' + 4x = 0$ (mass 1 kg, stiffness 4 N/m, damping $b \ge 0$ kg/s), $A = \begin{pmatrix} 0 & 1 \\ -4 & -b \end{pmatrix}$, so $\operatorname{tr}A = -b$, $\det A = 4$, $\tau^2 - 4\Delta = b^2 - 16$. As $b$ increases from $0$ the point $(-b, 4)$ moves left along the line $\det A = 4$:
 
 | Damping | Region | Motion |
 |---|---|---|
@@ -234,10 +234,10 @@ def classify(A):
     A = sym.Matrix(A); T, D = A.trace(), A.det(); Dl = T**2 - 4*D
     return T, D, Dl, [sym.N(v, 4) for v in A.eigenvals()]
 for name, A in (("Example 1", [[1, 1], [4, 1]]), ("Example 2", [[-sym.Rational(1, 2), sym.Rational(3, 10)], [sym.Rational(1, 2), -sym.Rational(2, 5)]]), ("Example 3", [[0, 1], [-5, -2]])):
-    print(name, "tr, det, Delta, eigenvalues:", classify(A))
+    print(name, "tau, Delta, tau^2 - 4 Delta, eigenvalues:", classify(A))
 g, r, s_, d, b = sym.symbols("g r s d b", positive=True)
-Ag = sym.Matrix([[-g, -r], [s_, -d]]); print("Example 4: tr =", Ag.trace(), " det =", Ag.det(), " Delta =", sym.factor(sym.expand(Ag.trace()**2 - 4*Ag.det())))
-print("Example 5: Delta =", sym.expand(classify([[0, 1], [-4, -b]])[2]))
+Ag = sym.Matrix([[-g, -r], [s_, -d]]); print("Example 4: tau =", Ag.trace(), " Delta =", Ag.det(), " tau^2 - 4 Delta =", sym.factor(sym.expand(Ag.trace()**2 - 4*Ag.det())))
+print("Example 5: tau^2 - 4 Delta =", sym.expand(classify([[0, 1], [-4, -b]])[2]))
 ```
 
 ---
@@ -260,10 +260,10 @@ Try Example 5 by setting $a = 0$, $b = 1$, $c = -4$ and changing $d = -b$ from $
 | Region of the trace-determinant plane | Portrait | Stability |
 |---|---|---|
 | $\det A < 0$ | saddle | unstable |
-| $\det A > 0$, $\Delta > 0$, $\operatorname{tr}A < 0$ / $> 0$ | stable / unstable node | asymptotically stable / unstable |
-| $\Delta < 0$, $\operatorname{tr}A < 0$ / $> 0$ | stable / unstable spiral | asymptotically stable / unstable |
-| $\Delta < 0$, $\operatorname{tr}A = 0$ | center | stable |
-| $\Delta = 0$ | degenerate or star node | sign of $\operatorname{tr}A$ |
+| $\det A > 0$, $\tau^2 - 4\Delta > 0$, $\operatorname{tr}A < 0$ / $> 0$ | stable / unstable node | asymptotically stable / unstable |
+| $\tau^2 - 4\Delta < 0$, $\operatorname{tr}A < 0$ / $> 0$ | stable / unstable spiral | asymptotically stable / unstable |
+| $\tau^2 - 4\Delta < 0$, $\operatorname{tr}A = 0$ | center | stable |
+| $\tau^2 - 4\Delta = 0$ | degenerate or star node | sign of $\operatorname{tr}A$ |
 | $\det A = 0$ | line of equilibria | not isolated |
 
 **Asymptotically stable** $\iff$ $\operatorname{tr}A < 0$ and $\det A > 0$.
@@ -287,7 +287,7 @@ Classify the origin of $\mathbf{x}' = A\mathbf{x}$ (type and stability) using th
 :::
 
 ::: {.callout-tip collapse="true" title="Show the solution"}
-**(a)** $T = 0$, $D = -4 + 5 = 1 > 0$: **center**, stable (not asymptotically). **(b)** $T = -7$, $D = 12 - 2 = 10$, $\Delta = 49 - 40 = 9 > 0$: **stable node**, asymptotically stable. **(c)** $D = -1 - 8 = -9 < 0$: **saddle**, unstable. **(d)** $T = 3$, $D = 2 + 6 = 8$, $\Delta = 9 - 32 < 0$: **unstable spiral**.
+**(a)** $\tau = 0$, $\Delta = -4 + 5 = 1 > 0$: **center**, stable (not asymptotically). **(b)** $\tau = -7$, $\Delta = 12 - 2 = 10$, $\tau^2 - 4\Delta = 49 - 40 = 9 > 0$: **stable node**, asymptotically stable. **(c)** $\Delta = -1 - 8 = -9 < 0$: **saddle**, unstable. **(d)** $\tau = 3$, $\Delta = 2 + 6 = 8$, $\tau^2 - 4\Delta = 9 - 32 < 0$: **unstable spiral**.
 :::
 
 ::: {.exam-style}
@@ -303,7 +303,7 @@ For $x' = -2x + y$, $y' = x - 2y$:
 :::
 
 ::: {.callout-tip collapse="true" title="Show the solution"}
-**(a)** $T = -4$, $D = 3$, $\Delta = 16 - 12 = 4 > 0$: a **stable node**.
+**(a)** $\tau = -4$, $\Delta = 3$, $\tau^2 - 4\Delta = 16 - 12 = 4 > 0$: a **stable node**.
 
 **(b)** $\lambda^2 + 4\lambda + 3 = (\lambda + 1)(\lambda + 3)$: $\lambda = -1$ with $\mathbf{v} = (1, 1)$, and $\lambda = -3$ with $\mathbf{v} = (1, -1)$. Nullclines: $x' = 0$ on $y = 2x$ (vertical crossings), $y' = 0$ on $y = \tfrac12 x$ (horizontal crossings).
 
@@ -323,9 +323,9 @@ A 1 kg mass on a spring with stiffness 4 N/m and damping coefficient $b$ kg/s sa
 :::
 
 ::: {.callout-tip collapse="true" title="Show the solution"}
-**(a)** $x' = y$, $y' = -4x - by$; $\operatorname{tr}A = -b$, $\det A = 4$, $\Delta = b^2 - 16$.
+**(a)** $x' = y$, $y' = -4x - by$; $\operatorname{tr}A = -b$, $\det A = 4$, $\tau^2 - 4\Delta = b^2 - 16$.
 
-**(b)** $b = 1$: $\Delta = -15 < 0$, $T < 0$: **stable spiral**. $b = 4$: $\Delta = 0$: **degenerate node** (stable). $b = 5$: $\Delta = 9 > 0$, $T < 0$: **stable node**.
+**(b)** $b = 1$: $\tau^2 - 4\Delta = -15 < 0$, $\tau < 0$: **stable spiral**. $b = 4$: $\tau^2 - 4\Delta = 0$: **degenerate node** (stable). $b = 5$: $\tau^2 - 4\Delta = 9 > 0$, $\tau < 0$: **stable node**.
 
 **(c)** With $b = 1$ kg/s the mass oscillates with shrinking amplitude (underdamped). With $b = 4$ it returns to rest as fast as possible without oscillating (critically damped). With $b = 5$ it returns more slowly, without oscillating (overdamped). Without the damper ($b = 0$) the point $(0, 4)$ is on the positive $\det$ axis: a **center**, and the mass oscillates forever.
 :::
@@ -335,7 +335,7 @@ A 1 kg mass on a spring with stiffness 4 N/m and damping coefficient $b$ kg/s sa
 #| code-summary: "Check by computation"
 
 for M in ([[2, -5], [1, -2]], [[-3, 1], [2, -4]], [[1, 4], [2, -1]], [[1, -2], [3, 2]], [[-2, 1], [1, -2]]):
-    print(M, "tr, det, Delta, eigenvalues:", classify(M))
+    print(M, "tau, Delta, tau^2 - 4 Delta, eigenvalues:", classify(M))
 for bv in (1, 4, 5):
     print("b =", bv, classify([[0, 1], [-4, -bv]]))
 ```
