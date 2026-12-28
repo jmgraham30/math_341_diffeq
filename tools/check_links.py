@@ -7,6 +7,7 @@ Usage (from the repo root, on a computer with internet access):
     python3 tools/check_links.py --list       # list the links and where they are, without checking
     python3 tools/check_links.py index.qmd    # only the files named
     python3 tools/check_links.py --all        # also links to the course's own site, Colab and GitHub raw files
+    python3 tools/check_links.py --skip wikipedia.org,youtube.com   # leave out sites (already checked another way)
 
 Each unique link is requested once (GET, browser-like User-Agent, 15 s timeout). Different sites are
 checked in parallel, but each site one request at a time with a short pause, and a 429 (too many
@@ -25,6 +26,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 check_all = "--all" in sys.argv
 only_youtube = "--youtube" in sys.argv
+skip = []
+if "--skip" in sys.argv:            # --skip host1,host2 : leave out links whose host ends with one of these
+    i = sys.argv.index("--skip")
+    skip = [h.strip().lower() for h in sys.argv[i + 1].split(",") if h.strip()] if i + 1 < len(sys.argv) else []
+    args = [a for a in args if a != (sys.argv[i + 1] if i + 1 < len(sys.argv) else None)]
 UNPUBLISHED = re.compile(r"^(solutions_\d+|select_hw_solutions)\.qmd$")   # excluded from the render (R16.2)
 YT = re.compile(r"(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})")
 OWN = re.compile(r"math341diffeq\.netlify\.app|colab\.research\.google\.com/github/jmgraham30/math_341_diffeq/blob/main"
@@ -55,6 +61,9 @@ def links():
             if not check_all and OWN.search(url):
                 continue
             if only_youtube and not YT.search(url):
+                continue
+            host = urllib.parse.urlsplit(url).netloc.lower()
+            if any(host == h or host.endswith("." + h) for h in skip):
                 continue
             line = text.count("\n", 0, m.start()) + 1
             found.setdefault(url, []).append(f"{f}:{line}")
@@ -103,19 +112,31 @@ def check(url, tries=3):
         return "BROKEN", type(e).__name__ + ": " + reason[:80]
 
 def check_host(urls):
-    out = {}
+    """One site, one link at a time. If the site keeps refusing (429, too many requests) on two links in a row,
+    stop waiting on it: its remaining links are reported CHECK BY HAND (rate-limited) instead of retried."""
+    out = {}; refused = 0
     for u in urls:
-        out[u] = check(u)
-        time.sleep(0.5)
+        if refused >= 2:
+            out[u] = ("CHECK BY HAND", "429 site limiting requests; not retried")
+        else:
+            out[u] = check(u)
+            refused = refused + 1 if out[u][1].startswith("429") else 0
+            time.sleep(0.5)
+        with LOCK:
+            DONE[0] += 1
+            if DONE[0] % 10 == 0 or DONE[0] == TOTAL[0]:
+                print(f"  ... {DONE[0]} of {TOTAL[0]} checked", flush=True)
     return out
 
-import urllib.parse
+import urllib.parse, threading
+LOCK = threading.Lock(); DONE = [0]; TOTAL = [0]
 found = links()
 if "--list" in sys.argv:            # print the links (and where) without checking them
     for u in sorted(found):
         print(u, " ".join(found[u]))
     sys.exit(0)
-print(f"checking {len(found)} unique links ...", flush=True)
+TOTAL[0] = len(found)
+print(f"checking {len(found)} unique links" + (f" (skipping {', '.join(skip)})" if skip else "") + " ...", flush=True)
 by_host = {}
 for u in found:
     by_host.setdefault(urllib.parse.urlsplit(u).netloc.lower(), []).append(u)
