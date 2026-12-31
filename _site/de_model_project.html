@@ -47,7 +47,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-00011be5ce2991fd7a9a9b870849fe3d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-23331113ebd7d31322bbd9bdbc361216.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -77,6 +77,35 @@ ul.task-list li input[type="checkbox"] {
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -192,10 +221,6 @@ ul.task-list li input[type="checkbox"] {
     <a class="dropdown-item" href="./glossary.html">
  <span class="dropdown-text">Glossary</span></a>
   </li>  
-        <li>
-    <a class="dropdown-item" href="./calc_review.html">
- <span class="dropdown-text">Calc Review</span></a>
-  </li>  
         <li><hr class="dropdown-divider"></li>
         <li class="dropdown-header">Handouts (PDF)</li>
         <li>
@@ -218,13 +243,16 @@ ul.task-list li input[type="checkbox"] {
     <a class="dropdown-item" href="./downloads/MATH341_TraceDeterminantPlane.pdf">
  <span class="dropdown-text">Trace-Determinant Plane</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="./calc_review.html">
+ <span class="dropdown-text">Calc Review</span></a>
+  </li>  
     </ul>
   </li>
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
     <a href="https://github.com/jmgraham30/math_341_diffeq" title="" class="quarto-navigation-tool px-1" aria-label="GitHub"><i class="bi bi-github"></i></a>
-  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
             <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
@@ -455,6 +483,54 @@ tr.total-row td:last-child { background: var(--gold); color: var(--dark); }
 <section id="element-2-the-differential-equation" class="level4" data-number="3.3.2">
 <h4 data-number="3.3.2" class="anchored" data-anchor-id="element-2-the-differential-equation"><span class="header-section-number">3.3.2</span> Element 2 — The Differential Equation</h4>
 <p>State the differential equation (or system) explicitly. Define every variable and every parameter. Identify the type of differential equation (for example: <em>first-order linear</em>, <em>autonomous system</em>, <em>second-order constant-coefficient</em>). You do not need to derive the equation from first principles, but you should be able to describe informally where it comes from.</p>
+<p><strong>Required: a variables and parameters table.</strong> Include a table that lists every symbol in your model, with one row per symbol:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Kind</th>
+<th>Units</th>
+<th>Value or range (with source)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(t\)</span></td>
+<td>time since the outbreak began</td>
+<td>independent variable</td>
+<td>days</td>
+<td><span class="math inline">\(0\)</span> to <span class="math inline">\(120\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(I\)</span></td>
+<td>number of infected people</td>
+<td>dependent variable</td>
+<td>people</td>
+<td>starts at <span class="math inline">\(10\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\gamma\)</span></td>
+<td>recovery rate</td>
+<td>parameter</td>
+<td>1/day</td>
+<td><span class="math inline">\(0.1\)</span> (source [2])</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Kind:</strong> say whether each symbol is the independent variable, a dependent variable (an unknown function) or a parameter (a constant you choose or measure).</li>
+<li><strong>Units:</strong> give the units of every variable and every parameter (write “none” for a dimensionless quantity, such as a fraction).</li>
+<li><strong>Check:</strong> below the table, show in a line or two that every term of your equation has the same units, as in the units checks in <a href="./notes_01.html">Notes 1</a>.</li>
+</ul>
+<p>This is where the course assesses units: exams give you the units, but the project asks you to work them out for a model of your own. The table above is only an example; your symbols and rows will be different.</p>
 </section>
 <section id="element-3-interpretation-insight" class="level4" data-number="3.3.3">
 <h4 data-number="3.3.3" class="anchored" data-anchor-id="element-3-interpretation-insight"><span class="header-section-number">3.3.3</span> Element 3 — Interpretation &amp; Insight</h4>
@@ -515,7 +591,7 @@ tr.total-row td:last-child { background: var(--gold); color: var(--dark); }
 <p>Submit a short proposal (one paragraph, roughly 100–200 words) via the course LMS by the Week 7 deadline (Friday, March 19). Your proposal should answer the following questions:</p>
 <ol type="1">
 <li>What phenomenon are you going to model?</li>
-<li>What differential equation (or type of differential equation) is involved?</li>
+<li>What differential equation (or type of differential equation) is involved, and what are its variables and parameters?</li>
 <li>Why did you choose this topic?</li>
 <li>What sources do you plan to consult?</li>
 </ol>
@@ -562,9 +638,9 @@ tr.total-row td:last-child { background: var(--gold); color: var(--dark); }
 </tr>
 <tr class="score-yellow even">
 <td><strong>2. The Differential Equation</strong></td>
-<td>The DE (or DE model) is stated clearly and correctly. Variables and parameters are defined. The type of DE is identified (e.g., first-order, linear, autonomous).</td>
-<td>The DE is stated and variables are mostly defined, but some details (parameter meaning, type) are missing.</td>
-<td>A DE is presented but contains errors, or variables/parameters are undefined.</td>
+<td>The DE (or DE model) is stated clearly and correctly, and its type is identified (e.g., first-order, linear, autonomous). The table lists every variable and parameter, says which is which, and gives correct units for each; every term of the equation is shown to have the same units.</td>
+<td>The DE is stated and its type identified. The table is present, but a symbol, a kind or a unit is missing or wrong, or the units check is incomplete.</td>
+<td>A DE is presented but contains errors, or the table is missing or leaves several variables, parameters or units undefined.</td>
 <td>No DE is stated, or what is presented is not a recognizable differential equation.</td>
 </tr>
 <tr class="score-orange odd">

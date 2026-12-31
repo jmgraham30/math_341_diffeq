@@ -25,7 +25,7 @@ except ImportError:  # e.g. in Colab: fetch the course plotting style from the r
 use_style()
 ```
 
-Exam 1 covers Notes 1 (differential equations, classification, initial value problems, first-order models with units), Notes 2 (slope fields, separable and linear first-order equations), Notes 2.5 (Euler's method, error and order, modified Euler and RK4) and Notes 3 through phase lines and stability. Bifurcation is on Exam 2, not Exam 1.
+Exam 1 covers Notes 1 (differential equations, classification, initial value problems, first-order models), Notes 2 (slope fields, separable and linear first-order equations), Notes 2.5 (Euler's method, error and order, modified Euler and RK4) and Notes 3 through phase lines and stability. Bifurcation is on Exam 2, not Exam 1.
 
 On the exam you may use a scientific calculator and the [Exam 1 formula sheet](downloads/MATH341_Spring2027_Exam01_FormulaSheet.pdf), which is attached to the exam. The [Exam 1 study guide](downloads/MATH341_Spring2027_Exam01_StudyGuide.pdf) lists the five skills the exam is built from and where to practice each. The [Unit 1 Key Examples](key_examples_01.qmd) page restates the main result of each skill and gives two worked examples, with answers. For more problems, the Unit 1 section of the [Practice Problem Bank](downloads/MATH341_Spring2027_PracticeBank.pdf) has 28 more, with [complete solutions](downloads/MATH341_Spring2027_PracticeBank_Solutions.pdf). The problems below are the kinds of problems to expect; the exam problems are different.
 
@@ -37,7 +37,7 @@ On the exam you may use a scientific calculator and the [Exam 1 formula sheet](d
 
 | Part | Skill | Topics |
 |---|---|---|
-| 1 | S1.1 | Classification, verifying solutions, models and units |
+| 1 | S1.1 | Classification, verifying solutions, models |
 | 2 | S1.2 | Slope fields and solution curves |
 | 3 | S1.3 | Separable and linear equations; interpreting solutions |
 | 4 | S1.4 | Euler, modified Euler and RK4; error and order; reading Python output |
@@ -51,7 +51,7 @@ On the exam you may use a scientific calculator and the [Exam 1 formula sheet](d
 4. **Fill the gaps:** for each skill you missed, do more problems from the Unit 1 section of the [Practice Problem Bank](downloads/MATH341_Spring2027_PracticeBank.pdf).
 :::
 
-## Part 1: Classification, verification, models and units (S1.1)
+## Part 1: Classification, verification, models (S1.1)
 
 **1.** For each equation, give the order and say whether it is linear and whether it is autonomous.
 
@@ -81,26 +81,26 @@ Substituting gives $(r^2 - r - 6)e^{rt} = 0$, so $r^2 - r - 6 = (r-3)(r+2) = 0$:
 
 **4.** The concentration $C$ (mg/L) of a drug in a patient's blood, $t$ hours after an infusion starts, satisfies $C' = 2.5 - 0.25\,C$, $C(0) = 0$.
 
-(a) What are the units of $2.5$ and $0.25$?
+(a) What does each of the two terms on the right side represent?
 
 (b) Find the constant (steady) concentration, and explain what it means.
 
-(c) What does this mean? The number $1/0.25$ has units of time. What is it, and what might it tell you about the model?
+(c) What does this mean? The number $1/0.25$ is a time. What is it, and what might it tell you about the model?
 
 ::: {.callout-tip collapse="true"}
 ## Check your answer
 
-**(a)** Every term has the units of $C'$, mg/L per hour: $2.5$ is in mg/(L·h) (the infusion raises the concentration by 2.5 mg/L each hour) and $0.25$ is in 1/h (the body clears 25% of the drug present per hour).
+**(a)** $2.5$ is the infusion, which raises the concentration by 2.5 mg/L each hour; $-0.25\,C$ is clearance: the body removes 25% of the drug present each hour.
 **(b)** $C' = 0$ when $C = 10$ mg/L. This is the level at which clearance balances the infusion; the concentration approaches it over time.
 **(c)** $1/0.25 = 4$ hours is the time scale of the model: the concentration gets most of the way to 10 mg/L within a few multiples of 4 hours (the solution is $C = 10(1 - e^{-t/4})$).
 :::
 
-**5.** A bacteria culture grows at a rate proportional to its size, with rate constant $0.7$ per hour, while 2 million cells per hour are removed for an experiment. Write a differential equation for the number of cells $x$ (millions), with $t$ in hours, and check that its units are consistent.
+**5.** A bacteria culture grows at a rate proportional to its size, with rate constant $0.7$ per hour, while 2 million cells per hour are removed for an experiment. Write a differential equation for the number of cells $x$ (millions), with $t$ in hours, and say what each term represents.
 
 ::: {.callout-tip collapse="true"}
 ## Check your answer
 
-$x' = 0.7x - 2$. Units: $x'$ is in millions of cells per hour; $0.7x$ is (1/h)(millions of cells) = millions of cells per hour; $2$ is in millions of cells per hour. All three agree.
+$x' = 0.7x - 2$. The term $0.7x$ is growth (70% of the culture per hour) and $2$ is the removal, 2 million cells per hour.
 :::
 
 ## Part 2: Slope fields (S1.2)
@@ -284,7 +284,7 @@ Take this in one sitting: **50 minutes**, a scientific calculator and the [formu
 **Problem 1 (14 pts).** (a) Give the order of each equation and say whether it is linear and whether it is autonomous: (i) $x' + t^2x = 1$; (ii) $x'' + x\,x' = 0$.
 The chlorine level $C$ (mg/L) in a city reservoir, $t$ hours after treatment starts, satisfies $C' = 0.6 - 0.2C$, $C(0) = 1$.
 (b) Show that $C(t) = 3 - 2e^{-0.2t}$ solves this initial value problem.
-(c) What are the units of $0.6$ and $0.2$? What does the number $3$ mean?
+(c) What do the numbers $0.6$ and $0.2$ represent? What does the number $3$ mean?
 
 **Problem 2 (14 pts).** The figure shows the slope field of $x' = \sin t - x$.
 
@@ -307,7 +307,7 @@ plt.show()
 **Problem 3 (14 pts).** (a) Solve $x' = 2t\,(1 + x^2)$, $x(0) = 0$, and find the largest interval containing $t = 0$ on which the solution is defined. (b) Is $x' = 2t(1 + x^2)$ linear? Is it autonomous?
 
 **Problem 4 (20 pts).** A savings account earns 4% per year compounded continuously and receives deposits that grow over time, so the balance $B$ (dollars, $t$ in years) satisfies $B' = 0.04B + 1000\,e^{0.02t}$, $B(0) = 0$.
-(a) What are the units of $0.04$ and $1000$? What does each term on the right side represent?
+(a) What does each term on the right side represent, and what do the numbers $0.04$ and $1000$ mean?
 (b) Solve the initial value problem.
 (c) Find the balance after 10 years. How much of it was deposited, and how much is interest?
 
@@ -333,13 +333,13 @@ A student solved the problem with Euler's method and with the modified Euler met
 ::: {.callout-tip collapse="true"}
 ## Sample exam answers
 
-**1.** (a) (i) order 1, linear, not autonomous; (ii) order 2, nonlinear, autonomous. (b) $C' = 0.4e^{-0.2t}$ and $0.6 - 0.2(3 - 2e^{-0.2t}) = 0.4e^{-0.2t}$; $C(0) = 1$. (c) $0.6$ in mg/(L·h) (chlorine added), $0.2$ in 1/h (20% of the chlorine lost per hour); $C \to 3$ mg/L, the level where loss balances treatment.
+**1.** (a) (i) order 1, linear, not autonomous; (ii) order 2, nonlinear, autonomous. (b) $C' = 0.4e^{-0.2t}$ and $0.6 - 0.2(3 - 2e^{-0.2t}) = 0.4e^{-0.2t}$; $C(0) = 1$. (c) $0.6$ is the treatment, adding 0.6 mg/L per hour; $0.2$ means 20% of the chlorine is lost per hour; $C \to 3$ mg/L, the level where loss balances treatment.
 
 **2.** (a) Slope $0$ on the curve $x = \sin t$; positive below it. (b) Both solutions approach the same wavy curve; the one from $(0,2)$ falls at first, the one from $(0,-1)$ rises at first. (c) Every solution approaches the same oscillation, a sine-like wave of amplitude about $0.7$ that lags behind $\sin t$ (it is $\tfrac12(\sin t - \cos t)$; the rest of the solution, $Ce^{-t}$, dies out).
 
 **3.** (a) $\dfrac{dx}{1 + x^2} = 2t\,dt$, so $\arctan x = t^2 + C$, $C = 0$: $x(t) = \tan(t^2)$, defined while $t^2 < \pi/2$, that is $-\sqrt{\pi/2} < t < \sqrt{\pi/2}$ (about $\pm1.25$). (b) Nonlinear (the $x^2$ term); not autonomous ($t$ appears).
 
-**4.** (a) $0.04$ in 1/year (interest rate); $1000$ in dollars per year (the deposit rate at $t = 0$, growing 2% per year). $0.04B$ is interest; $1000e^{0.02t}$ is deposits. (b) $B(t) = 50{,}000\,(e^{0.04t} - e^{0.02t})$. (c) $B(10) \approx \$13{,}521$. Deposits: $\int_0^{10} 1000e^{0.02t}\,dt = 50{,}000(e^{0.2} - 1) \approx \$11{,}070$; interest $\approx \$2{,}451$.
+**4.** (a) $0.04$ is the interest rate (4% per year); $1000$ is the deposit rate at $t = 0$ (\$1000 per year, growing 2% per year). $0.04B$ is interest; $1000e^{0.02t}$ is deposits. (b) $B(t) = 50{,}000\,(e^{0.04t} - e^{0.02t})$. (c) $B(10) \approx \$13{,}521$. Deposits: $\int_0^{10} 1000e^{0.02t}\,dt = 50{,}000(e^{0.2} - 1) \approx \$11{,}070$; interest $\approx \$2{,}451$.
 
 **5.** (a) $X_1 = 0.25$, $X_2 = 0.25 + 0.25(1 - 0.0625) \approx 0.4844$; error $\approx 0.022$. (b) A: ratios about $2.1$ and $2.0$, order 1, Euler. B: ratios about $4.4$ and $4.2$, order 2, modified Euler. (c) Euler $\approx 9.26\times10^{-3}/2 \approx 4.6\times10^{-3}$; modified Euler $\approx 3.157\times10^{-4}/4 \approx 7.9\times10^{-5}$.
 
